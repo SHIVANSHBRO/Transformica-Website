@@ -23,7 +23,8 @@
   --tx-field: #F5F6FB;          /* app light `field` */
   --tx-surface: #FFFFFF;
   --tx-line: #E3E7F2;           /* app `trackStrong` */
-  --tx-slate: #5F6890;          /* secondary text on field — 5:1 */
+  --tx-slate: #5F6890;          /* small meta text on field — 5:1 */
+  --tx-slate-deep: #4B5479;     /* reading text on field — 7:1 */
 
   /* Brand */
   --tx-blue: #2E5CF6;           /* app `blue`, the logo's "i" — every primary action */
