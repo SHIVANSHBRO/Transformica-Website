@@ -1,26 +1,34 @@
 // Members who gave written permission for their photos to be shown. Each file
 // is one picture: "before" on the left half, "after" on the right.
+import Sakshi from "../assets/results/sakshi.webp";
 
 export const RESULTS = [
+  { id: "sakshi", src: Sakshi, name: "Sakshi", lost: 8, period: "about 6 weeks", who: "a woman" },
 ];
 
 const kg = (n) => `${Number.isInteger(n) ? n : n.toFixed(1)} kg`;
+const lostKg = (r) => r.lost ?? (r.before != null ? Math.round((r.before - r.after) * 10) / 10 : null);
 
 export function resultHeadline(r) {
-  if (r.before == null) return "Before and after";
-  return `${kg(r.before)} → ${kg(r.after)}`;
+  if (r.before != null) return `${kg(r.before)} → ${kg(r.after)}`;
+  if (r.lost != null) return `${kg(r.lost)} lost`;
+  return "Before and after";
 }
 
 export function resultDetail(r) {
-  if (r.before == null) return null;
-  const lost = Math.round((r.before - r.after) * 10) / 10;
-  return [`${kg(lost)} lost`, r.days && `${r.days} days`, r.note].filter(Boolean).join(" · ");
+  const lost = lostKg(r);
+  if (lost == null) return null;
+  const parts = r.before != null ? [`${kg(lost)} lost`, r.period, r.note] : [r.name, r.period, r.note];
+  return parts.filter(Boolean).join(" · ");
 }
 
 export function resultLabel(r) {
-  if (r.before == null) return `Before and after photos of ${r.who} who is a Transformica member`;
-  const days = r.days ? ` after ${r.days} days` : "";
-  return `Before and after photos of ${r.who} who is a Transformica member: ${kg(r.before)} before, ${kg(r.after)}${days}`;
+  const who = r.name ? `${r.name}, a Transformica member` : `${r.who} who is a Transformica member`;
+  const lost = lostKg(r);
+  if (lost == null) return `Before and after photos of ${who}`;
+  const when = r.period ? ` in ${r.period}` : "";
+  const range = r.before != null ? `: ${kg(r.before)} before, ${kg(r.after)} after` : "";
+  return `Before and after photos of ${who}, who lost ${kg(lost)}${when}${range}`;
 }
 
 // Headline numbers confirmed by the owner (2026-12-13). The rating comes from

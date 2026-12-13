@@ -51,13 +51,13 @@
   --tx-font-display: "Sora Variable", "Sora", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --tx-font-body: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
-  --tx-nav-h: 64px;
+  --tx-nav-h: 72px;
   --tx-gutter: clamp(16px, 4.5vw, 40px);
   --tx-max: 1240px;
   --tx-focus: var(--tx-blue);
 }
 @media (min-width: 900px) {
-  :root { --tx-nav-h: 72px; }
+  :root { --tx-nav-h: 84px; }
 }
 
 /* ─── Type ────────────────────────────────────────────────────────────────
@@ -221,10 +221,27 @@
   height: var(--tx-nav-h);
   background: var(--tx-ink); color: var(--tx-on-ink);
   border-bottom: 1px solid transparent;
-  transition: border-color 200ms ease;
+  transition: background-color 280ms ease, border-color 280ms ease;
   font-family: var(--tx-font-body);
 }
-.tx-nav[data-scrolled="true"] { border-bottom-color: var(--tx-ink-line); }
+/* Once the page scrolls, the bar turns see-through navy and blurs what passes
+   underneath. Links brighten so they stay readable over light sections. */
+.tx-nav[data-scrolled="true"] {
+  background: rgba(14, 19, 48, .78);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+  border-bottom-color: rgba(255, 255, 255, .08);
+}
+/* At the top of the home page the bar is clear, so the hero's light runs behind it. */
+.tx-nav[data-over-hero="true"][data-scrolled="false"] { background: transparent; }
+.tx-nav[data-scrolled="true"] .tx-nav__link { color: #CDD2E6; }
+.tx-nav[data-scrolled="true"] .tx-nav__link[aria-current="page"] { color: #FFFFFF; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tx-nav[data-scrolled="true"] { background: rgba(14, 19, 48, .95); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tx-nav[data-scrolled="true"] { background: var(--tx-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 .tx-nav__inner {
   box-sizing: border-box; max-width: var(--tx-max); height: 100%;
   margin: 0 auto; padding: 0 var(--tx-gutter);
@@ -236,16 +253,20 @@
   background: none; border: 0; color: inherit; cursor: pointer; text-decoration: none;
   border-radius: var(--tx-r-xs);
 }
-.tx-brand img { width: 34px; height: auto; display: block; }
-.tx-brand__word { font: 600 19px/1 var(--tx-font-display); letter-spacing: -0.02em; }
+.tx-brand img { width: 38px; height: auto; display: block; }
+.tx-brand__word { font: 600 20px/1 var(--tx-font-display); letter-spacing: -0.02em; }
+@media (min-width: 900px) {
+  .tx-brand img { width: 42px; }
+  .tx-brand__word { font-size: 22px; }
+}
 .tx-brand:focus-visible { outline: 3px solid var(--tx-mint-soft); outline-offset: 2px; }
 
 .tx-nav__links { display: none; margin: 0 0 0 auto; padding: 0; list-style: none; gap: 2px; }
 .tx-nav__link {
-  position: relative; display: inline-flex; align-items: center; height: 44px;
-  padding: 0 14px; margin: 0; border: 0; border-radius: var(--tx-r-xs);
+  position: relative; display: inline-flex; align-items: center; height: 48px;
+  padding: 0 16px; margin: 0; border: 0; border-radius: var(--tx-r-xs);
   background: none; color: var(--tx-mist); cursor: pointer;
-  font: 600 15px/1 var(--tx-font-body);
+  font: 600 16px/1 var(--tx-font-body);
   transition: color 150ms ease, background-color 150ms ease;
 }
 @media (hover: hover) { .tx-nav__link:hover { color: #FFFFFF; background: rgba(255,255,255,.06); } }
@@ -257,9 +278,9 @@
   background: var(--tx-mint);
 }
 .tx-nav__link:focus-visible { outline: 3px solid var(--tx-mint-soft); outline-offset: 1px; }
-.tx-nav__cta { display: none; margin-left: 10px; }
+.tx-nav__cta { display: none; margin-left: 14px; }
 .tx-nav__menu {
-  margin-left: auto; width: 44px; height: 44px; padding: 0;
+  margin-left: auto; width: 48px; height: 48px; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: var(--tx-r-xs); border: 1px solid #2F375A;
   background: var(--tx-ink-raised); color: var(--tx-on-ink); cursor: pointer;

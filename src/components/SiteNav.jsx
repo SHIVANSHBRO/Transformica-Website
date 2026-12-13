@@ -87,7 +87,7 @@ export function SiteNav({ page, setPage }) {
   return (
     <>
       <a className="tx-skip" href="#main">Skip to content</a>
-      <header className="tx-nav tx-on-ink" data-scrolled={scrolled}>
+      <header className="tx-nav tx-on-ink" data-scrolled={scrolled} data-over-hero={page === "home"}>
         <nav className="tx-nav__inner" aria-label="Main">
           <BrandMark onClick={() => setPage("home")} />
 
@@ -106,7 +106,7 @@ export function SiteNav({ page, setPage }) {
             ))}
           </ul>
 
-          <Key size="sm" className="tx-nav__cta" onClick={startTest} aria-current={page === "fitness-test" ? "page" : undefined}>
+          <Key className="tx-nav__cta" onClick={startTest} aria-current={page === "fitness-test" ? "page" : undefined}>
             Take the test
           </Key>
 
