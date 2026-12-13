@@ -19,7 +19,7 @@ export function Stage3D({ active, state, offset = [0, 0, 0], scale = 1, classNam
   // no 3D on this device: take no space at all
   if (!ok) return null;
   return (
-    <div ref={box} className={`ap-3d ${className}`} data-ready={ready} aria-hidden="true">
+    <div ref={box} className={`ap-3d ${className}`} data-ready={ready} data-interactive={!!state?.onRing || undefined} aria-hidden="true">
       {near && (
         <Suspense fallback={null}>
           <AppScene active={active} state={state} offset={offset} scale={scale} running={inView} onReady={() => setReady(true)} />
