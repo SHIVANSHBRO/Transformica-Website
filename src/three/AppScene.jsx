@@ -190,13 +190,14 @@ function PackObject() {
 
 /* ─── body: radar star ───────────────────────────────────────────────── */
 const RADAR_R = 1.25;
-const radarPoint = (i, v) => {
-  const a = Math.PI / 2 - (i / NUTRIENTS.length) * Math.PI * 2;
+const radarPoint = (i, v, n = NUTRIENTS.length) => {
+  const a = Math.PI / 2 - (i / n) * Math.PI * 2;
   const r = RADAR_R * (0.18 + v * 0.82);
   return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r);
 };
 
 function RadarObject({ scores }) {
+  const n = scores.length;
   const fillMat = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
@@ -222,14 +223,14 @@ function RadarObject({ scores }) {
         pts.push(Math.cos(a) * RADAR_R * k, Math.sin(a) * RADAR_R * k, 0, Math.cos(b) * RADAR_R * k, Math.sin(b) * RADAR_R * k, 0);
       }
     }
-    for (let i = 0; i < NUTRIENTS.length; i++) {
-      const p = radarPoint(i, 1);
+    for (let i = 0; i < n; i++) {
+      const p = radarPoint(i, 1, n);
       pts.push(0, 0, 0, p.x, p.y, 0);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
     return g;
-  }, []);
+  }, [n]);
   const dotGeo = useMemo(() => new THREE.SphereGeometry(0.07, 20, 14), []);
   const dotMats = useMemo(
     () =>
@@ -253,13 +254,13 @@ function RadarObject({ scores }) {
       return n;
     });
     if (moving) {
-      const shape = new THREE.Shape(shown.current.map((v, i) => radarPoint(i, v)));
+      const shape = new THREE.Shape(shown.current.map((v, i) => radarPoint(i, v, n)));
       const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3 });
       fill.current.geometry?.dispose();
       fill.current.geometry = geo;
       fill.current.userData.built = true;
       shown.current.forEach((v, i) => {
-        const p = radarPoint(i, v);
+        const p = radarPoint(i, v, n);
         dots.current[i]?.position.set(p.x, p.y, 0.14);
       });
     }
@@ -269,8 +270,8 @@ function RadarObject({ scores }) {
       <group rotation={[-0.35, 0.25, 0]}>
         <lineSegments geometry={grid} material={lineMat} />
         <mesh ref={fill} material={fillMat} />
-        {NUTRIENTS.map((n, i) => (
-          <mesh key={n.id} ref={(m) => (dots.current[i] = m)} geometry={dotGeo} material={dotMats[i]} />
+        {scores.map((_, i) => (
+          <mesh key={i} ref={(m) => (dots.current[i] = m)} geometry={dotGeo} material={dotMats[i % dotMats.length]} />
         ))}
       </group>
     </Float>

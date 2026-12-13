@@ -476,7 +476,7 @@
 
 @media (min-width: 1000px) {
   .tx-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; gap: 24px; padding-top: 40px; align-items: stretch; }
-  .tx-plan--pro { translate: 0 -22px; }
+  .tx-plans .tx-plan--pro { translate: 0 -22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tx-plan__flip { transition: none; }

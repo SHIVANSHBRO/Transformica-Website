@@ -49,7 +49,8 @@ export function MobileActionBar({ page, setPage }) {
 
 /** Computers: a small "Talk to a coach" key in the corner. */
 export function WhatsAppFab({ page }) {
-  const enabled = page !== "admin-supplements";
+  // the test has its own WhatsApp hand-off, and the key would cover Aasha
+  const enabled = !NO_BAR_PAGES.has(page);
   const heroActionsVisible = useHeroActionsVisible(page, enabled);
   if (!enabled) return null;
   return (
