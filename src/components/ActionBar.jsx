@@ -4,14 +4,16 @@ import { Key } from "./Key.jsx";
 import { whatsappLink } from "../lib/contact.js";
 
 const NO_BAR_PAGES = new Set(["fitness-test", "admin-supplements"]);
+// pages whose opening section has its own two main buttons (id="hero-ctas")
+const HERO_PAGES = new Set(["home", "app"]);
 
-/** True while the home hero's own buttons are on screen, so the pinned
+/** True while the page's own opening buttons are on screen, so the pinned
  *  shortcuts don't repeat them. */
 function useHeroActionsVisible(page, enabled) {
-  const [visible, setVisible] = useState(page === "home");
+  const [visible, setVisible] = useState(HERO_PAGES.has(page));
   useEffect(() => {
     if (!enabled) return undefined;
-    const target = page === "home" ? document.getElementById("hero-ctas") : null;
+    const target = HERO_PAGES.has(page) ? document.getElementById("hero-ctas") : null;
     if (!target) {
       setVisible(false);
       return undefined;

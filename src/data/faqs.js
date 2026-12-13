@@ -9,7 +9,7 @@ export const TRANSFORMICA_FAQS = [
   },
   {
     q: "Which plan should I choose?",
-    a: "Lite (₹999 for a month) is a low-cost way to try coach-made meal and workout plans. Pro (₹7,997 for 3 months) is where most people start: a plan led by your blood work and a weekly check-in with your coach. Pro Max (₹34,999 for 3 months) adds 24×7 WhatsApp support, more changes to your plan and a free smartwatch. If you're unsure, the 2-minute test recommends one.",
+    a: "Lite (₹999 for a month) is a low-cost way to try coach-made meal and workout plans. Pro (₹7,997 for 3 months) is where most people start: a plan led by your blood work and a weekly check-in with your coach. Pro Max (₹8,333 a month, billed monthly) adds 24×7 WhatsApp support, more changes to your plan and a free smartwatch. If you're unsure, the 2-minute test recommends one.",
   },
   {
     q: "Do I need a gym?",
