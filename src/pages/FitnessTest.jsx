@@ -40,7 +40,7 @@ const ringScene = (r) => ({
   scores: [0.2, 0.2, 0.2],
   ranked: false,
   ringLayout: "row",
-  ringText: { meal: ["Eat", pct(r.eat)], water: ["Recover", pct(r.recover)], move: ["Move", pct(r.move)] },
+  ringText: { meal: ["Eat", pct(r.eat)], water: ["Recover", pct(r.recover), "moon"], move: ["Move", pct(r.move)] },
 });
 
 function MiniRings({ values }) {

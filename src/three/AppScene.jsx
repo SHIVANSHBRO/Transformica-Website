@@ -12,6 +12,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { NUTRIENTS, TARGETS } from "../app/data.js";
 import { makeCapMaterial, makeRingMaterial } from "./materials.js";
+import thaliImage from "../assets/thali/thali.webp";
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
@@ -64,10 +65,197 @@ function Float({ speed = 1, amp = 0.06, sway = 0.12, children }) {
 /* ─── today: rings ───────────────────────────────────────────────────── */
 const fmt = (n) => Math.round(n).toLocaleString("en-IN");
 const RING_META = [
-  { id: "meal", label: "Meal", color: "#17C98F", phase: 0 },
-  { id: "water", label: "Water", color: "#4D8DF8", phase: 0.06 },
-  { id: "move", label: "Move", color: "#F0A84B", phase: 0.12 },
+  { id: "meal", label: "Meal", color: "#17C98F", phase: 0, picture: "meal" },
+  { id: "water", label: "Water", color: "#4D8DF8", phase: 0.06, picture: "glass" },
+  { id: "move", label: "Move", color: "#F0A84B", phase: 0.12, picture: "steps" },
 ];
+
+/* what sits inside each ring ─────────────────────────────────────────── */
+const INSIDE = 0.4; // radius of the picture inside a ring
+
+/** The meal ring holds a photo-like render of a thali, framed in a circle. */
+function MealPicture() {
+  const tex = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 512;
+    const g = c.getContext("2d");
+    const paint = (img) => {
+      g.clearRect(0, 0, 512, 512);
+      g.save();
+      g.beginPath();
+      g.arc(256, 256, 250, 0, Math.PI * 2);
+      g.clip();
+      const bg = g.createRadialGradient(256, 220, 20, 256, 256, 260);
+      bg.addColorStop(0, "#F3F5FB");
+      bg.addColorStop(1, "#C9D0E6");
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 512, 512);
+      if (img) {
+        // the plate fills most of the circle
+        const w = 600;
+        const h = (w * img.height) / img.width;
+        g.drawImage(img, 256 - w / 2, 256 - h * 0.56, w, h);
+      }
+      g.restore();
+    };
+    paint(null);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    const img = new Image();
+    img.onload = () => {
+      paint(img);
+      t.needsUpdate = true;
+    };
+    img.src = thaliImage;
+    return t;
+  }, []);
+  const geo = useMemo(() => new THREE.CircleGeometry(INSIDE, 64), []);
+  useDispose(tex, geo);
+  return (
+    <mesh geometry={geo} position={[0, 0, 0.02]}>
+      <meshBasicMaterial map={tex} transparent toneMapped={false} />
+    </mesh>
+  );
+}
+
+/** The water ring holds a glass whose water level follows the ring. */
+function WaterGlass({ progress }) {
+  const H = 0.5;
+  const glassGeo = useMemo(() => new THREE.CylinderGeometry(0.2, 0.155, H, 48, 1, true), []);
+  const baseGeo = useMemo(() => new THREE.CylinderGeometry(0.155, 0.16, 0.05, 48), []);
+  const waterGeo = useMemo(() => {
+    const g = new THREE.CylinderGeometry(0.185, 0.145, 1, 48);
+    g.translate(0, 0.5, 0); // grows upwards from its base
+    return g;
+  }, []);
+  const topGeo = useMemo(() => new THREE.CircleGeometry(1, 48), []);
+  const glassMat = useMemo(
+    () => new THREE.MeshPhysicalMaterial({ color: "#DCEBFF", roughness: 0.04, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }),
+    [],
+  );
+  const waterMat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#3F86FF", emissive: "#1E4FD0", emissiveIntensity: 0.35, roughness: 0.15, transparent: true, opacity: 0.9, clearcoat: 1 }), []);
+  const topMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#9CC3FF", transparent: true, opacity: 0.9, toneMapped: false }), []);
+  useDispose(glassGeo, baseGeo, waterGeo, topGeo, glassMat, waterMat, topMat);
+  const water = useRef();
+  const top = useRef();
+  const level = useRef(0);
+  useFrame((state, raw) => {
+    const dt = Math.min(raw, 1 / 30);
+    const target = 0.08 + clamp01(progress) * 0.84;
+    level.current += (target - level.current) * Math.min(1, dt * 2.5);
+    const h = (H - 0.06) * level.current;
+    water.current.scale.y = Math.max(0.001, h);
+    const r = 0.145 + (0.185 - 0.145) * level.current; // the glass widens towards the top
+    top.current.position.y = -H / 2 + 0.03 + h;
+    top.current.scale.setScalar(r);
+    top.current.rotation.z = Math.sin(state.clock.elapsedTime * 2) * 0.05;
+  });
+  return (
+    <group rotation={[0.22, 0, 0]} position={[0, -0.02, 0.06]}>
+      <mesh ref={water} geometry={waterGeo} material={waterMat} position={[0, -H / 2 + 0.03, 0]} />
+      <mesh ref={top} geometry={topGeo} material={topMat} rotation={[-Math.PI / 2, 0, 0]} />
+      <mesh geometry={glassGeo} material={glassMat} />
+      <mesh geometry={baseGeo} material={glassMat} position={[0, -H / 2 + 0.01, 0]} />
+    </group>
+  );
+}
+
+/** One bare footprint, drawn on a canvas (mirror for the other foot). */
+function footprintTexture(color, mirror) {
+  return canvasTexture(256, 256, (g) => {
+    if (mirror) {
+      g.translate(256, 0);
+      g.scale(-1, 1);
+    }
+    g.fillStyle = color;
+    g.beginPath(); // sole, narrower at the arch
+    g.moveTo(128, 236);
+    g.bezierCurveTo(96, 236, 92, 196, 102, 168);
+    g.bezierCurveTo(112, 140, 96, 118, 98, 92);
+    g.bezierCurveTo(100, 60, 128, 52, 148, 62);
+    g.bezierCurveTo(170, 74, 166, 104, 160, 128);
+    g.bezierCurveTo(154, 154, 164, 182, 162, 204);
+    g.bezierCurveTo(160, 226, 146, 236, 128, 236);
+    g.fill();
+    [[104, 36, 15], [128, 26, 12], [148, 28, 10.5], [164, 38, 9.5], [176, 54, 8.5]].forEach(([x, y, r]) => {
+      g.beginPath();
+      g.ellipse(x, y, r, r * 1.15, 0, 0, Math.PI * 2);
+      g.fill();
+    });
+  });
+}
+
+/** The move ring holds two footprints that light up in turn, like walking. */
+function Footsteps() {
+  const left = useMemo(() => footprintTexture("#F6B866", false), []);
+  const right = useMemo(() => footprintTexture("#F6B866", true), []);
+  const geo = useMemo(() => new THREE.PlaneGeometry(0.34, 0.34), []);
+  useDispose(left, right, geo);
+  const a = useRef();
+  const b = useRef();
+  useFrame((state) => {
+    const t = state.clock.elapsedTime * 1.6;
+    const step = (x) => 0.6 + 0.4 * Math.max(0, Math.sin(x)) ** 2;
+    a.current.material.opacity = step(t);
+    b.current.material.opacity = step(t + Math.PI / 2 + Math.PI / 2);
+    a.current.position.y = -0.1 + Math.max(0, Math.sin(t)) * 0.03;
+    b.current.position.y = 0.12 + Math.max(0, Math.sin(t + Math.PI)) * 0.03;
+  });
+  return (
+    <group position={[0, 0, 0.03]}>
+      <mesh ref={a} geometry={geo} position={[-0.1, -0.1, 0]} rotation={[0, 0, 0.12]}>
+        <meshBasicMaterial map={left} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh ref={b} geometry={geo} position={[0.1, 0.12, 0]} rotation={[0, 0, 0.12]}>
+        <meshBasicMaterial map={right} transparent depthWrite={false} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/** The fitness test's Recover ring: a crescent moon and two stars. */
+function MoonPicture() {
+  const tex = useMemo(
+    () =>
+      canvasTexture(256, 256, (g) => {
+        g.fillStyle = "#9CC3FF";
+        g.beginPath();
+        g.arc(128, 128, 82, 0, Math.PI * 2);
+        g.fill();
+        g.globalCompositeOperation = "destination-out";
+        g.beginPath();
+        g.arc(166, 96, 76, 0, Math.PI * 2);
+        g.fill();
+        g.globalCompositeOperation = "source-over";
+        g.fillStyle = "#FFFFFF";
+        [[188, 170, 9], [206, 120, 6]].forEach(([x, y, r]) => {
+          g.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const rr = i % 2 ? r * 0.4 : r;
+            const an = (i / 8) * Math.PI * 2;
+            g.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr);
+          }
+          g.fill();
+        });
+      }),
+    [],
+  );
+  const geo = useMemo(() => new THREE.PlaneGeometry(0.6, 0.6), []);
+  useDispose(tex, geo);
+  return (
+    <mesh geometry={geo} position={[0, 0, 0.03]}>
+      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+function RingPicture({ kind, progress }) {
+  if (kind === "meal") return <MealPicture />;
+  if (kind === "glass") return <WaterGlass progress={progress} />;
+  if (kind === "steps") return <Footsteps />;
+  if (kind === "moon") return <MoonPicture />;
+  return null;
+}
 
 /** Name and live value under a ring, drawn crisp on a canvas. */
 function ringLabel(title, value) {
@@ -152,6 +340,7 @@ function TodayRing({ meta, progress, value, position, onRing }) {
         <mesh geometry={torus} material={mat} />
         <mesh geometry={capGeo} material={cap} position={[0, R, 0]} />
         <mesh ref={end} geometry={capGeo} material={cap} />
+        <RingPicture kind={meta.picture} progress={progress} />
       </group>
       <mesh position={[0, -R - 0.5, 0.05]}>
         <planeGeometry args={[1.95, 0.61]} />
@@ -180,7 +369,7 @@ function RingsObject({ kcal, water, steps, layout = "column", onRing, text }) {
         {RING_META.map((m, i) => (
           <TodayRing
             key={m.id}
-            meta={text?.[m.id] ? { ...m, label: text[m.id][0] } : m}
+            meta={text?.[m.id] ? { ...m, label: text[m.id][0], picture: text[m.id][2] ?? m.picture } : m}
             progress={values[m.id][0]}
             value={text?.[m.id]?.[1] ?? values[m.id][1]}
             position={pos(i)}
