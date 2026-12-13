@@ -12,6 +12,11 @@ import {
   RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis
 } from "recharts";
 import { supabase, PRODUCT_IMAGE_BUCKET } from "./supabase";
+import { SiteNav } from "./components/SiteNav.jsx";
+import { MobileActionBar, WhatsAppFab } from "./components/ActionBar.jsx";
+import { Hero } from "./sections/Hero.jsx";
+import DesignPreview from "./pages/DesignPreview.jsx";
+import { WHATSAPP_NUMBER as WA_INTL_NUMBER } from "./lib/contact.js";
 import LogoImage from "../Transformica New logo.png";
 import AppUiImage from "../Transformica App UI.webp";
 import AppUi2Image from "../App Ui 2.webp";
@@ -35,17 +40,21 @@ const C = {
   violet:    "#7c3aed",
   orange:    "#f97316",
   textPrimary:  "#f0f4ff",
-  textMuted:    "#6b7a99",
+  textMuted:    "#A3ABCB", // 7:1 on the navy backgrounds (was #6b7a99)
   border:    "rgba(0,200,255,0.12)",
   borderHover: "rgba(0,200,255,0.35)",
 };
+
+// The redesign's type families (see src/styles/tx.css). The App page keeps its own.
+const FONT_DISPLAY = "var(--tx-font-display)";
+const FONT_BODY = "var(--tx-font-body)";
 
 /* ─────────────────────────── GLOBAL STYLES ─────────────────────────── */
 const STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
-  body { background: ${C.bg}; color: ${C.textPrimary}; font-family: 'Outfit', sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body { background: ${C.bg}; color: ${C.textPrimary}; font-family: var(--tx-font-body); overflow-x: hidden; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
   ::-webkit-scrollbar { width: 4px; }
   ::-webkit-scrollbar-track { background: ${C.bg}; }
   ::-webkit-scrollbar-thumb { background: ${C.cyan}; border-radius: 2px; }
@@ -110,7 +119,7 @@ const STYLES = `
   .nav-item:hover::after, .nav-item.active::after { width: 100%; }
 
   .glow-text {
-    text-shadow: 0 0 30px rgba(0,200,255,0.7), 0 0 60px rgba(0,200,255,0.3);
+    text-shadow: none;
   }
   .shimmer-btn {
     background: linear-gradient(90deg, ${C.cyan} 0%, #0077ff 50%, ${C.cyan} 100%);
@@ -132,14 +141,17 @@ const STYLES = `
     border: 1px solid rgba(0,200,255,0.2);
     border-radius: 8px;
     color: ${C.textPrimary};
-    font-family: 'Outfit', sans-serif;
-    font-size: 14px;
+    font-family: inherit;
+    font-size: 15px;
     padding: 10px 14px;
     width: 100%;
     outline: none;
   }
   input:focus, textarea:focus { border-color: ${C.cyan}; }
-  label { font-size: 13px; color: ${C.textMuted}; display: block; margin-bottom: 5px; }
+  label { font-size: 14px; color: ${C.textMuted}; display: block; margin-bottom: 6px; }
+  /* The App page is kept exactly as it was, including its base font. */
+  .legacy-app { font-family: 'Outfit', sans-serif; }
+  .legacy-app input, .legacy-app textarea, .legacy-app select { font-family: 'Outfit', sans-serif; font-size: 14px; }
 
   /* ─── 3D feature card hover ─── */
   .feature-3d-card {
@@ -213,8 +225,8 @@ const STYLES = `
     .hero-stat-num { font-size: 22px !important; }
 
     /* Section headers */
-    .section-h1 { font-size: clamp(30px, 8vw, 44px) !important; letter-spacing: 1.5px !important; line-height: 1.05 !important; }
-    .section-h2 { font-size: clamp(26px, 7.5vw, 40px) !important; letter-spacing: 1px !important; line-height: 1.1 !important; }
+    .section-h1 { font-size: clamp(30px, 8vw, 44px) !important; letter-spacing: -0.02em !important; line-height: 1.12 !important; }
+    .section-h2 { font-size: clamp(26px, 7.5vw, 40px) !important; letter-spacing: -0.02em !important; line-height: 1.14 !important; }
 
     /* Sections get tighter padding on phones */
     .r-section { padding-left: 16px !important; padding-right: 16px !important; padding-top: 56px !important; padding-bottom: 56px !important; }
@@ -283,28 +295,14 @@ function Counter({ target, suffix = "", prefix = "" }) {
   return <span ref={ref}>{prefix}{val.toLocaleString()}{suffix}</span>;
 }
 
-const WHATSAPP_NUMBER = "9899901124";
+// Full international format: wa.me can't resolve the number without the 91.
+const WHATSAPP_NUMBER = WA_INTL_NUMBER;
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hello%20Transformica%20Coach`;
 const SUPPLEMENT_CATEGORIES = ["Whey Protein", "Creatine", "Pre Workout", "Multi Vitamins", "Peptides", "Others"];
 
 function LogoMark({ size = 42 }) {
   return (
     <img src={LogoImage} alt="Transformica logo" style={{ width: size, height: size, objectFit: "contain" }} />
-  );
-}
-
-function WhatsappBubble() {
-  return (
-    <button onClick={() => window.open(WHATSAPP_URL, "_blank")}
-      style={{
-        position: "fixed", right: 20, bottom: 20, zIndex: 2000,
-        background: "#25D366", color: "#fff", border: "none",
-        borderRadius: 999, padding: "12px 18px", display: "flex",
-        alignItems: "center", gap: 10, cursor: "pointer", boxShadow: "0 20px 40px rgba(0,0,0,0.18)",
-      }}>
-      <MessageCircle size={18} />
-      <span className="wa-text">Contact via WhatsApp</span>
-    </button>
   );
 }
 
@@ -320,9 +318,9 @@ function saveFitnessResult(result) {
 
 function Btn({ children, variant = "primary", onClick, style = {}, disabled = false }) {
   const base = {
-    padding: "13px 28px", borderRadius: "8px", fontFamily: "'Outfit', sans-serif",
-    fontWeight: 700, fontSize: 14, cursor: disabled ? "not-allowed" : "pointer", letterSpacing: "1px",
-    textTransform: "uppercase", transition: "all 0.3s", border: "none",
+    padding: "13px 26px", borderRadius: "14px", fontFamily: FONT_BODY,
+    fontWeight: 700, fontSize: 15, cursor: disabled ? "not-allowed" : "pointer",
+    transition: "all 0.3s", border: "none",
     display: "inline-flex", alignItems: "center", gap: 8, opacity: disabled ? 0.55 : 1, ...style,
   };
   if (variant === "primary") return (
@@ -343,12 +341,12 @@ function Btn({ children, variant = "primary", onClick, style = {}, disabled = fa
   );
 }
 
-function SectionHeader({ label, title, sub }) {
+function SectionHeader({ title, sub, align = "center" }) {
+  const centered = align === "center";
   return (
-    <div style={{ textAlign: "center", marginBottom: 56 }}>
-      <span style={{ fontSize: 12, letterSpacing: 4, color: C.cyan, textTransform: "uppercase", fontWeight: 700 }}>{label}</span>
-      <h2 className="section-h2" style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(34px,5vw,64px)", letterSpacing: 3, marginTop: 8, lineHeight: 1.05 }}>{title}</h2>
-      {sub && <p style={{ color: C.textMuted, marginTop: 12, maxWidth: 540, margin: "12px auto 0", lineHeight: 1.7, padding: "0 16px" }}>{sub}</p>}
+    <div style={{ textAlign: align, marginBottom: centered ? 52 : 28 }}>
+      <h2 className="tx-h2" style={{ margin: centered ? "0 auto" : 0, maxWidth: "22ch" }}>{title}</h2>
+      {sub && <p className="tx-lede" style={{ maxWidth: 560, margin: centered ? "14px auto 0" : "14px 0 0", padding: centered ? "0 16px" : 0 }}>{sub}</p>}
     </div>
   );
 }
@@ -365,103 +363,6 @@ function GlowOrb({ size, color, style }) {
       zIndex: 0,
       ...style,
     }} />
-  );
-}
-
-/* ─────────────────────────── NAVBAR ─────────────────────────── */
-const PAGES = ["home", "app", "supplements", "about", "fitness-test"];
-const PAGE_LABELS = { home: "Home", app: "Transformica App", supplements: "Supplements", about: "About Us", "fitness-test": "Fitness Test" };
-
-function Navbar({ page, setPage }) {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const isLight = page === "app";
-  const textColor = isLight ? "#1c2a5e" : C.textPrimary;
-  const accentColor = isLight ? "#3a5cd6" : C.cyan;
-
-  useEffect(() => {
-    const fn = () => setScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", fn);
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
-  return (
-    <nav style={{
-      position: "fixed", top: 0, left: 0, right: 0, zIndex: 1000,
-      background: isLight
-        ? (scrolled ? "rgba(247,249,252,0.85)" : "rgba(247,249,252,0.45)")
-        : (scrolled ? "rgba(255,255,255,0.22)" : "rgba(4,4,15,0.15)"),
-      backdropFilter: "blur(20px)",
-      WebkitBackdropFilter: "blur(20px)",
-      borderBottom: scrolled
-        ? (isLight ? "1px solid rgba(28,42,94,0.08)" : `1px solid ${C.border}`)
-        : "none",
-      boxShadow: scrolled
-        ? (isLight ? "0 18px 40px rgba(28,42,94,0.06)" : "0 18px 40px rgba(0,0,0,0.12)")
-        : "none",
-      transition: "all 0.4s",
-      padding: "0 clamp(16px,4vw,60px)",
-    }}>
-      <div className="nav-bar-inner" style={{ maxWidth: 1360, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 48, height: 84 }}>
-        {/* Logo */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer", flexShrink: 0 }} onClick={() => setPage("home")}>
-          <img src={LogoImage} alt="Transformica" className="nav-logo-img" style={{ width: 50, height: 50, objectFit: "contain" }} />
-          <span className="nav-logo-text" style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, fontWeight: 700, letterSpacing: 3, color: accentColor }}>TRANSFORMICA</span>
-        </div>
-        <div style={{ display: "flex", gap: 34, alignItems: "center" }} className="hide-mobile nav-menu">
-          {PAGES.map(p => (
-            <button key={p} onClick={() => setPage(p)}
-              className={`nav-item ${page === p ? "active" : ""}`}
-              style={{
-                background: "none", border: "none", color: page === p ? accentColor : textColor,
-                fontFamily: "'Outfit', sans-serif", fontSize: 18, fontWeight: 500, cursor: "pointer",
-                letterSpacing: 1.2, textTransform: "uppercase",
-              }}>
-              {PAGE_LABELS[p]}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 14, flexShrink: 0 }}>
-          <Btn
-            style={{ padding: "12px 26px", fontSize: 14 }}
-            onClick={() => {
-              if (page !== "home") setPage("home");
-              setTimeout(() => {
-                document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }, page !== "home" ? 150 : 0);
-            }}
-          >
-            Get Started
-          </Btn>
-          <button onClick={() => setMenuOpen(!menuOpen)}
-            style={{ background: "none", border: "none", color: textColor, cursor: "pointer", display: "none" }}
-            className="show-mobile">
-            <Menu size={26} />
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile menu */}
-      {menuOpen && (
-        <div style={{
-          background: isLight ? "rgba(247,249,252,0.98)" : "rgba(4,4,15,0.98)",
-          borderTop: isLight ? "1px solid rgba(28,42,94,0.08)" : `1px solid ${C.border}`,
-          padding: "18px 26px",
-        }}>
-          {PAGES.map(p => (
-            <button key={p} onClick={() => { setPage(p); setMenuOpen(false); }}
-              style={{
-                display: "block", width: "100%", background: "none", border: "none",
-                color: page === p ? accentColor : textColor, fontFamily: "'Outfit', sans-serif",
-                fontSize: 20, padding: "14px 0", textAlign: "left", cursor: "pointer",
-                fontWeight: 500, letterSpacing: 1.2, textTransform: "uppercase",
-              }}>
-              {PAGE_LABELS[p]}
-            </button>
-          ))}
-        </div>
-      )}
-    </nav>
   );
 }
 
@@ -584,12 +485,11 @@ function PricingCard({ plan }) {
           background: isFeatured
             ? `linear-gradient(90deg, ${C.cyan}, ${C.green})`
             : `linear-gradient(90deg, ${C.violet}, #fbbf24)`,
-          color: "#fff", fontSize: 11, fontWeight: 700,
-          padding: "7px 18px", borderRadius: 99,
-          letterSpacing: 2.5, textTransform: "uppercase",
+          color: "#fff", fontSize: 12, fontWeight: 700,
+          padding: "7px 18px", borderRadius: 99,  
           whiteSpace: "nowrap",
           boxShadow: `0 10px 24px ${isFeatured ? C.cyan : C.violet}55`,
-          fontFamily: "'Outfit', sans-serif",
+          fontFamily: FONT_BODY,
         }}>
           ★ {plan.badge}
         </div>
@@ -598,15 +498,14 @@ function PricingCard({ plan }) {
       {/* Plan name + duration */}
       <div style={{ textAlign: "center", marginBottom: 6 }}>
         <div style={{
-          fontFamily: "'Playfair Display', serif",
-          fontSize: 26, letterSpacing: 0.5,
-          color: plan.color, fontWeight: 700, lineHeight: 1.1,
+          fontFamily: FONT_DISPLAY,
+          fontSize: 26, letterSpacing: "-0.02em",
+          color: plan.color, fontWeight: 600, lineHeight: 1.1,
         }}>
           {plan.name}
         </div>
         <div style={{
-          fontSize: 11, letterSpacing: 2, color: C.textMuted,
-          textTransform: "uppercase", marginTop: 6, fontWeight: 600,
+          fontSize: 12,  color: C.textMuted,  marginTop: 6, fontWeight: 600,
         }}>
           {plan.duration}
         </div>
@@ -624,19 +523,19 @@ function PricingCard({ plan }) {
       {/* Price */}
       <div style={{ textAlign: "center", marginBottom: 18 }}>
         <div style={{ display: "inline-flex", alignItems: "baseline", justifyContent: "center" }}>
-          <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, color: plan.color, fontWeight: 700, marginRight: 4, lineHeight: 1 }}>₹</span>
+          <span style={{ fontFamily: FONT_DISPLAY, fontSize: 28, color: plan.color, fontWeight: 600, marginRight: 4, lineHeight: 1.12 }}>₹</span>
           <span style={{
-            fontFamily: "'Playfair Display', serif",
-            fontSize: 60, color: plan.color, lineHeight: 1, fontWeight: 800,
+            fontFamily: FONT_DISPLAY,
+            fontSize: 60, color: plan.color, lineHeight: 1.12, fontWeight: 600,
           }}>
             {plan.price}
           </span>
         </div>
         <div style={{ marginTop: 10, display: "flex", justifyContent: "center", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span style={{ color: C.textMuted, fontSize: 14, textDecoration: "line-through" }}>₹{plan.original}</span>
+          <span style={{ color: C.textMuted, fontSize: 15, textDecoration: "line-through" }}>₹{plan.original}</span>
           <span style={{
-            background: `${C.green}20`, color: C.green, fontSize: 11, fontWeight: 700,
-            padding: "4px 11px", borderRadius: 99, letterSpacing: 0.8, textTransform: "uppercase",
+            background: `${C.green}20`, color: C.green, fontSize: 12, fontWeight: 700,
+            padding: "4px 11px", borderRadius: 99,  
           }}>
             {plan.savings}
           </span>
@@ -648,7 +547,7 @@ function PricingCard({ plan }) {
         <div style={{
           textAlign: "center", marginBottom: 18, padding: "10px 12px",
           background: `${C.cyan}12`, border: `1px solid ${C.cyan}35`,
-          borderRadius: 10, fontSize: 12, color: C.cyan, fontWeight: 600,
+          borderRadius: 10, fontSize: 13, color: C.cyan, fontWeight: 600,
           display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
         }}>
           <Flame size={13} />
@@ -665,7 +564,7 @@ function PricingCard({ plan }) {
           display: "flex", alignItems: "flex-start", gap: 10,
         }}>
           <div style={{ color: "#fbbf24", flexShrink: 0, marginTop: 1 }}><Award size={18} /></div>
-          <div style={{ fontSize: 12, color: "#fbbf24", fontWeight: 600, lineHeight: 1.4 }}>
+          <div style={{ fontSize: 13, color: "#fbbf24", fontWeight: 600, lineHeight: 1.4 }}>
             {plan.bonus}
           </div>
         </div>
@@ -687,7 +586,7 @@ function PricingCard({ plan }) {
             </div>
             <div style={{ flex: 1 }}>
               <div style={{
-                fontSize: 13.5,
+                fontSize: 14.5,
                 fontWeight: f.highlight ? 700 : 500,
                 color: f.highlight ? C.textPrimary : C.textMuted,
                 lineHeight: 1.4,
@@ -724,12 +623,10 @@ function PricingCard({ plan }) {
           color: isHighlight ? "#fff" : plan.color,
           border: isHighlight ? "none" : `2px solid ${plan.color}`,
           borderRadius: 12,
-          fontSize: 13,
-          fontWeight: 700,
-          letterSpacing: 1.5,
-          textTransform: "uppercase",
+          fontSize: 14,
+          fontWeight: 700,  
           cursor: "pointer",
-          fontFamily: "'Outfit', sans-serif",
+          fontFamily: FONT_BODY,
           boxShadow: isHighlight ? `0 12px 28px ${plan.color}45` : "none",
           transition: "all 0.3s",
         }}>
@@ -740,7 +637,7 @@ function PricingCard({ plan }) {
       {plan.guarantee && (
         <div style={{
           marginTop: 14, display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-          fontSize: 11, color: C.textMuted,
+          fontSize: 12, color: C.textMuted,
         }}>
           <Shield size={12} style={{ color: C.green }} />
           7-day money-back guarantee
@@ -836,20 +733,20 @@ function FAQItem({ q, a, isOpen, onToggle }) {
         background: "transparent", border: "none", color: C.textPrimary,
         cursor: "pointer", display: "flex", alignItems: "center",
         justifyContent: "space-between", gap: 16,
-        fontFamily: "'Outfit', sans-serif", fontSize: 16, fontWeight: 600,
+        fontFamily: FONT_BODY, fontSize: 16, fontWeight: 600,
       }}>
         <span style={{ flex: 1 }}>{q}</span>
         <span style={{
           color: C.cyan, fontSize: 28, lineHeight: 1, flexShrink: 0,
           transform: isOpen ? "rotate(45deg)" : "rotate(0)",
           transition: "transform 0.3s",
-          fontFamily: "'Outfit', sans-serif", fontWeight: 300,
+          fontFamily: FONT_BODY, fontWeight: 300,
         }}>+</span>
       </button>
       {isOpen && (
         <div style={{
           padding: "0 24px 22px",
-          color: C.textMuted, fontSize: 14, lineHeight: 1.75,
+          color: C.textMuted, fontSize: 15, lineHeight: 1.75,
           borderTop: `1px solid ${C.border}`,
           paddingTop: 18, marginTop: -2,
         }}>
@@ -869,7 +766,7 @@ function FAQSection() {
       <div style={{ maxWidth: 880, margin: "0 auto", position: "relative", zIndex: 2 }}>
         <SectionHeader
           label="Frequently Asked"
-          title="FITNESS QUESTIONS, ANSWERED"
+          title="Fitness questions, answered"
           sub="Real answers to the most-searched fitness questions in India — from belly fat to PCOS, postpartum weight loss to body recomposition."
         />
         <div>
@@ -898,142 +795,16 @@ function FAQSection() {
   );
 }
 
-function HomePage({ testimonials, transformations }) {
+function HomePage({ testimonials, transformations, setPage }) {
   return (
-    <div style={{ paddingTop: 84 }}>
-      {/* HERO */}
-      <section style={{ minHeight: "100vh", display: "flex", alignItems: "center", position: "relative", overflow: "hidden" }}>
-        <GlowOrb size={500} color={C.cyan} style={{ top: -100, right: -100, animation: "orb1 12s ease-in-out infinite" }} />
-        <GlowOrb size={400} color={C.violet} style={{ bottom: -80, left: -100, animation: "orb2 10s ease-in-out infinite" }} />
-        <GlowOrb size={300} color={C.green} style={{ top: "40%", left: "50%", animation: "orb1 15s ease-in-out infinite 3s" }} />
-
-        {/* Scan line */}
-        <div style={{
-          position: "absolute", left: 0, right: 0, height: 2,
-          background: `linear-gradient(90deg, transparent, ${C.cyan}40, transparent)`,
-          animation: "scanLine 4s linear infinite", zIndex: 1,
-        }} />
-
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 clamp(16px,4vw,60px)", position: "relative", zIndex: 2 }}>
-          <div className="r-grid-hero" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "center" }}>
-            <div>
-              <div style={{
-                display: "inline-block", padding: "6px 16px", borderRadius: 20,
-                border: `1px solid ${C.cyan}40`, background: "rgba(0,200,255,0.08)",
-                fontSize: 12, fontWeight: 700, letterSpacing: 3, color: C.cyan,
-                textTransform: "uppercase", marginBottom: 24,
-                animation: "fadeUp 0.6s ease both",
-              }}>
-                Your Complete Health & Fitness Ecosystem
-              </div>
-              <h1 className="hero-title" style={{
-                fontFamily: "'Playfair Display', serif", fontSize: "clamp(48px,7vw,92px)",
-                lineHeight: 0.95, letterSpacing: 4, marginBottom: 24,
-                animation: "fadeUp 0.7s ease both 0.1s",
-                textShadow: `0 0 40px rgba(0,200,255,0.4), 0 0 80px rgba(0,200,255,0.15)`,
-              }}>
-                TRANSFORM<br />
-                <span style={{ color: C.cyan }}>YOUR</span><br />
-                BODY. MIND.<br />
-                <span style={{
-                  background: `linear-gradient(90deg, ${C.green}, ${C.cyan})`,
-                  WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent",
-                }}>LIFE.</span>
-              </h1>
-              <p className="hero-sub" style={{
-                color: C.textMuted, fontSize: 17, lineHeight: 1.7, maxWidth: 460,
-                marginBottom: 36, animation: "fadeUp 0.7s ease both 0.2s",
-              }}>
-                Human expert guidance fused with AI-powered analytics. Transformica helps you achieve your dream physique and peak performance — scientifically, sustainably.
-              </p>
-              <div className="r-btn-row" style={{ display: "flex", gap: 14, flexWrap: "wrap", animation: "fadeUp 0.7s ease both 0.3s" }}>
-                <Btn onClick={() => window.open(WHATSAPP_URL, "_blank")}>Contact Us <ArrowRight size={16} /></Btn>
-              </div>
-              <div className="hero-stats" style={{ display: "flex", gap: 32, marginTop: 40, animation: "fadeUp 0.7s ease both 0.4s" }}>
-                {[["5000+", "Members"], ["94%", "Success Rate"], ["12+", "Experts"]].map(([n, l]) => (
-                  <div key={l}>
-                    <div className="hero-stat-num" style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, color: C.cyan, letterSpacing: 2 }}>{n}</div>
-                    <div style={{ fontSize: 12, color: C.textMuted, letterSpacing: 1, textTransform: "uppercase" }}>{l}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 3D Orbit Visual */}
-            <div className="hero-orbit" style={{ display: "flex", justifyContent: "center", alignItems: "center", animation: "fadeUp 0.8s ease both 0.3s" }}>
-              <div style={{ position: "relative", width: 320, height: 320 }}>
-                {/* Center */}
-                <div className="t-pulse" style={{
-                  position: "absolute", top: "50%", left: "50%",
-                  transform: "translate(-50%,-50%)",
-                  width: 96, height: 96, borderRadius: "50%",
-                  background: `linear-gradient(135deg, ${C.cyan}, #0055ff)`,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                  padding: 10,
-                  zIndex: 2,
-                }}>
-                  <img src={LogoImage} alt="Transformica logo" style={{ width: 56, height: 56, objectFit: "contain" }} />
-                </div>
-
-                {/* Orbit ring */}
-                <div style={{
-                  position: "absolute", top: "50%", left: "50%",
-                  transform: "translate(-50%,-50%)",
-                  width: 240, height: 240, borderRadius: "50%",
-                  border: `1px dashed rgba(0,200,255,0.25)`,
-                }} />
-
-                {/* Orbiting icons */}
-                {ecosystemFeatures.slice(0, 5).map((f, i) => (
-                  <div key={i} style={{
-                    position: "absolute", top: "50%", left: "50%",
-                    width: 44, height: 44,
-                    animation: `spinOrbit ${6 + i * 0.5}s linear infinite`,
-                    animationDelay: `${-(i / 5) * (6 + i * 0.5)}s`,
-                    marginTop: -22, marginLeft: -22,
-                  }}>
-                    <div style={{
-                      width: "100%", height: "100%", borderRadius: "50%",
-                      background: `${f.color}22`, border: `1px solid ${f.color}55`,
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      color: f.color,
-                    }}>
-                      {f.icon}
-                    </div>
-                  </div>
-                ))}
-
-                {/* Floating stats */}
-                {[
-                  { label: "Calories Burned", val: "3,420 kcal", y: -20, x: -160 },
-                  { label: "Body Fat", val: "↓ 8.2%", y: 60, x: 150 },
-                  { label: "Strength", val: "↑ 34%", y: 200, x: -100 },
-                ].map((s, i) => (
-                  <div key={i} className="glass t-float" style={{
-                    position: "absolute", top: s.y + 160, left: s.x + 160,
-                    padding: "8px 14px", fontSize: 11, animationDelay: `${i * 0.8}s`,
-                    whiteSpace: "nowrap",
-                  }}>
-                    <div style={{ color: C.textMuted, fontSize: 10 }}>{s.label}</div>
-                    <div style={{ color: C.cyan, fontWeight: 700 }}>{s.val}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Scroll indicator */}
-          <div style={{ textAlign: "center", marginTop: 60 }}>
-            <ChevronDown size={24} style={{ color: C.textMuted, animation: "floatY 2s ease-in-out infinite" }} />
-          </div>
-        </div>
-      </section>
+    <div>
+      <Hero onStartTest={() => setPage("fitness-test")} />
 
       {/* ECOSYSTEM */}
       <section style={{ padding: "100px clamp(16px,4vw,60px)", position: "relative" }}>
         <GlowOrb size={400} color={C.violet} style={{ top: 0, right: 0 }} />
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <SectionHeader label="The Ecosystem" title="EVERYTHING YOU NEED" sub="Six pillars of transformation — working together in perfect synergy." />
+          <SectionHeader title="Everything you need" sub="Six pillars of transformation — working together in perfect synergy." />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(290px,1fr))", gap: 20 }}>
             {ecosystemFeatures.map((f, i) => (
               <TiltCard key={i} style={{
@@ -1045,8 +816,8 @@ function HomePage({ testimonials, transformations }) {
                   border: `1px solid ${f.color}44`, display: "flex", alignItems: "center",
                   justifyContent: "center", color: f.color, marginBottom: 18,
                 }}>{f.icon}</div>
-                <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, letterSpacing: 2, marginBottom: 8, color: f.color }}>{f.label}</h3>
-                <p style={{ color: C.textMuted, fontSize: 14, lineHeight: 1.6 }}>{f.desc}</p>
+                <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, letterSpacing: "-0.02em", marginBottom: 8, color: f.color }}>{f.label}</h3>
+                <p style={{ color: C.textMuted, fontSize: 15, lineHeight: 1.6 }}>{f.desc}</p>
               </TiltCard>
             ))}
           </div>
@@ -1059,7 +830,7 @@ function HomePage({ testimonials, transformations }) {
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div className="r-grid-support" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "center" }}>
             <div>
-              <SectionHeader label="Human Support" title="REAL COACHES. REAL RESULTS." sub={null} />
+              <SectionHeader align="left" title="Real coaches. Real results." sub={null} />
               <p style={{ color: C.textMuted, lineHeight: 1.8, marginBottom: 28, textAlign: "left" }}>
                 No chatbots. No generic advice. Every Transformica member gets a dedicated human coach who understands your lifestyle, limitations, and goals. Our coaches provide 24×7 WhatsApp support and make real-time adjustments to your plan.
               </p>
@@ -1077,19 +848,19 @@ function HomePage({ testimonials, transformations }) {
                   }}>{item.icon}</div>
                   <div>
                     <div style={{ fontWeight: 700, marginBottom: 2 }}>{item.t}</div>
-                    <div style={{ color: C.textMuted, fontSize: 13 }}>{item.d}</div>
+                    <div style={{ color: C.textMuted, fontSize: 14 }}>{item.d}</div>
                   </div>
                 </div>
               ))}
             </div>
 
             <TiltCard style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 20, padding: 32 }}>
-              <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, letterSpacing: 2, color: C.green, marginBottom: 20 }}>LIVE COACH DASHBOARD</div>
+              <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 18, letterSpacing: "-0.02em", color: C.green, marginBottom: 20 }}>Live coach dashboard</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 24 }}>
                 {[["12", "Active Members"], ["3.2 min", "Avg Response"], ["98%", "Retention"], ["4.9★", "Rating"]].map(([v, l]) => (
                   <div key={l} style={{ background: "rgba(255,255,255,0.03)", borderRadius: 10, padding: 16, textAlign: "center" }}>
-                    <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, color: C.cyan }}>{v}</div>
-                    <div style={{ fontSize: 11, color: C.textMuted }}>{l}</div>
+                    <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 28, color: C.cyan }}>{v}</div>
+                    <div style={{ fontSize: 12, color: C.textMuted }}>{l}</div>
                   </div>
                 ))}
               </div>
@@ -1101,9 +872,9 @@ function HomePage({ testimonials, transformations }) {
                   <div style={{
                     width: 32, height: 32, borderRadius: "50%",
                     background: `linear-gradient(135deg, ${C.green}, ${C.cyan})`,
-                    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12,
+                    display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13,
                   }}>{msg[0]}</div>
-                  <span style={{ fontSize: 13, color: C.textMuted }}>{msg}</span>
+                  <span style={{ fontSize: 14, color: C.textMuted }}>{msg}</span>
                 </div>
               ))}
             </TiltCard>
@@ -1116,7 +887,7 @@ function HomePage({ testimonials, transformations }) {
         <GlowOrb size={500} color={C.cyan} style={{ top: 0, right: -100 }} />
         <GlowOrb size={400} color="#ff6b8a" style={{ bottom: 100, left: -50, opacity: 0.18 }} />
         <div style={{ maxWidth: 1200, margin: "0 auto", position: "relative", zIndex: 2 }}>
-          <SectionHeader label="AI + Human Coaching" title="POWERED BY AI. GUIDED BY HUMANS."
+          <SectionHeader title="Powered by AI. Guided by humans."
             sub="The precision of AI analytics combined with the empathy of a real coach who knows you, listens to you, and adapts your plan around your life." />
           <div className="r-grid-analytics" style={{ display: "grid", gridTemplateColumns: "1fr 1.5fr", gap: 40, alignItems: "center" }}>
             <div>
@@ -1137,7 +908,7 @@ function HomePage({ testimonials, transformations }) {
                   }}>{item.icon}</div>
                   <div>
                     <div style={{ fontWeight: 700, marginBottom: 4 }}>{item.t}</div>
-                    <div style={{ color: C.textMuted, fontSize: 13, lineHeight: 1.5 }}>{item.d}</div>
+                    <div style={{ color: C.textMuted, fontSize: 14, lineHeight: 1.5 }}>{item.d}</div>
                   </div>
                 </div>
               ))}
@@ -1145,8 +916,8 @@ function HomePage({ testimonials, transformations }) {
 
             <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 20, padding: 28 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-                <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 18, letterSpacing: 2, color: C.cyan }}>STRENGTH UP. FAT DOWN.</span>
-                <span style={{ fontSize: 11, color: C.green, background: `${C.green}18`, padding: "4px 10px", borderRadius: 20, fontWeight: 700 }}>↑ Real Member · 8 wks</span>
+                <span style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 18, letterSpacing: "-0.02em", color: C.cyan }}>Strength up. Fat down.</span>
+                <span style={{ fontSize: 12, color: C.green, background: `${C.green}18`, padding: "4px 10px", borderRadius: 20, fontWeight: 700 }}>↑ Real Member · 8 wks</span>
               </div>
               <ResponsiveContainer width="100%" height={240}>
                 <AreaChart data={analyticsData}>
@@ -1171,16 +942,16 @@ function HomePage({ testimonials, transformations }) {
                 <div style={{ textAlign: "center" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, justifyContent: "center" }}>
                     <div style={{ width: 24, height: 3, background: C.cyan, borderRadius: 2 }} />
-                    <span style={{ fontSize: 12, color: C.textMuted }}>Strength</span>
+                    <span style={{ fontSize: 13, color: C.textMuted }}>Strength</span>
                   </div>
-                  <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, color: C.cyan, fontWeight: 700, lineHeight: 1 }}>↑ 110%</div>
+                  <div style={{ fontFamily: FONT_DISPLAY, fontSize: 24, color: C.cyan, fontWeight: 600, lineHeight: 1.12 }}>↑ 110%</div>
                 </div>
                 <div style={{ textAlign: "center" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, justifyContent: "center" }}>
                     <div style={{ width: 24, height: 3, background: "#ff6b8a", borderRadius: 2 }} />
-                    <span style={{ fontSize: 12, color: C.textMuted }}>Body Fat</span>
+                    <span style={{ fontSize: 13, color: C.textMuted }}>Body Fat</span>
                   </div>
-                  <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, color: "#ff6b8a", fontWeight: 700, lineHeight: 1 }}>↓ 43%</div>
+                  <div style={{ fontFamily: FONT_DISPLAY, fontSize: 24, color: "#ff6b8a", fontWeight: 600, lineHeight: 1.12 }}>↓ 43%</div>
                 </div>
               </div>
             </div>
@@ -1210,11 +981,11 @@ function HomePage({ testimonials, transformations }) {
                   <Cpu size={24} />
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, color: C.textMuted, letterSpacing: 2, textTransform: "uppercase", fontWeight: 700 }}>The Tech</div>
-                  <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: C.cyan, fontWeight: 700, lineHeight: 1.1 }}>AI That Tracks</div>
+                  <div style={{ fontSize: 12, color: C.textMuted,   fontWeight: 700 }}>The Tech</div>
+                  <div style={{ fontFamily: FONT_DISPLAY, fontSize: 22, color: C.cyan, fontWeight: 600, lineHeight: 1.1 }}>AI That Tracks</div>
                 </div>
               </div>
-              <p style={{ color: C.textMuted, fontSize: 13.5, lineHeight: 1.7 }}>
+              <p style={{ color: C.textMuted, fontSize: 14.5, lineHeight: 1.7 }}>
                 Real-time body composition, strength progression, sleep, HRV, and habit consistency — captured 24/7 with surgical precision. Never sleeps. Never misses a data point.
               </p>
             </div>
@@ -1224,9 +995,9 @@ function HomePage({ testimonials, transformations }) {
               width: 64, height: 64, borderRadius: "50%",
               background: `linear-gradient(135deg, ${C.cyan}, #ff6b8a)`,
               display: "flex", alignItems: "center", justifyContent: "center",
-              color: "#fff", fontSize: 32, fontWeight: 800,
+              color: "#fff", fontSize: 32, fontWeight: 600,
               boxShadow: `0 0 50px ${C.cyan}50`,
-              fontFamily: "'Playfair Display', serif",
+              fontFamily: FONT_DISPLAY,
               flexShrink: 0,
             }}>+</div>
 
@@ -1242,11 +1013,11 @@ function HomePage({ testimonials, transformations }) {
                   <Heart size={24} />
                 </div>
                 <div>
-                  <div style={{ fontSize: 11, color: C.textMuted, letterSpacing: 2, textTransform: "uppercase", fontWeight: 700 }}>The Heart</div>
-                  <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: "#ff6b8a", fontWeight: 700, lineHeight: 1.1 }}>Coach Who Cares</div>
+                  <div style={{ fontSize: 12, color: C.textMuted,   fontWeight: 700 }}>The Heart</div>
+                  <div style={{ fontFamily: FONT_DISPLAY, fontSize: 22, color: "#ff6b8a", fontWeight: 600, lineHeight: 1.1 }}>Coach Who Cares</div>
                 </div>
               </div>
-              <p style={{ color: C.textMuted, fontSize: 13.5, lineHeight: 1.7 }}>
+              <p style={{ color: C.textMuted, fontSize: 14.5, lineHeight: 1.7 }}>
                 A real human who knows your name, listens when you struggle, and holds your hand from the first kg lost to the last rep gained. Empathy at every step.
               </p>
             </div>
@@ -1268,10 +1039,10 @@ function HomePage({ testimonials, transformations }) {
                 background: C.bg2, padding: "40px 24px", textAlign: "center",
               }}>
                 <div style={{ color: C.cyan, marginBottom: 12, opacity: 0.6 }}>{icon}</div>
-                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 48, color: C.cyan, letterSpacing: 2 }}>
+                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 48, color: C.cyan, letterSpacing: "-0.02em" }}>
                   <Counter target={n} suffix={s} />
                 </div>
-                <div style={{ fontSize: 13, color: C.textMuted, letterSpacing: 1, textTransform: "uppercase" }}>{l}</div>
+                <div style={{ fontSize: 14, color: C.textMuted,  }}>{l}</div>
               </div>
             ))}
           </div>
@@ -1282,18 +1053,16 @@ function HomePage({ testimonials, transformations }) {
       <section style={{ padding: "120px clamp(16px,4vw,60px)", textAlign: "center", position: "relative", overflow: "hidden" }}>
         <GlowOrb size={600} color={C.violet} style={{ top: "50%", left: "50%", transform: "translate(-50%,-50%)" }} />
         <div style={{ maxWidth: 800, margin: "0 auto", position: "relative", zIndex: 1 }}>
-          <div style={{ fontSize: 12, letterSpacing: 4, color: C.violet, textTransform: "uppercase", fontWeight: 700, marginBottom: 16 }}>Our Vision</div>
+          <div style={{ fontSize: 13,  color: C.violet,  fontWeight: 700, marginBottom: 16 }}>Our Vision</div>
           <h2 style={{
-            fontFamily: "'Playfair Display', serif", fontSize: "clamp(42px,6vw,80px)", letterSpacing: 4, lineHeight: 1.05, marginBottom: 28,
+            fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(42px,6vw,80px)", letterSpacing: "-0.02em", lineHeight: 1.12, marginBottom: 28,
           }}>
-            TO HELP EVERY PERSON ACHIEVE THEIR<br />
-            <span className="glow-text" style={{ color: C.cyan }}>DREAM PHYSIQUE</span> AND<br />
-            <span style={{ color: C.green }}>PEAK PERFORMANCE</span>
+            To help every person reach their dream physique and peak performance
           </h2>
           <p style={{ color: C.textMuted, fontSize: 17, lineHeight: 1.8, marginBottom: 40 }}>
             We believe transformation is a right, not a privilege. Every body is different, every goal is valid. Transformica exists to give everyone — regardless of fitness level or background — the world-class guidance they deserve.
           </p>
-          <Btn onClick={() => window.open(WHATSAPP_URL, "_blank")}>Join The Movement <Flame size={16} /></Btn>
+          <Btn onClick={() => window.open(WHATSAPP_URL, "_blank")}>Join the movement <Flame size={16} /></Btn>
         </div>
       </section>
 
@@ -1305,7 +1074,7 @@ function HomePage({ testimonials, transformations }) {
         <div style={{ maxWidth: 1280, margin: "0 auto", position: "relative", zIndex: 2 }}>
           <SectionHeader
             label="Plans"
-            title="INVEST IN YOUR TRANSFORMATION"
+            title="Invest in your transformation"
             sub="Limited-time pricing. Cancel anytime. 7-day money-back guarantee on Pro and Pro Max."
           />
 
@@ -1324,7 +1093,7 @@ function HomePage({ testimonials, transformations }) {
               { icon: <Star size={15} />, t: "4.9★ Rated" },
               { icon: <Award size={15} />, t: "Certified Coaches" },
             ].map((b, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, color: C.textMuted, fontSize: 12, fontWeight: 600 }}>
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 7, color: C.textMuted, fontSize: 13, fontWeight: 600 }}>
                 <div style={{ color: C.cyan }}>{b.icon}</div>
                 {b.t}
               </div>
@@ -1355,11 +1124,11 @@ function HomePage({ testimonials, transformations }) {
           }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, marginBottom: 8 }}>
               <Shield size={22} style={{ color: C.green }} />
-              <span style={{ fontSize: 14, fontWeight: 700, color: C.green, letterSpacing: 2, textTransform: "uppercase", fontFamily: "'Outfit', sans-serif" }}>
+              <span style={{ fontSize: 15, fontWeight: 700, color: C.green,   fontFamily: FONT_BODY }}>
                 Try Risk-Free for 7 Days
               </span>
             </div>
-            <p style={{ color: C.textMuted, fontSize: 13.5, lineHeight: 1.7 }}>
+            <p style={{ color: C.textMuted, fontSize: 14.5, lineHeight: 1.7 }}>
               Subscribe to Pro or Pro Max today. If you're not seeing real progress within 7 days, we'll refund every rupee — no questions asked.
             </p>
           </div>
@@ -1367,7 +1136,7 @@ function HomePage({ testimonials, transformations }) {
           {/* Honest comparison hint */}
           <div style={{
             marginTop: 28, textAlign: "center",
-            color: C.textMuted, fontSize: 13, lineHeight: 1.6,
+            color: C.textMuted, fontSize: 14, lineHeight: 1.6,
           }}>
             All plans include access to our certified coaching team. Cancel anytime, no commitments.
           </div>
@@ -1380,15 +1149,15 @@ function HomePage({ testimonials, transformations }) {
           <div style={{ maxWidth: 1200, margin: "0 auto" }}>
             {transformations.length > 0 && (
               <>
-                <SectionHeader label="Results" title="CLIENT TRANSFORMATIONS" />
+                <SectionHeader title="Client transformations" />
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 20, marginBottom: 60 }}>
                   {transformations.map((t) => (
                     <div key={t.id} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden" }}>
                       {t.image && <img src={t.image} alt={t.name} style={{ width: "100%", height: 200, objectFit: "cover" }} />}
                       <div style={{ padding: 20 }}>
                         <div style={{ fontWeight: 700, marginBottom: 4 }}>{t.name}</div>
-                        <div style={{ fontSize: 12, color: C.cyan, marginBottom: 8 }}>{t.duration}</div>
-                        <div style={{ fontSize: 13, color: C.textMuted }}>{t.result}</div>
+                        <div style={{ fontSize: 13, color: C.cyan, marginBottom: 8 }}>{t.duration}</div>
+                        <div style={{ fontSize: 14, color: C.textMuted }}>{t.result}</div>
                       </div>
                     </div>
                   ))}
@@ -1397,21 +1166,21 @@ function HomePage({ testimonials, transformations }) {
             )}
             {testimonials.length > 0 && (
               <>
-                <SectionHeader label="Testimonials" title="WHAT OUR MEMBERS SAY" />
+                <SectionHeader title="What our members say" />
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 20 }}>
                   {testimonials.map((t) => (
                     <div key={t.id} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: 24 }}>
                       <div style={{ display: "flex", gap: 4, marginBottom: 12 }}>
                         {[...Array(t.rating)].map((_, i) => <Star key={i} size={14} style={{ color: "#fbbf24", fill: "#fbbf24" }} />)}
                       </div>
-                      <p style={{ fontSize: 14, color: C.textMuted, lineHeight: 1.7, marginBottom: 16, fontStyle: "italic" }}>"{t.text}"</p>
+                      <p style={{ fontSize: 15, color: C.textMuted, lineHeight: 1.7, marginBottom: 16, fontStyle: "italic" }}>"{t.text}"</p>
                       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                         {t.photo ? <img src={t.photo} alt={t.name} style={{ width: 36, height: 36, borderRadius: "50%", objectFit: "cover" }} /> :
-                          <div style={{ width: 36, height: 36, borderRadius: "50%", background: `linear-gradient(135deg, ${C.cyan}, ${C.violet})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700 }}>{t.name[0]}</div>
+                          <div style={{ width: 36, height: 36, borderRadius: "50%", background: `linear-gradient(135deg, ${C.cyan}, ${C.violet})`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700 }}>{t.name[0]}</div>
                         }
                         <div>
-                          <div style={{ fontSize: 13, fontWeight: 700 }}>{t.name}</div>
-                          <div style={{ fontSize: 11, color: C.textMuted }}>{t.plan} member</div>
+                          <div style={{ fontSize: 14, fontWeight: 700 }}>{t.name}</div>
+                          <div style={{ fontSize: 12, color: C.textMuted }}>{t.plan} member</div>
                         </div>
                       </div>
                     </div>
@@ -2302,9 +2071,9 @@ function SupplementsPage() {
         <GlowOrb size={500} color={C.orange} style={{ top: -100, right: -100 }} />
         <div style={{ maxWidth: 1200, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 24 }}>
-            <div style={{ fontSize: 12, letterSpacing: 4, color: C.orange, textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Supplements</div>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(42px,6vw,72px)", letterSpacing: 3, marginBottom: 16, lineHeight: 1 }}>
-              TRANSFORMICA SUPPLEMENTS LAB
+            <div style={{ fontSize: 13,  color: C.orange,  fontWeight: 700, marginBottom: 12 }}>Supplements</div>
+            <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(42px,6vw,72px)", letterSpacing: "-0.02em", marginBottom: 16, lineHeight: 1.12 }}>
+              Transformica supplements lab
             </h1>
             <p style={{ color: C.textMuted, fontSize: 16, maxWidth: 640, margin: "0 auto 40px", lineHeight: 1.7 }}>
               Choose the right supplement for your goal with category filters, premium formulas, and expert-backed product recommendations.
@@ -2317,8 +2086,8 @@ function SupplementsPage() {
                 style={{
                   padding: "10px 18px", borderRadius: 999, border: `1px solid ${category === cat ? C.cyan : "rgba(255,255,255,0.12)"}`,
                   background: category === cat ? "rgba(0,200,255,0.12)" : "rgba(255,255,255,0.03)", color: C.textPrimary,
-                  cursor: "pointer", fontSize: 13, textTransform: "uppercase", letterSpacing: 1.2,
-                  fontFamily: "'Outfit', sans-serif",
+                  cursor: "pointer", fontSize: 14, 
+                  fontFamily: FONT_BODY,
                 }}>
                 {cat}
               </button>
@@ -2362,9 +2131,8 @@ function SupplementsPage() {
                       <span style={{
                         position: "absolute", top: 12, right: 12,
                         background: s.color, color: "#fff",
-                        fontSize: 10, fontWeight: 700, letterSpacing: 1,
-                        padding: "4px 10px", borderRadius: 99,
-                        textTransform: "uppercase",
+                        fontSize: 10, fontWeight: 700, 
+                        padding: "4px 10px", borderRadius: 99, 
                       }}>
                         {s.tag}
                       </span>
@@ -2374,8 +2142,8 @@ function SupplementsPage() {
                   {/* Body */}
                   <div style={{ padding: 22, display: "flex", flexDirection: "column", flex: 1 }}>
                     <div style={{ marginBottom: 14 }}>
-                      <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 19, letterSpacing: 1, color: s.color, fontWeight: 700, lineHeight: 1.2 }}>{s.name}</div>
-                      <div style={{ fontSize: 12, color: C.textMuted, marginTop: 6 }}>{s.brand} · {s.category}</div>
+                      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 19, letterSpacing: "-0.02em", color: s.color, fontWeight: 600, lineHeight: 1.2 }}>{s.name}</div>
+                      <div style={{ fontSize: 13, color: C.textMuted, marginTop: 6 }}>{s.brand} · {s.category}</div>
                     </div>
 
                     {/* Benefits */}
@@ -2383,7 +2151,7 @@ function SupplementsPage() {
                       {(s.benefits || []).slice(0, 3).map((b) => (
                         <div key={b} style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 8 }}>
                           <Check size={13} style={{ color: s.color, flexShrink: 0, marginTop: 3 }} />
-                          <span style={{ color: C.textMuted, fontSize: 13, lineHeight: 1.5 }}>{b}</span>
+                          <span style={{ color: C.textMuted, fontSize: 14, lineHeight: 1.5 }}>{b}</span>
                         </div>
                       ))}
                     </div>
@@ -2391,13 +2159,13 @@ function SupplementsPage() {
                     {/* Flavours */}
                     {s.flavours && s.flavours.length > 0 && (
                       <div style={{ marginBottom: 16 }}>
-                        <div style={{ fontSize: 10, color: C.textMuted, letterSpacing: 1.5, textTransform: "uppercase", fontWeight: 700, marginBottom: 8 }}>
+                        <div style={{ fontSize: 10, color: C.textMuted,   fontWeight: 700, marginBottom: 8 }}>
                           {s.flavours.length === 1 ? "Form" : "Flavours"}
                         </div>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                           {s.flavours.slice(0, 5).map((f) => (
                             <span key={f} style={{
-                              fontSize: 11, padding: "4px 10px", borderRadius: 99,
+                              fontSize: 12, padding: "4px 10px", borderRadius: 99,
                               background: `${s.color}15`, color: s.color,
                               border: `1px solid ${s.color}30`, fontWeight: 600,
                             }}>
@@ -2405,7 +2173,7 @@ function SupplementsPage() {
                             </span>
                           ))}
                           {s.flavours.length > 5 && (
-                            <span style={{ fontSize: 11, color: C.textMuted, padding: "4px 6px" }}>+{s.flavours.length - 5} more</span>
+                            <span style={{ fontSize: 12, color: C.textMuted, padding: "4px 6px" }}>+{s.flavours.length - 5} more</span>
                           )}
                         </div>
                       </div>
@@ -2416,7 +2184,7 @@ function SupplementsPage() {
 
                     {/* Price + CTA */}
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
-                      <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 26, color: s.color, fontWeight: 700 }}>{s.price}</div>
+                      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 26, color: s.color, fontWeight: 600 }}>{s.price}</div>
                       <Btn onClick={() => window.open(productMessage(s), "_blank")}>Buy Now</Btn>
                     </div>
                   </div>
@@ -2477,13 +2245,13 @@ function AdminLogin() {
   return (
     <div style={{ paddingTop: 140, minHeight: "100vh" }}>
       <div style={{ maxWidth: 420, margin: "0 auto", padding: "0 20px" }}>
-        <div style={{ fontSize: 12, letterSpacing: 4, color: C.cyan, textTransform: "uppercase", fontWeight: 700, marginBottom: 8 }}>Admin</div>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 36, marginBottom: 8 }}>Sign in</h1>
-        <p style={{ color: C.textMuted, fontSize: 14, marginBottom: 28 }}>Access the Supplement Manager.</p>
+        <div style={{ fontSize: 13,  color: C.cyan,  fontWeight: 700, marginBottom: 8 }}>Admin</div>
+        <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 36, marginBottom: 8 }}>Sign in</h1>
+        <p style={{ color: C.textMuted, fontSize: 15, marginBottom: 28 }}>Access the Supplement Manager.</p>
         <form onSubmit={submit}>
           <input style={inputStyle} type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
           <input style={inputStyle} type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
-          {err && <div style={{ color: "#ff6b8a", fontSize: 13, marginBottom: 14 }}>{err}</div>}
+          {err && <div style={{ color: "#ff6b8a", fontSize: 14, marginBottom: 14 }}>{err}</div>}
           <Btn onClick={submit} disabled={busy}>{busy ? "Signing in…" : "Sign in"}</Btn>
         </form>
       </div>
@@ -2596,11 +2364,11 @@ function SupplementsAdminPageInner() {
           {/* Header */}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 18, justifyContent: "space-between", alignItems: "center", marginBottom: 36 }}>
             <div>
-              <div style={{ fontSize: 12, letterSpacing: 4, color: C.cyan, textTransform: "uppercase", fontWeight: 700, marginBottom: 8 }}>Admin</div>
-              <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(34px,5vw,56px)", letterSpacing: 2, lineHeight: 1.05 }}>
+              <div style={{ fontSize: 13,  color: C.cyan,  fontWeight: 700, marginBottom: 8 }}>Admin</div>
+              <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(34px,5vw,56px)", letterSpacing: "-0.02em", lineHeight: 1.12 }}>
                 Supplement Manager
               </h1>
-              <p style={{ color: C.textMuted, fontSize: 14, marginTop: 8 }}>
+              <p style={{ color: C.textMuted, fontSize: 15, marginTop: 8 }}>
                 Add, edit, or remove products. Changes save to your browser (local storage).
               </p>
             </div>
@@ -2618,7 +2386,7 @@ function SupplementsAdminPageInner() {
               boxShadow: `0 0 40px ${C.cyan}20`,
             }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-                <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, color: C.cyan, letterSpacing: 1 }}>
+                <h2 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 24, color: C.cyan, letterSpacing: "-0.02em" }}>
                   {editing === "new" ? "New Product" : "Edit Product"}
                 </h2>
                 <button onClick={cancel} style={{ background: "none", border: "none", color: C.textMuted, cursor: "pointer" }}>
@@ -2650,7 +2418,7 @@ function SupplementsAdminPageInner() {
                     </Btn>
                     {form.image && (
                       <button onClick={() => setForm((f) => ({ ...f, image: null }))}
-                        style={{ marginLeft: 10, background: "none", border: "none", color: C.textMuted, cursor: "pointer", fontSize: 13, textDecoration: "underline" }}>
+                        style={{ marginLeft: 10, background: "none", border: "none", color: C.textMuted, cursor: "pointer", fontSize: 14, textDecoration: "underline" }}>
                         Remove
                       </button>
                     )}
@@ -2739,7 +2507,7 @@ function SupplementsAdminPageInner() {
                     {form.flavours.map((f) => (
                       <span key={f} style={{
                         display: "inline-flex", alignItems: "center", gap: 8,
-                        fontSize: 12, padding: "6px 10px 6px 12px", borderRadius: 99,
+                        fontSize: 13, padding: "6px 10px 6px 12px", borderRadius: 99,
                         background: `${form.color}18`, color: form.color,
                         border: `1px solid ${form.color}40`, fontWeight: 600,
                       }}>
@@ -2772,8 +2540,8 @@ function SupplementsAdminPageInner() {
                   border: `1px solid ${filterCat === cat ? C.cyan : "rgba(255,255,255,0.10)"}`,
                   background: filterCat === cat ? "rgba(0,200,255,0.10)" : "rgba(255,255,255,0.02)",
                   color: filterCat === cat ? C.cyan : C.textMuted,
-                  cursor: "pointer", fontSize: 12, textTransform: "uppercase", letterSpacing: 1,
-                  fontFamily: "'Outfit', sans-serif", fontWeight: 600,
+                  cursor: "pointer", fontSize: 13, 
+                  fontFamily: FONT_BODY, fontWeight: 600,
                 }}>
                 {cat} {cat === "All" ? `(${store.items.length})` : `(${store.items.filter((p) => p.category === cat).length})`}
               </button>
@@ -2801,12 +2569,12 @@ function SupplementsAdminPageInner() {
                   )}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: 14, color: p.color, lineHeight: 1.2, marginBottom: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
-                  <div style={{ fontSize: 11, color: C.textMuted, marginBottom: 6 }}>{p.brand} · {p.category}</div>
-                  <div style={{ fontSize: 13, color: C.textPrimary, fontWeight: 600, marginBottom: 8 }}>{p.price}</div>
+                  <div style={{ fontWeight: 700, fontSize: 15, color: p.color, lineHeight: 1.2, marginBottom: 4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
+                  <div style={{ fontSize: 12, color: C.textMuted, marginBottom: 6 }}>{p.brand} · {p.category}</div>
+                  <div style={{ fontSize: 14, color: C.textPrimary, fontWeight: 600, marginBottom: 8 }}>{p.price}</div>
                   <div style={{ display: "flex", gap: 8 }}>
                     <button onClick={() => startEdit(p)}
-                      style={{ flex: 1, padding: "6px 10px", borderRadius: 6, border: `1px solid ${C.cyan}40`, background: `${C.cyan}10`, color: C.cyan, cursor: "pointer", fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase" }}>
+                      style={{ flex: 1, padding: "6px 10px", borderRadius: 6, border: `1px solid ${C.cyan}40`, background: `${C.cyan}10`, color: C.cyan, cursor: "pointer", fontSize: 12, fontWeight: 700,  }}>
                       Edit
                     </button>
                     <button onClick={async () => {
@@ -2847,9 +2615,9 @@ function AboutPage() {
       <section style={{ padding: "60px clamp(16px,4vw,60px) 100px" }}>
         <div style={{ maxWidth: 1000, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 60 }}>
-            <div style={{ fontSize: 12, letterSpacing: 4, color: C.violet, textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>About Us</div>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(42px,6vw,72px)", letterSpacing: 3, lineHeight: 1, marginBottom: 20 }}>
-              WE ARE <span style={{ color: C.violet }}>NOVABLITZ</span><br />SMART FITNESS
+            <div style={{ fontSize: 13,  color: C.violet,  fontWeight: 700, marginBottom: 12 }}>About Us</div>
+            <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(42px,6vw,72px)", letterSpacing: "-0.02em", lineHeight: 1.12, marginBottom: 20 }}>
+              We are Novablitz<br />Smart Fitness
             </h1>
             <p style={{ color: C.textMuted, fontSize: 17, maxWidth: 600, margin: "0 auto", lineHeight: 1.8 }}>
               Novablitz Smart Fitness Private Limited was founded in Noida with a singular obsession: making world-class fitness coaching accessible to everyone in India.
@@ -2859,13 +2627,13 @@ function AboutPage() {
           <div className="r-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40, marginBottom: 40 }}>
             <TiltCard style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: 28 }}>
               <div style={{ color: C.violet, marginBottom: 12 }}><Target size={28} /></div>
-              <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, letterSpacing: 2, marginBottom: 10 }}>MISSION</h3>
-              <p style={{ color: C.textMuted, lineHeight: 1.7, fontSize: 14 }}>To deliver personalized, human-led fitness transformation supported by intelligent technology — making every member feel like they have a world-class coach in their pocket.</p>
+              <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, letterSpacing: "-0.02em", marginBottom: 10 }}>Mission</h3>
+              <p style={{ color: C.textMuted, lineHeight: 1.7, fontSize: 15 }}>To deliver personalized, human-led fitness transformation supported by intelligent technology — making every member feel like they have a world-class coach in their pocket.</p>
             </TiltCard>
             <TiltCard style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: 28 }}>
               <div style={{ color: C.cyan, marginBottom: 12 }}><Zap size={28} /></div>
-              <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, letterSpacing: 2, marginBottom: 10 }}>VISION</h3>
-              <p style={{ color: C.textMuted, lineHeight: 1.7, fontSize: 14 }}>To help every person achieve their dream physique and peak performance — regardless of their starting point, location, or budget.</p>
+              <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, letterSpacing: "-0.02em", marginBottom: 10 }}>Vision</h3>
+              <p style={{ color: C.textMuted, lineHeight: 1.7, fontSize: 15 }}>To help every person achieve their dream physique and peak performance — regardless of their starting point, location, or budget.</p>
             </TiltCard>
           </div>
 
@@ -2896,8 +2664,8 @@ function AboutPage() {
                 </div>
               </div>
               <div style={{ flex: "1 1 320px" }}>
-                <div style={{ fontSize: 12, letterSpacing: 4, color: C.violet, textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Meet The Founder</div>
-                <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(26px, 3vw, 36px)", letterSpacing: 1, marginBottom: 16, color: C.textPrimary, lineHeight: 1.2 }}>
+                <div style={{ fontSize: 13,  color: C.violet,  fontWeight: 700, marginBottom: 12 }}>Meet The Founder</div>
+                <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(26px, 3vw, 36px)", letterSpacing: "-0.02em", marginBottom: 16, color: C.textPrimary, lineHeight: 1.2 }}>
                   Built by an Exercise Science Specialist
                 </h3>
                 <p style={{ color: C.textMuted, lineHeight: 1.8, fontSize: 15, marginBottom: 18 }}>
@@ -2911,9 +2679,8 @@ function AboutPage() {
                       background: `${C.violet}18`,
                       border: `1px solid ${C.violet}44`,
                       color: C.textPrimary,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      letterSpacing: 0.5,
+                      fontSize: 13,
+                      fontWeight: 600, 
                     }}>
                       {tag}
                     </span>
@@ -2941,8 +2708,8 @@ function AboutPage() {
                   }}>
                     {s.icon}
                   </div>
-                  <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 32, color: s.c, fontWeight: 700, lineHeight: 1 }}>{s.n}</div>
-                  <div style={{ fontSize: 11, color: C.textMuted, textTransform: "uppercase", letterSpacing: 1.2, fontWeight: 600, marginTop: 8 }}>{s.l}</div>
+                  <div style={{ fontFamily: FONT_DISPLAY, fontSize: 32, color: s.c, fontWeight: 600, lineHeight: 1.12 }}>{s.n}</div>
+                  <div style={{ fontSize: 12, color: C.textMuted,  fontWeight: 600, marginTop: 8 }}>{s.l}</div>
                 </TiltCard>
               ))}
             </div>
@@ -2957,8 +2724,8 @@ function AboutPage() {
             padding: "36px clamp(20px, 4vw, 40px)",
           }}>
             <div style={{ textAlign: "center", marginBottom: 28 }}>
-              <div style={{ fontSize: 12, letterSpacing: 4, color: C.cyan, textTransform: "uppercase", fontWeight: 700, marginBottom: 10 }}>Why Trust Us</div>
-              <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(24px, 3vw, 34px)", letterSpacing: 1.5, color: C.textPrimary }}>Built on Science. Delivered with Care.</h3>
+              <div style={{ fontSize: 13,  color: C.cyan,  fontWeight: 700, marginBottom: 10 }}>Why Trust Us</div>
+              <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(24px, 3vw, 34px)", letterSpacing: "-0.02em", color: C.textPrimary }}>Built on Science. Delivered with Care.</h3>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 22 }}>
               {[
@@ -2976,7 +2743,7 @@ function AboutPage() {
                   }}>{item.icon}</div>
                   <div>
                     <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4, color: C.textPrimary }}>{item.t}</div>
-                    <div style={{ fontSize: 13, color: C.textMuted, lineHeight: 1.6 }}>{item.d}</div>
+                    <div style={{ fontSize: 14, color: C.textMuted, lineHeight: 1.6 }}>{item.d}</div>
                   </div>
                 </div>
               ))}
@@ -2984,7 +2751,7 @@ function AboutPage() {
           </div>
 
           {/* Timeline */}
-          <SectionHeader label="Journey" title="OUR STORY SO FAR" />
+          <SectionHeader title="Our story so far" />
           <div style={{ position: "relative", paddingLeft: 40 }}>
             <div style={{ position: "absolute", left: 16, top: 0, bottom: 0, width: 2, background: `linear-gradient(180deg, ${C.cyan}, ${C.violet})`, borderRadius: 1 }} />
             {timeline.map((item, i) => (
@@ -2994,9 +2761,9 @@ function AboutPage() {
                   background: i < 4 ? C.cyan : C.violet, border: `3px solid ${C.bg}`,
                   boxShadow: `0 0 10px ${i < 4 ? C.cyan : C.violet}60`,
                 }} />
-                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 14, color: C.cyan, letterSpacing: 2, marginBottom: 4 }}>{item.yr}</div>
+                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 14, color: C.cyan, letterSpacing: "-0.02em", marginBottom: 4 }}>{item.yr}</div>
                 <h4 style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>{item.t}</h4>
-                <p style={{ color: C.textMuted, fontSize: 14, lineHeight: 1.6 }}>{item.d}</p>
+                <p style={{ color: C.textMuted, fontSize: 15, lineHeight: 1.6 }}>{item.d}</p>
               </div>
             ))}
           </div>
@@ -3098,14 +2865,14 @@ function FitnessTestPage() {
         {!result ? (
           <>
             <div style={{ textAlign: "center", marginBottom: 40 }}>
-              <div style={{ fontSize: 12, letterSpacing: 4, color: C.cyan, textTransform: "uppercase", fontWeight: 700, marginBottom: 10 }}>Free Assessment</div>
-              <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px,5vw,58px)", letterSpacing: 3, marginBottom: 12 }}>FITNESS LEVEL TEST</h1>
+              <div style={{ fontSize: 13,  color: C.cyan,  fontWeight: 700, marginBottom: 10 }}>Free Assessment</div>
+              <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(36px,5vw,58px)", letterSpacing: "-0.02em", marginBottom: 12 }}>2-minute fitness check</h1>
               <p style={{ color: C.textMuted }}>7 questions · Takes 2 minutes · Get your personalized plan</p>
             </div>
 
             {/* Progress */}
             <div style={{ marginBottom: 32 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: C.textMuted, marginBottom: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: C.textMuted, marginBottom: 8 }}>
                 <span>Question {step + 1} of {questions.length}</span>
                 <span>{Math.round(((step) / questions.length) * 100)}% complete</span>
               </div>
@@ -3124,8 +2891,8 @@ function FitnessTestPage() {
                     border: `1px solid ${selected === i ? C.cyan : C.border}`,
                     borderRadius: 10, padding: "14px 18px", marginBottom: 10,
                     color: selected === i ? C.textPrimary : C.textMuted,
-                    textAlign: "left", cursor: "pointer", fontSize: 14,
-                    fontFamily: "'Outfit'", transition: "all 0.2s",
+                    textAlign: "left", cursor: "pointer", fontSize: 15,
+                    fontFamily: FONT_BODY, transition: "all 0.2s",
                     fontWeight: selected === i ? 600 : 400,
                   }}>
                   {opt}
@@ -3141,26 +2908,26 @@ function FitnessTestPage() {
           </>
         ) : (
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 12, letterSpacing: 4, color: C.green, textTransform: "uppercase", fontWeight: 700, marginBottom: 16 }}>Your Results</div>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px,5vw,58px)", letterSpacing: 3, marginBottom: 8 }}>
-              YOU'RE A <span style={{ color: C.cyan }}>{result.level.toUpperCase()}</span>
+            <div style={{ fontSize: 13,  color: C.green,  fontWeight: 700, marginBottom: 16 }}>Your Results</div>
+            <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(36px,5vw,58px)", letterSpacing: "-0.02em", marginBottom: 8 }}>
+              Your level: <span style={{ color: C.cyan }}>{result.level}</span>
             </h1>
-            <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 80, color: C.cyan, lineHeight: 1, marginBottom: 8 }}>{result.score}</div>
+            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 80, color: C.cyan, lineHeight: 1.12, marginBottom: 8 }}>{result.score}</div>
             <div style={{ color: C.textMuted, marginBottom: 32 }}>out of 18 fitness points</div>
 
             <div className="r-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 32 }}>
               <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, padding: 24, textAlign: "left" }}>
-                <div style={{ fontSize: 12, color: C.textMuted, textTransform: "uppercase", letterSpacing: 2, marginBottom: 8 }}>Goal Detected</div>
-                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: C.cyan }}>{result.goal}</div>
+                <div style={{ fontSize: 13, color: C.textMuted,  marginBottom: 8 }}>Goal Detected</div>
+                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, color: C.cyan }}>{result.goal}</div>
               </div>
               <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, padding: 24, textAlign: "left" }}>
-                <div style={{ fontSize: 12, color: C.textMuted, textTransform: "uppercase", letterSpacing: 2, marginBottom: 8 }}>Recommended Plan</div>
-                <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, color: C.green }}>{result.plan}</div>
+                <div style={{ fontSize: 13, color: C.textMuted,  marginBottom: 8 }}>Recommended Plan</div>
+                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, color: C.green }}>{result.plan}</div>
               </div>
             </div>
 
             <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
-              <div style={{ fontSize: 13, color: C.textMuted, marginBottom: 16 }}>Your Fitness Profile</div>
+              <div style={{ fontSize: 14, color: C.textMuted, marginBottom: 16 }}>Your Fitness Profile</div>
               <ResponsiveContainer width="100%" height={250}>
                 <RadarChart data={radarData}>
                   <PolarGrid stroke="rgba(255,255,255,0.06)" />
@@ -3189,10 +2956,10 @@ function LegalSection({ title, children }) {
   return (
     <div style={{ marginBottom: 36 }}>
       <h2 style={{
-        fontFamily: "'Playfair Display', serif",
+        fontFamily: FONT_DISPLAY, fontWeight: 600,
         fontSize: "clamp(22px, 2.6vw, 30px)",
         color: C.cyan,
-        letterSpacing: 1,
+        letterSpacing: "-0.02em",
         marginBottom: 14,
         lineHeight: 1.2,
       }}>
@@ -3211,11 +2978,11 @@ function PrivacyPage() {
       <section style={{ padding: "60px clamp(16px,4vw,60px) 100px" }}>
         <div style={{ maxWidth: 880, margin: "0 auto" }}>
           <div style={{ marginBottom: 56 }}>
-            <div style={{ fontSize: 12, letterSpacing: 4, color: C.cyan, textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Legal</div>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(38px, 5vw, 64px)", letterSpacing: 2, lineHeight: 1.05, marginBottom: 18 }}>
+            <div style={{ fontSize: 13,  color: C.cyan,  fontWeight: 700, marginBottom: 12 }}>Legal</div>
+            <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(38px, 5vw, 64px)", letterSpacing: "-0.02em", lineHeight: 1.12, marginBottom: 18 }}>
               Privacy Policy
             </h1>
-            <p style={{ color: C.textMuted, fontSize: 14, lineHeight: 1.7 }}>
+            <p style={{ color: C.textMuted, fontSize: 15, lineHeight: 1.7 }}>
               Last updated: 15 May 2026 · This Privacy Policy describes how Novablitz Smart Fitness Pvt Ltd ("Transformica", "we", "us", "our") collects, uses, and protects your information when you use our website, mobile application, and services.
             </p>
           </div>
@@ -3315,11 +3082,11 @@ function TermsPage() {
       <section style={{ padding: "60px clamp(16px,4vw,60px) 100px" }}>
         <div style={{ maxWidth: 880, margin: "0 auto" }}>
           <div style={{ marginBottom: 56 }}>
-            <div style={{ fontSize: 12, letterSpacing: 4, color: C.cyan, textTransform: "uppercase", fontWeight: 700, marginBottom: 12 }}>Legal</div>
-            <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(38px, 5vw, 64px)", letterSpacing: 2, lineHeight: 1.05, marginBottom: 18 }}>
+            <div style={{ fontSize: 13,  color: C.cyan,  fontWeight: 700, marginBottom: 12 }}>Legal</div>
+            <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(38px, 5vw, 64px)", letterSpacing: "-0.02em", lineHeight: 1.12, marginBottom: 18 }}>
               Terms & Conditions
             </h1>
-            <p style={{ color: C.textMuted, fontSize: 14, lineHeight: 1.7 }}>
+            <p style={{ color: C.textMuted, fontSize: 15, lineHeight: 1.7 }}>
               Last updated: 15 May 2026 · By accessing or using Transformica, you agree to be bound by these Terms & Conditions ("Terms"). If you do not agree, please do not use the services.
             </p>
           </div>
@@ -3458,9 +3225,9 @@ function Footer({ setPage }) {
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16, cursor: "pointer" }} onClick={() => setPage("home")}>
               <img src={LogoImage} alt="Transformica" style={{ width: 42, height: 42, objectFit: "contain" }} />
-              <div style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, letterSpacing: 3, color: C.cyan, fontWeight: 700 }}>TRANSFORMICA</div>
+              <div style={{ fontFamily: FONT_DISPLAY, fontSize: 24, letterSpacing: "-0.02em", color: C.cyan, fontWeight: 600 }}>Transformica</div>
             </div>
-            <p style={{ color: C.textMuted, fontSize: 13, lineHeight: 1.7, marginBottom: 14 }}>
+            <p style={{ color: C.textMuted, fontSize: 14, lineHeight: 1.7, marginBottom: 14 }}>
               Novablitz Smart Fitness Pvt Ltd<br />
               Science-backed fitness coaching for every Indian.
             </p>
@@ -3472,8 +3239,8 @@ function Footer({ setPage }) {
                 display: "inline-flex", alignItems: "center", gap: 8,
                 background: "#25D366", color: "#fff",
                 padding: "10px 18px", borderRadius: 99,
-                fontSize: 13, fontWeight: 600, textDecoration: "none",
-                fontFamily: "'Outfit', sans-serif",
+                fontSize: 14, fontWeight: 600, textDecoration: "none",
+                fontFamily: FONT_BODY,
               }}
             >
               <MessageCircle size={15} /> Chat on WhatsApp
@@ -3482,7 +3249,7 @@ function Footer({ setPage }) {
 
           {/* Programs */}
           <div>
-            <div style={{ fontWeight: 700, fontSize: 13, letterSpacing: 2, textTransform: "uppercase", marginBottom: 16, color: C.textPrimary, fontFamily: "'Outfit', sans-serif" }}>Programs</div>
+            <div style={{ fontWeight: 700, fontSize: 14,   marginBottom: 16, color: C.textPrimary, fontFamily: FONT_BODY }}>Programs</div>
             {programs.map((p) => (
               <a
                 key={p.label}
@@ -3500,7 +3267,7 @@ function Footer({ setPage }) {
 
           {/* Support */}
           <div>
-            <div style={{ fontWeight: 700, fontSize: 13, letterSpacing: 2, textTransform: "uppercase", marginBottom: 16, color: C.textPrimary, fontFamily: "'Outfit', sans-serif" }}>Support</div>
+            <div style={{ fontWeight: 700, fontSize: 14,   marginBottom: 16, color: C.textPrimary, fontFamily: FONT_BODY }}>Support</div>
             <a
               href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi Transformica, I need support.")}`}
               target="_blank"
@@ -3539,12 +3306,12 @@ function Footer({ setPage }) {
 
           {/* Contact */}
           <div>
-            <div style={{ fontWeight: 700, fontSize: 13, letterSpacing: 2, textTransform: "uppercase", marginBottom: 16, color: C.textPrimary, fontFamily: "'Outfit', sans-serif" }}>Contact</div>
+            <div style={{ fontWeight: 700, fontSize: 14,   marginBottom: 16, color: C.textPrimary, fontFamily: FONT_BODY }}>Contact</div>
 
             {/* Addresses */}
             <div style={{ marginBottom: 16 }}>
               {ADDRESSES.map((addr, i) => (
-                <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, fontSize: 13, color: C.textMuted, lineHeight: 1.5 }}>
+                <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8, fontSize: 14, color: C.textMuted, lineHeight: 1.5 }}>
                   <span style={{ color: C.cyan, flexShrink: 0, marginTop: 2 }}>•</span>
                   <span>{addr}</span>
                 </div>
@@ -3570,16 +3337,16 @@ function Footer({ setPage }) {
 
         {/* Bottom strip */}
         <div style={{ borderTop: `1px solid ${C.border}`, paddingTop: 24, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-          <div style={{ fontSize: 12, color: C.textMuted }}>
+          <div style={{ fontSize: 13, color: C.textMuted }}>
             © 2026 Novablitz Smart Fitness Pvt Ltd · All rights reserved
           </div>
-          <div style={{ display: "flex", gap: 18, fontSize: 12, color: C.textMuted, alignItems: "center" }}>
-            <button onClick={() => setPage("privacy")} style={{ background: "none", border: "none", color: C.textMuted, fontSize: 12, cursor: "pointer", fontFamily: "'Outfit', sans-serif" }}>Privacy</button>
-            <button onClick={() => setPage("terms")} style={{ background: "none", border: "none", color: C.textMuted, fontSize: 12, cursor: "pointer", fontFamily: "'Outfit', sans-serif" }}>Terms</button>
+          <div style={{ display: "flex", gap: 18, fontSize: 13, color: C.textMuted, alignItems: "center" }}>
+            <button onClick={() => setPage("privacy")} style={{ background: "none", border: "none", color: C.textMuted, fontSize: 13, cursor: "pointer", fontFamily: FONT_BODY }}>Privacy</button>
+            <button onClick={() => setPage("terms")} style={{ background: "none", border: "none", color: C.textMuted, fontSize: 13, cursor: "pointer", fontFamily: FONT_BODY }}>Terms</button>
             <button
               onClick={() => setPage("admin-supplements")}
               title="Manage supplement products"
-              style={{ background: "none", border: "none", color: "rgba(255,255,255,0.18)", fontSize: 11, cursor: "pointer", letterSpacing: 2, fontFamily: "'Outfit', sans-serif", textTransform: "uppercase" }}
+              style={{ background: "none", border: "none", color: "rgba(255,255,255,0.18)", fontSize: 12, cursor: "pointer",  fontFamily: FONT_BODY, }}
             >
               Admin
             </button>
@@ -3591,9 +3358,11 @@ function Footer({ setPage }) {
 }
 
 /* ─────────────────────────── MAIN APP ─────────────────────────── */
+const HASH_PAGES = { "#admin": "admin-supplements", "#design": "design" };
+
 export default function TransformicaWebsite() {
   const [page, setPage] = useState(() =>
-    typeof window !== "undefined" && window.location.hash === "#admin" ? "admin-supplements" : "home"
+    (typeof window !== "undefined" && HASH_PAGES[window.location.hash]) || "home"
   );
   const [testimonials, setTestimonials] = useState([]);
   const [transformations, setTransformations] = useState([]);
@@ -3604,7 +3373,7 @@ export default function TransformicaWebsite() {
 
   useEffect(() => {
     const onHash = () => {
-      if (window.location.hash === "#admin") setPage("admin-supplements");
+      if (HASH_PAGES[window.location.hash]) setPage(HASH_PAGES[window.location.hash]);
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -3711,11 +3480,12 @@ export default function TransformicaWebsite() {
         *{box-sizing:border-box}
       `}</style>
 
-      <Navbar page={page} setPage={setPage} />
+      <SiteNav page={page} setPage={setPage} />
 
-      <main>
-        {page === "home" && <HomePage testimonials={testimonials} transformations={transformations} />}
-        {page === "app" && <AppPage />}
+      <main id="main">
+        {page === "home" && <HomePage testimonials={testimonials} transformations={transformations} setPage={setPage} />}
+        {page === "design" && <DesignPreview />}
+        {page === "app" && <div className="legacy-app"><AppPage /></div>}
         {page === "supplements" && <SupplementsPage />}
         {page === "about" && <AboutPage />}
         {page === "fitness-test" && <FitnessTestPage />}
@@ -3724,8 +3494,9 @@ export default function TransformicaWebsite() {
         {page === "admin-supplements" && <SupplementsAdminPage />}
       </main>
 
-      {page !== "admin-supplements" && <WhatsappBubble />}
+      <WhatsAppFab page={page} />
       <Footer setPage={setPage} />
+      <MobileActionBar page={page} setPage={setPage} />
     </>
   );
 }

@@ -1,0 +1,67 @@
+import { useEffect, useState } from "react";
+import { MessageCircle } from "lucide-react";
+import { Key } from "./Key.jsx";
+import { whatsappLink } from "../lib/contact.js";
+
+const NO_BAR_PAGES = new Set(["fitness-test", "admin-supplements"]);
+
+/** True while the home hero's own buttons are on screen, so the pinned
+ *  shortcuts don't repeat them. */
+function useHeroActionsVisible(page, enabled) {
+  const [visible, setVisible] = useState(page === "home");
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const target = page === "home" ? document.getElementById("hero-ctas") : null;
+    if (!target) {
+      setVisible(false);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      rootMargin: "0px 0px -8% 0px",
+    });
+    io.observe(target);
+    return () => io.disconnect();
+  }, [page, enabled]);
+  return visible;
+}
+
+/** Phones: a bar pinned to the bottom with the two main actions. */
+export function MobileActionBar({ page, setPage }) {
+  const enabled = !NO_BAR_PAGES.has(page);
+  const heroActionsVisible = useHeroActionsVisible(page, enabled);
+  if (!enabled) return null;
+  const visible = !heroActionsVisible;
+
+  return (
+    <>
+      <div className="tx-mbar tx-on-ink" data-visible={visible} inert={!visible}>
+        <Key block haptic onClick={() => setPage("fitness-test")}>Take the 2-minute test</Key>
+        <Key variant="ink" iconOnly href={whatsappLink()} external aria-label="Talk to a coach on WhatsApp">
+          <MessageCircle size={22} className="tx-wa-glyph" aria-hidden="true" />
+        </Key>
+      </div>
+      <div className="tx-mbar__spacer" aria-hidden="true" />
+    </>
+  );
+}
+
+/** Computers: a small "Talk to a coach" key in the corner. */
+export function WhatsAppFab({ page }) {
+  const enabled = page !== "admin-supplements";
+  const heroActionsVisible = useHeroActionsVisible(page, enabled);
+  if (!enabled) return null;
+  return (
+    <Key
+      className="tx-fab tx-on-ink"
+      variant="ink"
+      size="sm"
+      href={whatsappLink()}
+      external
+      data-visible={!heroActionsVisible}
+      inert={heroActionsVisible}
+    >
+      <MessageCircle size={18} className="tx-wa-glyph" aria-hidden="true" />
+      Talk to a coach
+    </Key>
+  );
+}
