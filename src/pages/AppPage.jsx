@@ -285,7 +285,7 @@ export default function AppPage({ setPage }) {
             </ul>
             <p className="ap-try">
               <span className="ap-try__dot" aria-hidden="true" />
-              Try it: tap a ring to add a meal, a glass of water or 1,000 steps, or tap <b>+ Glass</b> on the phone.
+              <span>Try it: tap a ring to add a meal, a glass of water or 1,000 steps.</span>
             </p>
           </section>
 
@@ -383,7 +383,7 @@ export default function AppPage({ setPage }) {
             </p>
             <p className="ap-try">
               <span className="ap-try__dot" aria-hidden="true" />
-              Try asking:
+              <span>Try asking:</span>
             </p>
             <div className="ap-asks">
               {AASHA_SCRIPT.map((s, i) => (
@@ -412,7 +412,7 @@ export default function AppPage({ setPage }) {
             </ul>
             <p className="ap-try">
               <span className="ap-try__dot" aria-hidden="true" />
-              Try it: answer the check-in on the phone and watch the rank go up.
+              <span>Try it: answer the check-in on the phone and watch your rank go up.</span>
             </p>
             {inline("habits", "habits")}
           </section>

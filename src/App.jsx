@@ -8,6 +8,8 @@ import {
   Download, Sparkles
 } from "lucide-react";
 import { supabase, PRODUCT_IMAGE_BUCKET } from "./supabase";
+import { SUPPLEMENT_CATEGORIES } from "./data/supplements.js";
+import { useSupplementsStore } from "./lib/supplementsStore.js";
 import { SiteNav } from "./components/SiteNav.jsx";
 import { MobileActionBar, WhatsAppFab } from "./components/ActionBar.jsx";
 import { Hero } from "./sections/Hero.jsx";
@@ -21,6 +23,8 @@ import { Closing } from "./sections/Closing.jsx";
 import DesignPreview from "./pages/DesignPreview.jsx";
 import AppPage from "./pages/AppPage.jsx";
 import FitnessTest from "./pages/FitnessTest.jsx";
+import Supplements from "./pages/Supplements.jsx";
+import About from "./pages/About.jsx";
 import { WHATSAPP_NUMBER as WA_INTL_NUMBER } from "./lib/contact.js";
 import LogoImage from "../Transformica New logo.png";
 
@@ -273,7 +277,6 @@ function TiltCard({ children, style = {}, className = "" }) {
 // Full international format: wa.me can't resolve the number without the 91.
 const WHATSAPP_NUMBER = WA_INTL_NUMBER;
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=Hello%20Transformica%20Coach`;
-const SUPPLEMENT_CATEGORIES = ["Whey Protein", "Creatine", "Pre Workout", "Multi Vitamins", "Peptides", "Others"];
 
 function LogoMark({ size = 42 }) {
   return (
@@ -360,135 +363,6 @@ function HomePage({ setPage }) {
 /* ─────────────────────────── SUPPLEMENTS PAGE ─────────────────────────── */
 const PEPTIDE_COLOR = "#fbbf24"; // amber for peptides
 
-const DEFAULT_SUPPLEMENTS = [
-  // ─── Whey Protein ───
-  { id: "whey-001", name: "Gold Standard 100% Whey", brand: "Optimum Nutrition", price: "₹3,299", category: "Whey Protein", tag: "Best Seller", color: C.cyan, image: null, flavours: ["Double Rich Chocolate", "Vanilla Ice Cream", "Strawberry", "Cookies & Cream"], benefits: ["24g whey protein", "Rapid recovery", "Low sugar", "Trusted formula"] },
-  { id: "whey-002", name: "ISO 100 Whey Protein", brand: "Dymatize", price: "₹3,799", category: "Whey Protein", tag: "Premium", color: C.cyan, image: null, flavours: ["Gourmet Chocolate", "Birthday Cake", "Cinnamon Bun", "Vanilla"], benefits: ["Hydrolyzed whey isolate", "Fast digestion", "0g fat", "Great for cutting"] },
-  { id: "whey-003", name: "Whey Protein Plus", brand: "MuscleBlaze", price: "₹2,499", category: "Whey Protein", tag: "Value", color: C.cyan, image: null, flavours: ["Rich Milk Chocolate", "Mango", "Strawberry", "Café Mocha"], benefits: ["25g protein", "Enhanced BCAAs", "Great taste", "Sustained energy"] },
-  { id: "whey-004", name: "Impact Whey Protein", brand: "MyProtein", price: "₹2,199", category: "Whey Protein", tag: "Popular", color: C.cyan, image: null, flavours: ["Chocolate Smooth", "Banana", "Vanilla", "Salted Caramel", "Cookies & Cream"], benefits: ["20g protein", "30+ flavours", "Low carbs", "Muscle support"] },
-  { id: "whey-005", name: "Performance Whey", brand: "Ultimate Nutrition", price: "₹3,199", category: "Whey Protein", tag: "Muscle", color: C.cyan, image: null, flavours: ["Chocolate Crème", "French Vanilla", "Strawberry"], benefits: ["High protein", "Great mixability", "Muscle recovery", "Low lactose"] },
-  { id: "whey-006", name: "Whey Advanced", brand: "Gaspari", price: "₹3,599", category: "Whey Protein", tag: "Strength", color: C.cyan, image: null, flavours: ["Chocolate", "Vanilla", "Cookies & Cream"], benefits: ["20g protein", "Added amino acids", "Lean gains", "Premium formula"] },
-
-  // ─── Creatine ───
-  { id: "creatine-001", name: "Micronized Creatine", brand: "Optimum Nutrition", price: "₹1,199", category: "Creatine", tag: "Strength", color: C.violet, image: null, flavours: ["Unflavoured"], benefits: ["5g creatine", "Pure micronized", "Faster uptake", "Improves power"] },
-  { id: "creatine-002", name: "Creatine Monohydrate", brand: "Thorne Research", price: "₹1,499", category: "Creatine", tag: "Certified", color: C.violet, image: null, flavours: ["Unflavoured"], benefits: ["High purity", "No fillers", "Endurance boost", "Muscle strength"] },
-  { id: "creatine-003", name: "Creatine HCL", brand: "MuscleTech", price: "₹1,699", category: "Creatine", tag: "Fast Absorb", color: C.violet, image: null, flavours: ["Unflavoured", "Fruit Punch"], benefits: ["Superior solubility", "Less bloat", "Power gains", "Stamina support"] },
-  { id: "creatine-004", name: "Creatine Complex", brand: "MyProtein", price: "₹1,399", category: "Creatine", tag: "Combo", color: C.violet, image: null, flavours: ["Unflavoured", "Berry Burst", "Lemon"], benefits: ["Loaded with creatine", "Carb recovery", "Supports strength", "Daily formula"] },
-  { id: "creatine-005", name: "Peak Creatine", brand: "Cellucor", price: "₹1,599", category: "Creatine", tag: "Elite", color: C.violet, image: null, flavours: ["Unflavoured"], benefits: ["2100mg CEE", "Muscle pump", "Fast strength", "Premium delivery"] },
-  { id: "creatine-006", name: "Creatine Focus", brand: "Transparent Labs", price: "₹1,799", category: "Creatine", tag: "Pure", color: C.violet, image: null, flavours: ["Unflavoured"], benefits: ["100% creatine", "No artificial sweeteners", "Strength support", "Recovery aid"] },
-
-  // ─── Pre Workout ───
-  { id: "pre-001", name: "Pulse Pre-Workout", brand: "Legion Pulse", price: "₹2,499", category: "Pre Workout", tag: "Energy", color: "#ff6b8a", image: null, flavours: ["Fruit Punch", "Watermelon", "Blue Raspberry", "Tropical Storm"], benefits: ["350mg caffeine", "Beta-alanine", "L-citrulline", "Pump support"] },
-  { id: "pre-002", name: "C4 Original", brand: "Cellucor", price: "₹1,899", category: "Pre Workout", tag: "Popular", color: "#ff6b8a", image: null, flavours: ["Fruit Punch", "Icy Blue Razz", "Pink Lemonade", "Watermelon"], benefits: ["Explosive energy", "Focus blend", "Strength boost", "Improved endurance"] },
-  { id: "pre-003", name: "Pre-Kaged", brand: "Kaged", price: "₹2,999", category: "Pre Workout", tag: "Premium", color: "#ff6b8a", image: null, flavours: ["Fruit Punch", "Berry Blast", "Cherry Bomb"], benefits: ["Clean energy", "Nitric oxide", "Endurance", "Hydration support"] },
-  { id: "pre-004", name: "Mr. Hyde", brand: "ProSupps", price: "₹1,699", category: "Pre Workout", tag: "Intense", color: "#ff6b8a", image: null, flavours: ["Tropical Storm", "Blue Razz Popsicle", "Pixie Dust"], benefits: ["High caffeine", "Extreme energy", "Focus boost", "Strength performance"] },
-  { id: "pre-005", name: "Pre-Boost", brand: "Optimum", price: "₹2,299", category: "Pre Workout", tag: "Balance", color: "#ff6b8a", image: null, flavours: ["Blueberry Lemonade", "Fruit Punch", "Sour Apple"], benefits: ["Nootropic blend", "Pump enhancers", "Endurance support", "Great taste"] },
-  { id: "pre-006", name: "Nitro Surge", brand: "BSN", price: "₹1,799", category: "Pre Workout", tag: "Performance", color: "#ff6b8a", image: null, flavours: ["Cherry Limeade", "Grape", "Strawberry Kiwi"], benefits: ["Energy boost", "Pump enhancement", "Strength support", "Focus complex"] },
-
-  // ─── Multi Vitamins ───
-  { id: "multi-001", name: "Multivitamin Pro", brand: "Garden of Life", price: "₹2,199", category: "Multi Vitamins", tag: "Complete", color: C.orange, image: null, flavours: ["Tablet"], benefits: ["30+ nutrients", "Made from whole food", "Immune support", "Energy boost"] },
-  { id: "multi-002", name: "One Daily Multi", brand: "Optimum Nutrition", price: "₹1,799", category: "Multi Vitamins", tag: "Daily", color: C.orange, image: null, flavours: ["Tablet"], benefits: ["Balanced nutrition", "Bone support", "Skin health", "Energy formula"] },
-  { id: "multi-003", name: "Mega Men", brand: "GNC", price: "₹2,299", category: "Multi Vitamins", tag: "Men's", color: C.orange, image: null, flavours: ["Tablet"], benefits: ["Heart support", "Eye health", "Muscle recovery", "Immune support"] },
-  { id: "multi-004", name: "Herbal Multi", brand: "HealthKart", price: "₹1,699", category: "Multi Vitamins", tag: "Natural", color: C.orange, image: null, flavours: ["Tablet"], benefits: ["Plant-based", "Digestive enzymes", "Stress support", "Daily wellness"] },
-  { id: "multi-005", name: "Daily Wellness", brand: "Himalaya", price: "₹1,399", category: "Multi Vitamins", tag: "Trusted", color: C.orange, image: null, flavours: ["Tablet"], benefits: ["Essential vitamins", "Mineral support", "Immunity", "Energy focus"] },
-  { id: "multi-006", name: "Multi Boost", brand: "Nature's Bounty", price: "₹1,999", category: "Multi Vitamins", tag: "Complete", color: C.orange, image: null, flavours: ["Tablet"], benefits: ["Complete daily blend", "Immune support", "Energy", "Metabolism"] },
-
-  // ─── Peptides (10 oral peptide products) ───
-  { id: "pep-001", name: "Marine Collagen Peptides", brand: "Sports Research", price: "₹3,499", category: "Peptides", tag: "Skin & Joints", color: PEPTIDE_COLOR, image: null, flavours: ["Unflavoured", "Lemon"], benefits: ["10g hydrolysed marine collagen", "Type I peptides", "Skin elasticity & hair strength", "Joint comfort support"] },
-  { id: "pep-002", name: "Bovine Collagen Peptides", brand: "Vital Proteins", price: "₹2,899", category: "Peptides", tag: "Recovery", color: PEPTIDE_COLOR, image: null, flavours: ["Unflavoured", "Chocolate", "Vanilla"], benefits: ["20g grass-fed collagen", "Type I & III peptides", "Faster muscle recovery", "Bone & joint support"] },
-  { id: "pep-003", name: "Creatine Peptides", brand: "MuscleTech", price: "₹1,899", category: "Peptides", tag: "Strength", color: PEPTIDE_COLOR, image: null, flavours: ["Unflavoured", "Fruit Punch"], benefits: ["Bonded peptide form", "Faster absorption than monohydrate", "Lean strength gains", "Reduced water retention"] },
-  { id: "pep-004", name: "Glutamine Peptides", brand: "Optimum Nutrition", price: "₹1,799", category: "Peptides", tag: "Recovery", color: PEPTIDE_COLOR, image: null, flavours: ["Unflavoured"], benefits: ["5g glutamine peptides", "Reduces muscle soreness", "Supports gut health", "Boosts immunity"] },
-  { id: "pep-005", name: "Whey Protein Hydrolysate", brand: "Dymatize", price: "₹4,199", category: "Peptides", tag: "Rapid Absorb", color: PEPTIDE_COLOR, image: null, flavours: ["Chocolate", "Vanilla", "Strawberry"], benefits: ["Pre-digested whey peptides", "Fastest absorption rate", "Ideal for post-workout", "30g protein per scoop"] },
-  { id: "pep-006", name: "Casein Peptides", brand: "Optimum Nutrition", price: "₹3,499", category: "Peptides", tag: "Sustained Release", color: PEPTIDE_COLOR, image: null, flavours: ["Chocolate", "Vanilla"], benefits: ["Slow-digesting micellar peptides", "8-hour amino release", "Anti-catabolic overnight", "Lean muscle preservation"] },
-  { id: "pep-007", name: "BCAA Peptides Plus", brand: "Scivation Xtend", price: "₹2,299", category: "Peptides", tag: "Recovery", color: PEPTIDE_COLOR, image: null, flavours: ["Watermelon Smash", "Blue Raspberry", "Mango Madness"], benefits: ["7g BCAAs in peptide form", "Faster amino delivery", "Reduces fatigue", "Hydration electrolytes"] },
-  { id: "pep-008", name: "Beef Protein Peptides", brand: "MuscleMeds Carnivor", price: "₹3,299", category: "Peptides", tag: "Lean Mass", color: PEPTIDE_COLOR, image: null, flavours: ["Chocolate", "Vanilla", "Fruit Punch"], benefits: ["23g beef protein isolate", "Hydrolyzed peptide form", "Lactose-free", "Creatine and BCAAs included"] },
-  { id: "pep-009", name: "Pea Protein Peptides", brand: "Naked Nutrition", price: "₹2,599", category: "Peptides", tag: "Vegan", color: PEPTIDE_COLOR, image: null, flavours: ["Unflavoured", "Vanilla", "Chocolate"], benefits: ["27g plant-based peptides", "Allergen-free", "Easy digestion", "Complete amino profile"] },
-  { id: "pep-010", name: "Hydrolyzed Collagen Type I & III", brand: "NeoCell Super Collagen", price: "₹2,799", category: "Peptides", tag: "Anti-Aging", color: PEPTIDE_COLOR, image: null, flavours: ["Tablet", "Unflavoured Powder"], benefits: ["6g collagen Type I & III", "Skin firmness & elasticity", "Hair growth support", "Nail strength"] },
-
-  // ─── Others ───
-  { id: "other-001", name: "Omega 3 Fish Oil", brand: "Nordic Naturals", price: "₹1,899", category: "Others", tag: "Recovery", color: C.green, image: null, flavours: ["Lemon Softgel", "Unflavoured"], benefits: ["2000mg EPA+DHA", "Heart support", "Brain health", "Joint recovery"] },
-  { id: "other-002", name: "BCAA Plus", brand: "Transparent Labs", price: "₹1,699", category: "Others", tag: "Recovery", color: C.green, image: null, flavours: ["Tropical Punch", "Strawberry Lemonade", "Blue Raspberry"], benefits: ["7g BCAAs", "Muscle repair", "Zero sugar", "Hydration support"] },
-  { id: "other-003", name: "Glutamine Core", brand: "Dymatize", price: "₹1,499", category: "Others", tag: "Repair", color: C.green, image: null, flavours: ["Unflavoured"], benefits: ["Supports recovery", "Immune health", "Muscle repair", "Strength support"] },
-  { id: "other-004", name: "ZMA Night", brand: "MuscleTech", price: "₹1,299", category: "Others", tag: "Sleep", color: C.green, image: null, flavours: ["Capsule"], benefits: ["Sleep support", "Recovery", "Testosterone support", "Muscle growth"] },
-  { id: "other-005", name: "CLA Lean", brand: "GNC", price: "₹1,299", category: "Others", tag: "Lean", color: C.green, image: null, flavours: ["Softgel"], benefits: ["Fat metabolism", "Lean support", "Natural blend", "Weight management"] },
-  { id: "other-006", name: "Collagen Boost", brand: "Vital Proteins", price: "₹2,199", category: "Others", tag: "Beauty", color: C.green, image: null, flavours: ["Unflavoured", "Lemon", "Berry"], benefits: ["Skin support", "Joint health", "Hair strength", "Recovery"] },
-];
-
-/* ─── Supplement store (Supabase-backed) ─── */
-const rowToProduct = (r) => ({
-  id: r.id,
-  name: r.name,
-  brand: r.brand,
-  price: r.price,
-  category: r.category,
-  tag: r.tag || "",
-  color: r.color,
-  image: r.image_url || null,
-  flavours: r.flavours || [],
-  benefits: r.benefits || [],
-});
-
-const productToRow = (p) => ({
-  id: p.id,
-  name: p.name,
-  brand: p.brand,
-  price: p.price,
-  category: p.category,
-  tag: p.tag || null,
-  color: p.color,
-  image_url: p.image || null,
-  flavours: p.flavours || [],
-  benefits: p.benefits || [],
-});
-
-function useSupplementsStore() {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  const refresh = async () => {
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true });
-    if (error) { setError(error.message); setLoading(false); return; }
-    setItems((data || []).map(rowToProduct));
-    setError(null);
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    refresh();
-    const channel = supabase
-      .channel("products-changes")
-      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, () => refresh())
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, []);
-
-  const add = async (product) => {
-    const id = product.id || `prod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const { error } = await supabase.from("products").insert(productToRow({ ...product, id }));
-    if (error) throw error;
-    await refresh();
-  };
-
-  const update = async (id, patch) => {
-    const { error } = await supabase.from("products").update(productToRow({ ...patch, id })).eq("id", id);
-    if (error) throw error;
-    await refresh();
-  };
-
-  const remove = async (id) => {
-    const { error } = await supabase.from("products").delete().eq("id", id);
-    if (error) throw error;
-    await refresh();
-  };
-
-  return { items, loading, error, add, update, remove, refresh };
-}
-
 /* ─── Auth hook ─── */
 function useAuth() {
   const [session, setSession] = useState(null);
@@ -499,147 +373,6 @@ function useAuth() {
     return () => sub.subscription.unsubscribe();
   }, []);
   return { session, ready };
-}
-
-function SupplementsPage() {
-  const [category, setCategory] = useState(SUPPLEMENT_CATEGORIES[0]);
-  const { items, loading, error } = useSupplementsStore();
-  const filtered = items.filter((s) => s.category === category);
-
-  const productMessage = (s) =>
-    waWithMessage(`Hi Coach, I want to enquire about ${s.name} (${s.brand}) — priced ${s.price}.`);
-
-  return (
-    <div style={{ paddingTop: 100, minHeight: "100vh" }}>
-      <section style={{ padding: "60px clamp(16px,4vw,60px) 100px", position: "relative", overflow: "hidden" }}>
-        <GlowOrb size={500} color={C.orange} style={{ top: -100, right: -100 }} />
-        <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 24 }}>
-            <div style={{ fontSize: 13,  color: C.orange,  fontWeight: 700, marginBottom: 12 }}>Supplements</div>
-            <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(42px,6vw,72px)", letterSpacing: "-0.02em", marginBottom: 16, lineHeight: 1.12 }}>
-              Transformica supplements lab
-            </h1>
-            <p style={{ color: C.textMuted, fontSize: 16, maxWidth: 640, margin: "0 auto 40px", lineHeight: 1.7 }}>
-              Choose the right supplement for your goal with category filters, premium formulas, and expert-backed product recommendations.
-            </p>
-          </div>
-
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 12, marginBottom: 40 }}>
-            {SUPPLEMENT_CATEGORIES.map((cat) => (
-              <button key={cat} onClick={() => setCategory(cat)}
-                style={{
-                  padding: "10px 18px", borderRadius: 999, border: `1px solid ${category === cat ? C.cyan : "rgba(255,255,255,0.12)"}`,
-                  background: category === cat ? "rgba(0,200,255,0.12)" : "rgba(255,255,255,0.03)", color: C.textPrimary,
-                  cursor: "pointer", fontSize: 14, 
-                  fontFamily: FONT_BODY,
-                }}>
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          {loading ? (
-            <div style={{ textAlign: "center", padding: "80px 0", color: C.textMuted }}>
-              Loading products…
-            </div>
-          ) : error ? (
-            <div style={{ textAlign: "center", padding: "80px 0", color: "#ff6b8a" }}>
-              Couldn't load products: {error}
-            </div>
-          ) : filtered.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "80px 0", color: C.textMuted }}>
-              No products in this category yet.
-            </div>
-          ) : (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(290px,1fr))", gap: 20 }}>
-              {filtered.map((s) => (
-                <TiltCard key={s.id || s.name} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 20, padding: 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
-                  {/* Product image */}
-                  <div style={{
-                    width: "100%",
-                    aspectRatio: "16 / 11",
-                    background: s.image ? "#000" : `linear-gradient(135deg, ${s.color}25, ${s.color}08)`,
-                    borderBottom: `1px solid ${s.color}25`,
-                    position: "relative",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    overflow: "hidden",
-                  }}>
-                    {s.image ? (
-                      <img src={s.image} alt={s.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                    ) : (
-                      <Package size={64} style={{ color: s.color, opacity: 0.5 }} />
-                    )}
-                    {s.tag && (
-                      <span style={{
-                        position: "absolute", top: 12, right: 12,
-                        background: s.color, color: "#fff",
-                        fontSize: 10, fontWeight: 700, 
-                        padding: "4px 10px", borderRadius: 99, 
-                      }}>
-                        {s.tag}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Body */}
-                  <div style={{ padding: 22, display: "flex", flexDirection: "column", flex: 1 }}>
-                    <div style={{ marginBottom: 14 }}>
-                      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 19, letterSpacing: "-0.02em", color: s.color, fontWeight: 600, lineHeight: 1.2 }}>{s.name}</div>
-                      <div style={{ fontSize: 13, color: C.textMuted, marginTop: 6 }}>{s.brand} · {s.category}</div>
-                    </div>
-
-                    {/* Benefits */}
-                    <div style={{ marginBottom: 14 }}>
-                      {(s.benefits || []).slice(0, 3).map((b) => (
-                        <div key={b} style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 8 }}>
-                          <Check size={13} style={{ color: s.color, flexShrink: 0, marginTop: 3 }} />
-                          <span style={{ color: C.textMuted, fontSize: 14, lineHeight: 1.5 }}>{b}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Flavours */}
-                    {s.flavours && s.flavours.length > 0 && (
-                      <div style={{ marginBottom: 16 }}>
-                        <div style={{ fontSize: 10, color: C.textMuted,   fontWeight: 700, marginBottom: 8 }}>
-                          {s.flavours.length === 1 ? "Form" : "Flavours"}
-                        </div>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                          {s.flavours.slice(0, 5).map((f) => (
-                            <span key={f} style={{
-                              fontSize: 12, padding: "4px 10px", borderRadius: 99,
-                              background: `${s.color}15`, color: s.color,
-                              border: `1px solid ${s.color}30`, fontWeight: 600,
-                            }}>
-                              {f}
-                            </span>
-                          ))}
-                          {s.flavours.length > 5 && (
-                            <span style={{ fontSize: 12, color: C.textMuted, padding: "4px 6px" }}>+{s.flavours.length - 5} more</span>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Spacer */}
-                    <div style={{ flex: 1 }} />
-
-                    {/* Price + CTA */}
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 8 }}>
-                      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 26, color: s.color, fontWeight: 600 }}>{s.price}</div>
-                      <Btn onClick={() => window.open(productMessage(s), "_blank")}>Buy Now</Btn>
-                    </div>
-                  </div>
-                </TiltCard>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-    </div>
-  );
 }
 
 /* ─────────────────────────── SUPPLEMENTS ADMIN PAGE ─────────────────────────── */
@@ -1039,178 +772,6 @@ function SupplementsAdminPageInner() {
               No products in this category. Click "Add Product" to create one.
             </div>
           )}
-        </div>
-      </section>
-    </div>
-  );
-}
-
-/* ─────────────────────────── ABOUT PAGE ─────────────────────────── */
-function AboutPage() {
-  const timeline = [
-    { yr: "2022", t: "The Idea", d: "Founded in Noida, UP, with a mission to democratize elite fitness coaching." },
-    { yr: "2023", t: "First 500 Members", d: "Grew to 500 transformed members through referrals alone. Zero paid ads." },
-    { yr: "2024", t: "Transformica App Launch", d: "Launched our proprietary AI-backed fitness tracking app." },
-    { yr: "2025", t: "5,000 Members", d: "Expanded to 12 coaches, 5,000 members, and pan-India supplement delivery." },
-    { yr: "2026", t: "The Future", d: "Scaling to 50,000 members with AI-first coaching + global supplement sourcing." },
-  ];
-  return (
-    <div style={{ paddingTop: 100, minHeight: "100vh" }}>
-      <section style={{ padding: "60px clamp(16px,4vw,60px) 100px" }}>
-        <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 60 }}>
-            <div style={{ fontSize: 13,  color: C.violet,  fontWeight: 700, marginBottom: 12 }}>About Us</div>
-            <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(42px,6vw,72px)", letterSpacing: "-0.02em", lineHeight: 1.12, marginBottom: 20 }}>
-              We are Novablitz<br />Smart Fitness
-            </h1>
-            <p style={{ color: C.textMuted, fontSize: 17, maxWidth: 600, margin: "0 auto", lineHeight: 1.8 }}>
-              Novablitz Smart Fitness Private Limited was founded in Noida with a singular obsession: making world-class fitness coaching accessible to everyone in India.
-            </p>
-          </div>
-
-          <div className="r-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40, marginBottom: 40 }}>
-            <TiltCard style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: 28 }}>
-              <div style={{ color: C.violet, marginBottom: 12 }}><Target size={28} /></div>
-              <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, letterSpacing: "-0.02em", marginBottom: 10 }}>Mission</h3>
-              <p style={{ color: C.textMuted, lineHeight: 1.7, fontSize: 15 }}>To deliver personalized, human-led fitness transformation supported by intelligent technology — making every member feel like they have a world-class coach in their pocket.</p>
-            </TiltCard>
-            <TiltCard style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: 28 }}>
-              <div style={{ color: C.cyan, marginBottom: 12 }}><Zap size={28} /></div>
-              <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, letterSpacing: "-0.02em", marginBottom: 10 }}>Vision</h3>
-              <p style={{ color: C.textMuted, lineHeight: 1.7, fontSize: 15 }}>To help every person achieve their dream physique and peak performance — regardless of their starting point, location, or budget.</p>
-            </TiltCard>
-          </div>
-
-          {/* Founder spotlight */}
-          <div style={{
-            background: C.card,
-            border: `1px solid ${C.border}`,
-            borderRadius: 24,
-            padding: "40px clamp(24px, 4vw, 48px)",
-            marginBottom: 32,
-            position: "relative",
-            overflow: "hidden",
-          }}>
-            <GlowOrb size={350} color={C.violet} style={{ top: -120, right: -60, opacity: 0.25 }} />
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 36, alignItems: "center", position: "relative", zIndex: 1 }}>
-              <div style={{ flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div style={{
-                  width: 150,
-                  height: 150,
-                  borderRadius: "50%",
-                  background: `linear-gradient(135deg, ${C.violet}, ${C.cyan})`,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  boxShadow: `0 20px 50px ${C.violet}50`,
-                }}>
-                  <Award size={64} style={{ color: "#fff" }} />
-                </div>
-              </div>
-              <div style={{ flex: "1 1 320px" }}>
-                <div style={{ fontSize: 13,  color: C.violet,  fontWeight: 700, marginBottom: 12 }}>Meet The Founder</div>
-                <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(26px, 3vw, 36px)", letterSpacing: "-0.02em", marginBottom: 16, color: C.textPrimary, lineHeight: 1.2 }}>
-                  Built by an Exercise Science Specialist
-                </h3>
-                <p style={{ color: C.textMuted, lineHeight: 1.8, fontSize: 15, marginBottom: 18 }}>
-                  Our founder holds a <strong style={{ color: C.textPrimary }}>Master's degree in Exercise Science</strong> and specializes in <strong style={{ color: C.textPrimary }}>high-performance coaching</strong> and <strong style={{ color: C.textPrimary }}>lifestyle coaching</strong>. With years of hands-on experience training elite athletes and everyday clients alike, he founded Transformica to make scientifically-grounded, personalized coaching accessible to every Indian.
-                </p>
-                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                  {["MSc Exercise Science", "High-Performance Coach", "Lifestyle Coach"].map((tag) => (
-                    <span key={tag} style={{
-                      padding: "7px 14px",
-                      borderRadius: 99,
-                      background: `${C.violet}18`,
-                      border: `1px solid ${C.violet}44`,
-                      color: C.textPrimary,
-                      fontSize: 13,
-                      fontWeight: 600, 
-                    }}>
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Team & credibility stats */}
-          <div style={{ marginBottom: 32 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16 }}>
-              {[
-                { icon: <Users size={26} />, n: "10+", l: "Fitness Professionals", c: C.cyan },
-                { icon: <Award size={26} />, n: "100%", l: "Certified Trainers", c: C.green },
-                { icon: <Apple size={26} />, n: "100%", l: "Registered Dieticians", c: C.orange },
-                { icon: <Star size={26} />, n: "5,000+", l: "Lives Transformed", c: C.violet },
-              ].map((s, i) => (
-                <TiltCard key={i} style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: 24, textAlign: "center" }}>
-                  <div style={{
-                    width: 52, height: 52, borderRadius: 14,
-                    background: `${s.c}18`, border: `1px solid ${s.c}44`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    color: s.c, margin: "0 auto 14px",
-                  }}>
-                    {s.icon}
-                  </div>
-                  <div style={{ fontFamily: FONT_DISPLAY, fontSize: 32, color: s.c, fontWeight: 600, lineHeight: 1.12 }}>{s.n}</div>
-                  <div style={{ fontSize: 12, color: C.textMuted,  fontWeight: 600, marginTop: 8 }}>{s.l}</div>
-                </TiltCard>
-              ))}
-            </div>
-          </div>
-
-          {/* Trust signals */}
-          <div style={{
-            marginBottom: 80,
-            background: C.card,
-            border: `1px solid ${C.border}`,
-            borderRadius: 24,
-            padding: "36px clamp(20px, 4vw, 40px)",
-          }}>
-            <div style={{ textAlign: "center", marginBottom: 28 }}>
-              <div style={{ fontSize: 13,  color: C.cyan,  fontWeight: 700, marginBottom: 10 }}>Why Trust Us</div>
-              <h3 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(24px, 3vw, 34px)", letterSpacing: "-0.02em", color: C.textPrimary }}>Built on Science. Delivered with Care.</h3>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 22 }}>
-              {[
-                { icon: <Brain size={20} />, t: "Evidence-Based Programs", d: "Every workout and meal plan is grounded in current exercise science research." },
-                { icon: <Heart size={20} />, t: "Holistic Health Approach", d: "We address training, nutrition, sleep, stress and recovery — not just one variable." },
-                { icon: <Shield size={20} />, t: "Privacy & Data Security", d: "Your health data is encrypted, secure, and never shared with third parties." },
-                { icon: <Check size={20} />, t: "Verified Client Results", d: "Every transformation is documented with measurable, photographic evidence." },
-              ].map((item, i) => (
-                <div key={i} style={{ display: "flex", gap: 14 }}>
-                  <div style={{
-                    width: 40, height: 40, borderRadius: 10,
-                    background: `${C.cyan}18`, border: `1px solid ${C.cyan}44`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    color: C.cyan, flexShrink: 0,
-                  }}>{item.icon}</div>
-                  <div>
-                    <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4, color: C.textPrimary }}>{item.t}</div>
-                    <div style={{ fontSize: 14, color: C.textMuted, lineHeight: 1.6 }}>{item.d}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Timeline */}
-          <SectionHeader title="Our story so far" />
-          <div style={{ position: "relative", paddingLeft: 40 }}>
-            <div style={{ position: "absolute", left: 16, top: 0, bottom: 0, width: 2, background: `linear-gradient(180deg, ${C.cyan}, ${C.violet})`, borderRadius: 1 }} />
-            {timeline.map((item, i) => (
-              <div key={i} style={{ position: "relative", marginBottom: 36 }}>
-                <div style={{
-                  position: "absolute", left: -34, width: 18, height: 18, borderRadius: "50%",
-                  background: i < 4 ? C.cyan : C.violet, border: `3px solid ${C.bg}`,
-                  boxShadow: `0 0 10px ${i < 4 ? C.cyan : C.violet}60`,
-                }} />
-                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 14, color: C.cyan, letterSpacing: "-0.02em", marginBottom: 4 }}>{item.yr}</div>
-                <h4 style={{ fontSize: 16, fontWeight: 700, marginBottom: 6 }}>{item.t}</h4>
-                <p style={{ color: C.textMuted, fontSize: 15, lineHeight: 1.6 }}>{item.d}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
     </div>
@@ -1750,8 +1311,8 @@ export default function TransformicaWebsite() {
         {page === "home" && <HomePage setPage={setPage} />}
         {page === "design" && <DesignPreview />}
         {page === "app" && <AppPage setPage={setPage} />}
-        {page === "supplements" && <SupplementsPage />}
-        {page === "about" && <AboutPage />}
+        {page === "supplements" && <Supplements setPage={setPage} />}
+        {page === "about" && <About setPage={setPage} />}
         {page === "fitness-test" && <FitnessTest setPage={setPage} />}
         {page === "privacy" && <PrivacyPage />}
         {page === "terms" && <TermsPage />}

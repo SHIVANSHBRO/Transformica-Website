@@ -12,7 +12,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { NUTRIENTS, TARGETS } from "../app/data.js";
 import { makeCapMaterial, makeRingMaterial } from "./materials.js";
-import thaliImage from "../assets/thali/thali.webp";
+import { THALI_SRC, drawGlass, drawMeal, drawShoe } from "../art/ringArt.jsx";
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
@@ -73,40 +73,22 @@ const RING_META = [
 /* what sits inside each ring ─────────────────────────────────────────── */
 const INSIDE = 0.4; // radius of the picture inside a ring
 
-/** The meal ring holds a photo-like render of a thali, framed in a circle. */
+/** The meal ring: the thali, framed in a circle (same art as the phone screens). */
 function MealPicture() {
   const tex = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = c.height = 512;
     const g = c.getContext("2d");
-    const paint = (img) => {
-      g.clearRect(0, 0, 512, 512);
-      g.save();
-      g.beginPath();
-      g.arc(256, 256, 250, 0, Math.PI * 2);
-      g.clip();
-      const bg = g.createRadialGradient(256, 220, 20, 256, 256, 260);
-      bg.addColorStop(0, "#F3F5FB");
-      bg.addColorStop(1, "#C9D0E6");
-      g.fillStyle = bg;
-      g.fillRect(0, 0, 512, 512);
-      if (img) {
-        // the plate fills most of the circle
-        const w = 600;
-        const h = (w * img.height) / img.width;
-        g.drawImage(img, 256 - w / 2, 256 - h * 0.56, w, h);
-      }
-      g.restore();
-    };
-    paint(null);
+    drawMeal(g, null, 256, 256, 250);
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     const img = new Image();
     img.onload = () => {
-      paint(img);
+      g.clearRect(0, 0, 512, 512);
+      drawMeal(g, img, 256, 256, 250);
       t.needsUpdate = true;
     };
-    img.src = thaliImage;
+    img.src = THALI_SRC;
     return t;
   }, []);
   const geo = useMemo(() => new THREE.CircleGeometry(INSIDE, 64), []);
@@ -118,96 +100,91 @@ function MealPicture() {
   );
 }
 
-/** The water ring holds a glass whose water level follows the ring. */
+/** The water ring: a glass that fills as the ring does (redrawn while it moves). */
 function WaterGlass({ progress }) {
-  const H = 0.5;
-  const glassGeo = useMemo(() => new THREE.CylinderGeometry(0.2, 0.155, H, 48, 1, true), []);
-  const baseGeo = useMemo(() => new THREE.CylinderGeometry(0.155, 0.16, 0.05, 48), []);
-  const waterGeo = useMemo(() => {
-    const g = new THREE.CylinderGeometry(0.185, 0.145, 1, 48);
-    g.translate(0, 0.5, 0); // grows upwards from its base
-    return g;
+  const canvas = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 256;
+    return c;
   }, []);
-  const topGeo = useMemo(() => new THREE.CircleGeometry(1, 48), []);
-  const glassMat = useMemo(
-    () => new THREE.MeshPhysicalMaterial({ color: "#DCEBFF", roughness: 0.04, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }),
-    [],
-  );
-  const waterMat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#3F86FF", emissive: "#1E4FD0", emissiveIntensity: 0.35, roughness: 0.15, transparent: true, opacity: 0.9, clearcoat: 1 }), []);
-  const topMat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#9CC3FF", transparent: true, opacity: 0.9, toneMapped: false }), []);
-  useDispose(glassGeo, baseGeo, waterGeo, topGeo, glassMat, waterMat, topMat);
-  const water = useRef();
-  const top = useRef();
-  const level = useRef(0);
+  const tex = useMemo(() => {
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, [canvas]);
+  const geo = useMemo(() => new THREE.PlaneGeometry(0.62, 0.62), []);
+  useDispose(tex, geo);
+  const st = useRef({ level: 0, drawn: -1 });
+  const mesh = useRef();
   useFrame((state, raw) => {
     const dt = Math.min(raw, 1 / 30);
-    const target = 0.08 + clamp01(progress) * 0.84;
-    level.current += (target - level.current) * Math.min(1, dt * 2.5);
-    const h = (H - 0.06) * level.current;
-    water.current.scale.y = Math.max(0.001, h);
-    const r = 0.145 + (0.185 - 0.145) * level.current; // the glass widens towards the top
-    top.current.position.y = -H / 2 + 0.03 + h;
-    top.current.scale.setScalar(r);
-    top.current.rotation.z = Math.sin(state.clock.elapsedTime * 2) * 0.05;
+    const m = st.current;
+    m.level += (clamp01(progress) - m.level) * Math.min(1, dt * 2.2);
+    if (Math.abs(m.level - m.drawn) > 0.003) {
+      const g = canvas.getContext("2d");
+      g.clearRect(0, 0, 256, 256);
+      drawGlass(g, 0, 0, 256, m.level);
+      tex.needsUpdate = true;
+      m.drawn = m.level;
+    }
+    mesh.current.rotation.z = Math.sin(state.clock.elapsedTime * 1.3) * 0.03;
   });
   return (
-    <group rotation={[0.22, 0, 0]} position={[0, -0.02, 0.06]}>
-      <mesh ref={water} geometry={waterGeo} material={waterMat} position={[0, -H / 2 + 0.03, 0]} />
-      <mesh ref={top} geometry={topGeo} material={topMat} rotation={[-Math.PI / 2, 0, 0]} />
-      <mesh geometry={glassGeo} material={glassMat} />
-      <mesh geometry={baseGeo} material={glassMat} position={[0, -H / 2 + 0.01, 0]} />
-    </group>
+    <mesh ref={mesh} geometry={geo} position={[0, 0.01, 0.03]}>
+      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
+    </mesh>
   );
 }
 
-/** One bare footprint, drawn on a canvas (mirror for the other foot). */
-function footprintTexture(color, mirror) {
-  return canvasTexture(256, 256, (g) => {
-    if (mirror) {
-      g.translate(256, 0);
-      g.scale(-1, 1);
-    }
-    g.fillStyle = color;
-    g.beginPath(); // sole, narrower at the arch
-    g.moveTo(128, 236);
-    g.bezierCurveTo(96, 236, 92, 196, 102, 168);
-    g.bezierCurveTo(112, 140, 96, 118, 98, 92);
-    g.bezierCurveTo(100, 60, 128, 52, 148, 62);
-    g.bezierCurveTo(170, 74, 166, 104, 160, 128);
-    g.bezierCurveTo(154, 154, 164, 182, 162, 204);
-    g.bezierCurveTo(160, 226, 146, 236, 128, 236);
-    g.fill();
-    [[104, 36, 15], [128, 26, 12], [148, 28, 10.5], [164, 38, 9.5], [176, 54, 8.5]].forEach(([x, y, r]) => {
+/** Speed lines behind the shoe while its heel is up. */
+function speedLinesTexture() {
+  return canvasTexture(128, 128, (g) => {
+    g.strokeStyle = "#FFFFFF";
+    g.lineCap = "round";
+    [[70, 36, 30], [84, 60, 46], [70, 84, 30]].forEach(([x, y, len]) => {
+      g.lineWidth = 7;
       g.beginPath();
-      g.ellipse(x, y, r, r * 1.15, 0, 0, Math.PI * 2);
-      g.fill();
+      g.moveTo(x, y);
+      g.lineTo(x - len, y);
+      g.stroke();
     });
   });
 }
 
-/** The move ring holds two footprints that light up in turn, like walking. */
-function Footsteps() {
-  const left = useMemo(() => footprintTexture("#F6B866", false), []);
-  const right = useMemo(() => footprintTexture("#F6B866", true), []);
-  const geo = useMemo(() => new THREE.PlaneGeometry(0.34, 0.34), []);
-  useDispose(left, right, geo);
-  const a = useRef();
-  const b = useRef();
+/** The move ring: a running shoe that steps, heel to toe. */
+function ShoeStep() {
+  const shoe = useMemo(
+    () =>
+      canvasTexture(256, 256, (g) => {
+        drawShoe(g, 0, 0, 256);
+      }),
+    [],
+  );
+  const lines = useMemo(() => speedLinesTexture(), []);
+  const geo = useMemo(() => new THREE.PlaneGeometry(0.64, 0.64), []);
+  const lineGeo = useMemo(() => new THREE.PlaneGeometry(0.22, 0.22), []);
+  useDispose(shoe, lines, geo, lineGeo);
+  const pivot = useRef();
+  const trail = useRef();
   useFrame((state) => {
-    const t = state.clock.elapsedTime * 1.6;
-    const step = (x) => 0.6 + 0.4 * Math.max(0, Math.sin(x)) ** 2;
-    a.current.material.opacity = step(t);
-    b.current.material.opacity = step(t + Math.PI / 2 + Math.PI / 2);
-    a.current.position.y = -0.1 + Math.max(0, Math.sin(t)) * 0.03;
-    b.current.position.y = 0.12 + Math.max(0, Math.sin(t + Math.PI)) * 0.03;
+    // a step every ~1.2 s: the heel peels up, pauses, and lands
+    const t = (state.clock.elapsedTime % 1.2) / 1.2;
+    const lift = Math.sin(Math.min(1, t / 0.6) * Math.PI);
+    pivot.current.rotation.z = lift * 0.32;
+    pivot.current.position.y = -0.14 + lift * 0.035;
+    trail.current.material.opacity = lift * 0.6;
+    trail.current.position.x = -0.33 - lift * 0.04;
   });
   return (
     <group position={[0, 0, 0.03]}>
-      <mesh ref={a} geometry={geo} position={[-0.1, -0.1, 0]} rotation={[0, 0, 0.12]}>
-        <meshBasicMaterial map={left} transparent depthWrite={false} toneMapped={false} />
-      </mesh>
-      <mesh ref={b} geometry={geo} position={[0.1, 0.12, 0]} rotation={[0, 0, 0.12]}>
-        <meshBasicMaterial map={right} transparent depthWrite={false} toneMapped={false} />
+      {/* the pivot sits under the toe, so the heel is what rises */}
+      <group ref={pivot} position={[0.25, -0.14, 0]}>
+        <mesh geometry={geo} position={[-0.28, 0.2, 0]}>
+          <meshBasicMaterial map={shoe} transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+      </group>
+      <mesh ref={trail} geometry={lineGeo} position={[-0.33, 0.02, 0]}>
+        <meshBasicMaterial map={lines} transparent opacity={0} depthWrite={false} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -252,7 +229,7 @@ function MoonPicture() {
 function RingPicture({ kind, progress }) {
   if (kind === "meal") return <MealPicture />;
   if (kind === "glass") return <WaterGlass progress={progress} />;
-  if (kind === "steps") return <Footsteps />;
+  if (kind === "steps") return <ShoeStep />;
   if (kind === "moon") return <MoonPicture />;
   return null;
 }

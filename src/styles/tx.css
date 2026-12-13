@@ -461,3 +461,10 @@
 }
 @keyframes tx-aasha-talk-open { 0% { opacity: 1; } 50% { opacity: 0; } }
 @keyframes tx-aasha-talk-smile { 0% { opacity: 0; } 50% { opacity: 1; } }
+
+/* the thali picture inside the Meal ring (art/ringArt.jsx) */
+.art-meal {
+  position: relative; display: inline-block; flex-shrink: 0; overflow: hidden; border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #F3F5FB 10%, #C9D0E6 100%);
+}
+.art-meal img { position: absolute; width: 117%; left: -8.5%; top: -8.5%; height: auto; }
