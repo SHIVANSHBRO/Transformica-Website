@@ -33,6 +33,7 @@ const RINGS = [
 ];
 const RING_TUBE = 0.036;
 const RING_LIFT = 0.34;
+const REFILL = { drain: 0.28, fill: 1.15 }; // seconds, when a ring is hovered or tapped
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
@@ -238,8 +239,9 @@ function Phone({ texture, touch, interactive }) {
 
 /**
  * One Today ring. After the intro it keeps moving: it sways gently and a glint
- * runs along its arc (staggered across the three rings). Hover lifts it and
- * spins it once like a coin; a tap replays the fill.
+ * runs along its arc (staggered across the three rings). Hovering or tapping
+ * it lifts it and replays its progress: a quick drain, then it fills back up
+ * to its value like a progress bar.
  */
 function LiftedRing({ index, spec, position, radius, startRef, shadowTex, touch, interactive }) {
   const group = useRef();
@@ -247,7 +249,7 @@ function LiftedRing({ index, spec, position, radius, startRef, shadowTex, touch,
   const endCap = useRef();
   const shadow = useRef();
   const clock = useThree((s) => s.clock);
-  const me = useRef({ hover: false, boost: 0, spin: -10, refill: -10 });
+  const me = useRef({ hover: false, boost: 0, refill: -10 });
   const ringMat = useMemo(() => makeRingMaterial(spec.color, index * 0.06), [spec.color, index]);
   const capMat = useMemo(() => makeCapMaterial(spec.color), [spec.color]);
   const torus = useMemo(() => new THREE.TorusGeometry(radius, RING_TUBE, 20, 140), [radius]);
@@ -268,7 +270,9 @@ function LiftedRing({ index, spec, position, radius, startRef, shadowTex, touch,
     const delay = 0.55 + index * 0.12;
     const lift = t < 0 ? 0 : easeOutBack(clamp01((t - delay) / 0.85));
     let fill = t < 0 ? 0 : easeInOutCubic(clamp01((t - delay - 0.3) / 1.35));
-    if (now - m.refill < 1.3) fill = easeInOutCubic(clamp01((now - m.refill) / 1.2));
+    const since = now - m.refill;
+    if (since < REFILL.drain) fill = 1 - easeInOutCubic(since / REFILL.drain);
+    else if (since < REFILL.drain + REFILL.fill) fill = easeInOutCubic((since - REFILL.drain) / REFILL.fill);
     const p = spec.target * fill;
     ringMat.userData.uProgress.value = p;
     // the glint starts once the intro has settled; none in the still poster
@@ -280,10 +284,8 @@ function LiftedRing({ index, spec, position, radius, startRef, shadowTex, touch,
     const bob = settle * Math.sin(t * 1.1 + index * 1.7) * 0.016;
     const extra = m.boost * 0.14 + (touch.current.hover ? 0.05 : 0);
     group.current.position.z = FRONT_Z + 0.02 + lift * RING_LIFT + bob + extra;
-    const spinK = clamp01((now - m.spin) / 0.9);
-    const spin = spinK < 1 ? easeInOutCubic(spinK) * Math.PI * 2 : 0;
     group.current.rotation.x = settle * Math.sin(t * 0.9 + index * 1.3) * 0.085;
-    group.current.rotation.y = settle * Math.cos(t * 0.7 + index * 2.1) * 0.1 + spin;
+    group.current.rotation.y = settle * Math.cos(t * 0.7 + index * 2.1) * 0.1;
     const showCaps = p > 0.002;
     startCap.current.visible = showCaps;
     endCap.current.visible = showCaps;
@@ -307,13 +309,14 @@ function LiftedRing({ index, spec, position, radius, startRef, shadowTex, touch,
               if (!isMouse(e)) return;
               const m = me.current;
               m.hover = true;
-              if (clock.elapsedTime - m.spin > 1.2) m.spin = clock.elapsedTime;
+              if (clock.elapsedTime - m.refill > REFILL.drain + REFILL.fill) m.refill = clock.elapsedTime;
             }}
             onPointerOut={() => {
               me.current.hover = false;
             }}
             onClick={() => {
-              me.current.refill = clock.elapsedTime;
+              const m = me.current;
+              if (clock.elapsedTime - m.refill > REFILL.drain + REFILL.fill) m.refill = clock.elapsedTime;
               tapHaptic(8);
             }}
           >

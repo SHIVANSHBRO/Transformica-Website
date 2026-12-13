@@ -1,9 +1,11 @@
 // Members who gave written permission for their photos to be shown. Each file
 // is one picture: "before" on the left half, "after" on the right.
 import Sakshi from "../assets/results/sakshi.webp";
+import Karthik from "../assets/results/karthik.webp";
 
 export const RESULTS = [
   { id: "sakshi", src: Sakshi, name: "Sakshi", lost: 8, period: "about 6 weeks", who: "a woman" },
+  { id: "karthik", src: Karthik, name: "Karthik", lost: 10, approx: true, period: "before his wedding", who: "a man" },
 ];
 
 const kg = (n) => `${Number.isInteger(n) ? n : n.toFixed(1)} kg`;
@@ -11,7 +13,7 @@ const lostKg = (r) => r.lost ?? (r.before != null ? Math.round((r.before - r.aft
 
 export function resultHeadline(r) {
   if (r.before != null) return `${kg(r.before)} → ${kg(r.after)}`;
-  if (r.lost != null) return `${kg(r.lost)} lost`;
+  if (r.lost != null) return `${r.approx ? "About " : ""}${kg(r.lost)} lost`;
   return "Before and after";
 }
 
@@ -26,9 +28,9 @@ export function resultLabel(r) {
   const who = r.name ? `${r.name}, a Transformica member` : `${r.who} who is a Transformica member`;
   const lost = lostKg(r);
   if (lost == null) return `Before and after photos of ${who}`;
-  const when = r.period ? ` in ${r.period}` : "";
+  const when = !r.period ? "" : r.period.startsWith("before") ? ` ${r.period}` : ` in ${r.period}`;
   const range = r.before != null ? `: ${kg(r.before)} before, ${kg(r.after)} after` : "";
-  return `Before and after photos of ${who}, who lost ${kg(lost)}${when}${range}`;
+  return `Before and after photos of ${who}, who lost ${r.approx ? "about " : ""}${kg(lost)}${when}${range}`;
 }
 
 // Headline numbers confirmed by the owner (2026-12-13). The rating comes from
