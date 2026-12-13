@@ -7,21 +7,26 @@
 // into the same layout; the after photo was taken further from the mirror, so
 // it is cropped to show her at the same size as in the before photo (matched
 // on the phone in her hand). Nothing else in the photos is changed.
-// 1.webp was removed from the home page at the owner's request (2026-12-13).
+// Karthik's picture (karthik.webp) came as one landscape image with both
+// photos; each half is cropped to the same portrait frame, same rows.
+// member-face-blurred.webp is 5.webp with the face blurred in both halves, at
+// the owner's request: that member's face must not be shown.
+// 1.webp and 4.webp were removed from the home page at the owner's request
+// (2026-12-13).
 import Sakshi from "../assets/results/sakshi.webp";
+import Karthik from "../assets/results/karthik.webp";
+import FaceBlurred from "../assets/results/member-face-blurred.webp";
 import Photo2 from "../../2.webp";
 import Photo3 from "../../3.webp";
-import Photo4 from "../../4.webp";
-import Photo5 from "../../5.webp";
 import Photo6 from "../../6.webp";
 
 export const RESULTS = [
   { id: "sakshi", src: Sakshi, name: "Sakshi", lost: 8, period: "about 6 weeks", who: "a woman" },
+  { id: "karthik", src: Karthik, name: "Karthik", lost: 10, approx: true, period: "before his wedding", who: "a man" },
   { id: "r2", src: Photo2, before: 74, after: 61, period: "90 days", note: "After pregnancy", who: "a woman" },
-  { id: "r4", src: Photo4, before: 89.7, after: 77.5, period: "90 days", who: "a man" },
   { id: "r3", src: Photo3, before: 70, after: 57, period: "90 days", note: "After pregnancy", who: "a woman" },
   { id: "r6", src: Photo6, before: 72, after: 62, period: "90 days", who: "a woman" },
-  { id: "r5", src: Photo5, who: "a man" },
+  { id: "r5", src: FaceBlurred, who: "a man" },
 ];
 
 const kg = (n) => `${Number.isInteger(n) ? n : n.toFixed(1)} kg`;
@@ -29,7 +34,7 @@ const lostKg = (r) => r.lost ?? (r.before != null ? Math.round((r.before - r.aft
 
 export function resultHeadline(r) {
   if (r.before != null) return `${kg(r.before)} → ${kg(r.after)}`;
-  if (r.lost != null) return `${kg(r.lost)} lost`;
+  if (r.lost != null) return `${r.approx ? "About " : ""}${kg(r.lost)} lost`;
   return "Before and after";
 }
 
@@ -44,9 +49,9 @@ export function resultLabel(r) {
   const who = r.name ? `${r.name}, a Transformica member` : `${r.who} who is a Transformica member`;
   const lost = lostKg(r);
   if (lost == null) return `Before and after photos of ${who}`;
-  const when = r.period ? ` in ${r.period}` : "";
+  const when = !r.period ? "" : r.period.startsWith("before") ? ` ${r.period}` : ` in ${r.period}`;
   const range = r.before != null ? `: ${kg(r.before)} before, ${kg(r.after)} after` : "";
-  return `Before and after photos of ${who}, who lost ${kg(lost)}${when}${range}`;
+  return `Before and after photos of ${who}, who lost ${r.approx ? "about " : ""}${kg(lost)}${when}${range}`;
 }
 
 // Headline numbers confirmed by the owner (2026-12-13). The rating comes from
