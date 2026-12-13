@@ -10,10 +10,8 @@ import {
   Check,
   ChevronRight,
   Copy,
-  Droplet,
   Dumbbell,
   Flame,
-  Footprints,
   House,
   Keyboard,
   MessageCircle,
@@ -28,9 +26,9 @@ import {
   Sparkles,
   Trophy,
   User,
-  Utensils,
 } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
+import { GlassArt, MealArt, ShoeArt } from "../art/ringArt.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import markOnLight from "../assets/brand/ti-mark-on-light.png";
 import thali from "../assets/thali/thali.webp";
@@ -188,7 +186,7 @@ export function TodayScreen({ kcal, water, steps, onGlass, interactive = true })
         <div className="ap-rings">
           <div className="ap-ringstat">
             <Ring progress={kcal / TARGETS.kcal} color="#17C98F">
-              <Utensils size={17} color="#BFC6E0" />
+              <MealArt size={36} />
             </Ring>
             <b>Meal</b>
             <span className="ap-num">
@@ -197,7 +195,7 @@ export function TodayScreen({ kcal, water, steps, onGlass, interactive = true })
           </div>
           <div className="ap-ringstat">
             <Ring progress={water / TARGETS.water} color="#4D8DF8">
-              <Droplet size={17} color="#7FB0FF" />
+              <GlassArt size={34} level={water / TARGETS.water} />
             </Ring>
             <b>Water</b>
             <span className="ap-num">
@@ -205,13 +203,13 @@ export function TodayScreen({ kcal, water, steps, onGlass, interactive = true })
             </span>
             {interactive && (
               <button type="button" className="ap-glass" onClick={onGlass} disabled={water >= TARGETS.water}>
-                <Plus size={11} strokeWidth={3} /> Glass
+                <GlassArt size={15} level={0.75} /> + Glass
               </button>
             )}
           </div>
           <div className="ap-ringstat">
             <Ring progress={steps / TARGETS.steps} color="#F0A84B">
-              <Footprints size={17} color="#F6C88A" />
+              <ShoeArt size={36} />
             </Ring>
             <b>Move</b>
             <span className="ap-num">{fmt(steps)} steps</span>

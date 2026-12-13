@@ -4,6 +4,7 @@
 // The three ring tracks are left empty on purpose: the 3D rings lift out of
 // those spots. Values are illustrative and say nothing about a real member.
 import markUrl from "../assets/brand/ti-mark-on-light.png";
+import { THALI_SRC, drawGlass, drawMeal, drawShoe } from "../art/ringArt.jsx";
 
 const COL = {
   field: "#080B1A",
@@ -100,6 +101,7 @@ export async function paintPhoneScreen(width, height) {
     );
   }
   const mark = await loadImage(markUrl).catch(() => null);
+  const thali = await loadImage(THALI_SRC).catch(() => null);
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -220,38 +222,10 @@ export async function paintPhoneScreen(width, height) {
     g.strokeStyle = COL.track;
     g.stroke();
   });
-  // ring icons
-  g.beginPath(); // plate
-  g.arc(196, ringY, 30, 0, Math.PI * 2);
-  g.fillStyle = "#DCE1EE";
-  g.fill();
-  g.beginPath();
-  g.arc(196, ringY, 19, 0, Math.PI * 2);
-  g.fillStyle = "#F5F6FB";
-  g.fill();
-  rrect(g, 152, ringY - 26, 6, 52, 3);
-  g.fillStyle = "#DCE1EE";
-  g.fill();
-  rrect(g, 234, ringY - 26, 6, 52, 3);
-  g.fill();
-  g.beginPath(); // drop
-  g.moveTo(450, ringY - 34);
-  g.bezierCurveTo(470, ringY - 8, 476, ringY + 2, 474, ringY + 10);
-  g.arc(450, ringY + 10, 24, 0, Math.PI, false);
-  g.bezierCurveTo(424, ringY + 2, 430, ringY - 8, 450, ringY - 34);
-  g.fillStyle = COL.water;
-  g.fill();
-  g.fillStyle = COL.ember; // footprints
-  g.beginPath();
-  g.ellipse(690, ringY + 6, 11, 18, -0.25, 0, Math.PI * 2);
-  g.fill();
-  g.beginPath();
-  g.ellipse(718, ringY - 10, 11, 18, 0.25, 0, Math.PI * 2);
-  g.fill();
-  g.beginPath();
-  g.arc(686, ringY - 21, 6, 0, Math.PI * 2);
-  g.arc(722, ringY - 37, 6, 0, Math.PI * 2);
-  g.fill();
+  // ring pictures: the same art as the 3D rings and the App page (art/ringArt.jsx)
+  drawMeal(g, thali, 196, ringY, 44);
+  drawGlass(g, 450 - 46, ringY - 48, 92, 0.7);
+  drawShoe(g, 704 - 48, ringY - 52, 96);
 
   const labels = [
     ["Meal", "1,420 / 1,800 kcal"],

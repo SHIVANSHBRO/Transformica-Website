@@ -222,11 +222,11 @@
 .ap-ringstat b { font-size: 12px; }
 .ap-ringstat .ap-num { font-size: 10px; color: #9AA3C4; }
 .ap-ring { position: relative; display: grid; place-items: center; }
-.ap-ring svg { position: absolute; inset: 0; }
+.ap-ring > svg { position: absolute; inset: 0; }
 .ap-ring__in { position: relative; display: grid; place-items: center; }
 .ap-ring__arc { transition: stroke-dashoffset 900ms var(--tx-ease-spring); }
 .ap-glass {
-  margin-top: 2px; display: inline-flex; align-items: center; gap: 3px; padding: 5px 10px;
+  margin-top: 2px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 4px 6px; white-space: nowrap;
   border: 0; border-radius: 99px; background: #12345A; color: #9CC3FF; cursor: pointer;
   font: 700 11px var(--tx-font-body); box-shadow: 0 2px 0 #0A1F3C;
   transition: transform 200ms var(--tx-ease-spring), box-shadow 200ms ease;
