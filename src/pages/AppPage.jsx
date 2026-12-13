@@ -368,7 +368,7 @@ export default function AppPage({ setPage }) {
               <li>Micronutrient check of what you ate today</li>
               <li>Blood report reading: snap your lab report and see it explained</li>
               <li>AI body-fat estimate from a photo</li>
-              <li>Cycle tracker, with your plan in step with it</li>
+              <li>Cycle tracker</li>
             </ul>
             {inline("body", "body")}
           </section>
