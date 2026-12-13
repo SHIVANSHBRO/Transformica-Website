@@ -52,11 +52,12 @@
 /* minmax(0, 1fr): the sideways-scrolling member row must not widen the column */
 .tx-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .tx-results__head .tx-lede { margin: 16px 0 0; max-width: 34rem; }
-.tx-results__stage { margin: 0; justify-self: center; width: min(100%, 34svh); min-width: 250px; }
+/* the photo frame is kept small (owner asked for no more than 60% of the first size) */
+.tx-results__stage { margin: 0; justify-self: center; width: min(60%, 20.4svh); min-width: 168px; }
 
 .tx-ba-legend {
-  display: flex; justify-content: space-between; margin: 0 4px 10px;
-  font: 600 14px/1 var(--tx-font-body); color: var(--tx-slate-deep);
+  display: flex; justify-content: space-between; margin: 0 2px 10px;
+  font: 600 13.5px/1 var(--tx-font-body); color: var(--tx-slate-deep);
 }
 
 .tx-ba {
@@ -85,7 +86,7 @@
 }
 .tx-ba__knob {
   position: absolute; top: 50%; left: var(--ba-pos); z-index: 2;
-  width: 48px; height: 48px; margin: -24px 0 0 -24px; box-sizing: border-box;
+  width: 44px; height: 44px; margin: -22px 0 0 -22px; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center;
   border-radius: 50%; background: #FFFFFF; color: var(--tx-ink);
   box-shadow: 0 4px 0 #C3CAE0, 0 12px 24px rgba(8, 11, 26, .35);
@@ -104,10 +105,10 @@
 
 .tx-results__caption {
   display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
-  gap: 4px 14px; margin: 18px 4px 0;
+  flex-direction: column; gap: 2px; margin: 14px 2px 0;
 }
-.tx-results__kg { font: 600 24px/1.2 var(--tx-font-display); letter-spacing: -0.02em; }
-.tx-results__detail { font-size: 15px; font-weight: 600; color: var(--tx-mint-text); }
+.tx-results__kg { font: 600 19px/1.25 var(--tx-font-display); letter-spacing: -0.02em; }
+.tx-results__detail { font-size: 14px; font-weight: 600; color: var(--tx-mint-text); }
 
 .tx-results__pick { margin: 0 0 12px; font: 600 15px/1.3 var(--tx-font-body); color: var(--tx-slate-deep); }
 .tx-cases {
@@ -159,7 +160,7 @@
     column-gap: clamp(48px, 6vw, 96px); row-gap: 36px; align-items: start;
   }
   .tx-results__head { grid-area: head; padding-top: 8px; }
-  .tx-results__stage { grid-area: stage; width: clamp(300px, 28vw, 360px); }
+  .tx-results__stage { grid-area: stage; width: clamp(180px, 15vw, 216px); position: sticky; top: calc(var(--tx-nav-h) + 24px); }
   .tx-results__cases { grid-area: cases; }
   .tx-stats { grid-area: stats; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; }
   .tx-stat { padding: 22px 20px 22px 0; }

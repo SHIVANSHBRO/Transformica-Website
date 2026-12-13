@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { paintPhoneScreen } from "./phoneScreen.js";
+import { tapHaptic } from "../lib/haptics.js";
 import {
   makeCapMaterial,
   makeGlowTexture,
@@ -82,10 +83,27 @@ function Framing() {
   return null;
 }
 
-/** Tilts toward the mouse (computers) or the phone's own tilt (Android). */
-function Rig({ interactive, children }) {
+/** One damped spring step (semi-implicit Euler). Low damping = a little bounce. */
+function springTo(s, target, dt, stiffness, damping) {
+  s.v += (stiffness * (target - s.x) - damping * s.v) * dt;
+  s.x += s.v * dt;
+  return s.x;
+}
+
+/**
+ * Tilts toward the mouse (computers) or the phone's own tilt (Android), and
+ * answers like a real object: hovering lifts the phone toward you and tilts it
+ * under the cursor; pressing pushes it in, and it springs back on release.
+ */
+function Rig({ interactive, touch, children }) {
   const ref = useRef();
   const target = useRef({ x: 0, y: 0 });
+  const springs = useRef({
+    rx: { x: BASE_ROT.x, v: 0 },
+    ry: { x: BASE_ROT.y, v: 0 },
+    z: { x: 0, v: 0 },
+    s: { x: 1, v: 0 },
+  });
   useEffect(() => {
     if (!interactive) return undefined;
     const fine = window.matchMedia("(pointer: fine)").matches;
@@ -105,11 +123,19 @@ function Rig({ interactive, children }) {
       window.removeEventListener("deviceorientation", onTilt);
     };
   }, [interactive]);
-  useFrame((state, dt) => {
+  useFrame((state, rawDt) => {
+    const dt = Math.min(rawDt, 1 / 30);
     const g = ref.current;
-    const k = 1 - Math.exp(-dt * 3.2);
-    g.rotation.y += (BASE_ROT.y + target.current.x * 0.2 - g.rotation.y) * k;
-    g.rotation.x += (BASE_ROT.x + target.current.y * 0.1 - g.rotation.x) * k;
+    const sp = springs.current;
+    const t = touch.current;
+    const hover = interactive && t.hover;
+    // Hovered, the side under the cursor dips away, as if you were touching it.
+    const ry = BASE_ROT.y + target.current.x * (hover ? 0.1 : 0.2) + (hover ? t.u * 0.3 : 0);
+    const rx = BASE_ROT.x + target.current.y * (hover ? 0.05 : 0.1) - (hover ? t.v * 0.2 : 0);
+    g.rotation.y = springTo(sp.ry, ry, dt, 90, 13);
+    g.rotation.x = springTo(sp.rx, rx, dt, 90, 13);
+    g.position.z = springTo(sp.z, t.pressed ? -0.1 : hover ? 0.22 : 0, dt, 240, 14);
+    g.scale.setScalar(springTo(sp.s, t.pressed ? 0.972 : hover ? 1.025 : 1, dt, 300, 13));
     g.position.y = interactive ? Math.sin(state.clock.elapsedTime * 0.8) * 0.035 : 0;
   });
   return (
@@ -131,7 +157,39 @@ function Intro({ startRef, children }) {
   return <group ref={ref}>{children}</group>;
 }
 
-function Phone({ texture }) {
+const isMouse = (e) => (e.nativeEvent?.pointerType ?? e.pointerType) !== "touch";
+
+function Phone({ texture, touch, interactive }) {
+  const group = useRef();
+  const hitPoint = useMemo(() => new THREE.Vector3(), []);
+  const handlers = interactive
+    ? {
+        onPointerOver: (e) => {
+          if (!isMouse(e)) return;
+          touch.current.hover = true;
+          document.body.style.cursor = "pointer";
+        },
+        onPointerOut: () => {
+          touch.current.hover = false;
+          touch.current.pressed = false;
+          document.body.style.cursor = "";
+        },
+        onPointerMove: (e) => {
+          // Where on the phone the cursor is, from -1 to 1 across and up.
+          hitPoint.copy(e.point);
+          group.current.worldToLocal(hitPoint);
+          touch.current.u = THREE.MathUtils.clamp(hitPoint.x / (PHONE.w / 2), -1, 1);
+          touch.current.v = THREE.MathUtils.clamp(hitPoint.y / (PHONE.h / 2), -1, 1);
+        },
+        onPointerDown: () => {
+          touch.current.pressed = true;
+          tapHaptic(10);
+        },
+        onPointerUp: () => {
+          touch.current.pressed = false;
+        },
+      }
+    : {};
   const bodyGeo = useMemo(() => {
     const b = PHONE.bevel;
     const geo = new THREE.ExtrudeGeometry(roundedRectShape(PHONE.w - 2 * b, PHONE.h - 2 * b, PHONE.r - b), {
@@ -156,7 +214,7 @@ function Phone({ texture }) {
     [bodyGeo, glassGeo, screenGeo],
   );
   return (
-    <group>
+    <group ref={group} {...handlers}>
       <mesh geometry={bodyGeo}>
         <meshPhysicalMaterial color="#1B2138" metalness={0.8} roughness={0.3} clearcoat={0.5} clearcoatRoughness={0.25} />
       </mesh>
@@ -178,32 +236,54 @@ function Phone({ texture }) {
   );
 }
 
-function LiftedRing({ index, spec, position, radius, startRef, shadowTex }) {
+/**
+ * One Today ring. After the intro it keeps moving: it sways gently and a glint
+ * runs along its arc (staggered across the three rings). Hover lifts it and
+ * spins it once like a coin; a tap replays the fill.
+ */
+function LiftedRing({ index, spec, position, radius, startRef, shadowTex, touch, interactive }) {
   const group = useRef();
   const startCap = useRef();
   const endCap = useRef();
   const shadow = useRef();
-  const ringMat = useMemo(() => makeRingMaterial(spec.color), [spec.color]);
+  const clock = useThree((s) => s.clock);
+  const me = useRef({ hover: false, boost: 0, spin: -10, refill: -10 });
+  const ringMat = useMemo(() => makeRingMaterial(spec.color, index * 0.06), [spec.color, index]);
   const capMat = useMemo(() => makeCapMaterial(spec.color), [spec.color]);
   const torus = useMemo(() => new THREE.TorusGeometry(radius, RING_TUBE, 20, 140), [radius]);
   const track = useMemo(() => new THREE.TorusGeometry(radius, RING_TUBE * 0.8, 12, 120), [radius]);
   const cap = useMemo(() => new THREE.SphereGeometry(RING_TUBE, 20, 14), []);
+  const hit = useMemo(() => new THREE.CircleGeometry(radius + RING_TUBE * 3, 40), [radius]);
   useEffect(
     () => () => {
-      [ringMat, capMat, torus, track, cap].forEach((x) => x.dispose());
+      [ringMat, capMat, torus, track, cap, hit].forEach((x) => x.dispose());
     },
-    [ringMat, capMat, torus, track, cap],
+    [ringMat, capMat, torus, track, cap, hit],
   );
 
-  useFrame((state) => {
+  useFrame((state, dt) => {
     const t = elapsedSince(state, startRef);
+    const now = state.clock.elapsedTime;
+    const m = me.current;
     const delay = 0.55 + index * 0.12;
     const lift = t < 0 ? 0 : easeOutBack(clamp01((t - delay) / 0.85));
-    const fill = t < 0 ? 0 : easeInOutCubic(clamp01((t - delay - 0.3) / 1.35));
+    let fill = t < 0 ? 0 : easeInOutCubic(clamp01((t - delay - 0.3) / 1.35));
+    if (now - m.refill < 1.3) fill = easeInOutCubic(clamp01((now - m.refill) / 1.2));
     const p = spec.target * fill;
     ringMat.userData.uProgress.value = p;
-    const bob = t > 3 ? Math.sin((t - 3) * 1.1 + index * 1.7) * 0.014 : 0;
-    group.current.position.z = FRONT_Z + 0.02 + lift * RING_LIFT + bob;
+    // the glint starts once the intro has settled; none in the still poster
+    ringMat.userData.uTime.value = interactive ? Math.max(0, t - 3) : 0;
+    m.boost += ((m.hover ? 1 : 0) - m.boost) * Math.min(1, dt * 9);
+    ringMat.userData.uBoost.value = m.boost;
+
+    const settle = interactive ? clamp01((t - 2.6) / 1.5) : 0;
+    const bob = settle * Math.sin(t * 1.1 + index * 1.7) * 0.016;
+    const extra = m.boost * 0.14 + (touch.current.hover ? 0.05 : 0);
+    group.current.position.z = FRONT_Z + 0.02 + lift * RING_LIFT + bob + extra;
+    const spinK = clamp01((now - m.spin) / 0.9);
+    const spin = spinK < 1 ? easeInOutCubic(spinK) * Math.PI * 2 : 0;
+    group.current.rotation.x = settle * Math.sin(t * 0.9 + index * 1.3) * 0.085;
+    group.current.rotation.y = settle * Math.cos(t * 0.7 + index * 2.1) * 0.1 + spin;
     const showCaps = p > 0.002;
     startCap.current.visible = showCaps;
     endCap.current.visible = showCaps;
@@ -220,6 +300,26 @@ function LiftedRing({ index, spec, position, radius, startRef, shadowTex }) {
         <spriteMaterial map={shadowTex} color="#000000" transparent opacity={0} depthWrite={false} />
       </sprite>
       <group ref={group} position={[position[0], position[1], FRONT_Z + 0.02]}>
+        {interactive && (
+          <mesh
+            geometry={hit}
+            onPointerOver={(e) => {
+              if (!isMouse(e)) return;
+              const m = me.current;
+              m.hover = true;
+              if (clock.elapsedTime - m.spin > 1.2) m.spin = clock.elapsedTime;
+            }}
+            onPointerOut={() => {
+              me.current.hover = false;
+            }}
+            onClick={() => {
+              me.current.refill = clock.elapsedTime;
+              tapHaptic(8);
+            }}
+          >
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+          </mesh>
+        )}
         <mesh geometry={track}>
           <meshBasicMaterial color="#FFFFFF" transparent opacity={0.05} depthWrite={false} />
         </mesh>
@@ -308,6 +408,22 @@ function Scene({ onReady, onFallback, capture, perfCheck }) {
   const readyFrames = useRef(0);
   const perf = useRef({ frames: 0, time: 0, done: !perfCheck });
   const glowTex = useMemo(() => makeGlowTexture(), []);
+  // shared by the phone and its rings: is the mouse over it, is it pressed, where
+  const touch = useRef({ hover: false, pressed: false, u: 0, v: 0 });
+  const interactive = !capture;
+
+  useEffect(() => {
+    const release = () => {
+      touch.current.pressed = false;
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    return () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      document.body.style.cursor = "";
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -359,9 +475,9 @@ function Scene({ onReady, onFallback, capture, perfCheck }) {
       <directionalLight position={[-4, 5, 6]} intensity={2.1} />
       <directionalLight position={[5, 1, -2]} intensity={1.6} color="#5C82FF" />
       <directionalLight position={[-3, -4, 2]} intensity={0.45} color="#17C98F" />
-      <Rig interactive={!capture}>
+      <Rig interactive={interactive} touch={touch}>
         <Intro startRef={startRef}>
-          <Phone texture={screen.tex} />
+          <Phone texture={screen.tex} touch={touch} interactive={interactive} />
           {RINGS.map((spec, i) => (
             <LiftedRing
               key={spec.color}
@@ -371,6 +487,8 @@ function Scene({ onReady, onFallback, capture, perfCheck }) {
               radius={ringRadius}
               startRef={startRef}
               shadowTex={glowTex}
+              touch={touch}
+              interactive={interactive}
             />
           ))}
           <Orb

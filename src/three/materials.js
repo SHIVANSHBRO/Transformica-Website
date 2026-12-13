@@ -6,8 +6,11 @@ let ringMaterialId = 0;
  * A glossy ring material that only draws the first `progress` (0–1) of a
  * torus, clockwise from 12 o'clock — the app's progress-ring behaviour.
  * The torus must lie in its local XY plane (THREE.TorusGeometry does).
+ *
+ * A soft glint runs along the filled arc every few seconds (uTime, offset by
+ * `phase`), and uBoost (0–1) brightens the ring while it's hovered.
  */
-export function makeRingMaterial(hex) {
+export function makeRingMaterial(hex, phase = 0) {
   const color = new THREE.Color(hex);
   const mat = new THREE.MeshPhysicalMaterial({
     color,
@@ -18,19 +21,37 @@ export function makeRingMaterial(hex) {
     emissive: color.clone().multiplyScalar(0.22),
   });
   const uProgress = { value: 0 };
+  const uTime = { value: 0 };
+  const uBoost = { value: 0 };
+  const uPhase = { value: phase };
   mat.userData.uProgress = uProgress;
+  mat.userData.uTime = uTime;
+  mat.userData.uBoost = uBoost;
   const key = `tx-ring-${ringMaterialId++}`;
   mat.customProgramCacheKey = () => key; // own program, so each ring keeps its own uniform
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uProgress = uProgress;
+    shader.uniforms.uTime = uTime;
+    shader.uniforms.uBoost = uBoost;
+    shader.uniforms.uPhase = uPhase;
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec2 vRingXY;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRingXY = position.xy;");
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying vec2 vRingXY;\nuniform float uProgress;")
+      .replace("#include <common>", "#include <common>\nvarying vec2 vRingXY;\nuniform float uProgress;\nuniform float uTime;\nuniform float uBoost;\nuniform float uPhase;")
       .replace(
         "void main() {",
         "void main() {\n  float ringT = mod(1.5707963 - atan(vRingXY.y, vRingXY.x), 6.2831853) / 6.2831853;\n  if (ringT > uProgress) discard;",
+      )
+      .replace(
+        "#include <tonemapping_fragment>",
+        `
+        float cyc = fract(uTime / 6.5 + uPhase);
+        float gpos = (cyc * 1.5 - 0.25) * uProgress;
+        float glint = exp(-pow((ringT - gpos) / 0.035, 2.0)) * smoothstep(0.0, 0.08, cyc) * (1.0 - smoothstep(0.85, 1.0, cyc));
+        gl_FragColor.rgb *= 1.0 + uBoost * 0.2;
+        gl_FragColor.rgb += vec3(glint * (0.45 + uBoost * 0.35));
+        #include <tonemapping_fragment>`,
       );
   };
   return mat;
