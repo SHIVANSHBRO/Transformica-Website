@@ -49,8 +49,9 @@ export function makeCapMaterial(hex) {
   });
 }
 
-/** Aasha: a breathing orb in the brand blue → green (app gradient `aashaOrb`). */
-export function makeOrbMaterial(radius) {
+/** Aasha: a breathing orb in the brand blue → green (app gradient `aashaOrb`).
+ *  `swirl` (0–1) adds slow drifting colour inside it, for orbs shown large. */
+export function makeOrbMaterial(radius, swirl = 0) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
@@ -59,6 +60,7 @@ export function makeOrbMaterial(radius) {
       uBlue: { value: new THREE.Color("#2E5CF6") },
       uSky: { value: new THREE.Color("#8FB5FF") },
       uRadius: { value: radius },
+      uSwirl: { value: swirl },
     },
     vertexShader: /* glsl */ `
       uniform float uTime;
@@ -77,8 +79,10 @@ export function makeOrbMaterial(radius) {
       }
     `,
     fragmentShader: /* glsl */ `
+      uniform float uTime;
       uniform float uGlow;
       uniform float uRadius;
+      uniform float uSwirl;
       uniform vec3 uGreen;
       uniform vec3 uBlue;
       uniform vec3 uSky;
@@ -86,7 +90,9 @@ export function makeOrbMaterial(radius) {
       varying vec3 vViewDir;
       varying vec3 vLocal;
       void main() {
-        float t = clamp(vLocal.y / uRadius * 0.5 + 0.5, 0.0, 1.0);
+        vec3 q = vLocal / uRadius;
+        float drift = sin(q.x * 3.1 + uTime * 0.55) * cos(q.z * 2.7 - uTime * 0.42) + 0.5 * sin(q.y * 4.3 + q.x * 1.7 - uTime * 0.35);
+        float t = clamp(q.y * 0.5 + 0.5 + drift * 0.11 * uSwirl, 0.0, 1.0);
         vec3 col = mix(uGreen, uBlue, smoothstep(0.0, 0.55, t));
         col = mix(col, uSky, smoothstep(0.55, 1.0, t));
         vec3 n = normalize(vNormalV);
