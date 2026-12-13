@@ -15,11 +15,11 @@ const SWATCHES = [
 ];
 
 const TYPE = [
-  { label: "Display, Sora 700", style: { font: "700 64px/1.04 var(--tx-font-display)", letterSpacing: "-0.035em" }, text: "Coach-made plans" },
-  { label: "Heading, Sora 700", style: { font: "700 40px/1.1 var(--tx-font-display)", letterSpacing: "-0.03em" }, text: "Real results, real members" },
-  { label: "Subheading, Sora 600", style: { font: "600 24px/1.25 var(--tx-font-display)", letterSpacing: "-0.02em" }, text: "Your coach adjusts the plan every week" },
-  { label: "Body, Manrope 500", style: { font: "500 17px/1.6 var(--tx-font-body)" }, text: "A real coach builds your meals and workouts around your food and your schedule." },
-  { label: "Small, Manrope 600", style: { font: "600 14px/1.5 var(--tx-font-body)" }, text: "Free, takes two minutes, no sign-up." },
+  { label: "Display (.tx-h1), Sora 600", className: "tx-h1", text: "Coach-made plans" },
+  { label: "Heading (.tx-h2), Sora 600", className: "tx-h2", text: "Real results, real members" },
+  { label: "Subheading (.tx-h3), Sora 600", className: "tx-h3", text: "Your coach adjusts the plan every week" },
+  { label: "Lede (.tx-lede), Manrope 400", className: "tx-lede", style: { color: "var(--tx-slate)" }, text: "A real coach builds your meals and workouts around your food and your schedule." },
+  { label: "Small, Manrope 500", style: { font: "500 14px/1.5 var(--tx-font-body)" }, text: "Free, takes two minutes, no sign-up." },
 ];
 
 function Section({ title, onInk, children }) {
@@ -93,7 +93,7 @@ export default function DesignPreview() {
           {TYPE.map((t) => (
             <div key={t.label}>
               <div style={{ fontSize: 13, fontWeight: 600, color: "var(--tx-slate)", marginBottom: 6 }}>{t.label}</div>
-              <div style={t.style}>{t.text}</div>
+              <div className={t.className} style={t.style}>{t.text}</div>
             </div>
           ))}
         </div>
