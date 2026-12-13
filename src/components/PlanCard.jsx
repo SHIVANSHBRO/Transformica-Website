@@ -74,18 +74,24 @@ export function PlanCard({ plan }) {
                 <h3 id={titleId} className="tx-plan__name">
                   {plan.name}
                 </h3>
-                <p className="tx-plan__duration">{plan.duration}</p>
+                <p className="tx-plan__duration">{plan.billing ? "Billed monthly" : plan.duration}</p>
               </div>
               <img className="tx-plan__mark" src={onInk ? markOnInk : markOnLight} alt="" width="40" height="30" />
             </div>
 
             <div className="tx-plan__price">
-              <span className="tx-plan__amount tx-num">{rupees(plan.price)}</span>
+              <span className="tx-plan__amount tx-num">
+                {rupees(plan.price)}
+                {plan.billing && <span className="tx-plan__per">/month</span>}
+              </span>
               <span className="tx-plan__was">
                 <s className="tx-num" aria-label={`was ${rupees(plan.was)}`}>
                   {rupees(plan.was)}
                 </s>
-                <span className="tx-plan__save tx-num">Save {rupees(save)}</span>
+                <span className="tx-plan__save tx-num">
+                  Save {rupees(save)}
+                  {plan.billing ? " a month" : ""}
+                </span>
               </span>
             </div>
 
@@ -124,7 +130,7 @@ export function PlanCard({ plan }) {
                   {plan.name}
                 </p>
                 <p className="tx-plan__duration">
-                  {rupees(plan.price)} for {plan.duration}
+                  {plan.billing ? `${rupees(plan.price)} a month` : `${rupees(plan.price)} for ${plan.duration}`}
                 </p>
               </div>
               <img className="tx-plan__mark" src={onInk ? markOnInk : markOnLight} alt="" width="40" height="30" />

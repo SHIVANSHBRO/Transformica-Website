@@ -44,9 +44,10 @@ export const PLANS = [
     id: "pro-max",
     name: "Pro Max",
     fullName: "Transformica Pro Max",
-    duration: "3 months",
-    price: 34999,
-    was: 49000,
+    duration: "1 month",
+    billing: "per month, billed monthly",
+    price: 8333,
+    was: 10000,
     summary: "The most support we offer, with a free smartwatch to track it.",
     bonus: "Free smartwatch: steps, heart rate and sleep",
     highlights: ["Everything in Pro", "24×7 WhatsApp support from experts", "Up to 5 changes to your plan"],
@@ -63,4 +64,4 @@ export const PLANS = [
 export const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
 export const planMessage = (plan) =>
-  `Hi Transformica, I'd like to join ${plan.fullName} (${rupees(plan.price)} for ${plan.duration}).`;
+  `Hi Transformica, I'd like to join ${plan.fullName} (${rupees(plan.price)} ${plan.billing ?? `for ${plan.duration}`}).`;

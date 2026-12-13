@@ -1,0 +1,543 @@
+// The App page's 3D objects, one per section, in a single scene. Only the
+// active section's object is shown; it springs in and the others spring out.
+//   today  → the three Today rings, filling with the phone's numbers
+//   food   → a snack pack with a scanning barcode laser
+//   body   → the nutrient radar as a glowing 3D star that reshapes
+//   move   → a hill with the winding road to 10,000 steps
+//   habits → a rank medal that flips from Student to Lifter
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { NUTRIENTS, TARGETS } from "../app/data.js";
+import { makeCapMaterial, makeRingMaterial } from "./materials.js";
+
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+function springTo(s, target, dt, k = 120, c = 13) {
+  s.v += (k * (target - s.x) - c * s.v) * dt;
+  s.x += s.v * dt;
+  return s.x;
+}
+
+function canvasTexture(w, h, paint) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  paint(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+function useDispose(...items) {
+  useEffect(() => () => items.forEach((x) => x?.dispose?.()), items); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** Springs its children in when `on`, out when not (and hides them once gone). */
+function Show({ on, children }) {
+  const g = useRef();
+  const s = useRef({ x: on ? 1 : 0, v: 0 });
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 1 / 30);
+    const k = springTo(s.current, on ? 1 : 0, dt, 150, 15);
+    g.current.visible = k > 0.02;
+    g.current.scale.setScalar(Math.max(0.001, k));
+    g.current.rotation.y = (1 - Math.min(1, k)) * -0.8;
+  });
+  return <group ref={g}>{children}</group>;
+}
+
+/** Gentle float + slow sway, so nothing ever sits dead still. */
+function Float({ speed = 1, amp = 0.06, sway = 0.12, children }) {
+  const g = useRef();
+  useFrame((state) => {
+    const t = state.clock.elapsedTime * speed;
+    g.current.position.y = Math.sin(t * 0.9) * amp;
+    g.current.rotation.y = Math.sin(t * 0.45) * sway;
+  });
+  return <group ref={g}>{children}</group>;
+}
+
+/* ─── today: rings ───────────────────────────────────────────────────── */
+function TodayRing({ color, progress, position, phase }) {
+  const R = 0.62;
+  const tube = 0.1;
+  const mat = useMemo(() => makeRingMaterial(color, phase), [color, phase]);
+  const cap = useMemo(() => makeCapMaterial(color), [color]);
+  const torus = useMemo(() => new THREE.TorusGeometry(R, tube, 24, 160), []);
+  const track = useMemo(() => new THREE.TorusGeometry(R, tube * 0.75, 12, 120), []);
+  const capGeo = useMemo(() => new THREE.SphereGeometry(tube, 20, 14), []);
+  useDispose(mat, cap, torus, track, capGeo);
+  const shown = useRef({ x: 0, v: 0 });
+  const end = useRef();
+  useFrame((state, raw) => {
+    const dt = Math.min(raw, 1 / 30);
+    const p = clamp01(springTo(shown.current, clamp01(progress), dt, 60, 11));
+    mat.userData.uProgress.value = p;
+    mat.userData.uTime.value = state.clock.elapsedTime;
+    const a = Math.PI / 2 - p * Math.PI * 2;
+    end.current.position.set(Math.cos(a) * R, Math.sin(a) * R, 0);
+    end.current.visible = p > 0.01;
+  });
+  return (
+    <group position={position}>
+      <mesh geometry={track}>
+        <meshBasicMaterial color="#FFFFFF" transparent opacity={0.07} depthWrite={false} />
+      </mesh>
+      <mesh geometry={torus} material={mat} />
+      <mesh geometry={capGeo} material={cap} position={[0, R, 0]} />
+      <mesh ref={end} geometry={capGeo} material={cap} />
+    </group>
+  );
+}
+
+function RingsObject({ kcal, water, steps }) {
+  return (
+    <Float>
+      <group rotation={[0.18, -0.35, 0]}>
+        <TodayRing color="#17C98F" progress={kcal / TARGETS.kcal} position={[-0.72, 0.5, 0]} phase={0} />
+        <TodayRing color="#4D8DF8" progress={water / TARGETS.water} position={[0.72, 0.5, -0.2]} phase={0.06} />
+        <TodayRing color="#F0A84B" progress={steps / TARGETS.steps} position={[0, -0.72, 0.15]} phase={0.12} />
+      </group>
+    </Float>
+  );
+}
+
+/* ─── food: pack + laser ─────────────────────────────────────────────── */
+function PackObject() {
+  const geo = useMemo(() => new RoundedBoxGeometry(1.55, 2.15, 0.34, 5, 0.13), []);
+  const front = useMemo(
+    () =>
+      canvasTexture(512, 710, (g, w, h) => {
+        const grad = g.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, "#1C6B5A");
+        grad.addColorStop(1, "#0E2E4F");
+        g.fillStyle = grad;
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = "rgba(255,255,255,.08)";
+        g.beginPath();
+        g.moveTo(w * 0.55, 0);
+        g.lineTo(w, 0);
+        g.lineTo(w, h * 0.55);
+        g.closePath();
+        g.fill();
+        g.fillStyle = "#FFFFFF";
+        g.font = '600 74px "Sora Variable", Sora, sans-serif';
+        g.fillText("Protein", 46, 150);
+        g.fillText("bar", 46, 232);
+        g.fillStyle = "#5EE6B8";
+        const chipY = 280;
+        g.beginPath();
+        g.roundRect(46, chipY, 250, 62, 31);
+        g.fill();
+        g.fillStyle = "#052419";
+        g.font = '700 32px "Manrope Variable", Manrope, sans-serif';
+        g.fillText("20 g protein", 68, chipY + 42);
+        // barcode label
+        g.fillStyle = "#FFFFFF";
+        g.beginPath();
+        g.roundRect(46, 450, w - 92, 200, 18);
+        g.fill();
+        let x = 76;
+        let seed = 9;
+        const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+        g.fillStyle = "#0E1330";
+        while (x < w - 80) {
+          const bw = 3 + Math.floor(rnd() * 3) * 3;
+          g.fillRect(x, 476, bw, 120);
+          x += bw + 3 + Math.floor(rnd() * 3) * 3;
+        }
+        g.font = '600 22px "Manrope Variable", Manrope, sans-serif';
+        g.fillText("8 901234 567890", 120, 628);
+      }),
+    [],
+  );
+  const mats = useMemo(() => {
+    const side = new THREE.MeshPhysicalMaterial({ color: "#174A55", roughness: 0.35, metalness: 0.2, clearcoat: 0.8 });
+    const face = new THREE.MeshPhysicalMaterial({ map: front, roughness: 0.32, metalness: 0.05, clearcoat: 0.9, clearcoatRoughness: 0.2 });
+    return [side, side, side, side, face, side];
+  }, [front]);
+  useDispose(geo, front, ...mats);
+  const laser = useRef();
+  const glow = useRef();
+  useFrame((state) => {
+    // sweep down and up across the barcode area
+    const t = (Math.sin(state.clock.elapsedTime * 2.4) + 1) / 2;
+    const y = -0.42 - t * 0.48;
+    laser.current.position.y = y;
+    glow.current.position.y = y;
+    glow.current.material.opacity = 0.35 + 0.25 * Math.sin(state.clock.elapsedTime * 9) ** 2;
+  });
+  return (
+    <Float sway={0.25}>
+      <group rotation={[0.05, 0.38, -0.06]}>
+        <mesh geometry={geo} material={mats} />
+        <mesh ref={laser} position={[0, -0.6, 0.2]}>
+          <planeGeometry args={[1.5, 0.025]} />
+          <meshBasicMaterial color="#FF4D6A" toneMapped={false} />
+        </mesh>
+        <mesh ref={glow} position={[0, -0.6, 0.19]}>
+          <planeGeometry args={[1.7, 0.22]} />
+          <meshBasicMaterial color="#FF4D6A" transparent opacity={0.4} blending={THREE.AdditiveBlending} depthWrite={false} toneMapped={false} />
+        </mesh>
+      </group>
+    </Float>
+  );
+}
+
+/* ─── body: radar star ───────────────────────────────────────────────── */
+const RADAR_R = 1.25;
+const radarPoint = (i, v) => {
+  const a = Math.PI / 2 - (i / NUTRIENTS.length) * Math.PI * 2;
+  const r = RADAR_R * (0.18 + v * 0.82);
+  return new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r);
+};
+
+function RadarObject({ scores }) {
+  const fillMat = useMemo(
+    () =>
+      new THREE.MeshPhysicalMaterial({
+        color: "#3FD9C6",
+        emissive: "#0F6E66",
+        emissiveIntensity: 0.6,
+        roughness: 0.25,
+        metalness: 0.1,
+        transmission: 0,
+        transparent: true,
+        opacity: 0.72,
+        clearcoat: 1,
+      }),
+    [],
+  );
+  const lineMat = useMemo(() => new THREE.LineBasicMaterial({ color: "#2D4468", transparent: true, opacity: 0.9 }), []);
+  const grid = useMemo(() => {
+    const pts = [];
+    for (const k of [0.33, 0.66, 1]) {
+      for (let i = 0; i <= 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        const b = ((i + 1) / 64) * Math.PI * 2;
+        pts.push(Math.cos(a) * RADAR_R * k, Math.sin(a) * RADAR_R * k, 0, Math.cos(b) * RADAR_R * k, Math.sin(b) * RADAR_R * k, 0);
+      }
+    }
+    for (let i = 0; i < NUTRIENTS.length; i++) {
+      const p = radarPoint(i, 1);
+      pts.push(0, 0, 0, p.x, p.y, 0);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    return g;
+  }, []);
+  const dotGeo = useMemo(() => new THREE.SphereGeometry(0.07, 20, 14), []);
+  const dotMats = useMemo(
+    () =>
+      ["#F0607A", "#A78BFA", "#F6C453", "#E8EDF7", "#5EE6B8", "#9BB4FF", "#4DC3F8", "#8BE38B", "#F0A84B", "#FF9F68", "#C9A2FF"].map(
+        (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.6, roughness: 0.3 }),
+      ),
+    [],
+  );
+  const fill = useRef();
+  const dots = useRef([]);
+  const shown = useRef(scores.slice());
+  useDispose(fillMat, lineMat, grid, dotGeo, ...dotMats);
+  useEffect(() => () => fill.current?.geometry?.dispose(), []);
+
+  useFrame((state, raw) => {
+    const dt = Math.min(raw, 1 / 30);
+    let moving = !fill.current.geometry || fill.current.userData.built !== true;
+    shown.current = shown.current.map((v, i) => {
+      const n = v + (scores[i] - v) * Math.min(1, dt * 5);
+      if (Math.abs(n - v) > 0.0005) moving = true;
+      return n;
+    });
+    if (moving) {
+      const shape = new THREE.Shape(shown.current.map((v, i) => radarPoint(i, v)));
+      const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 3 });
+      fill.current.geometry?.dispose();
+      fill.current.geometry = geo;
+      fill.current.userData.built = true;
+      shown.current.forEach((v, i) => {
+        const p = radarPoint(i, v);
+        dots.current[i]?.position.set(p.x, p.y, 0.14);
+      });
+    }
+  });
+  return (
+    <Float sway={0.2}>
+      <group rotation={[-0.35, 0.25, 0]}>
+        <lineSegments geometry={grid} material={lineMat} />
+        <mesh ref={fill} material={fillMat} />
+        {NUTRIENTS.map((n, i) => (
+          <mesh key={n.id} ref={(m) => (dots.current[i] = m)} geometry={dotGeo} material={dotMats[i]} />
+        ))}
+      </group>
+    </Float>
+  );
+}
+
+/* ─── move: the hill and the road ────────────────────────────────────── */
+const HILL_R = 1.6;
+const hillHeight = (x, z) =>
+  0.95 * Math.exp(-((x - 0.15) ** 2 + (z + 0.25) ** 2) / 0.55) + 0.32 * Math.exp(-((x + 0.9) ** 2 + (z - 0.6) ** 2) / 0.35) + 0.04;
+
+function HillObject({ steps }) {
+  const terrain = useMemo(() => {
+    const rings = 36;
+    const segs = 96;
+    const pos = [];
+    const col = [];
+    const idx = [];
+    const low = new THREE.Color("#1B3A86");
+    const high = new THREE.Color("#5C86E6");
+    const tmp = new THREE.Color();
+    pos.push(0, hillHeight(0, 0), 0);
+    tmp.copy(low).lerp(high, hillHeight(0, 0));
+    col.push(tmp.r, tmp.g, tmp.b);
+    for (let r = 1; r <= rings; r++) {
+      const rad = (r / rings) * HILL_R;
+      for (let s = 0; s < segs; s++) {
+        const a = (s / segs) * Math.PI * 2;
+        const x = Math.cos(a) * rad;
+        const z = Math.sin(a) * rad;
+        const h = r === rings ? 0 : hillHeight(x, z);
+        pos.push(x, h, z);
+        tmp.copy(low).lerp(high, Math.min(1, h * 1.05));
+        col.push(tmp.r, tmp.g, tmp.b);
+      }
+    }
+    for (let s = 0; s < segs; s++) idx.push(0, 1 + ((s + 1) % segs), 1 + s);
+    for (let r = 1; r < rings; r++) {
+      for (let s = 0; s < segs; s++) {
+        const a = 1 + (r - 1) * segs + s;
+        const b = 1 + (r - 1) * segs + ((s + 1) % segs);
+        const c = 1 + r * segs + s;
+        const d = 1 + r * segs + ((s + 1) % segs);
+        idx.push(a, b, c, b, d, c);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  const curve = useMemo(() => {
+    const pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40;
+      const a = -2.4 + t * Math.PI * 2.6;
+      const r = 1.38 * (1 - t * 0.86);
+      const x = Math.cos(a) * r + 0.15 * t;
+      const z = Math.sin(a) * r - 0.25 * t;
+      pts.push(new THREE.Vector3(x, hillHeight(x, z) + 0.035, z));
+    }
+    return new THREE.CatmullRomCurve3(pts);
+  }, []);
+  const road = useMemo(() => new THREE.TubeGeometry(curve, 240, 0.05, 8, false), [curve]);
+  const done = useMemo(() => new THREE.TubeGeometry(curve, 240, 0.056, 8, false), [curve]);
+  const base = useMemo(() => new THREE.CylinderGeometry(HILL_R, HILL_R * 1.04, 0.22, 96, 1, true), []);
+  const baseCap = useMemo(() => new THREE.CircleGeometry(HILL_R * 1.04, 96), []);
+  useDispose(terrain, road, done, base, baseCap);
+  const marker = useRef();
+  const shown = useRef({ x: 0, v: 0 });
+  const end = curve.getPointAt(1);
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 1 / 30);
+    const p = clamp01(springTo(shown.current, clamp01(steps / TARGETS.steps), dt, 40, 10));
+    done.setDrawRange(0, Math.floor((done.index.count * p) / 6) * 6);
+    marker.current.position.copy(curve.getPointAt(Math.max(0.001, p)));
+    marker.current.position.y += 0.07;
+  });
+  return (
+    <Float sway={0.18} amp={0.04}>
+      <group rotation={[0.55, -0.5, 0]} position={[0, -0.15, 0]}>
+        <mesh geometry={terrain}>
+          <meshStandardMaterial vertexColors roughness={0.85} flatShading />
+        </mesh>
+        <mesh geometry={base} position={[0, -0.11, 0]}>
+          <meshStandardMaterial color="#111B3D" roughness={0.6} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh geometry={baseCap} rotation={[Math.PI / 2, 0, 0]} position={[0, -0.22, 0]}>
+          <meshStandardMaterial color="#0B1230" />
+        </mesh>
+        <mesh geometry={road}>
+          <meshStandardMaterial color="#C9D4F2" roughness={0.5} />
+        </mesh>
+        <mesh geometry={done}>
+          <meshStandardMaterial color="#F6D36B" emissive="#F6B53B" emissiveIntensity={0.35} roughness={0.4} />
+        </mesh>
+        <mesh ref={marker}>
+          <sphereGeometry args={[0.085, 24, 16]} />
+          <meshStandardMaterial color="#FFF6D8" emissive="#F6D36B" emissiveIntensity={0.8} />
+        </mesh>
+        <group position={[end.x, end.y, end.z]}>
+          <mesh position={[0, 0.22, 0]}>
+            <cylinderGeometry args={[0.012, 0.012, 0.44, 8]} />
+            <meshStandardMaterial color="#FFFFFF" />
+          </mesh>
+          <mesh position={[0.11, 0.37, 0]}>
+            <boxGeometry args={[0.22, 0.13, 0.01]} />
+            <meshStandardMaterial color="#F0607A" emissive="#A8243E" emissiveIntensity={0.4} />
+          </mesh>
+        </group>
+        <mesh position={[-0.9, 1.25, -0.9]}>
+          <sphereGeometry args={[0.2, 32, 20]} />
+          <meshBasicMaterial color="#F6D36B" toneMapped={false} />
+        </mesh>
+      </group>
+    </Float>
+  );
+}
+
+/* ─── habits: rank medal ─────────────────────────────────────────────── */
+function medalFace(title, sub, mirror = false) {
+  return canvasTexture(512, 512, (g, w, h) => {
+    if (mirror) {
+      g.translate(w, 0);
+      g.scale(-1, 1);
+    }
+    const grad = g.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#5E7BFF");
+    grad.addColorStop(1, "#9C7BFF");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = "rgba(255,255,255,.35)";
+    g.lineWidth = 10;
+    g.beginPath();
+    g.arc(w / 2, h / 2, w * 0.4, 0, Math.PI * 2);
+    g.stroke();
+    // star
+    g.fillStyle = "#FFFFFF";
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? 26 : 62;
+      const a = -Math.PI / 2 + (i / 10) * Math.PI * 2;
+      g.lineTo(w / 2 + Math.cos(a) * r, 170 + Math.sin(a) * r);
+    }
+    g.closePath();
+    g.fill();
+    g.textAlign = "center";
+    g.font = '600 78px "Sora Variable", Sora, sans-serif';
+    g.fillText(title, w / 2, 318);
+    g.font = '700 30px "Manrope Variable", Manrope, sans-serif';
+    g.fillStyle = "rgba(255,255,255,.8)";
+    g.fillText(sub, w / 2, 372);
+  });
+}
+
+function MedalObject({ ranked }) {
+  const coin = useMemo(() => new THREE.CylinderGeometry(1, 1, 0.16, 96), []);
+  const rim = useMemo(() => new THREE.TorusGeometry(1.0, 0.07, 16, 96), []);
+  const front = useMemo(() => medalFace("Student", "135 XP"), []);
+  const back = useMemo(() => medalFace("Lifter", "150 XP"), []);
+  const face = useMemo(() => new THREE.CircleGeometry(0.93, 96), []);
+  const mats = useMemo(() => {
+    const body = new THREE.MeshPhysicalMaterial({ color: "#7D7BFF", metalness: 0.85, roughness: 0.28 });
+    const f = new THREE.MeshPhysicalMaterial({ map: front, metalness: 0.25, roughness: 0.32, clearcoat: 1 });
+    const b = new THREE.MeshPhysicalMaterial({ map: back, metalness: 0.25, roughness: 0.32, clearcoat: 1 });
+    return [body, f, b];
+  }, [front, back]);
+  const rimMat = useMemo(() => new THREE.MeshPhysicalMaterial({ color: "#E4DBFF", metalness: 1, roughness: 0.2 }), []);
+  useDispose(coin, rim, face, front, back, rimMat, ...mats);
+  const g = useRef();
+  const spin = useRef({ x: 0, v: 0 });
+  useFrame((state, raw) => {
+    const dt = Math.min(raw, 1 / 30);
+    const target = ranked ? Math.PI : 0;
+    g.current.rotation.y = springTo(spin.current, target, dt, 40, 7) + Math.sin(state.clock.elapsedTime * 0.7) * 0.28;
+  });
+  return (
+    <Float sway={0}>
+      <group position={[0, 1.2, -0.1]}>
+        <mesh position={[-0.22, 0, 0]} rotation={[0, 0, 0.35]}>
+          <boxGeometry args={[0.32, 0.9, 0.04]} />
+          <meshStandardMaterial color="#17C98F" roughness={0.6} />
+        </mesh>
+        <mesh position={[0.22, 0, 0]} rotation={[0, 0, -0.35]}>
+          <boxGeometry args={[0.32, 0.9, 0.04]} />
+          <meshStandardMaterial color="#2E5CF6" roughness={0.6} />
+        </mesh>
+      </group>
+      <group ref={g}>
+        <mesh geometry={coin} material={mats[0]} rotation={[Math.PI / 2, 0, 0]} />
+        {/* faces as flat discs so the artwork reads upright on both sides */}
+        <mesh geometry={face} material={mats[1]} position={[0, 0, 0.082]} />
+        <mesh geometry={face} material={mats[2]} position={[0, 0, -0.082]} rotation={[0, Math.PI, 0]} />
+        <mesh geometry={rim} material={rimMat} />
+      </group>
+    </Float>
+  );
+}
+
+/* ─── scene ───────────────────────────────────────────────────────────── */
+function Environment() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    const env = pmrem.fromScene(room, 0.04).texture;
+    scene.environment = env;
+    scene.environmentIntensity = 0.8;
+    return () => {
+      scene.environment = null;
+      env.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, scene]);
+  return null;
+}
+
+function Ready({ onReady }) {
+  const n = useRef(0);
+  useFrame(() => {
+    if (n.current < 3 && ++n.current === 3) onReady?.();
+  });
+  return null;
+}
+
+export default function AppScene({ active, state, offset = [0, 0, 0], scale = 1, running = true, onReady }) {
+  return (
+    <Canvas
+      dpr={[1, 1.75]}
+      frameloop={running ? "always" : "never"}
+      camera={{ fov: 30, near: 0.1, far: 50, position: [0, 0, 9] }}
+      gl={{ antialias: true, alpha: true }}
+      resize={{ scroll: false }}
+      style={{ touchAction: "pan-y", pointerEvents: "none" }}
+      onCreated={({ gl }) => {
+        gl.toneMapping = THREE.NeutralToneMapping;
+        gl.setClearColor(0x000000, 0);
+      }}
+    >
+      <Ready onReady={onReady} />
+      <Environment />
+      <ambientLight intensity={0.35} />
+      <directionalLight position={[-4, 5, 6]} intensity={2} />
+      <directionalLight position={[5, 1, -2]} intensity={1.2} color="#5C82FF" />
+      <directionalLight position={[-3, -4, 2]} intensity={0.5} color="#17C98F" />
+      <group position={offset} scale={scale}>
+        <Show on={active === "today"}>
+          <RingsObject kcal={state.kcal} water={state.water} steps={state.steps} />
+        </Show>
+        <Show on={active === "food"}>
+          <PackObject />
+        </Show>
+        <Show on={active === "body"}>
+          <RadarObject scores={state.scores} />
+        </Show>
+        <Show on={active === "move"}>
+          <group scale={0.8}>
+            <HillObject steps={state.steps} />
+          </group>
+        </Show>
+        <Show on={active === "habits"}>
+          <MedalObject ranked={state.ranked} />
+        </Show>
+      </group>
+    </Canvas>
+  );
+}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { Key } from "../components/Key.jsx";
+import { AashaCharacter } from "../components/AashaCharacter.jsx";
 
 // Internal review page (open the site with #design). Shows the colour tokens,
 // type scale and every key state on both surfaces. Not linked from the site.
@@ -83,6 +84,17 @@ export default function DesignPreview() {
                 <div style={{ fontSize: 13, fontWeight: 700, color: "var(--tx-slate)", margin: "4px 0 6px" }}>{s.hex}</div>
                 <div style={{ fontSize: 13, lineHeight: 1.45, color: "var(--tx-slate)" }}>{s.role}</div>
               </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Aasha" onInk>
+        <div id="aasha-preview" style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 40 }}>
+          {[["wave", 300], ["talk", 200], ["idle", 120], ["idle", 56]].map(([mode, size], i) => (
+            <figure key={i} style={{ margin: 0 }}>
+              <AashaCharacter mode={mode} size={size} />
+              <figcaption style={{ marginTop: 10, fontSize: 13, color: "var(--tx-mist)" }}>{mode}, {size}px</figcaption>
             </figure>
           ))}
         </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, CheckCheck, HeartPulse, MessageCircle, Plane } from "lucide-react";
-import { AashaOrb } from "../components/AashaOrb.jsx";
+import { AashaCharacter } from "../components/AashaCharacter.jsx";
 import { Key } from "../components/Key.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
@@ -73,7 +73,7 @@ function AashaNote() {
 
   return (
     <div ref={ref} className="tx-aasha-note" data-typed={typed}>
-      <p className="tx-aasha-note__who">Aasha · in the app</p>
+      <p className="tx-aasha-note__who">Aasha · with Pro and Pro Max</p>
       <div className="tx-aasha-note__body">
         <span className="tx-typing" aria-hidden="true">
           <span />
@@ -156,7 +156,7 @@ export function CoachAasha() {
           </figure>
 
           <div className="tx-coach__aasha">
-            <AashaOrb size={120} className="tx-coach__orb" />
+            <AashaCharacter size={150} mode="wave" className="tx-coach__orb" />
             <AashaNote />
           </div>
         </div>

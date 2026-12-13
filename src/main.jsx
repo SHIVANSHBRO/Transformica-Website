@@ -5,6 +5,7 @@ import '@fontsource-variable/sora'
 import '@fontsource-variable/manrope'
 import './styles/tx.css'
 import './styles/home.css'
+import './styles/app-page.css'
 import App from './App.jsx'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
