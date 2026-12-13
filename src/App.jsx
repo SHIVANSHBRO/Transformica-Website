@@ -7,10 +7,6 @@ import {
   ChevronRight, Package, Leaf, Phone, Camera, LogOut, BarChart3,
   Download, Sparkles
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis
-} from "recharts";
 import { supabase, PRODUCT_IMAGE_BUCKET } from "./supabase";
 import { SiteNav } from "./components/SiteNav.jsx";
 import { MobileActionBar, WhatsAppFab } from "./components/ActionBar.jsx";
@@ -24,6 +20,7 @@ import { Faq } from "./sections/Faq.jsx";
 import { Closing } from "./sections/Closing.jsx";
 import DesignPreview from "./pages/DesignPreview.jsx";
 import AppPage from "./pages/AppPage.jsx";
+import FitnessTest from "./pages/FitnessTest.jsx";
 import { WHATSAPP_NUMBER as WA_INTL_NUMBER } from "./lib/contact.js";
 import LogoImage from "../Transformica New logo.png";
 
@@ -282,16 +279,6 @@ function LogoMark({ size = 42 }) {
   return (
     <img src={LogoImage} alt="Transformica logo" style={{ width: size, height: size, objectFit: "contain" }} />
   );
-}
-
-function saveFitnessResult(result) {
-  try {
-    const existing = JSON.parse(localStorage.getItem("tx_fitness_results") || "[]");
-    existing.push({ ...result, createdAt: new Date().toISOString() });
-    localStorage.setItem("tx_fitness_results", JSON.stringify(existing));
-  } catch (err) {
-    console.warn("Unable to save fitness result", err);
-  }
 }
 
 function Btn({ children, variant = "primary", onClick, style = {}, disabled = false }) {
@@ -1230,184 +1217,6 @@ function AboutPage() {
   );
 }
 
-/* ─────────────────────────── FITNESS TEST ─────────────────────────── */
-const questions = [
-  { q: "How often do you currently exercise?", opts: ["Never", "1–2× per week", "3–4× per week", "5+ times per week"], pts: [0, 1, 2, 3] },
-  { q: "What is your primary fitness goal?", opts: ["Lose fat", "Build muscle", "Improve endurance", "General health"], pts: [1, 1, 1, 1] },
-  { q: "How would you rate your current diet?", opts: ["Poor (lots of junk food)", "Average (some processed food)", "Good (mostly whole foods)", "Excellent (very clean)"], pts: [0, 1, 2, 3] },
-  { q: "How many hours of sleep do you get per night?", opts: ["Less than 5 hrs", "5–6 hrs", "7–8 hrs", "More than 8 hrs"], pts: [0, 1, 3, 2] },
-  { q: "How would you describe your daily stress level?", opts: ["Very high", "High", "Moderate", "Low"], pts: [0, 1, 2, 3] },
-  { q: "How much time can you dedicate to workouts daily?", opts: ["Less than 30 min", "30–45 min", "45–60 min", "60+ min"], pts: [0, 1, 2, 3] },
-  { q: "Do you have access to gym equipment?", opts: ["No equipment at all", "Basic home setup", "Home gym", "Full gym access"], pts: [0, 1, 2, 3] },
-];
-
-function FitnessTestPage() {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState([]);
-  const [selected, setSelected] = useState(null);
-  const [result, setResult] = useState(null);
-  const [goal, setGoal] = useState("");
-
-  const handleSelect = (i) => setSelected(i);
-
-  const handleNext = () => {
-    const newAnswers = [...answers, selected];
-    if (step === 1) setGoal(questions[1].opts[selected]);
-    if (step < questions.length - 1) {
-      setAnswers(newAnswers);
-      setStep(step + 1);
-      setSelected(null);
-    } else {
-      const score = newAnswers.reduce((acc, a, i) => acc + questions[i].pts[a], 0);
-      let level, plan, rec;
-      if (score <= 7) { level = "Beginner"; plan = "Transformica Lite"; rec = 45; }
-      else if (score <= 14) { level = "Intermediate"; plan = "Transformica Pro"; rec = 62; }
-      else { level = "Advanced"; plan = "Transformica Pro Max"; rec = 81; }
-      const nextResult = { score, level, plan, rec, goal: questions[1].opts[newAnswers[1]] };
-      setAnswers(newAnswers);
-      setSelected(null);
-      setResult(nextResult);
-      saveFitnessResult(nextResult);
-    }
-  };
-
-  const reset = () => {
-    setStep(0);
-    setAnswers([]);
-    setSelected(null);
-    setResult(null);
-    setGoal("");
-  };
-
-  const QUESTION_LABELS = [
-    "Exercise frequency",
-    "Primary goal",
-    "Diet quality",
-    "Sleep per night",
-    "Stress level",
-    "Workout time/day",
-    "Equipment access",
-  ];
-
-  const buildWhatsAppMessage = () => {
-    const answerLines = answers.map((a, i) => `${i + 1}. ${QUESTION_LABELS[i]}: ${questions[i].opts[a]}`).join("\n");
-    return [
-      "Hi Coach! I just completed the Transformica Fitness Test.",
-      "",
-      "*MY RESULTS*",
-      `• Level: ${result.level}`,
-      `• Score: ${result.score}/18`,
-      `• Detected Goal: ${result.goal}`,
-      `• Recommended Plan: ${result.plan}`,
-      "",
-      "*MY ANSWERS*",
-      answerLines,
-      "",
-      `I'd like to get started with the ${result.plan} plan. Please guide me through the next steps!`,
-    ].join("\n");
-  };
-
-  const radarData = result ? [
-    { sub: "Exercise", val: (answers[0] / 3) * 100 },
-    { sub: "Nutrition", val: (answers[2] / 3) * 100 },
-    { sub: "Sleep", val: (answers[3] / 3) * 100 },
-    { sub: "Stress Mgmt", val: (answers[4] / 3) * 100 },
-    { sub: "Time", val: (answers[5] / 3) * 100 },
-    { sub: "Equipment", val: (answers[6] / 3) * 100 },
-  ] : [];
-
-  return (
-    <div style={{ paddingTop: 100, minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "100px clamp(16px,4vw,60px)" }}>
-      <div style={{ maxWidth: 680, width: "100%", margin: "0 auto" }}>
-        {!result ? (
-          <>
-            <div style={{ textAlign: "center", marginBottom: 40 }}>
-              <div style={{ fontSize: 13,  color: C.cyan,  fontWeight: 700, marginBottom: 10 }}>Free Assessment</div>
-              <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(36px,5vw,58px)", letterSpacing: "-0.02em", marginBottom: 12 }}>2-minute fitness check</h1>
-              <p style={{ color: C.textMuted }}>7 questions · Takes 2 minutes · Get your personalized plan</p>
-            </div>
-
-            {/* Progress */}
-            <div style={{ marginBottom: 32 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: C.textMuted, marginBottom: 8 }}>
-                <span>Question {step + 1} of {questions.length}</span>
-                <span>{Math.round(((step) / questions.length) * 100)}% complete</span>
-              </div>
-              <div style={{ height: 4, background: "rgba(255,255,255,0.08)", borderRadius: 2 }}>
-                <div style={{ width: `${(step / questions.length) * 100}%`, height: "100%", background: `linear-gradient(90deg, ${C.cyan}, ${C.violet})`, borderRadius: 2, transition: "width 0.4s ease" }} />
-              </div>
-            </div>
-
-            <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 20, padding: 36 }}>
-              <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 28, lineHeight: 1.4 }}>{questions[step].q}</h2>
-              {questions[step].opts.map((opt, i) => (
-                <button key={i} onClick={() => handleSelect(i)}
-                  className={`quiz-option ${selected === i ? "selected" : ""}`}
-                  style={{
-                    display: "block", width: "100%", background: "rgba(255,255,255,0.02)",
-                    border: `1px solid ${selected === i ? C.cyan : C.border}`,
-                    borderRadius: 10, padding: "14px 18px", marginBottom: 10,
-                    color: selected === i ? C.textPrimary : C.textMuted,
-                    textAlign: "left", cursor: "pointer", fontSize: 15,
-                    fontFamily: FONT_BODY, transition: "all 0.2s",
-                    fontWeight: selected === i ? 600 : 400,
-                  }}>
-                  {opt}
-                </button>
-              ))}
-              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 24 }}>
-                {step > 0 && <Btn variant="outline" onClick={() => { setStep(step - 1); setSelected(answers[step - 1]); setAnswers(answers.slice(0, -1)); }}>Back</Btn>}
-                <Btn onClick={handleNext} style={{ marginLeft: "auto" }} disabled={selected === null}>
-                  {step === questions.length - 1 ? "Get My Results" : "Next"} <ArrowRight size={16} />
-                </Btn>
-              </div>
-            </div>
-          </>
-        ) : (
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 13,  color: C.green,  fontWeight: 700, marginBottom: 16 }}>Your Results</div>
-            <h1 style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: "clamp(36px,5vw,58px)", letterSpacing: "-0.02em", marginBottom: 8 }}>
-              Your level: <span style={{ color: C.cyan }}>{result.level}</span>
-            </h1>
-            <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 80, color: C.cyan, lineHeight: 1.12, marginBottom: 8 }}>{result.score}</div>
-            <div style={{ color: C.textMuted, marginBottom: 32 }}>out of 18 fitness points</div>
-
-            <div className="r-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 32 }}>
-              <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, padding: 24, textAlign: "left" }}>
-                <div style={{ fontSize: 13, color: C.textMuted,  marginBottom: 8 }}>Goal Detected</div>
-                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, color: C.cyan }}>{result.goal}</div>
-              </div>
-              <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 14, padding: 24, textAlign: "left" }}>
-                <div style={{ fontSize: 13, color: C.textMuted,  marginBottom: 8 }}>Recommended Plan</div>
-                <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: 22, color: C.green }}>{result.plan}</div>
-              </div>
-            </div>
-
-            <div style={{ background: C.card, border: `1px solid ${C.border}`, borderRadius: 16, padding: 24, marginBottom: 24 }}>
-              <div style={{ fontSize: 14, color: C.textMuted, marginBottom: 16 }}>Your Fitness Profile</div>
-              <ResponsiveContainer width="100%" height={250}>
-                <RadarChart data={radarData}>
-                  <PolarGrid stroke="rgba(255,255,255,0.06)" />
-                  <PolarAngleAxis dataKey="sub" tick={{ fill: C.textMuted, fontSize: 11 }} />
-                  <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-                  <Radar name="You" dataKey="val" stroke={C.cyan} fill={C.cyan} fillOpacity={0.15} strokeWidth={2} />
-                </RadarChart>
-              </ResponsiveContainer>
-            </div>
-
-            <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
-              <Btn onClick={() => window.open(waWithMessage(buildWhatsAppMessage()), "_blank")}>
-                Start My {result.plan} Plan on WhatsApp <ArrowRight size={16} />
-              </Btn>
-              <Btn variant="outline" onClick={reset}>Retake Test</Btn>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 /* ─────────────────────────── PRIVACY POLICY PAGE ─────────────────────────── */
 function LegalSection({ title, children }) {
   return (
@@ -1943,7 +1752,7 @@ export default function TransformicaWebsite() {
         {page === "app" && <AppPage setPage={setPage} />}
         {page === "supplements" && <SupplementsPage />}
         {page === "about" && <AboutPage />}
-        {page === "fitness-test" && <FitnessTestPage />}
+        {page === "fitness-test" && <FitnessTest setPage={setPage} />}
         {page === "privacy" && <PrivacyPage />}
         {page === "terms" && <TermsPage />}
         {page === "admin-supplements" && <SupplementsAdminPage />}

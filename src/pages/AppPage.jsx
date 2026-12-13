@@ -1,11 +1,13 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Camera, Check, Copy, Keyboard, MessageCircle, RotateCcw, ScanBarcode, Search, X } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
 import { Key } from "../components/Key.jsx";
-import { canRun3D, prefersReducedMotion } from "../lib/capabilities.js";
+import { Stage3D } from "../components/Stage3D.jsx";
+import { prefersReducedMotion } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
-import { useInView, useNearViewport } from "../lib/useNearViewport.js";
+import { useInView } from "../lib/useNearViewport.js";
+import { useMedia } from "../lib/useMedia.js";
 import { PLAY_STORE_URL } from "../sections/Closing.jsx";
 import playBadge from "../assets/brand/google-play-badge.png";
 import playQr from "../assets/brand/play-qr.svg";
@@ -22,22 +24,9 @@ import {
 } from "../app/data.js";
 import { AashaScreen, BodyScreen, FoodScreen, HabitsScreen, MoveScreen, PlansScreen, StatusBar, TodayScreen } from "../app/screens.jsx";
 
-const AppScene = lazy(() => import("../three/AppScene.jsx"));
-
 const PHONE_W = 300;
 const PHONE_H = 650;
 const METHOD_ICONS = { snap: Camera, barcode: ScanBarcode, search: Search, type: Keyboard, yesterday: Copy };
-
-function useMedia(query) {
-  const [on, setOn] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
-  useEffect(() => {
-    const m = window.matchMedia(query);
-    const fn = () => setOn(m.matches);
-    m.addEventListener("change", fn);
-    return () => m.removeEventListener("change", fn);
-  }, [query]);
-  return on;
-}
 
 /* ─── the phone ───────────────────────────────────────────────────────── */
 /**
@@ -79,24 +68,6 @@ function Phone({ scale, children, label }) {
           <span className="ap-phone__key ap-phone__key--2" aria-hidden="true" />
         </div>
       </div>
-    </div>
-  );
-}
-
-/** Lazily loaded 3D object for a stage; unmounts again when far off screen. */
-function Stage3D({ active, state, offset, scale, className }) {
-  const box = useRef(null);
-  const near = useNearViewport(box, "500px");
-  const inView = useInView(box, "150px");
-  const [ok, setOk] = useState(() => canRun3D());
-  const [ready, setReady] = useState(false);
-  return (
-    <div ref={box} className={`ap-3d ${className ?? ""}`} data-ready={ready} aria-hidden="true">
-      {ok && near && (
-        <Suspense fallback={null}>
-          <AppScene active={active} state={state} offset={offset} scale={scale} running={inView} onReady={() => setReady(true)} onFallback={() => setOk(false)} />
-        </Suspense>
-      )}
     </div>
   );
 }
