@@ -32,7 +32,16 @@ const AUTO = new Set(["flip", "choice", "support", "stress"]);
 const fmt = (n) => Math.round(n).toLocaleString("en-IN");
 
 /** AppScene's Today rings carry Eat (mint), Recover (blue) and Move (ember). */
-const ringScene = (r) => ({ kcal: r.eat * 1800, water: r.recover * 3, steps: r.move * 10000, scores: [0.2, 0.2, 0.2], ranked: false });
+const pct = (v) => `${Math.round(v * 100)}%`;
+const ringScene = (r) => ({
+  kcal: r.eat * 1800,
+  water: r.recover * 3,
+  steps: r.move * 10000,
+  scores: [0.2, 0.2, 0.2],
+  ranked: false,
+  ringLayout: "row",
+  ringText: { meal: ["Eat", pct(r.eat)], water: ["Recover", pct(r.recover)], move: ["Move", pct(r.move)] },
+});
 
 function MiniRings({ values }) {
   return (

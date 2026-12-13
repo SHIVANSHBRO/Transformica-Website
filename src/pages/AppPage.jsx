@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Camera, Check, Copy, Keyboard, MessageCircle, RotateCcw, ScanBarcode, Search, X } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
+import { FormCheckDemo } from "../app/FormCheckDemo.jsx";
 import { Key } from "../components/Key.jsx";
 import { Stage3D } from "../components/Stage3D.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
-import { useInView } from "../lib/useNearViewport.js";
 import { useMedia } from "../lib/useMedia.js";
 import { PLAY_STORE_URL } from "../sections/Closing.jsx";
 import playBadge from "../assets/brand/google-play-badge.png";
@@ -91,13 +91,22 @@ export default function AppPage({ setPage }) {
   const [picks, setPicks] = useState([null, null, null]);
   const [submitted, setSubmitted] = useState(false);
   const [moveP, setMoveP] = useState(0);
-  const steps = Math.round(START.stepsFrom + moveP * (TARGETS.steps - START.stepsFrom));
+  const [stepBonus, setStepBonus] = useState(0);
+  const steps = Math.min(TARGETS.steps, Math.round(START.stepsFrom + stepBonus + moveP * (TARGETS.steps - START.stepsFrom)));
   const scores = useMemo(() => riskScores(answers), [answers]);
   const xp = RANKS.start + (submitted ? RANKS.reward : 0);
+  // tapping a 3D ring adds to the day: a meal, a glass of water, 1,000 steps
+  const ringTap = useCallback((id) => {
+    tapHaptic(10);
+    if (id === "meal") setKcal((k) => Math.min(TARGETS.kcal, k + 350));
+    else if (id === "water") setWater((w) => Math.min(TARGETS.water, Math.round((w + 0.25) * 100) / 100));
+    else setStepBonus((b) => b + 1000);
+  }, []);
   const sceneState = useMemo(
-    () => ({ kcal, water, steps, scores, ranked: xp >= RANKS.next }),
-    [kcal, water, steps, scores, xp],
+    () => ({ kcal, water, steps, scores, ranked: xp >= RANKS.next, onRing: ringTap, ringLayout: "column" }),
+    [kcal, water, steps, scores, xp, ringTap],
   );
+  const inlineState = useMemo(() => ({ ...sceneState, ringLayout: "row" }), [sceneState]);
 
   const addGlass = () => {
     tapHaptic(8);
@@ -210,7 +219,7 @@ export default function AppPage({ setPage }) {
   const inline = (id, object) =>
     wide ? null : (
       <div className="ap-inline">
-        {object && <Stage3D active={object} state={sceneState} offset={[0, 0, 0]} scale={1.45} className="ap-inline__3d" />}
+        {object && <Stage3D active={object} state={inlineState} offset={[0, 0, 0]} scale={object === "today" ? 1.2 : 1.45} className="ap-inline__3d" />}
         <Phone scale={inlineScale} label={`The Transformica app: ${id} screen`}>
           {screen(id)}
         </Phone>
@@ -276,7 +285,7 @@ export default function AppPage({ setPage }) {
             </ul>
             <p className="ap-try">
               <span className="ap-try__dot" aria-hidden="true" />
-              Try it: tap <b>+ Glass</b> on the phone {wide ? "" : "above "}and watch the water ring fill.
+              Try it: tap a ring to add a meal, a glass of water or 1,000 steps, or tap <b>+ Glass</b> on the phone.
             </p>
           </section>
 
@@ -358,7 +367,7 @@ export default function AppPage({ setPage }) {
               <li>Workouts with a looping demo for every exercise, women's and men's</li>
               <li>AI form check counts your reps live and reviews your form, on Pro and Pro Max</li>
             </ul>
-            <RepCounter />
+            <FormCheckDemo />
             {inline("move", "move")}
           </section>
 
@@ -500,44 +509,6 @@ export default function AppPage({ setPage }) {
           </a>
         </p>
       </section>
-    </div>
-  );
-}
-
-/** "AI form check counts your reps": a ring that counts a set while on screen. */
-function RepCounter() {
-  const ref = useRef(null);
-  const inView = useInView(ref, "-10% 0px");
-  const [reps, setReps] = useState(() => (prefersReducedMotion() ? 10 : 0));
-  useEffect(() => {
-    if (!inView || prefersReducedMotion()) return undefined;
-    const id = window.setInterval(() => setReps((r) => (r >= 12 ? 0 : r + 1)), 850);
-    return () => window.clearInterval(id);
-  }, [inView]);
-  const shown = Math.min(reps, 10);
-  const c = 2 * Math.PI * 30;
-  return (
-    <div className="ap-reps" ref={ref}>
-      <svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
-        <circle cx="36" cy="36" r="30" fill="none" stroke="#1D2442" strokeWidth="7" />
-        <circle
-          cx="36"
-          cy="36"
-          r="30"
-          fill="none"
-          stroke="#17C98F"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          strokeDashoffset={c * (1 - shown / 10)}
-          transform="rotate(-90 36 36)"
-          style={{ transition: "stroke-dashoffset 400ms cubic-bezier(.22,1,.36,1)" }}
-        />
-      </svg>
-      <span>
-        <b className="tx-num">{shown} / 10</b>
-        <span>Squats, counted live by AI form check</span>
-      </span>
     </div>
   );
 }

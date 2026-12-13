@@ -62,45 +62,131 @@ function Float({ speed = 1, amp = 0.06, sway = 0.12, children }) {
 }
 
 /* ─── today: rings ───────────────────────────────────────────────────── */
-function TodayRing({ color, progress, position, phase }) {
-  const R = 0.62;
+const fmt = (n) => Math.round(n).toLocaleString("en-IN");
+const RING_META = [
+  { id: "meal", label: "Meal", color: "#17C98F", phase: 0 },
+  { id: "water", label: "Water", color: "#4D8DF8", phase: 0.06 },
+  { id: "move", label: "Move", color: "#F0A84B", phase: 0.12 },
+];
+
+/** Name and live value under a ring, drawn crisp on a canvas. */
+function ringLabel(title, value) {
+  return canvasTexture(512, 160, (g, w) => {
+    g.textAlign = "center";
+    g.fillStyle = "#FFFFFF";
+    g.font = '600 60px "Sora Variable", Sora, sans-serif';
+    g.fillText(title, w / 2, 64);
+    g.fillStyle = "#A3ABCB";
+    g.font = '700 38px "Manrope Variable", Manrope, sans-serif';
+    g.fillText(value, w / 2, 128);
+  });
+}
+
+/**
+ * One Today ring. It fills slowly and steadily toward its value (a couple of
+ * seconds for a full ring), lifts and glows on hover, and pulses when tapped.
+ */
+function TodayRing({ meta, progress, value, position, onRing }) {
+  const R = 0.6;
   const tube = 0.1;
-  const mat = useMemo(() => makeRingMaterial(color, phase), [color, phase]);
-  const cap = useMemo(() => makeCapMaterial(color), [color]);
+  const mat = useMemo(() => makeRingMaterial(meta.color, meta.phase), [meta.color, meta.phase]);
+  const cap = useMemo(() => makeCapMaterial(meta.color), [meta.color]);
   const torus = useMemo(() => new THREE.TorusGeometry(R, tube, 24, 160), []);
-  const track = useMemo(() => new THREE.TorusGeometry(R, tube * 0.75, 12, 120), []);
+  const track = useMemo(() => new THREE.TorusGeometry(R, tube * 0.78, 12, 120), []);
   const capGeo = useMemo(() => new THREE.SphereGeometry(tube, 20, 14), []);
-  useDispose(mat, cap, torus, track, capGeo);
-  const shown = useRef({ x: 0, v: 0 });
+  const hitGeo = useMemo(() => new THREE.CircleGeometry(R + tube * 2, 40), []);
+  const label = useMemo(() => ringLabel(meta.label, value), [meta.label, value]);
+  useDispose(mat, cap, torus, track, capGeo, hitGeo);
+  useEffect(() => () => label.dispose(), [label]);
+  const lift = useRef();
   const end = useRef();
+  const st = useRef({ shown: 0, hover: 0, hoverK: 0, pulse: 0 });
   useFrame((state, raw) => {
     const dt = Math.min(raw, 1 / 30);
-    const p = clamp01(springTo(shown.current, clamp01(progress), dt, 60, 11));
+    const m = st.current;
+    // slow, steady progress: a constant pace plus a gentle ease at the end
+    const target = clamp01(progress);
+    const diff = target - m.shown;
+    const stepBy = Math.min(Math.abs(diff), dt * (0.32 + Math.abs(diff) * 0.9));
+    m.shown += Math.sign(diff) * stepBy;
+    const p = m.shown;
     mat.userData.uProgress.value = p;
     mat.userData.uTime.value = state.clock.elapsedTime;
     const a = Math.PI / 2 - p * Math.PI * 2;
     end.current.position.set(Math.cos(a) * R, Math.sin(a) * R, 0);
     end.current.visible = p > 0.01;
+    m.hoverK += (m.hover - m.hoverK) * Math.min(1, dt * 8);
+    m.pulse = Math.max(0, m.pulse - dt * 2.4);
+    const bump = Math.sin(Math.min(1, m.pulse) * Math.PI) * 0.12;
+    lift.current.position.z = m.hoverK * 0.22;
+    lift.current.scale.setScalar(1 + m.hoverK * 0.05 + bump);
+    mat.userData.uBoost.value = Math.max(m.hoverK, m.pulse);
   });
+  const handlers = onRing
+    ? {
+        onPointerOver: (e) => {
+          e.stopPropagation();
+          st.current.hover = 1;
+          document.body.style.cursor = "pointer";
+        },
+        onPointerOut: () => {
+          st.current.hover = 0;
+          document.body.style.cursor = "";
+        },
+        onClick: (e) => {
+          e.stopPropagation();
+          st.current.pulse = 1;
+          onRing(meta.id);
+        },
+      }
+    : {};
   return (
     <group position={position}>
-      <mesh geometry={track}>
-        <meshBasicMaterial color="#FFFFFF" transparent opacity={0.07} depthWrite={false} />
+      <group ref={lift}>
+        <mesh geometry={hitGeo} {...handlers}>
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+        </mesh>
+        <mesh geometry={track}>
+          <meshBasicMaterial color="#FFFFFF" transparent opacity={0.08} depthWrite={false} />
+        </mesh>
+        <mesh geometry={torus} material={mat} />
+        <mesh geometry={capGeo} material={cap} position={[0, R, 0]} />
+        <mesh ref={end} geometry={capGeo} material={cap} />
+      </group>
+      <mesh position={[0, -R - 0.5, 0.05]}>
+        <planeGeometry args={[1.95, 0.61]} />
+        <meshBasicMaterial map={label} transparent depthWrite={false} toneMapped={false} />
       </mesh>
-      <mesh geometry={torus} material={mat} />
-      <mesh geometry={capGeo} material={cap} position={[0, R, 0]} />
-      <mesh ref={end} geometry={capGeo} material={cap} />
     </group>
   );
 }
 
-function RingsObject({ kcal, water, steps }) {
+/** text: optional { meal: [name, value], … } to relabel the rings (the fitness test uses Eat / Recover / Move). */
+function RingsObject({ kcal, water, steps, layout = "column", onRing, text }) {
+  const values = {
+    meal: [kcal / TARGETS.kcal, `${fmt(kcal)} / ${fmt(TARGETS.kcal)} kcal`],
+    water: [water / TARGETS.water, `${water.toFixed(1)} / ${TARGETS.water} L`],
+    move: [steps / TARGETS.steps, `${fmt(steps)} steps`],
+  };
+  const column = layout === "column";
+  // room for each name and value under its ring
+  const pos = (i) => (column ? [0, 2.55 - i * 2.3, 0] : [(i - 1) * 1.95, 0.3, 0]);
+  useEffect(() => () => {
+    document.body.style.cursor = "";
+  }, []);
   return (
-    <Float>
-      <group rotation={[0.18, -0.35, 0]}>
-        <TodayRing color="#17C98F" progress={kcal / TARGETS.kcal} position={[-0.72, 0.5, 0]} phase={0} />
-        <TodayRing color="#4D8DF8" progress={water / TARGETS.water} position={[0.72, 0.5, -0.2]} phase={0.06} />
-        <TodayRing color="#F0A84B" progress={steps / TARGETS.steps} position={[0, -0.72, 0.15]} phase={0.12} />
+    <Float sway={0.1} amp={0.04}>
+      <group rotation={column ? [0.06, 0.32, 0] : [0.1, 0, 0]}>
+        {RING_META.map((m, i) => (
+          <TodayRing
+            key={m.id}
+            meta={text?.[m.id] ? { ...m, label: text[m.id][0] } : m}
+            progress={values[m.id][0]}
+            value={text?.[m.id]?.[1] ?? values[m.id][1]}
+            position={pos(i)}
+            onRing={onRing}
+          />
+        ))}
       </group>
     </Float>
   );
@@ -508,7 +594,7 @@ export default function AppScene({ active, state, offset = [0, 0, 0], scale = 1,
       camera={{ fov: 30, near: 0.1, far: 50, position: [0, 0, 9] }}
       gl={{ antialias: true, alpha: true }}
       resize={{ scroll: false }}
-      style={{ touchAction: "pan-y", pointerEvents: "none" }}
+      style={{ touchAction: "pan-y", pointerEvents: state.onRing ? "auto" : "none" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.NeutralToneMapping;
         gl.setClearColor(0x000000, 0);
@@ -522,7 +608,7 @@ export default function AppScene({ active, state, offset = [0, 0, 0], scale = 1,
       <directionalLight position={[-3, -4, 2]} intensity={0.5} color="#17C98F" />
       <group position={offset} scale={scale}>
         <Show on={active === "today"}>
-          <RingsObject kcal={state.kcal} water={state.water} steps={state.steps} />
+          <RingsObject kcal={state.kcal} water={state.water} steps={state.steps} layout={state.ringLayout} onRing={state.onRing} text={state.ringText} />
         </Show>
         <Show on={active === "food"}>
           <PackObject />
