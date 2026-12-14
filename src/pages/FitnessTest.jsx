@@ -273,14 +273,7 @@ export default function FitnessTest({ setPage }) {
 
         {wide && (
           <aside className="ft-stage" aria-hidden="true">
-            <Stage3D active="today" state={ringScene(progress)} scale={1.25} className="ft-stage__3d" />
-            <div className="ft-stage__legend">
-              {RINGS.map((r) => (
-                <span key={r.id}>
-                  <i style={{ background: r.color }} /> {r.label}
-                </span>
-              ))}
-            </div>
+            <Stage3D active="today" state={ringScene(progress)} scale={1} className="ft-stage__3d" />
             <div className="ft-stage__aasha">
               <p className="ft-bubble ft-bubble--big">{cur.aasha}</p>
               <AashaCharacter size={130} mode="talk" label="" />
@@ -344,7 +337,7 @@ function Result({ answers, result, wide, onRetake, setPage }) {
           <p className="ft-finding">{finding.title}</p>
           <p className="tx-lede ft-tip">{finding.tip}</p>
           {rings}
-          {!wide && <Stage3D active="today" state={ringScene(s.rings)} scale={1.25} className="ft-inline3d" />}
+          {!wide && <Stage3D active="today" state={ringScene(s.rings)} scale={1.1} className="ft-inline3d" />}
 
           <div className="ft-est">
             <div className="ft-est__card">
@@ -398,7 +391,7 @@ function Result({ answers, result, wide, onRetake, setPage }) {
 
         {wide && (
           <aside className="ft-stage ft-stage--result" aria-hidden="true">
-            <Stage3D active="today" state={ringScene(s.rings)} scale={1.3} className="ft-stage__half" />
+            <Stage3D active="today" state={ringScene(s.rings)} scale={1.2} className="ft-stage__half" />
             <Stage3D active="body" state={{ ...ringScene(s.rings), scores: s.profile }} scale={1.4} className="ft-stage__half" />
           </aside>
         )}

@@ -229,11 +229,9 @@
   .ft-stage {
     position: sticky; top: calc(var(--tx-nav-h) + 20px); align-self: start;
     height: calc(100svh - var(--tx-nav-h) - 60px); max-height: 760px;
-    display: grid; grid-template-rows: minmax(0, 1fr) auto auto;
+    display: grid; grid-template-rows: minmax(0, 1fr) auto;
   }
   .ft-stage__3d { position: relative; min-height: 280px; }
-  .ft-stage__legend { display: flex; justify-content: center; gap: 20px; font: 700 14px var(--tx-font-body); color: var(--tx-mist); }
-  .ft-stage__legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; vertical-align: 0; }
   .ft-stage__aasha { display: flex; align-items: flex-end; justify-content: flex-end; gap: 6px; margin-top: 14px; }
   .ft-bubble--big { max-width: 19rem; font-size: 16px; border-radius: 18px 18px 4px 18px; }
   .ft-stage--result { grid-template-rows: 1fr 1fr; }
