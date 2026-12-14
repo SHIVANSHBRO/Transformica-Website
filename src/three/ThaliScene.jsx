@@ -1,5 +1,6 @@
-// A steel thali in 3D for the "How it works" section: dal, palak paneer,
-// raita, rice, rotis and salad. Tap a dish (here or in the list beside it) and
+// A steel thali in 3D for the "How it works" section, balanced the way a
+// coach would: dal, palak paneer with extra paneer, hung curd raita, half a
+// katori of rice, one roti and a sprout salad (values in data/thali.js). Tap a dish (here or in the list beside it) and
 // it lifts off the plate on a mint ring while the panel shows what it adds.
 // Everything is modelled and textured in code: no downloads.
 // Rendered on demand (only when something moves), and lazily loaded.
@@ -18,9 +19,9 @@ const LAYOUT = {
   dal: { p: at(-150), r: 0.6 },
   sabzi: { p: at(-90), r: 0.6 },
   raita: { p: at(-30), r: 0.6 },
-  rice: { p: [-0.8, 0.74], r: 0.7 },
-  roti: { p: [0.88, 0.72], r: 0.74 },
-  salad: { p: [0.0, -0.08], r: 0.46 },
+  rice: { p: [-0.76, 0.9], r: 0.56 },
+  roti: { p: [0.84, 0.86], r: 0.74 },
+  salad: { p: [0.0, 0.0], r: 0.56 },
 };
 
 const MINT = new THREE.Color("#17C98F");
@@ -133,15 +134,25 @@ function makeTextures() {
     g.stroke();
   });
 
+  // hung curd: thick, smooth and white, spooned in a swirl
   const raita = paintTexture(512, (g, s) => {
     const rand = seeded(31);
     const c = s / 2;
-    g.fillStyle = "#F2EEE3";
+    g.fillStyle = "#F8F6F0";
     g.fillRect(0, 0, s, s);
-    blotches(g, rand, { count: 30, colors: ["#FFFFFF", "#E6E0D2"], rMin: 20, rMax: 50, area: c, cx: c, cy: c, alpha: 0.6 });
-    speckle(g, rand, { count: 80, color: "#6FA84A", rMin: 3, rMax: 7, area: c * 0.85, cx: c, cy: c, stretch: 1.6 });
-    speckle(g, rand, { count: 120, color: "#B5452A", rMin: 1.5, rMax: 3, area: c * 0.35, cx: c * 1.08, cy: c * 0.92, alpha: 0.7 });
-    speckle(g, rand, { count: 30, color: "#5A3618", rMin: 2, rMax: 3, area: c * 0.5, cx: c, cy: c, stretch: 2.2 });
+    blotches(g, rand, { count: 26, colors: ["#FFFFFF", "#ECE7DC"], rMin: 26, rMax: 64, area: c, cx: c, cy: c, alpha: 0.55 });
+    g.strokeStyle = "rgba(214, 206, 190, 0.7)";
+    g.lineWidth = 5;
+    g.beginPath();
+    for (let a = 0; a < Math.PI * 3.4; a += 0.04) {
+      const r = 18 + a * 20;
+      g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r);
+    }
+    g.stroke();
+    speckle(g, rand, { count: 26, color: "#7FB35A", rMin: 4, rMax: 8, area: c * 0.8, cx: c, cy: c, stretch: 1.4, alpha: 0.85 }); // cucumber
+    speckle(g, rand, { count: 70, color: "#B5452A", rMin: 1.5, rMax: 3, area: c * 0.22, cx: c * 1.04, cy: c * 0.96, alpha: 0.75 }); // chilli
+    speckle(g, rand, { count: 18, color: "#5A3618", rMin: 2, rMax: 3, area: c * 0.3, cx: c, cy: c, stretch: 2.2 }); // jeera
+    speckle(g, rand, { count: 4, color: "#3E8A32", rMin: 10, rMax: 14, area: c * 0.35, cx: c * 0.92, cy: c * 1.05, stretch: 1.6 }); // mint
   });
 
   const roti = paintTexture(512, (g, s) => {
@@ -264,9 +275,22 @@ function riceGeometry() {
 /* ─── dishes ────────────────────────────────────────────────────────────── */
 const steelProps = { color: "#D3D8E0", metalness: 1, roughness: 1, clearcoat: 0.35, clearcoatRoughness: 0.2 };
 
-function Katori({ fillMap, fillRoughness = 0.42, children }) {
+/** A katori's filling: flat, or domed a little above the rim for thick food. */
+function fillGeometry(dome) {
+  if (!dome) return new THREE.CircleGeometry(0.535, 64);
+  const geo = new THREE.RingGeometry(0.0001, 0.535, 64, 10);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const d = Math.hypot(pos.getX(i), pos.getY(i)) / 0.535;
+    pos.setZ(i, dome * (1 - d * d));
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function Katori({ fillMap, fillRoughness = 0.42, dome = 0, children }) {
   const geo = useMemo(() => katoriGeometry(), []);
-  const fill = useMemo(() => new THREE.CircleGeometry(0.535, 64), []);
+  const fill = useMemo(() => fillGeometry(dome), [dome]);
   useEffect(() => () => [geo, fill].forEach((g) => g.dispose()), [geo, fill]);
   return (
     <group>
@@ -284,12 +308,18 @@ function Katori({ fillMap, fillRoughness = 0.42, children }) {
 function PaneerCubes() {
   const geo = useMemo(() => new RoundedBoxGeometry(0.13, 0.1, 0.13, 3, 0.025), []);
   useEffect(() => () => geo.dispose(), [geo]);
+  // extra paneer: ten cubes
   const spots = [
     [-0.18, 0.1, 0.6],
     [0.16, -0.12, 1.4],
-    [0.05, 0.22, 0.2],
-    [-0.2, -0.16, 2.2],
-    [0.27, 0.08, 1.0],
+    [0.05, 0.24, 0.2],
+    [-0.2, -0.17, 2.2],
+    [0.28, 0.08, 1.0],
+    [-0.02, 0.0, 1.8],
+    [-0.36, -0.02, 0.4],
+    [0.2, 0.3, 2.6],
+    [0.02, -0.34, 1.1],
+    [0.34, -0.16, 0.3],
   ];
   return spots.map(([x, z, ry], i) => (
     <mesh key={i} geometry={geo} position={[x, 0.31, z]} rotation={[0.08 * (i % 2 ? 1 : -1), ry, 0.06]} castShadow>
@@ -326,8 +356,9 @@ function Rice() {
     grains.current.instanceMatrix.needsUpdate = true;
     if (grains.current.instanceColor) grains.current.instanceColor.needsUpdate = true;
   }, []);
+  // half a katori: the full mound scaled to half its volume
   return (
-    <group>
+    <group scale={0.79}>
       <mesh geometry={mound} castShadow receiveShadow>
         <meshStandardMaterial color="#F1ECE0" roughness={0.62} />
       </mesh>
@@ -349,7 +380,7 @@ function Rice() {
   );
 }
 
-function Rotis({ map }) {
+function Roti({ map }) {
   const geo = useMemo(() => new THREE.CylinderGeometry(0.66, 0.66, 0.03, 64), []);
   useEffect(() => () => geo.dispose(), [geo]);
   // Cylinder caps use the same UV square as the canvas, so one texture works.
@@ -360,19 +391,73 @@ function Rotis({ map }) {
   }, [map]);
   useEffect(() => () => mats.forEach((m) => m.dispose()), [mats]);
   return (
+    <mesh geometry={geo} material={mats} position={[0, 0.05, 0]} rotation={[0.03, 0.4, 0.01]} castShadow receiveShadow />
+  );
+}
+
+/** A heap of moong sprouts: green beans (a few split, showing yellow), each with a pale tail. */
+function Sprouts({ count = 170, radius = 0.3, height = 0.15 }) {
+  const bean = useMemo(() => new THREE.SphereGeometry(1, 12, 8), []);
+  const tail = useMemo(() => new THREE.CapsuleGeometry(0.008, 1, 2, 6), []);
+  const beans = useRef();
+  const tails = useRef();
+  useEffect(() => () => [bean, tail].forEach((g) => g.dispose()), [bean, tail]);
+  useEffect(() => {
+    const rand = seeded(61);
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const tq = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    const p = new THREE.Vector3();
+    const tp = new THREE.Vector3();
+    const dir = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
+    const beanSize = new THREE.Vector3(0.047, 0.033, 0.033);
+    const tailSize = new THREE.Vector3(1, 1, 1);
+    const col = new THREE.Color();
+    for (let i = 0; i < count; i++) {
+      const a = rand() * Math.PI * 2;
+      const d = Math.sqrt(rand()) * radius;
+      const y = 0.03 + height * (1 - (d / radius) ** 2) * (0.65 + rand() * 0.35);
+      p.set(Math.cos(a) * d, y, Math.sin(a) * d);
+      e.set(rand() * Math.PI, rand() * Math.PI, rand() * Math.PI);
+      q.setFromEuler(e);
+      m.compose(p, q, beanSize);
+      beans.current.setMatrixAt(i, m);
+      const r = rand();
+      beans.current.setColorAt(i, col.set(r < 0.1 ? "#D9C65A" : r < 0.55 ? "#4C7F27" : "#62982F"));
+      // the tail grows from one end of the bean, pointing up out of the heap
+      dir.set(1, 0, 0).applyQuaternion(q);
+      if (dir.y < 0) dir.negate();
+      const len = 0.025 + rand() * 0.045;
+      tp.copy(p).addScaledVector(dir, 0.04 + len / 2);
+      tq.setFromUnitVectors(up, dir);
+      tailSize.set(1, len, 1);
+      m.compose(tp, tq, tailSize);
+      tails.current.setMatrixAt(i, m);
+    }
+    beans.current.instanceMatrix.needsUpdate = true;
+    if (beans.current.instanceColor) beans.current.instanceColor.needsUpdate = true;
+    tails.current.instanceMatrix.needsUpdate = true;
+  }, [count, radius, height]);
+  return (
     <group>
-      <mesh geometry={geo} material={mats} position={[0.03, 0.05, 0.02]} rotation={[0.03, 0.4, 0.01]} castShadow receiveShadow />
-      <mesh geometry={geo} material={mats} position={[-0.06, 0.09, -0.05]} rotation={[-0.04, 2.2, 0.05]} castShadow receiveShadow />
+      <instancedMesh ref={beans} args={[bean, undefined, count]} castShadow receiveShadow>
+        <meshStandardMaterial roughness={0.42} />
+      </instancedMesh>
+      <instancedMesh ref={tails} args={[tail, undefined, count]} castShadow>
+        <meshStandardMaterial color="#F2EBD3" roughness={0.5} />
+      </instancedMesh>
     </group>
   );
 }
 
+/** Sprout salad: a heap of moong sprouts with cucumber, tomato and onion around it. */
 function Salad({ cucumberMap, tomatoMap }) {
   const cuc = useMemo(() => new THREE.CylinderGeometry(0.15, 0.15, 0.04, 40), []);
   const tom = useMemo(() => new THREE.CylinderGeometry(0.17, 0.17, 0.04, 40), []);
   const onion = useMemo(() => new THREE.TorusGeometry(0.13, 0.016, 10, 48), []);
-  const chilli = useMemo(() => new THREE.CapsuleGeometry(0.028, 0.34, 4, 12), []);
-  useEffect(() => () => [cuc, tom, onion, chilli].forEach((g) => g.dispose()), [cuc, tom, onion, chilli]);
+  useEffect(() => () => [cuc, tom, onion].forEach((g) => g.dispose()), [cuc, tom, onion]);
   const cucMats = useMemo(() => {
     const side = new THREE.MeshStandardMaterial({ color: "#2E6326", roughness: 0.5 });
     const cap = new THREE.MeshStandardMaterial({ map: cucumberMap, roughness: 0.35 });
@@ -386,15 +471,15 @@ function Salad({ cucumberMap, tomatoMap }) {
   useEffect(() => () => [...cucMats, ...tomMats].forEach((m) => m.dispose()), [cucMats, tomMats]);
 
   const cucumbers = [
-    [-0.26, 0.05, 0.1, 0.12],
-    [-0.12, 0.08, 0.16, 0.2],
-    [0.02, 0.1, 0.2, 0.26],
-    [0.16, 0.12, 0.18, 0.3],
+    [-0.36, 0.05, 0.24, 0.12],
+    [-0.2, 0.06, 0.31, 0.2],
+    [-0.03, 0.07, 0.34, 0.26],
+    [0.14, 0.08, 0.32, 0.3],
   ];
   const tomatoes = [
-    [-0.18, 0.05, -0.2, -0.1],
-    [0.06, 0.07, -0.22, -0.16],
-    [0.26, 0.06, -0.12, -0.2],
+    [-0.26, 0.05, -0.33, -0.1],
+    [0.04, 0.06, -0.38, -0.16],
+    [0.32, 0.06, -0.27, -0.2],
   ];
   return (
     <group>
@@ -404,14 +489,12 @@ function Salad({ cucumberMap, tomatoMap }) {
       {tomatoes.map(([x, y, z, tilt], i) => (
         <mesh key={`t${i}`} geometry={tom} material={tomMats} position={[x, y, z]} rotation={[tilt, 0, 0.1]} castShadow receiveShadow />
       ))}
-      <mesh geometry={onion} position={[0.3, 0.1, 0.02]} rotation={[-Math.PI / 2 + 0.15, 0, 0]} castShadow>
+      <Sprouts />
+      <mesh geometry={onion} position={[0.42, 0.07, 0.06]} rotation={[-Math.PI / 2 + 0.15, 0, 0]} castShadow>
         <meshStandardMaterial color="#EBD9E6" roughness={0.35} />
       </mesh>
-      <mesh geometry={onion} position={[-0.3, 0.12, -0.04]} rotation={[-Math.PI / 2 - 0.2, 0, 0]} scale={0.8} castShadow>
+      <mesh geometry={onion} position={[-0.43, 0.07, -0.06]} rotation={[-Math.PI / 2 - 0.2, 0, 0]} scale={0.8} castShadow>
         <meshStandardMaterial color="#E7D2E2" roughness={0.35} />
-      </mesh>
-      <mesh geometry={chilli} position={[0.02, 0.16, 0.0]} rotation={[0.1, 0.5, Math.PI / 2]} castShadow>
-        <meshStandardMaterial color="#3E8F2E" roughness={0.25} />
       </mesh>
     </group>
   );
@@ -565,13 +648,13 @@ function Thali({ selected, onSelect, hovered, setHovered }) {
         </Katori>
       </Dish>
       <Dish id="raita" {...dish}>
-        <Katori fillMap={tex.raita} fillRoughness={0.45} />
+        <Katori fillMap={tex.raita} fillRoughness={0.5} dome={0.07} />
       </Dish>
       <Dish id="rice" {...dish}>
         <Rice />
       </Dish>
       <Dish id="roti" {...dish}>
-        <Rotis map={tex.roti} />
+        <Roti map={tex.roti} />
       </Dish>
       <Dish id="salad" {...dish}>
         <Salad cucumberMap={tex.cucumber} tomatoMap={tex.tomato} />

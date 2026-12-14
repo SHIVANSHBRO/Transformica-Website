@@ -13,13 +13,14 @@ export const FOOD_METHODS = [
     label: "Snap a photo",
     body: "Point the camera at your plate. Each dish is recognised and its calories are filled in for you.",
     meal: "Lunch",
+    // the same thali as the home page (data/thali.js)
     items: [
-      ["Dal tadka", 160],
-      ["Palak paneer", 230],
-      ["Steamed rice", 190],
-      ["Roti × 2", 240],
-      ["Raita", 80],
-      ["Salad", 30],
+      ["Dal tadka", 150],
+      ["Palak paneer", 240],
+      ["Steamed rice, ½ katori", 95],
+      ["Roti", 120],
+      ["Hung curd raita", 90],
+      ["Sprout salad", 45],
     ],
   },
   {
