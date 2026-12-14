@@ -1,7 +1,7 @@
 // Members who agreed to public use of their photos (confirmed by the owner,
 // 2026-12-13). Each file is one picture: "before" on the left half, "after" on
 // the right. The numbers are only what the owner gave or what is printed on
-// the photos themselves; nothing is added. Member 5's photo carries no numbers.
+// the photos themselves; nothing is added.
 //
 // Sakshi's two selfies (sakshi.webp, from sujata-before/after.jpg) were joined
 // into the same layout; the after photo was taken further from the mirror, so
@@ -9,24 +9,18 @@
 // on the phone in her hand). Nothing else in the photos is changed.
 // Karthik's picture (karthik.webp) came as one landscape image with both
 // photos; each half is cropped to the same portrait frame, same rows.
-// member-face-blurred.webp is 5.webp with the face blurred in both halves, at
-// the owner's request: that member's face must not be shown.
-// 1.webp and 4.webp were removed from the home page at the owner's request
-// (2026-12-13).
+// Removed at the owner's request: 1.webp and 4.webp (2026-12-13), then 3.webp
+// and 5.webp (2026-12-14). Don't add them back.
 import Sakshi from "../assets/results/sakshi.webp";
 import Karthik from "../assets/results/karthik.webp";
-import FaceBlurred from "../assets/results/member-face-blurred.webp";
 import Photo2 from "../../2.webp";
-import Photo3 from "../../3.webp";
 import Photo6 from "../../6.webp";
 
 export const RESULTS = [
   { id: "sakshi", src: Sakshi, name: "Sakshi", lost: 8, period: "about 6 weeks", who: "a woman" },
   { id: "karthik", src: Karthik, name: "Karthik", lost: 10, approx: true, period: "before his wedding", who: "a man" },
   { id: "r2", src: Photo2, before: 74, after: 61, period: "90 days", note: "After pregnancy", who: "a woman" },
-  { id: "r3", src: Photo3, before: 70, after: 57, period: "90 days", note: "After pregnancy", who: "a woman" },
   { id: "r6", src: Photo6, before: 72, after: 62, period: "90 days", who: "a woman" },
-  { id: "r5", src: FaceBlurred, who: "a man" },
 ];
 
 const kg = (n) => `${Number.isInteger(n) ? n : n.toFixed(1)} kg`;

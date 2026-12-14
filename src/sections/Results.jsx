@@ -3,6 +3,8 @@ import { BeforeAfter } from "../components/BeforeAfter.jsx";
 import { RESULTS, STATS, resultDetail, resultHeadline, resultLabel } from "../data/results.js";
 import { tapHaptic } from "../lib/haptics.js";
 
+const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+
 export function Results() {
   const [activeId, setActiveId] = useState(RESULTS[0].id);
   const active = RESULTS.find((r) => r.id === activeId) ?? RESULTS[0];
@@ -17,8 +19,8 @@ export function Results() {
               Real members. Real kilos.
             </h2>
             <p className="tx-lede">
-              Six members who agreed to share their photos. Drag across a photo, or use the arrow keys, to compare before
-              and after.
+              {COUNT[RESULTS.length] ?? RESULTS.length} members who agreed to share their photos. Drag across a photo, or use
+              the arrow keys, to compare before and after.
             </p>
           </header>
 
