@@ -115,10 +115,11 @@ export const STEPS = [
   },
 ];
 
+// same order as the 3D rings (and the app's Meal, Water, Move)
 export const RINGS = [
-  { id: "move", label: "Move", color: "#F0A84B" },
   { id: "eat", label: "Eat", color: "#17C98F" },
   { id: "recover", label: "Recover", color: "#4D8DF8" },
+  { id: "move", label: "Move", color: "#F0A84B" },
 ];
 
 export const GENDERS = ["Woman", "Man", "Prefer not to say"];

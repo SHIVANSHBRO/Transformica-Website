@@ -71,7 +71,7 @@ const RING_META = [
 ];
 
 /* what sits inside each ring ─────────────────────────────────────────── */
-const INSIDE = 0.4; // radius of the picture inside a ring
+const INSIDE = 0.36; // radius of the picture inside a ring
 
 /** The meal ring: the thali, framed in a circle (same art as the phone screens). */
 function MealPicture() {
@@ -197,21 +197,23 @@ function MoonPicture() {
       canvasTexture(256, 256, (g) => {
         g.fillStyle = "#9CC3FF";
         g.beginPath();
-        g.arc(128, 128, 82, 0, Math.PI * 2);
+        g.arc(120, 132, 90, 0, Math.PI * 2);
         g.fill();
         g.globalCompositeOperation = "destination-out";
         g.beginPath();
-        g.arc(166, 96, 76, 0, Math.PI * 2);
+        g.arc(162, 98, 82, 0, Math.PI * 2);
         g.fill();
         g.globalCompositeOperation = "source-over";
-        g.fillStyle = "#FFFFFF";
-        [[188, 170, 9], [206, 120, 6]].forEach(([x, y, r]) => {
+        // two four-point sparkles
+        g.fillStyle = "#E4EEFF";
+        [[196, 168, 22], [214, 104, 14]].forEach(([x, y, r]) => {
           g.beginPath();
           for (let i = 0; i < 8; i++) {
-            const rr = i % 2 ? r * 0.4 : r;
-            const an = (i / 8) * Math.PI * 2;
+            const rr = i % 2 ? r * 0.28 : r;
+            const an = (i / 8) * Math.PI * 2 - Math.PI / 2;
             g.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr);
           }
+          g.closePath();
           g.fill();
         });
       }),
@@ -242,8 +244,8 @@ function ringLabel(title, value) {
     g.font = '600 60px "Sora Variable", Sora, sans-serif';
     g.fillText(title, w / 2, 64);
     g.fillStyle = "#A3ABCB";
-    g.font = '700 38px "Manrope Variable", Manrope, sans-serif';
-    g.fillText(value, w / 2, 128);
+    g.font = '700 44px "Manrope Variable", Manrope, sans-serif';
+    g.fillText(value, w / 2, 130);
   });
 }
 
@@ -264,6 +266,7 @@ function TodayRing({ meta, progress, value, position, onRing }) {
   useDispose(mat, cap, torus, track, capGeo, hitGeo);
   useEffect(() => () => label.dispose(), [label]);
   const lift = useRef();
+  const start = useRef();
   const end = useRef();
   const st = useRef({ shown: 0, hover: 0, hoverK: 0, pulse: 0 });
   useFrame((state, raw) => {
@@ -279,7 +282,9 @@ function TodayRing({ meta, progress, value, position, onRing }) {
     mat.userData.uTime.value = state.clock.elapsedTime;
     const a = Math.PI / 2 - p * Math.PI * 2;
     end.current.position.set(Math.cos(a) * R, Math.sin(a) * R, 0);
+    // an empty ring shows just its track, not a lone cap
     end.current.visible = p > 0.01;
+    start.current.visible = p > 0.01;
     m.hoverK += (m.hover - m.hoverK) * Math.min(1, dt * 8);
     m.pulse = Math.max(0, m.pulse - dt * 2.4);
     const bump = Math.sin(Math.min(1, m.pulse) * Math.PI) * 0.12;
@@ -315,7 +320,7 @@ function TodayRing({ meta, progress, value, position, onRing }) {
           <meshBasicMaterial color="#FFFFFF" transparent opacity={0.08} depthWrite={false} />
         </mesh>
         <mesh geometry={torus} material={mat} />
-        <mesh geometry={capGeo} material={cap} position={[0, R, 0]} />
+        <mesh ref={start} geometry={capGeo} material={cap} position={[0, R, 0]} />
         <mesh ref={end} geometry={capGeo} material={cap} />
         <RingPicture kind={meta.picture} progress={progress} />
       </group>
@@ -326,6 +331,9 @@ function TodayRing({ meta, progress, value, position, onRing }) {
     </group>
   );
 }
+
+/** How much room a row of rings and their labels takes, before scaling. */
+const ROW_BOUNDS = { w: 5.7, h: 2.4 };
 
 /** text: optional { meal: [name, value], … } to relabel the rings (the fitness test uses Eat / Recover / Move). */
 function RingsObject({ kcal, water, steps, layout = "column", onRing, text }) {
@@ -744,6 +752,22 @@ function Environment() {
   return null;
 }
 
+/**
+ * Places and scales the objects. With `bounds`, the scale also shrinks so
+ * the object fits its box: a row of three rings is wider than it is tall, and
+ * the camera's fixed field of view would otherwise cut the outer rings off in
+ * a narrow box.
+ */
+function Fitted({ offset, scale, bounds, children }) {
+  const vp = useThree((s) => s.viewport);
+  const s = bounds ? Math.min(scale, (vp.width * 0.96) / bounds.w, (vp.height * 0.92) / bounds.h) : scale;
+  return (
+    <group position={offset} scale={s}>
+      {children}
+    </group>
+  );
+}
+
 function Ready({ onReady }) {
   const n = useRef(0);
   useFrame(() => {
@@ -772,7 +796,7 @@ export default function AppScene({ active, state, offset = [0, 0, 0], scale = 1,
       <directionalLight position={[-4, 5, 6]} intensity={2} />
       <directionalLight position={[5, 1, -2]} intensity={1.2} color="#5C82FF" />
       <directionalLight position={[-3, -4, 2]} intensity={0.5} color="#17C98F" />
-      <group position={offset} scale={scale}>
+      <Fitted offset={offset} scale={scale} bounds={active === "today" && state.ringLayout === "row" ? ROW_BOUNDS : null}>
         <Show on={active === "today"}>
           <RingsObject kcal={state.kcal} water={state.water} steps={state.steps} layout={state.ringLayout} onRing={state.onRing} text={state.ringText} />
         </Show>
@@ -790,7 +814,7 @@ export default function AppScene({ active, state, offset = [0, 0, 0], scale = 1,
         <Show on={active === "habits"}>
           <MedalObject ranked={state.ranked} />
         </Show>
-      </group>
+      </Fitted>
     </Canvas>
   );
 }
