@@ -1,12 +1,15 @@
-// A typical home-style vegetarian thali. Values are rounded estimates for
-// common home portions (Indian food-composition tables), shown as "about".
+// A home-style vegetarian thali, balanced the way a coach would: half the
+// usual rice and one roti, with thicker dal, extra paneer, hung curd and
+// sprouts for protein. About 740 kcal and 42 g protein (a typical thali is
+// nearer 930 kcal and 35 g). Values are rounded estimates for common home
+// portions (Indian food-composition tables), shown as "about".
 export const THALI = [
-  { id: "dal", name: "Dal tadka", portion: "1 katori", kcal: 160, protein: 8 },
-  { id: "sabzi", name: "Palak paneer", portion: "1 katori", kcal: 230, protein: 11 },
-  { id: "raita", name: "Cucumber raita", portion: "1 katori", kcal: 80, protein: 4 },
-  { id: "rice", name: "Steamed rice", portion: "1 katori", kcal: 190, protein: 4 },
-  { id: "roti", name: "Roti", portion: "2 medium", kcal: 240, protein: 7 },
-  { id: "salad", name: "Salad", portion: "1 small plate", kcal: 30, protein: 1 },
+  { id: "dal", name: "Dal tadka", portion: "1 katori, less ghee", kcal: 150, protein: 9 },
+  { id: "sabzi", name: "Palak paneer", portion: "1 katori, extra paneer", kcal: 240, protein: 16 },
+  { id: "raita", name: "Hung curd raita", portion: "1 katori", kcal: 90, protein: 8 },
+  { id: "rice", name: "Steamed rice", portion: "½ katori", kcal: 95, protein: 2 },
+  { id: "roti", name: "Roti", portion: "1 medium", kcal: 120, protein: 4 },
+  { id: "salad", name: "Sprout salad", portion: "1 small plate", kcal: 45, protein: 3 },
 ];
 
 export const THALI_TOTAL = THALI.reduce(

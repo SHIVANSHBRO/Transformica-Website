@@ -71,8 +71,8 @@ function ThaliBlock() {
       <div className="tx-thali__intro">
         <h3 className="tx-h3 tx-thali__title">Built from the food you already eat.</h3>
         <p className="tx-thali__text">
-          Dal, roti, sabzi, rice. Your plan works with a normal home thali instead of imported diet food. Tap a dish to see
-          roughly what it adds.
+          Dal, roti, sabzi, rice. Your plan works with a normal home thali, rebalanced for more protein and fewer carbs,
+          instead of imported diet food. Tap a dish to see roughly what it adds.
         </p>
       </div>
 
@@ -80,7 +80,7 @@ function ThaliBlock() {
         className="tx-thali__stage"
         ref={stage}
         role="img"
-        aria-label="A steel thali with dal, palak paneer, raita, rice, two rotis and salad"
+        aria-label="A steel thali with dal, palak paneer with extra paneer, hung curd raita, half a katori of rice, one roti and sprout salad"
       >
         {thaliPoster && (
           <img
