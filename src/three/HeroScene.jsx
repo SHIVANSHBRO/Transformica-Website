@@ -1,18 +1,18 @@
 // The home-page hero in 3D: a phone showing the app's Today screen. The three
 // Today rings (Meal, Water, Move) lift out of the screen and fill, and the
-// logo's mint dot leaves the app header to become Aasha, the breathing orb.
+// logo's mint dot leaves the app header and flips into Aasha, the AI coach,
+// on a glossy badge: she waves now and then, and when you point at her.
 // Loaded lazily (see sections/Hero.jsx) so it never delays the first paint.
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { paintPhoneScreen } from "./phoneScreen.js";
+import { aashaFrame, aashaSvg } from "../art/aashaArt.js";
 import { tapHaptic } from "../lib/haptics.js";
 import {
   makeCapMaterial,
   makeGlowTexture,
-  makeHaloMaterial,
-  makeOrbMaterial,
   makeRingMaterial,
   roundedPlaneGeometry,
   roundedRectShape,
@@ -34,6 +34,17 @@ const RINGS = [
 const RING_TUBE = 0.036;
 const RING_LIFT = 0.34;
 const REFILL = { drain: 0.28, fill: 1.15 }; // seconds, when a ring is hovered or tapped
+const BADGE = { r: 0.37, depth: 0.08, rim: 0.019 };
+// Aasha's wave, as forearm angles over one wave (the same moves as the CSS one)
+const WAVE = { seconds: 1.7, every: 7, keys: [-12, -8, -4, 0, 3, 6] };
+const WAVE_PATH = [
+  [0, 0],
+  [0.18, -12],
+  [0.37, 6],
+  [0.56, -10],
+  [0.75, 4],
+  [1, 0],
+];
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
@@ -66,7 +77,7 @@ function StudioEnvironment() {
   return null;
 }
 
-/** Fits the phone and orb into whatever shape the stage is. */
+/** Fits the phone and Aasha into whatever shape the stage is. */
 function Framing() {
   const camera = useThree((s) => s.camera);
   const size = useThree((s) => s.size);
@@ -74,7 +85,7 @@ function Framing() {
     const aspect = size.width / size.height;
     // Phone layout: the stage is short and the phone is meant to rise from its bottom edge.
     const compact = size.height < 540;
-    const box = compact ? { cx: 0.02, cy: 0.78, w: 3.0, h: 3.7 } : { cx: 0.16, cy: 0.2, w: 3.0, h: 4.75 };
+    const box = compact ? { cx: 0.02, cy: 0.78, w: 3.0, h: 3.7 } : { cx: 0.12, cy: 0.24, w: 3.1, h: 4.85 };
     const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const distance = Math.max(box.h / 2 / tanHalf, box.w / 2 / (tanHalf * aspect));
     camera.position.set(box.cx, box.cy, distance);
@@ -334,71 +345,172 @@ function LiftedRing({ index, spec, position, radius, startRef, shadowTex, touch,
   );
 }
 
-/** Aasha: starts as the logo's dot on the screen, lifts off it and breathes. */
-function Orb({ from, to, startRef }) {
-  const radius = 0.165;
-  const mesh = useRef();
-  const halo = useRef();
-  const hover = useRef(0);
-  const mat = useMemo(() => makeOrbMaterial(radius), []);
-  const haloMat = useMemo(() => makeHaloMaterial(), []);
-  const geo = useMemo(() => new THREE.SphereGeometry(radius, 64, 48), []);
-  const haloGeo = useMemo(() => new THREE.SphereGeometry(radius * 2.1, 48, 32), []);
+/** Draws Aasha (art/aashaArt.js) once per wave angle, plus once blinking. */
+function loadAashaFrames(width) {
+  const frame = aashaFrame("bust");
+  const height = Math.round((width * frame.h) / frame.w);
+  const poses = [...WAVE.keys.map((wave) => ({ key: `w${wave}`, wave })), { key: "blink", wave: 0, blink: true }];
+  const load = ({ key, wave, blink }) =>
+    new Promise((resolve) => {
+      const { viewBox, markup } = aashaSvg({ id: "hero", framing: "bust", arm: "wave", wave, blink });
+      const img = new Image();
+      img.onload = () => resolve([key, img]);
+      img.onerror = () => resolve([key, null]);
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">${markup}</svg>`,
+      )}`;
+    });
+  return Promise.all(poses.map(load)).then((entries) => ({
+    frames: new Map(entries.filter(([, img]) => img)),
+    width,
+    height,
+    frame,
+  }));
+}
+
+/** The forearm angle `p` (0–1) of the way through a wave, snapped to a drawn frame. */
+function waveKey(p) {
+  let i = 1;
+  while (i < WAVE_PATH.length - 1 && WAVE_PATH[i][0] < p) i += 1;
+  const [t0, a0] = WAVE_PATH[i - 1];
+  const [t1, a1] = WAVE_PATH[i];
+  const angle = a0 + (a1 - a0) * clamp01((p - t0) / (t1 - t0));
+  const nearest = WAVE.keys.reduce((best, k) => (Math.abs(k - angle) < Math.abs(best - angle) ? k : best), 0);
+  return `w${nearest}`;
+}
+
+/**
+ * Aasha on a glossy badge. She starts as the logo's dot on the screen, flips
+ * up off it, then floats beside the phone, blinking, and waving every few
+ * seconds or whenever she's pointed at or tapped.
+ */
+function AashaBadge({ art, from, to, startRef, glowTex, interactive }) {
+  const group = useRef();
+  const coin = useRef();
+  const glow = useRef();
+  const live = useRef({ hover: 0, hovering: false, wantWave: false, waveAt: -99, nextWave: 0, key: "", pop: { x: 0, v: 0 } });
+  const { frame } = art;
+  const k = BADGE.r / frame.r; // world units per unit of the drawing
+  const plane = {
+    w: frame.w * k,
+    h: frame.h * k,
+    x: (frame.x + frame.w / 2 - frame.cx) * k,
+    y: -(frame.y + frame.h / 2 - frame.cy) * k,
+  };
+
+  const { canvas, tex } = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = art.width;
+    c.height = art.height;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return { canvas: c, tex: t };
+  }, [art]);
+  const coinGeo = useMemo(() => new THREE.CylinderGeometry(BADGE.r, BADGE.r, BADGE.depth, 72).rotateX(Math.PI / 2), []);
+  const rimGeo = useMemo(() => new THREE.TorusGeometry(BADGE.r, BADGE.rim, 16, 96), []);
+  const planeGeo = useMemo(() => new THREE.PlaneGeometry(plane.w, plane.h), [plane.w, plane.h]);
   useEffect(
     () => () => {
-      [mat, haloMat, geo, haloGeo].forEach((x) => x.dispose());
+      [tex, coinGeo, rimGeo, planeGeo].forEach((x) => x.dispose());
     },
-    [mat, haloMat, geo, haloGeo],
+    [tex, coinGeo, rimGeo, planeGeo],
   );
 
-  useFrame((state, dt) => {
+  const draw = (key) => {
+    const img = art.frames.get(key) ?? art.frames.get("w0");
+    if (!img || live.current.key === key) return;
+    live.current.key = key;
+    const g = canvas.getContext("2d");
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    g.drawImage(img, 0, 0, canvas.width, canvas.height);
+    tex.needsUpdate = true;
+  };
+
+  const wave = (now) => {
+    const l = live.current;
+    if (now - l.waveAt > WAVE.seconds) l.waveAt = now;
+  };
+
+  useFrame((state, rawDt) => {
+    const dt = Math.min(rawDt, 1 / 30);
+    const l = live.current;
     const t = elapsedSince(state, startRef);
     const visible = t >= 0;
-    mesh.current.visible = visible;
-    halo.current.visible = visible;
+    group.current.visible = visible;
+    glow.current.visible = visible;
     if (!visible) return;
-    const k = easeOutCubic(clamp01((t - 1.5) / 1.2));
-    const arc = Math.sin(k * Math.PI);
     const now = state.clock.elapsedTime;
-    const float = Math.sin(now * 0.9) * 0.025 * k;
-    mesh.current.position.set(
-      THREE.MathUtils.lerp(from[0], to[0], k),
-      THREE.MathUtils.lerp(from[1], to[1], k) + arc * 0.12 + float,
-      THREE.MathUtils.lerp(from[2], to[2], k) + arc * 0.15,
+    const land = easeOutCubic(clamp01((t - 1.45) / 1.25));
+    const arc = Math.sin(land * Math.PI);
+    const float = Math.sin(now * 0.9) * 0.03 * land;
+    group.current.position.set(
+      THREE.MathUtils.lerp(from[0], to[0], land),
+      THREE.MathUtils.lerp(from[1], to[1], land) + arc * 0.18 + float,
+      THREE.MathUtils.lerp(from[2], to[2], land) + arc * 0.25,
     );
-    const breathe = 1 + Math.sin(now * 1.25) * 0.045 * k;
-    const s = THREE.MathUtils.lerp(0.08, 1, k) * breathe;
-    mesh.current.scale.setScalar(s);
-    mat.uniforms.uTime.value = now;
-    const g = mat.uniforms.uGlow;
-    g.value += (hover.current - g.value) * Math.min(1, dt * 6);
-    halo.current.position.copy(mesh.current.position);
-    halo.current.scale.setScalar(s * (1 + g.value * 0.25));
-    haloMat.uniforms.uStrength.value = (0.5 + g.value * 0.35) * k;
+    l.hover += ((l.hovering ? 1 : 0) - l.hover) * Math.min(1, dt * 8);
+    const pop = springTo(l.pop, 0, dt, 260, 14);
+    const breathe = 1 + Math.sin(now * 1.25) * 0.012 * land;
+    group.current.scale.setScalar(THREE.MathUtils.lerp(0.1, 1, land) * breathe * (1 + l.hover * 0.06 + pop));
+    // one full flip on the way up, then she turns a little toward the viewer
+    coin.current.rotation.y = (1 - land) * Math.PI * 2 + 0.32 + Math.sin(now * 0.7) * 0.05 * land;
+    coin.current.rotation.x = -0.04 + Math.sin(now * 0.55) * 0.03 * land;
+    glow.current.position.copy(group.current.position);
+    glow.current.position.z -= 0.08;
+    glow.current.scale.setScalar(BADGE.r * 3.1 * land * (1 + l.hover * 0.1));
+    glow.current.material.opacity = (0.3 + l.hover * 0.2) * land;
+
+    if (land >= 1 && l.nextWave === 0) l.nextWave = now + 0.4;
+    if (interactive && ((l.nextWave && now >= l.nextWave) || (l.wantWave && land >= 1))) {
+      wave(now);
+      l.nextWave = now + WAVE.every;
+    }
+    l.wantWave = false;
+    const p = (now - l.waveAt) / WAVE.seconds;
+    const blinking = now % 4.2 > 4.07;
+    draw(p >= 0 && p < 1 ? waveKey(p) : blinking && interactive ? "blink" : "w0");
   });
 
-  const pulse = () => {
-    hover.current = 1;
-    window.setTimeout(() => {
-      hover.current = 0;
-    }, 700);
-  };
+  const handlers = interactive
+    ? {
+        onPointerOver: (e) => {
+          e.stopPropagation();
+          live.current.hovering = true;
+          document.body.style.cursor = "pointer";
+          live.current.wantWave = true;
+        },
+        onPointerOut: () => {
+          live.current.hovering = false;
+          document.body.style.cursor = "";
+        },
+        onPointerDown: (e) => {
+          e.stopPropagation();
+          live.current.pop.v += 1.6;
+          live.current.wantWave = true;
+          tapHaptic(8);
+        },
+      }
+    : {};
 
   return (
     <>
-      <mesh ref={halo} geometry={haloGeo} material={haloMat} />
-      <mesh
-        ref={mesh}
-        geometry={geo}
-        material={mat}
-        onPointerOver={() => {
-          hover.current = 1;
-        }}
-        onPointerOut={() => {
-          hover.current = 0;
-        }}
-        onPointerDown={pulse}
-      />
+      <sprite ref={glow}>
+        <spriteMaterial map={glowTex} color="#2BE0A6" transparent opacity={0} depthWrite={false} />
+      </sprite>
+      <group ref={group}>
+        <group ref={coin} {...handlers}>
+          <mesh geometry={coinGeo}>
+            <meshPhysicalMaterial color="#2A4FD6" metalness={0.3} roughness={0.32} clearcoat={1} clearcoatRoughness={0.12} />
+          </mesh>
+          <mesh geometry={rimGeo} position={[0, 0, BADGE.depth / 2]}>
+            <meshPhysicalMaterial color="#EAF1FF" metalness={0.65} roughness={0.2} clearcoat={1} clearcoatRoughness={0.1} />
+          </mesh>
+          <mesh geometry={planeGeo} position={[plane.x, plane.y, BADGE.depth / 2 + 0.004]} renderOrder={2}>
+            <meshBasicMaterial map={tex} transparent toneMapped={false} depthWrite={false} />
+          </mesh>
+        </group>
+      </group>
     </>
   );
 }
@@ -430,12 +542,12 @@ function Scene({ onReady, onFallback, capture, perfCheck }) {
 
   useEffect(() => {
     let alive = true;
-    paintPhoneScreen(TEX_W, TEX_H).then(({ canvas, layout }) => {
+    Promise.all([paintPhoneScreen(TEX_W, TEX_H), loadAashaFrames(640)]).then(([{ canvas, layout }, aasha]) => {
       if (!alive) return;
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-      setScreen({ tex, layout });
+      setScreen({ tex, layout, aasha });
     });
     return () => {
       alive = false;
@@ -494,10 +606,13 @@ function Scene({ onReady, onFallback, capture, perfCheck }) {
               interactive={interactive}
             />
           ))}
-          <Orb
+          <AashaBadge
+            art={screen.aasha}
             from={[dot[0], dot[1], FRONT_Z + 0.01]}
-            to={[dot[0] - 0.08, SCREEN.h / 2 + 0.3, 0.42]}
+            to={[-SCREEN.w / 2 + 0.08, SCREEN.h / 2 + 0.16, 0.55]}
             startRef={startRef}
+            glowTex={glowTex}
+            interactive={interactive}
           />
         </Intro>
       </Rig>
