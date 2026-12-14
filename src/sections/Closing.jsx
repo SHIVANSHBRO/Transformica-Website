@@ -10,7 +10,7 @@ export function Closing({ onStartTest }) {
   return (
     <section className="tx-sec tx-sec--ink tx-on-ink tx-closing" aria-labelledby="closing-title">
       <div className="tx-wrap tx-closing__inner">
-        <AashaCharacter size={170} mode="wave" className="tx-closing__orb" />
+        <AashaCharacter size={170} mode="wave" className="tx-closing__figure" />
         <h2 id="closing-title" className="tx-h2">
           Start with the test.
         </h2>

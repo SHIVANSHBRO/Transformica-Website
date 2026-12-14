@@ -156,7 +156,7 @@ export function CoachAasha() {
           </figure>
 
           <div className="tx-coach__aasha">
-            <AashaCharacter size={150} mode="wave" className="tx-coach__orb" />
+            <AashaCharacter size={150} mode="wave" className="tx-coach__figure" />
             <AashaNote />
           </div>
         </div>
