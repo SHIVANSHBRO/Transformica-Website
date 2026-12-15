@@ -517,11 +517,14 @@ function AashaBadge({ art, from, to, startRef, glowTex, interactive }) {
 
 function Scene({ onReady, onFallback, capture, perfCheck }) {
   const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
   const setDpr = useThree((s) => s.setDpr);
   const [screen, setScreen] = useState(null);
+  const [compiled, setCompiled] = useState(false);
   const startRef = useRef(null);
   const readyFrames = useRef(0);
-  const perf = useRef({ frames: 0, time: 0, done: !perfCheck });
+  const perf = useRef({ dts: [], done: !perfCheck });
   const glowTex = useMemo(() => makeGlowTexture(), []);
   // shared by the phone and its rings: is the mouse over it, is it pressed, where
   const touch = useRef({ hover: false, pressed: false, u: 0, v: 0 });
@@ -556,8 +559,25 @@ function Scene({ onReady, onFallback, capture, perfCheck }) {
   useEffect(() => () => screen?.tex.dispose(), [screen]);
   useEffect(() => () => glowTex.dispose(), [glowTex]);
 
+  // Compile every shader (and upload the screen) before the intro starts, while
+  // the still poster is showing, in the background where the browser allows it.
+  // Left to compile as each object first appeared, they froze the intro for a
+  // second or more on integrated graphics. This runs after StudioEnvironment's
+  // effect, so the shaders are built for the reflections they'll render with.
+  useEffect(() => {
+    if (!screen) return undefined;
+    let alive = true;
+    const done = () => alive && setCompiled(true);
+    gl.initTexture(screen.tex);
+    const compiling = gl.compileAsync ? gl.compileAsync(scene, camera) : Promise.resolve(gl.compile(scene, camera));
+    compiling.then(done, done);
+    return () => {
+      alive = false;
+    };
+  }, [screen, gl, scene, camera]);
+
   useFrame((state, dt) => {
-    if (!screen) return;
+    if (!screen || !compiled) return;
     if (startRef.current == null) {
       // Capture mode (for the still poster) jumps straight to the settled pose.
       startRef.current = capture ? state.clock.elapsedTime - 30 : state.clock.elapsedTime;
@@ -565,13 +585,15 @@ function Scene({ onReady, onFallback, capture, perfCheck }) {
     if (readyFrames.current < 3 && ++readyFrames.current === 3) onReady?.();
 
     // If this device can't hold a decent frame rate, drop resolution, then give up.
+    // Judged on the median frame, so a one-off hitch (another section loading, a
+    // busy tab) can't make a fast computer look slow and swap the 3D for the poster.
     const p = perf.current;
     if (!p.done && state.clock.elapsedTime - startRef.current > 0.8) {
-      p.frames += 1;
-      p.time += dt;
-      if (p.frames >= 90) {
+      p.dts.push(dt);
+      if (p.dts.length >= 90) {
         p.done = true;
-        const fps = p.frames / p.time;
+        const sorted = [...p.dts].sort((a, b) => a - b);
+        const fps = 1 / Math.max(sorted[sorted.length >> 1], 1e-3);
         if (fps < 22) onFallback?.();
         else if (fps < 40) setDpr(1);
       }
@@ -590,32 +612,35 @@ function Scene({ onReady, onFallback, capture, perfCheck }) {
       <directionalLight position={[-4, 5, 6]} intensity={2.1} />
       <directionalLight position={[5, 1, -2]} intensity={1.6} color="#5C82FF" />
       <directionalLight position={[-3, -4, 2]} intensity={0.45} color="#17C98F" />
-      <Rig interactive={interactive} touch={touch}>
-        <Intro startRef={startRef}>
-          <Phone texture={screen.tex} touch={touch} interactive={interactive} />
-          {RINGS.map((spec, i) => (
-            <LiftedRing
-              key={spec.color}
-              index={i}
-              spec={spec}
-              position={ringPositions[i]}
-              radius={ringRadius}
+      {/* hidden until compiled: drawing it would compile the shaders on the spot */}
+      <group visible={compiled}>
+        <Rig interactive={interactive} touch={touch}>
+          <Intro startRef={startRef}>
+            <Phone texture={screen.tex} touch={touch} interactive={interactive} />
+            {RINGS.map((spec, i) => (
+              <LiftedRing
+                key={spec.color}
+                index={i}
+                spec={spec}
+                position={ringPositions[i]}
+                radius={ringRadius}
+                startRef={startRef}
+                shadowTex={glowTex}
+                touch={touch}
+                interactive={interactive}
+              />
+            ))}
+            <AashaBadge
+              art={screen.aasha}
+              from={[dot[0], dot[1], FRONT_Z + 0.01]}
+              to={[-SCREEN.w / 2 + 0.08, SCREEN.h / 2 + 0.16, 0.55]}
               startRef={startRef}
-              shadowTex={glowTex}
-              touch={touch}
+              glowTex={glowTex}
               interactive={interactive}
             />
-          ))}
-          <AashaBadge
-            art={screen.aasha}
-            from={[dot[0], dot[1], FRONT_Z + 0.01]}
-            to={[-SCREEN.w / 2 + 0.08, SCREEN.h / 2 + 0.16, 0.55]}
-            startRef={startRef}
-            glowTex={glowTex}
-            interactive={interactive}
-          />
-        </Intro>
-      </Rig>
+          </Intro>
+        </Rig>
+      </group>
     </>
   );
 }
