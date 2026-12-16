@@ -1,5 +1,6 @@
 // Members who gave written permission for their photos to be shown. Each file
 // is one picture: "before" on the left half, "after" on the right.
+import { COACHES, MEMBERS } from "./company.js";
 import Sakshi from "../assets/results/sakshi.webp";
 import Karthik from "../assets/results/karthik.webp";
 
@@ -36,9 +37,9 @@ export function resultLabel(r) {
 // Headline numbers confirmed by the owner (2026-12-13). The rating comes from
 // Transformica's own member survey and must always say so.
 export const STATS = [
-  { value: "5,000+", label: "members coached" },
+  { value: MEMBERS, label: "members coached" },
   { value: "12 kg", label: "average loss, in about 12 weeks" },
-  { value: "6+", label: "experts on the team" },
+  { value: COACHES, label: "coaches and nutrition experts" },
   { value: "1 lakh+", label: "meals logged in the app" },
   { value: "4.5 / 5", label: "rating in our member survey" },
 ];
