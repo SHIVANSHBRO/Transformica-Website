@@ -145,6 +145,9 @@
 .ab-proof__card[data-pos="1"] { --t: translate(10%, -3%) rotate(6deg) scale(.93); filter: brightness(.78); }
 .ab-proof__card[data-pos="2"] { --t: translate(-10%, -5%) rotate(-8deg) scale(.89); filter: brightness(.64); }
 .ab-proof__card[data-pos="3"] { --t: translate(3%, -9%) rotate(2deg) scale(.85); filter: brightness(.52); }
+/* the rest wait, unseen, at the back of the pile */
+.ab-proof__card:is([data-pos="4"], [data-pos="5"], [data-pos="6"], [data-pos="7"]) { --t: translate(0, -12%) scale(.8); opacity: 0; }
+.ab-proof__card { transition-property: transform, filter, opacity; }
 .ab-proof__stack[data-spread] .ab-proof__card[data-pos="1"] { --t: translate(30%, 2%) rotate(10deg) scale(.82); filter: brightness(.9); }
 .ab-proof__stack[data-spread] .ab-proof__card[data-pos="2"] { --t: translate(-30%, 0) rotate(-11deg) scale(.8); filter: brightness(.85); }
 .ab-proof__stack[data-spread] .ab-proof__card[data-pos="3"] { --t: translate(2%, -22%) rotate(3deg) scale(.74); filter: brightness(.8); }

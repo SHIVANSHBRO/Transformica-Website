@@ -38,9 +38,10 @@ const CORNER = [
 const VISION = "To help every person reach their dream physique and peak performance.";
 
 const kg = (n) => `${n} kg`;
+/** The card's caption, without the member's name. */
 function proofLine(r) {
-  if (r.before != null) return `${kg(r.before)} → ${kg(r.after)} · ${r.period}`;
-  return `${r.approx ? "About " : ""}${kg(r.lost)} lost · ${r.period}`;
+  const head = r.before != null ? `${kg(r.before)} → ${kg(r.after)}` : r.lost != null ? `${r.approx ? "About " : ""}${kg(r.lost)} lost` : "Before and after";
+  return [head, r.period ?? r.note].filter(Boolean).join(" · ");
 }
 
 /** True once the element has scrolled into view. */
