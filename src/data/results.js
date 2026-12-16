@@ -18,7 +18,10 @@
 // faces match. Not used: 26.png and 27.jpg, whose "after" faces don't match
 // the "before" ones. The printed captions ("25 KGS LOST", dates, "Day 1") are
 // cropped off every file, 2.webp's too (after-pregnancy-74.webp); the
-// numbers below are the ones those captions gave.
+// numbers below are the ones those captions gave. The owner confirmed (same
+// day) that the touch-ups were lighting only, not face or body, that written
+// consent is on file for all three, and gave the locker-room figures: 89 → 81 kg
+// over 8 months.
 import { COACHES, MEMBERS } from "./company.js";
 import Sakshi from "../assets/results/sakshi.webp";
 import Karthik from "../assets/results/karthik.webp";
@@ -33,7 +36,7 @@ export const RESULTS = [
   { id: "r2", src: AfterPregnancy74, before: 74, after: 61, period: "90 days", note: "After pregnancy", who: "a woman" },
   { id: "karthik", src: Karthik, name: "Karthik", lost: 10, approx: true, period: "before his wedding", who: "a man" },
   { id: "r7", src: AfterPregnancy2, lost: 25, note: "After pregnancy", who: "a woman" },
-  { id: "r8", src: LockerRoom, who: "a man" },
+  { id: "r8", src: LockerRoom, before: 89, after: 81, period: "8 months", who: "a man" },
 ];
 
 const kg = (n) => `${Number.isInteger(n) ? n : n.toFixed(1)} kg`;
