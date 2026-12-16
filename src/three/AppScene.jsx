@@ -1,7 +1,8 @@
 // The App page's 3D objects, one per section, in a single scene. Only the
 // active section's object is shown; it springs in and the others spring out.
 //   today  → the three Today rings, filling with the phone's numbers
-//   food   → a snack pack with a scanning barcode laser
+//   food   → "Snap a photo": an instant camera that clicks and prints the thali;
+//            any other way to log: a snack pack with a scanning barcode laser
 //   body   → the nutrient radar as a glowing 3D star that reshapes
 //   move   → a hill with the winding road to 10,000 steps
 //   habits → a rank medal that flips from Student to Lifter
@@ -11,7 +12,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { NUTRIENTS, TARGETS } from "../app/data.js";
-import { makeCapMaterial, makeRingMaterial } from "./materials.js";
+import { makeCapMaterial, makeRingMaterial, roundedPlaneGeometry } from "./materials.js";
 import { THALI_SRC, drawGlass, drawMeal, drawShoe } from "../art/ringArt.jsx";
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -448,6 +449,199 @@ function PackObject() {
   );
 }
 
+/* ─── food, "Snap a photo": an instant camera ─────────────────────────── */
+// One click every CAMERA.period seconds. The first lands CAMERA.click seconds
+// after the phone starts its own photo (`run`), so both flash together.
+const CAMERA = { w: 1.9, h: 1.3, d: 0.72, period: 5.8, click: 1.05 };
+const PRINT = { w: 1.04, h: 1.2, photo: 0.88, x: -0.2 };
+const easeOut3 = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+const easeInOut3 = (t) => {
+  const x = clamp01(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+};
+
+function lensTexture() {
+  return canvasTexture(256, 256, (g, w) => {
+    const c = w / 2;
+    const base = g.createRadialGradient(c * 0.9, c * 0.85, 4, c, c, c);
+    base.addColorStop(0, "#26346F");
+    base.addColorStop(0.45, "#121A45");
+    base.addColorStop(1, "#04061A");
+    g.fillStyle = base;
+    g.beginPath();
+    g.arc(c, c, c, 0, Math.PI * 2);
+    g.fill();
+    // coating reflections: a violet and a green arc, like real lens glass
+    g.lineCap = "round";
+    [
+      ["rgba(167, 139, 250, .55)", 0.62, 3.6, 4.5],
+      ["rgba(94, 230, 184, .45)", 0.5, 0.5, 1.3],
+      ["rgba(255, 255, 255, .12)", 0.82, 0, Math.PI * 2],
+    ].forEach(([col, r, a0, a1]) => {
+      g.strokeStyle = col;
+      g.lineWidth = 7;
+      g.beginPath();
+      g.arc(c, c, c * r, a0, a1);
+      g.stroke();
+    });
+    const spec = g.createRadialGradient(c * 0.66, c * 0.6, 0, c * 0.66, c * 0.6, c * 0.32);
+    spec.addColorStop(0, "rgba(255,255,255,.85)");
+    spec.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = spec;
+    g.beginPath();
+    g.arc(c * 0.66, c * 0.6, c * 0.32, 0, Math.PI * 2);
+    g.fill();
+  });
+}
+
+function glowTexture() {
+  return canvasTexture(128, 128, (g, w) => {
+    const c = w / 2;
+    const grad = g.createRadialGradient(c, c, 0, c, c, c);
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(0.25, "rgba(255,255,255,.55)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, w);
+  });
+}
+
+/** The print's photo: the thali (same picture as the phone), cropped square-ish. */
+function usePhotoTexture() {
+  return useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 512;
+    const g = c.getContext("2d");
+    g.fillStyle = "#DDE3F0";
+    g.fillRect(0, 0, 512, 512);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    const img = new Image();
+    img.onload = () => {
+      // cover-crop to a square, a little tighter than the plate so the dishes fill it
+      const s = Math.min(img.width, img.height) * 0.9;
+      g.fillStyle = "#EEF1F8";
+      g.fillRect(0, 0, 512, 512);
+      g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2 - img.height * 0.02, s, s, 0, 0, 512, 512);
+      t.needsUpdate = true;
+    };
+    img.src = THALI_SRC;
+    return t;
+  }, []);
+}
+
+function CameraObject({ run }) {
+  const { w, h, d } = CAMERA;
+  const body = useMemo(() => new RoundedBoxGeometry(w, h, d, 5, 0.2), [w, h, d]);
+  const stripe = useMemo(() => roundedPlaneGeometry(w - 0.4, 0.07, 0.035, 4), [w]);
+  const plate = useMemo(() => roundedPlaneGeometry(0.44, 0.24, 0.07, 6), []);
+  const finder = useMemo(() => roundedPlaneGeometry(0.28, 0.21, 0.06, 6), []);
+  const barrel = useMemo(() => new THREE.CylinderGeometry(0.47, 0.5, 0.26, 64).rotateX(Math.PI / 2), []);
+  const ring = useMemo(() => new THREE.TorusGeometry(0.43, 0.035, 16, 72), []);
+  const glass = useMemo(() => new THREE.CircleGeometry(0.4, 64), []);
+  const button = useMemo(() => new THREE.CylinderGeometry(0.12, 0.12, 0.09, 32), []);
+  const slot = useMemo(() => new THREE.BoxGeometry(PRINT.w + 0.1, 0.02, 0.07), []);
+  const card = useMemo(() => new RoundedBoxGeometry(PRINT.w, PRINT.h, 0.014, 2, 0.006), []);
+  const photo = useMemo(() => new THREE.PlaneGeometry(PRINT.photo, PRINT.photo), []);
+  const lensTex = useMemo(() => lensTexture(), []);
+  const glowTex = useMemo(() => glowTexture(), []);
+  const photoTex = usePhotoTexture();
+  const mats = useMemo(
+    () => ({
+      body: new THREE.MeshPhysicalMaterial({ color: "#F1F3F9", roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.3 }),
+      dark: new THREE.MeshPhysicalMaterial({ color: "#161C36", roughness: 0.32, metalness: 0.55, clearcoat: 0.6 }),
+      metal: new THREE.MeshPhysicalMaterial({ color: "#C9D2E6", roughness: 0.22, metalness: 0.9 }),
+      mint: new THREE.MeshPhysicalMaterial({ color: "#17C98F", roughness: 0.3, clearcoat: 0.8 }),
+      paper: new THREE.MeshPhysicalMaterial({ color: "#FBFBF8", roughness: 0.6 }),
+      lens: new THREE.MeshBasicMaterial({ map: lensTex, toneMapped: false }),
+      photo: new THREE.MeshBasicMaterial({ map: photoTex, toneMapped: false }),
+      develop: new THREE.MeshBasicMaterial({ color: "#3A4258", transparent: true, depthWrite: false }),
+      flash: new THREE.MeshBasicMaterial({ color: "#DCE3F2", toneMapped: false }),
+      iris: new THREE.MeshBasicMaterial({ color: "#02030A" }),
+      glow: new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }),
+    }),
+    [lensTex, photoTex, glowTex],
+  );
+  useDispose(body, stripe, plate, finder, barrel, ring, glass, button, slot, card, photo, lensTex, glowTex, photoTex, ...Object.values(mats));
+
+  const tilt = useRef();
+  const btn = useRef();
+  const iris = useRef();
+  const print = useRef();
+  const glow = useRef();
+  const clock = useThree((s) => s.clock);
+  // the cycle restarts whenever the phone starts a new photo
+  const start = useRef(clock.elapsedTime);
+  useEffect(() => {
+    start.current = clock.elapsedTime;
+  }, [run, clock]);
+
+  const flashColor = useMemo(() => [new THREE.Color("#DCE3F2"), new THREE.Color("#FFFFFF")], []);
+  const yIn = h / 2 - PRINT.h / 2 - 0.06; // hidden inside the body
+  const yOut = h / 2 + PRINT.h / 2 + 0.03; // standing out of the slot
+
+  useFrame((state) => {
+    const p = (state.clock.elapsedTime - start.current) % CAMERA.period;
+    const c = CAMERA.click;
+    // shutter button: pressed just before the click, back up after
+    const press = p > c - 0.16 && p < c + 0.16 ? Math.sin(((p - (c - 0.16)) / 0.32) * Math.PI) : 0;
+    btn.current.position.y = h / 2 + 0.04 - press * 0.055;
+    // flash: a bright burst that fades
+    const flash = p >= c ? Math.exp(-(p - c) * 9) : 0;
+    glow.current.material.opacity = flash;
+    glow.current.scale.setScalar(0.6 + flash * 2.6);
+    mats.flash.color.lerpColors(flashColor[0], flashColor[1], flash);
+    // the shutter blinks across the lens
+    const blink = p > c - 0.02 && p < c + 0.14 ? Math.sin(((p - (c - 0.02)) / 0.16) * Math.PI) : 0;
+    iris.current.scale.setScalar(Math.max(0.001, blink));
+    // a little kick back when it fires
+    tilt.current.rotation.x = -0.05 * Math.exp(-Math.max(0, p - c) * 7) * (p >= c ? 1 : 0);
+    tilt.current.position.z = -0.06 * Math.exp(-Math.max(0, p - c) * 8) * (p >= c ? 1 : 0);
+
+    // the print: out of the top, develops, then flies off to the phone
+    const eject = easeOut3((p - (c + 0.2)) / 0.9);
+    const away = easeInOut3((p - 4.85) / 0.7);
+    const g = print.current;
+    g.position.set(PRINT.x + away * 1.25, yIn + (yOut - yIn) * eject + away * 0.7 + Math.sin(p * 2.2) * 0.015 * eject, away * 0.6);
+    g.rotation.set(-0.12 * eject + away * 0.2, away * 0.6, Math.sin(p * 1.7) * 0.03 * eject - away * 0.35);
+    g.scale.setScalar(Math.max(0.001, 1 - away));
+    mats.develop.opacity = 1 - easeInOut3((p - (c + 0.55)) / 1.5);
+  });
+
+  const front = d / 2 + 0.003;
+  return (
+    <Float sway={0.18} amp={0.05}>
+      <group rotation={[0.22, 0.42, -0.04]}>
+        <group ref={tilt}>
+          <mesh geometry={body} material={mats.body} />
+          {/* mint stripe, flash window and viewfinder on the front */}
+          <mesh geometry={stripe} material={mats.mint} position={[0, -0.47, front]} />
+          <mesh geometry={plate} material={mats.flash} position={[-0.6, 0.38, front]} />
+          <mesh geometry={finder} material={mats.dark} position={[0.64, 0.4, front]} />
+          {/* lens */}
+          <group position={[0.1, -0.04, d / 2 + 0.12]}>
+            <mesh geometry={barrel} material={mats.dark} />
+            <mesh geometry={ring} material={mats.metal} position={[0, 0, 0.13]} />
+            <mesh geometry={glass} material={mats.lens} position={[0, 0, 0.131]} />
+            <mesh ref={iris} geometry={glass} material={mats.iris} position={[0, 0, 0.133]} scale={0.001} />
+          </group>
+          {/* top: shutter button and the print slot */}
+          <mesh ref={btn} geometry={button} material={mats.mint} position={[0.64, h / 2 + 0.04, 0]} />
+          <mesh geometry={slot} material={mats.dark} position={[PRINT.x, h / 2 - 0.004, 0]} />
+          <sprite ref={glow} material={mats.glow} position={[-0.6, 0.38, front + 0.08]} />
+        </group>
+        {/* the print (outside the kick, so it doesn't jolt with the body) */}
+        <group ref={print}>
+          <mesh geometry={card} material={mats.paper} />
+          <mesh geometry={photo} material={mats.photo} position={[0, 0.07, 0.008]} />
+          <mesh geometry={photo} material={mats.develop} position={[0, 0.07, 0.009]} />
+        </group>
+      </group>
+    </Float>
+  );
+}
+
 /* ─── body: radar star ───────────────────────────────────────────────── */
 const RADAR_R = 1.25;
 const radarPoint = (i, v, n = NUTRIENTS.length) => {
@@ -800,7 +994,12 @@ export default function AppScene({ active, state, offset = [0, 0, 0], scale = 1,
         <Show on={active === "today"}>
           <RingsObject kcal={state.kcal} water={state.water} steps={state.steps} layout={state.ringLayout} onRing={state.onRing} text={state.ringText} />
         </Show>
-        <Show on={active === "food"}>
+        <Show on={active === "food" && state.methodId === "snap"}>
+          <group scale={0.86} position={[-0.18, -0.5, 0]}>
+            <CameraObject run={state.foodRun} />
+          </group>
+        </Show>
+        <Show on={active === "food" && state.methodId !== "snap"}>
           <PackObject />
         </Show>
         <Show on={active === "body"}>

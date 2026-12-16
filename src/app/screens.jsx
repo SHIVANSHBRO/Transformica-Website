@@ -8,6 +8,7 @@ import {
   Camera,
   ChartNoAxesColumn,
   Check,
+  ChevronLeft,
   ChevronRight,
   Copy,
   Dumbbell,
@@ -28,6 +29,9 @@ import {
   User,
 } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
+import { CycleDial, SEASON_ICON, SeasonSky } from "./CycleDial.jsx";
+import { FEELINGS, countdowns, phaseOf } from "./cycle.js";
+import { useCycleDay } from "./cycleStore.js";
 import { GlassArt, MealArt, ShoeArt } from "../art/ringArt.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import markOnLight from "../assets/brand/ti-mark-on-light.png";
@@ -248,19 +252,43 @@ export function TodayScreen({ kcal, water, steps, onGlass, interactive = true })
 }
 
 /* ─── Nutrition: five ways to log ─────────────────────────────────────── */
+// Where each dish sits in thali.webp, in % of the photo (x, y).
+const DISH_PINS = [
+  ["Dal", 32, 29],
+  ["Palak paneer", 54, 21],
+  ["Raita", 73, 35],
+  ["Sprouts", 49, 46],
+  ["Rice", 32, 60],
+  ["Roti", 63, 62],
+];
+
 function MethodPanel({ method }) {
   const typed = useTypewriter(method.typed ?? "roti", method.id === "type" || method.id === "search", 16);
   switch (method.id) {
     case "snap":
+      // The camera: it finds focus on the plate, the shutter clicks with a
+      // flash, the photo settles, then each dish is tagged where it sits.
       return (
         <div className="ap-panel">
           <div className="ap-cam">
-            <img src={thali} alt="" />
+            <div className="ap-cam__shot">
+              <img src={thali} alt="" />
+              {DISH_PINS.map(([name, x, y], i) => (
+                <span key={name} className="ap-cam__pin" style={{ left: `${x}%`, top: `${y}%`, "--i": i }}>
+                  <i />
+                  <b>{name}</b>
+                </span>
+              ))}
+            </div>
             <span className="ap-cam__corner ap-cam__corner--tl" />
             <span className="ap-cam__corner ap-cam__corner--tr" />
             <span className="ap-cam__corner ap-cam__corner--bl" />
             <span className="ap-cam__corner ap-cam__corner--br" />
-            <span className="ap-cam__scan" />
+            <span className="ap-cam__focus" />
+            <span className="ap-cam__shutter">
+              <i />
+            </span>
+            <span className="ap-cam__flash" />
             <span className="ap-cam__tag">
               <Sparkles size={11} /> 6 dishes found
             </span>
@@ -385,6 +413,73 @@ export function FoodScreen({ methodId, kcal, added, onAdd, run = 0 }) {
           </>
         )}
       </button>
+    </div>
+  );
+}
+
+/* ─── Cycle ───────────────────────────────────────────────────────────── */
+/** The app's Cycle screen, on the same day as the page's infographic. */
+export function CycleScreen() {
+  const day = useCycleDay();
+  const phase = phaseOf(day);
+  const Icon = SEASON_ICON[phase.key];
+  const { toPeriod, toOv } = countdowns(day);
+  const lighter = Math.round((1 - phase.push.weights) * 100);
+  const reduced = lighter > 0 || phase.push.rest > 0;
+  return (
+    <div className="ap-scr ap-scr--cycle" style={{ "--ph": phase.color, "--glow": phase.glow }}>
+      <header className="ap-cyhead">
+        <ChevronLeft size={18} />
+        <span>
+          <b>Cycle</b>
+          <span>
+            Day {day} · {phase.long}
+          </span>
+        </span>
+      </header>
+      <SeasonSky phaseKey={phase.key} className="ap-cysky">
+        <CycleDial day={day} size={134}>
+          <b className="cy-dial__num cy-dial__num--sm">{day}</b>
+          <span className="cy-dial__season cy-dial__season--sm">
+            <Icon size={11} /> {phase.season}
+          </span>
+        </CycleDial>
+        <div className="ap-cysky__side">
+          <span className="ap-cychip">{toPeriod === 1 ? "Period tomorrow" : `Period in ${toPeriod} days`}</span>
+          <span className="ap-cychip">{toOv === 0 ? "Ovulation today" : `Ovulation in ${toOv} days`}</span>
+          <p>{phase.mood}</p>
+        </div>
+      </SeasonSky>
+      <div className="ap-card ap-cyfeel">
+        <p className="ap-label">How you may feel</p>
+        <ul>
+          {FEELINGS.map((f) => (
+            <li key={f.key}>
+              <span>{f.label}</span>
+              <span className="ap-cyfeel__dots">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <i key={n} data-on={n <= f.levels[phase.key] || undefined} />
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="ap-card ap-cytrain">
+        <p className="ap-label">Train with your cycle · today</p>
+        <b className="ap-cytrain__line">{phase.push.headline}</b>
+        <div className="ap-cytrain__rows">
+          <span>Working weights</span>
+          <b>{lighter ? `↓ ${lighter}% lighter` : "Unchanged"}</b>
+          <span>Rest between sets</span>
+          <b>{phase.push.rest ? `+ ${phase.push.rest} s` : "Unchanged"}</b>
+        </div>
+        {reduced ? (
+          <span className="ap-cytrain__btn">Adapt my plan to my {phase.label.toLowerCase()} phase</span>
+        ) : (
+          <span className="ap-cytrain__note">High-energy window: train at full intensity</span>
+        )}
+      </div>
     </div>
   );
 }

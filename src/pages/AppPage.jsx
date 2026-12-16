@@ -2,6 +2,9 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Camera, Check, Copy, Keyboard, MessageCircle, RotateCcw, ScanBarcode, Search, X } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
 import { FormCheckDemo } from "../app/FormCheckDemo.jsx";
+import { CycleDemo } from "../app/CycleDemo.jsx";
+import { phaseOf } from "../app/cycle.js";
+import { useCycleDay } from "../app/cycleStore.js";
 import { Key } from "../components/Key.jsx";
 import { Stage3D } from "../components/Stage3D.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
@@ -22,7 +25,7 @@ import {
   mealKcal,
   riskScores,
 } from "../app/data.js";
-import { AashaScreen, BodyScreen, FoodScreen, HabitsScreen, MoveScreen, PlansScreen, StatusBar, TodayScreen } from "../app/screens.jsx";
+import { AashaScreen, BodyScreen, CycleScreen, FoodScreen, HabitsScreen, MoveScreen, PlansScreen, StatusBar, TodayScreen } from "../app/screens.jsx";
 
 const PHONE_W = 300;
 const PHONE_H = 650;
@@ -73,8 +76,14 @@ function Phone({ scale, children, label }) {
 }
 
 /* ─── page ────────────────────────────────────────────────────────────── */
-const SCREEN_FOR = { hero: "today", today: "today", food: "food", body: "body", move: "move", aasha: "aasha", habits: "habits", plans: "plans" };
-const SCREENS = ["today", "food", "body", "move", "aasha", "habits", "plans"];
+const SCREEN_FOR = { hero: "today", today: "today", food: "food", body: "body", cycle: "cycle", move: "move", aasha: "aasha", habits: "habits", plans: "plans" };
+const SCREENS = ["today", "food", "body", "cycle", "move", "aasha", "habits", "plans"];
+
+/** A soft glow behind the pinned phone in the season's colour (cycle section). */
+function SeasonGlow({ on }) {
+  const day = useCycleDay();
+  return <div className="ap-stage__glow" data-on={on} style={{ "--glow": phaseOf(day).glow }} aria-hidden="true" />;
+}
 const OBJECT_FOR = { today: "today", food: "food", body: "body", move: "move", habits: "habits" };
 
 export default function AppPage({ setPage }) {
@@ -103,8 +112,8 @@ export default function AppPage({ setPage }) {
     else setStepBonus((b) => b + 1000);
   }, []);
   const sceneState = useMemo(
-    () => ({ kcal, water, steps, scores, ranked: xp >= RANKS.next, onRing: ringTap, ringLayout: "column" }),
-    [kcal, water, steps, scores, xp, ringTap],
+    () => ({ kcal, water, steps, scores, ranked: xp >= RANKS.next, onRing: ringTap, ringLayout: "column", methodId, foodRun: run }),
+    [kcal, water, steps, scores, xp, ringTap, methodId, run],
   );
   const inlineState = useMemo(() => ({ ...sceneState, ringLayout: "row" }), [sceneState]);
 
@@ -145,6 +154,8 @@ export default function AppPage({ setPage }) {
         return <FoodScreen methodId={methodId} kcal={kcal} added={added} onAdd={addMeal} run={run} />;
       case "body":
         return <BodyScreen scores={scores} />;
+      case "cycle":
+        return <CycleScreen />;
       case "move":
         return <MoveScreen steps={steps} />;
       case "aasha":
@@ -213,6 +224,11 @@ export default function AppPage({ setPage }) {
 
   const activeScreen = SCREEN_FOR[active] ?? "today";
   const activeObject = OBJECT_FOR[activeScreen] ?? null;
+  // Every screen stays mounted (hidden ones too), so replay the meal method
+  // (the photo being taken) each time its section comes on screen.
+  useEffect(() => {
+    if (activeScreen === "food") setRun((r) => r + 1);
+  }, [activeScreen]);
 
   /** On phones every section carries its own phone (and 3D object). A plain
    *  function, not a component, so the phones keep their state between taps. */
@@ -348,9 +364,34 @@ export default function AppPage({ setPage }) {
               <li>Micronutrient check of what you ate today</li>
               <li>Blood report reading: snap your lab report and see it explained</li>
               <li>AI body-fat estimate from a photo</li>
-              <li>Cycle tracker</li>
             </ul>
             {inline("body", "body")}
+          </section>
+
+          {/* ─── cycle ─── */}
+          <section className="ap-block ap-block--cycle" data-chapter="cycle" ref={register("cycle")} aria-labelledby="ap-cycle">
+            <h2 id="ap-cycle" className="tx-h2">
+              Train with your cycle, not against it.
+            </h2>
+            <p className="tx-lede">
+              Log your period and the cycle tracker maps the four phases onto your own dates. Every day it shows what your
+              hormones are likely doing, how you may feel and how hard to push, and it can tune your workout plan to match.
+            </p>
+            <CycleDemo />
+            <ul className="ap-list">
+              <li>Phases worked out from your own cycle and period length, not a textbook 28 days</li>
+              <li>
+                Plan tuning you switch on: 15% lighter weights and 20 seconds more rest on your period, 10% lighter and 15
+                seconds more in the luteal phase, full intensity when energy peaks. Undo it any time.
+              </li>
+              <li>Tips for every phase on training, food, recovery and mood, with Indian foods</li>
+              <li>A period care kit with cramp-relief stretches, and a 7-day forecast</li>
+            </ul>
+            <p className="ap-aside">
+              An example 28-day cycle. Research finds strength changes only a little across the cycle, and differently for
+              every woman, so the phase is a starting point and how you feel on the day decides. Predictions aren't
+              contraception.
+            </p>
           </section>
 
           {/* ─── move ─── */}
@@ -469,6 +510,7 @@ export default function AppPage({ setPage }) {
         {wide && (
           <div className="ap-stage-col">
             <div className="ap-stage" ref={stage}>
+              <SeasonGlow on={activeScreen === "cycle"} />
               <Stage3D active={activeObject} state={sceneState} offset={[-0.92, 0.25, 0]} scale={0.6} className="ap-stage__3d" />
               <div className="ap-stage__phone">
                 <Phone scale={stageScale} label="The Transformica app">

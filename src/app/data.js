@@ -135,6 +135,7 @@ export const PLAN_ROWS = [
   { label: "Diet and workout plans made by our coaches", lite: true, pro: true, max: true },
   { label: "Tracking for meals, water, steps and workouts", lite: true, pro: true, max: true },
   { label: "AI meal logging, nutrient check, body-fat scan and blood report reading", lite: true, pro: "Higher limits", max: "Higher limits" },
+  { label: "Cycle tracker that can tune your workouts to your phase", lite: true, pro: true, max: true },
   { label: "Learn, challenges and streaks", lite: true, pro: true, max: true },
   { label: "Aasha, your AI coach", lite: false, pro: true, max: true },
   { label: "Your own coach in chat, with weekly check-ins", lite: false, pro: true, max: true },
