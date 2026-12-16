@@ -4,9 +4,13 @@ import { COACHES, MEMBERS } from "./company.js";
 import Sakshi from "../assets/results/sakshi.webp";
 import Karthik from "../assets/results/karthik.webp";
 import Dated90 from "../assets/results/dated-90-days.webp";
+import Kurta90 from "../assets/results/kurta-90-days.webp";
+import GymVest90 from "../assets/results/gym-vest-90-days.webp";
 
 export const RESULTS = [
   { id: "r9", src: Dated90, before: 98.7, after: 86.5, period: "90 days", who: "a man" },
+  { id: "r11", src: Kurta90, before: 77, after: 64, period: "90 days", who: "a woman" },
+  { id: "r10", src: GymVest90, before: 83.4, after: 71.2, period: "90 days", who: "a man" },
   { id: "sakshi", src: Sakshi, name: "Sakshi", lost: 8, period: "about 6 weeks", who: "a woman" },
   { id: "karthik", src: Karthik, name: "Karthik", lost: 10, approx: true, period: "before his wedding", who: "a man" },
 ];
