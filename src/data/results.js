@@ -24,13 +24,18 @@
 // written consent is on file, and gave the locker-room figures: 89 → 81 kg
 // over 8 months.
 //
+// 2026-12-20: locker-room (25.png) removed. Its file is 2528×1696, the exact
+// output size of Google's Gemini image editor (as were 24.png, 26.png and
+// 27.jpg), so it has been through an AI editor and scanners flag it. Only use
+// photos as they came off the member's phone: crops only, and never anything
+// done to hide AI editing. It can come back from the unedited original.
+//
 // 2026-12-17: the owner added two members, kurta-90-days (31.jpg, 77 → 64 kg)
 // and gym-vest-90-days (33.jpg, 83.4 → 71.2 kg), captions cropped off the same
 // way, and sent 32.jpg as the file for dated-90-days (the same photo as 28.png).
 import { COACHES, MEMBERS } from "./company.js";
 import Sakshi from "../assets/results/sakshi.webp";
 import Karthik from "../assets/results/karthik.webp";
-import LockerRoom from "../assets/results/locker-room.webp";
 import Dated90 from "../assets/results/dated-90-days.webp";
 import Kurta90 from "../assets/results/kurta-90-days.webp";
 import GymVest90 from "../assets/results/gym-vest-90-days.webp";
@@ -41,7 +46,6 @@ export const RESULTS = [
   { id: "r10", src: GymVest90, before: 83.4, after: 71.2, period: "90 days", who: "a man" },
   { id: "sakshi", src: Sakshi, name: "Sakshi", lost: 8, period: "about 6 weeks", who: "a woman" },
   { id: "karthik", src: Karthik, name: "Karthik", lost: 10, approx: true, period: "before his wedding", who: "a man" },
-  { id: "r8", src: LockerRoom, before: 89, after: 81, period: "8 months", who: "a man" },
 ];
 
 const kg = (n) => `${Number.isInteger(n) ? n : n.toFixed(1)} kg`;
