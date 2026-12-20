@@ -24,6 +24,12 @@
 // written consent is on file, and gave the locker-room figures: 89 → 81 kg
 // over 8 months.
 //
+// 2026-12-20: the owner sent new files for four members and asked for them
+// to be used on their own: 34.png (gym-vest-90-days), 35.png (dated-90-days),
+// 36.png (kurta-90-days), 38.png and 37.png (Sakshi before and after). They
+// are the same photos as the 2026-12-17 files at 75% of the size; the crops
+// are the same, scaled to match, and the files are built at that size.
+//
 // 2026-12-20: locker-room (25.png) removed. Its file is 2528×1696, the exact
 // output size of Google's Gemini image editor (as were 24.png, 26.png and
 // 27.jpg), so it has been through an AI editor and scanners flag it. Only use
