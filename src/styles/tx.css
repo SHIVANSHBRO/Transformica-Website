@@ -1,0 +1,472 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Transformica design system ("Ink & Field")
+   Source of truth for colour, type and motion is the mobile app
+   (D:\TRansformica App\app\src\theme\tokens.ts). Every value here either comes
+   from that file or is derived from it; the reason is noted where it isn't
+   a straight copy.
+   All classes are prefixed `tx-` so they never collide with the legacy styles
+   still used by pages that haven't been rebuilt yet (and by the App page,
+   which is intentionally left untouched).
+   ────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Ink: navy surfaces for the hero, 3D and the fitness test */
+  --tx-ink: #0E1330;            /* app `ink` — also the logo's "T" */
+  --tx-abyss: #080B1A;          /* app dark `field` — deepest stage */
+  --tx-ink-surface: #111629;    /* app dark `surface` */
+  --tx-ink-raised: #1D2442;     /* raised chip on ink */
+  --tx-ink-line: #232A45;       /* hairline on ink */
+  --tx-on-ink: #F5F6FB;         /* text on ink */
+  --tx-mist: #A3ABCB;           /* secondary text on ink — 7:1 on --tx-ink */
+
+  /* Field: light reading surfaces */
+  --tx-field: #F5F6FB;          /* app light `field` */
+  --tx-surface: #FFFFFF;
+  --tx-line: #E3E7F2;           /* app `trackStrong` */
+  --tx-slate: #5F6890;          /* small meta text on field — 5:1 */
+  --tx-slate-deep: #4B5479;     /* reading text on field — 7:1 */
+
+  /* Brand */
+  --tx-blue: #2E5CF6;           /* app `blue`, the logo's "i" — every primary action */
+  --tx-blue-hover: #4068F7;
+  --tx-blue-lip: #1A3BB0;       /* key edge: app `blueDeep`, one step darker so the edge reads */
+  --tx-blue-on-ink: #8AA6FF;    /* links on ink (app's lightened blue, 7:1) */
+  --tx-mint: #17C98F;           /* app `green`, the logo's dot — progress & Aasha only */
+  --tx-mint-soft: #5EE6B8;      /* focus ring on ink */
+  --tx-mint-text: #0B7A57;      /* mint as small text on light (mint itself is 2.1:1) */
+  --tx-ember: #F0A84B;          /* the Move ring, nothing else */
+  --tx-water: #4D8DF8;          /* the Water ring */
+
+  /* Shape — same radii as the app */
+  --tx-r-xl: 26px;
+  --tx-r-lg: 24px;
+  --tx-r-md: 20px;
+  --tx-r-sm: 16px;
+  --tx-r-xs: 12px;
+
+  /* Motion — the app's spring, plus a quick ease for presses */
+  --tx-ease-spring: cubic-bezier(.22, 1, .36, 1);
+  --tx-ease-out: cubic-bezier(.2, .8, .2, 1);
+
+  --tx-font-display: "Sora Variable", "Sora", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tx-font-body: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --tx-nav-h: 72px;
+  --tx-gutter: clamp(16px, 4.5vw, 40px);
+  --tx-max: 1240px;
+  --tx-focus: var(--tx-blue);
+}
+@media (min-width: 900px) {
+  :root { --tx-nav-h: 84px; }
+}
+
+/* ─── Type ────────────────────────────────────────────────────────────────
+   Sora for headings at weight 600 (700 reads heavy at display sizes),
+   tracked slightly tight; Manrope for reading at 400–500 with generous
+   leading. Sentence case everywhere: no tracked-out capitals.            */
+.tx-on-ink, .tx-h1, .tx-h2, .tx-h3 {
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+.tx-h1 {
+  margin: 0; font: 600 clamp(2.4rem, 1.5rem + 3.4vw, 4.25rem)/1.06 var(--tx-font-display);
+  letter-spacing: -0.03em; text-wrap: balance;
+}
+.tx-h2 {
+  margin: 0; font: 600 clamp(1.95rem, 1.4rem + 2vw, 2.85rem)/1.12 var(--tx-font-display);
+  letter-spacing: -0.025em; text-wrap: balance;
+}
+.tx-h3 {
+  margin: 0; font: 600 clamp(1.25rem, 1.1rem + .5vw, 1.5rem)/1.25 var(--tx-font-display);
+  letter-spacing: -0.015em;
+}
+.tx-lede {
+  font: 400 clamp(1.02rem, .97rem + .25vw, 1.15rem)/1.65 var(--tx-font-body);
+  color: var(--tx-mist); text-wrap: pretty;
+}
+.tx-num { font-variant-numeric: tabular-nums; }
+
+/* Anchored sections land below the fixed nav */
+[id] { scroll-margin-top: calc(var(--tx-nav-h) + 16px); }
+
+.tx-on-ink { --tx-focus: var(--tx-mint-soft); }
+
+.tx-skip {
+  position: fixed; left: 12px; top: -80px; z-index: 2000;
+  padding: 12px 16px; border-radius: var(--tx-r-xs);
+  background: var(--tx-surface); color: var(--tx-ink);
+  font: 700 15px/1 var(--tx-font-body); text-decoration: none;
+}
+.tx-skip:focus { top: 12px; outline: 3px solid var(--tx-blue); outline-offset: 2px; }
+
+.tx-visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ─── Keys: buttons that behave like physical keys ───────────────────────────
+   A solid edge (the "lip") sits under the key with no blur. Pressing moves the
+   key down onto its lip; releasing springs it back with the app's easing.   */
+.tx-key {
+  --key-bg: var(--tx-blue);
+  --key-bg-hover: var(--tx-blue-hover);
+  --key-fg: #FFFFFF;
+  --key-lip: var(--tx-blue-lip);
+  --key-border: transparent;
+  --key-depth: 4px;
+
+  appearance: none; margin: 0; box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 24px;
+  border: 1px solid var(--key-border); border-radius: var(--tx-r-sm);
+  background: var(--key-bg); color: var(--key-fg);
+  font: 700 16px/1.1 var(--tx-font-body); letter-spacing: -0.005em;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  position: relative; transform: translateY(0);
+  box-shadow: 0 var(--key-depth) 0 var(--key-lip);
+  transition:
+    transform 260ms var(--tx-ease-spring),
+    box-shadow 260ms var(--tx-ease-spring),
+    background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none; -webkit-user-select: none;
+}
+.tx-key svg { flex-shrink: 0; }
+@media (hover: hover) {
+  .tx-key:hover { background: var(--key-bg-hover); }
+}
+.tx-key:active,
+.tx-key[data-pressed="true"] {
+  transform: translateY(var(--key-depth));
+  box-shadow: 0 0 0 var(--key-lip);
+  transition-duration: 70ms, 70ms, 160ms;
+}
+.tx-key:focus-visible { outline: 3px solid var(--tx-focus); outline-offset: 3px; }
+.tx-key:disabled,
+.tx-key[aria-disabled="true"] {
+  box-shadow: none; opacity: .5; cursor: not-allowed; transform: none;
+}
+.tx-key[aria-busy="true"] { cursor: progress; }
+
+.tx-key--lg { min-height: 58px; padding: 0 28px; font-size: 17px; border-radius: 18px; }
+.tx-key--sm { --key-depth: 3px; min-height: 42px; padding: 0 18px; font-size: 15px; border-radius: 14px; }
+.tx-key--icon { padding: 0; width: 52px; }
+.tx-key--sm.tx-key--icon { width: 42px; }
+.tx-key--lg.tx-key--icon { width: 58px; }
+.tx-key--block { display: flex; width: 100%; }
+
+/* Secondary key on navy */
+.tx-key--ink {
+  --key-bg: var(--tx-ink-raised);
+  --key-bg-hover: #262E54;
+  --key-fg: var(--tx-on-ink);
+  --key-lip: #060914;
+  --key-border: #2F375A;
+}
+/* Secondary key on light */
+.tx-key--light {
+  --key-bg: var(--tx-surface);
+  --key-bg-hover: #F8F9FD;
+  --key-fg: var(--tx-ink);
+  --key-lip: #CBD1E4;
+  --key-border: #DCE1EE;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-key { transition: background-color 120ms ease; }
+  .tx-key:active, .tx-key[data-pressed="true"] {
+    transform: none; box-shadow: 0 var(--key-depth) 0 var(--key-lip);
+    background: var(--key-lip); color: #fff;
+  }
+}
+
+/* ─── Choice keys: big answer tiles (fitness test) ─────────────────────────── */
+.tx-choice {
+  --key-depth: 4px;
+  appearance: none; margin: 0; box-sizing: border-box; width: 100%;
+  display: flex; align-items: center; gap: 14px; text-align: left;
+  min-height: 64px; padding: 14px 18px;
+  border-radius: var(--tx-r-md);
+  border: 1.5px solid #2F375A;
+  background: var(--tx-ink-surface); color: var(--tx-on-ink);
+  font: 600 17px/1.3 var(--tx-font-body);
+  box-shadow: 0 var(--key-depth) 0 #060914;
+  cursor: pointer; transform: translateY(0);
+  transition: transform 260ms var(--tx-ease-spring), box-shadow 260ms var(--tx-ease-spring),
+              border-color 160ms ease, background-color 160ms ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.tx-choice__kbd {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #2F375A; color: var(--tx-mist);
+  font: 700 13px/1 var(--tx-font-body);
+}
+@media (hover: hover) { .tx-choice:hover { border-color: #4A5480; } }
+.tx-choice:active, .tx-choice[data-pressed="true"] {
+  transform: translateY(var(--key-depth)); box-shadow: 0 0 0 #060914;
+  transition-duration: 70ms, 70ms, 160ms, 160ms;
+}
+.tx-choice[aria-checked="true"], .tx-choice[aria-pressed="true"] {
+  border-color: var(--tx-blue); background: #16205A;
+  box-shadow: 0 var(--key-depth) 0 var(--tx-blue-lip);
+}
+.tx-choice[aria-checked="true"] .tx-choice__kbd,
+.tx-choice[aria-pressed="true"] .tx-choice__kbd { background: var(--tx-blue); border-color: var(--tx-blue); color: #fff; }
+.tx-choice:focus-visible { outline: 3px solid var(--tx-focus); outline-offset: 3px; }
+
+/* ─── Navigation ─────────────────────────────────────────────────────────── */
+.tx-nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 1000;
+  height: var(--tx-nav-h);
+  background: var(--tx-ink); color: var(--tx-on-ink);
+  border-bottom: 1px solid transparent;
+  transition: background-color 280ms ease, border-color 280ms ease;
+  font-family: var(--tx-font-body);
+}
+/* Once the page scrolls, the bar turns see-through navy and blurs what passes
+   underneath. Links brighten so they stay readable over light sections. */
+.tx-nav[data-scrolled="true"] {
+  background: rgba(14, 19, 48, .78);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  backdrop-filter: saturate(160%) blur(18px);
+  border-bottom-color: rgba(255, 255, 255, .08);
+}
+/* At the top of the home page the bar is clear, so the hero's light runs behind it. */
+.tx-nav[data-over-hero="true"][data-scrolled="false"] { background: transparent; }
+.tx-nav[data-scrolled="true"] .tx-nav__link { color: #CDD2E6; }
+.tx-nav[data-scrolled="true"] .tx-nav__link[aria-current="page"] { color: #FFFFFF; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tx-nav[data-scrolled="true"] { background: rgba(14, 19, 48, .95); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .tx-nav[data-scrolled="true"] { background: var(--tx-ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.tx-nav__inner {
+  box-sizing: border-box; max-width: var(--tx-max); height: 100%;
+  margin: 0 auto; padding: 0 var(--tx-gutter);
+  display: flex; align-items: center; gap: 16px;
+}
+.tx-brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 8px 4px 8px 0; margin: 0;
+  background: none; border: 0; color: inherit; cursor: pointer; text-decoration: none;
+  border-radius: var(--tx-r-xs);
+}
+.tx-brand img { width: 38px; height: auto; display: block; }
+.tx-brand__word { font: 600 20px/1 var(--tx-font-display); letter-spacing: -0.02em; }
+@media (min-width: 900px) {
+  .tx-brand img { width: 42px; }
+  .tx-brand__word { font-size: 22px; }
+}
+.tx-brand:focus-visible { outline: 3px solid var(--tx-mint-soft); outline-offset: 2px; }
+
+.tx-nav__links { display: none; margin: 0 0 0 auto; padding: 0; list-style: none; gap: 2px; }
+.tx-nav__link {
+  position: relative; display: inline-flex; align-items: center; height: 48px;
+  padding: 0 16px; margin: 0; border: 0; border-radius: var(--tx-r-xs);
+  background: none; color: var(--tx-mist); cursor: pointer;
+  font: 600 16px/1 var(--tx-font-body);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+@media (hover: hover) { .tx-nav__link:hover { color: #FFFFFF; background: rgba(255,255,255,.06); } }
+.tx-nav__link[aria-current="page"] { color: #FFFFFF; }
+/* The active page is marked with the logo's mint dot */
+.tx-nav__link[aria-current="page"]::after {
+  content: ""; position: absolute; left: 50%; bottom: 3px;
+  width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+  background: var(--tx-mint);
+}
+.tx-nav__link:focus-visible { outline: 3px solid var(--tx-mint-soft); outline-offset: 1px; }
+.tx-nav__cta { display: none; margin-left: 14px; }
+.tx-nav__menu {
+  margin-left: auto; width: 48px; height: 48px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--tx-r-xs); border: 1px solid #2F375A;
+  background: var(--tx-ink-raised); color: var(--tx-on-ink); cursor: pointer;
+}
+.tx-nav__menu:focus-visible { outline: 3px solid var(--tx-mint-soft); outline-offset: 2px; }
+@media (min-width: 900px) {
+  .tx-nav__links { display: flex; }
+  .tx-nav__cta { display: inline-flex; }
+  .tx-nav__menu { display: none; }
+}
+
+/* Phone menu: a sheet that slides up from the bottom */
+.tx-sheet-scrim {
+  position: fixed; inset: 0; z-index: 1100;
+  background: rgba(5, 8, 20, .64);
+  opacity: 0; pointer-events: none; transition: opacity 240ms ease;
+}
+.tx-sheet-scrim[data-open="true"] { opacity: 1; pointer-events: auto; }
+.tx-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1101;
+  box-sizing: border-box; max-height: 88svh; overflow-y: auto;
+  padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+  background: var(--tx-ink-surface); color: var(--tx-on-ink);
+  border-top: 1px solid var(--tx-ink-line);
+  border-radius: var(--tx-r-xl) var(--tx-r-xl) 0 0;
+  transform: translateY(105%); visibility: hidden;
+  transition: transform 380ms var(--tx-ease-spring), visibility 0s linear 380ms;
+}
+.tx-sheet[data-open="true"] {
+  transform: none; visibility: visible;
+  transition: transform 380ms var(--tx-ease-spring), visibility 0s;
+}
+.tx-sheet__handle { width: 40px; height: 4px; margin: 4px auto 14px; border-radius: 4px; background: #3A4366; }
+.tx-sheet__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.tx-sheet__title { font: 700 15px/1 var(--tx-font-body); color: var(--tx-mist); margin: 0; }
+.tx-sheet__close {
+  width: 44px; height: 44px; padding: 0; border-radius: var(--tx-r-xs);
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #2F375A; background: var(--tx-ink-raised); color: var(--tx-on-ink); cursor: pointer;
+}
+.tx-sheet__close:focus-visible { outline: 3px solid var(--tx-mint-soft); outline-offset: 2px; }
+.tx-sheet__links { list-style: none; margin: 0 0 18px; padding: 0; }
+.tx-sheet__link {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  min-height: 56px; padding: 0 4px; margin: 0;
+  border: 0; border-bottom: 1px solid var(--tx-ink-line);
+  background: none; color: var(--tx-on-ink); cursor: pointer; text-align: left;
+  font: 600 21px/1.2 var(--tx-font-display); letter-spacing: -0.02em;
+}
+.tx-sheet__link[aria-current="page"]::after {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tx-mint);
+}
+.tx-sheet__link:focus-visible { outline: 3px solid var(--tx-mint-soft); outline-offset: -3px; border-radius: 8px; }
+.tx-sheet__actions { display: grid; gap: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  .tx-sheet, .tx-sheet[data-open="true"] { transition: visibility 0s; }
+}
+
+/* ─── Phone action bar + desktop WhatsApp key ───────────────────────────── */
+.tx-mbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 990;
+  box-sizing: border-box; display: flex; gap: 10px;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+  background: var(--tx-ink); border-top: 1px solid var(--tx-ink-line);
+  transform: translateY(110%);
+  transition: transform 320ms var(--tx-ease-spring);
+}
+.tx-mbar[data-visible="true"] { transform: none; }
+.tx-mbar__spacer { height: 82px; }
+@media (min-width: 900px) {
+  .tx-mbar, .tx-mbar__spacer { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tx-mbar { transition: none; } }
+
+.tx-fab { display: none; }
+@media (min-width: 900px) {
+  .tx-fab {
+    display: inline-flex; position: fixed; right: 24px; bottom: 28px; z-index: 990;
+    opacity: 0; translate: 0 12px; pointer-events: none;
+    transition: opacity 200ms ease, translate 320ms var(--tx-ease-spring),
+                transform 260ms var(--tx-ease-spring), box-shadow 260ms var(--tx-ease-spring), background-color 160ms ease;
+  }
+  .tx-fab[data-visible="true"] { opacity: 1; translate: 0 0; pointer-events: auto; }
+}
+.tx-wa-glyph { color: #25D366; }
+
+/* ─── Hero ──────────────────────────────────────────────────────────────── */
+.tx-hero {
+  position: relative; overflow: hidden; isolation: isolate;
+  padding-top: var(--tx-nav-h);
+  color: var(--tx-on-ink);
+  background:
+    radial-gradient(70% 60% at 100% 0%, rgba(46, 92, 246, .42) 0%, rgba(46, 92, 246, .12) 45%, transparent 75%),
+    linear-gradient(180deg, var(--tx-ink) 0%, var(--tx-abyss) 100%);
+  font-family: var(--tx-font-body);
+}
+.tx-hero__inner {
+  box-sizing: border-box; max-width: var(--tx-max); margin: 0 auto;
+  padding: 28px var(--tx-gutter) 0;
+  display: grid; grid-template-columns: 1fr; align-items: center;
+}
+.tx-hero__title {
+  margin: 0;
+  font: 600 clamp(2.4rem, 1.5rem + 3.4vw, 4.25rem)/1.06 var(--tx-font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  max-width: 15ch;
+}
+.tx-hero__lede {
+  margin: 22px 0 0; max-width: 32rem; text-wrap: pretty;
+  font-size: clamp(1.02rem, .97rem + .25vw, 1.15rem); line-height: 1.65; font-weight: 400;
+  color: #C3C9DE; /* 10:1 on ink */
+}
+.tx-hero__actions { display: flex; flex-direction: column; gap: 14px; margin-top: 30px; padding-bottom: 4px; }
+.tx-hero__note { margin: 14px 0 0; font-size: 14px; font-weight: 500; color: var(--tx-mist); }
+
+.tx-hero__stage {
+  position: relative; height: 470px; margin: 22px calc(var(--tx-gutter) * -1) 0;
+}
+.tx-hero__poster, .tx-hero__canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.tx-hero__poster { object-fit: contain; object-position: 50% 0%; transition: opacity 500ms ease; }
+.tx-hero__poster[data-hidden="true"] { opacity: 0; }
+.tx-hero__canvas { opacity: 0; transition: opacity 600ms ease; touch-action: pan-y; }
+.tx-hero__canvas[data-ready="true"] { opacity: 1; }
+.tx-hero__canvas canvas { touch-action: pan-y; }
+
+@media (min-width: 560px) {
+  .tx-hero__actions { flex-direction: row; flex-wrap: wrap; }
+}
+@media (min-width: 1000px) {
+  .tx-hero__inner {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    gap: 24px; padding-top: 0;
+    min-height: min(calc(100svh - var(--tx-nav-h)), 860px);
+  }
+  .tx-hero__copy { padding: 56px 0 72px; }
+  .tx-hero__stage { height: clamp(560px, 78svh, 780px); margin: 0; }
+  .tx-hero__poster { object-position: 50% 50%; }
+}
+
+/* One orchestrated intro: the copy settles in once, the 3D does the rest */
+@media (prefers-reduced-motion: no-preference) {
+  .tx-hero__title, .tx-hero__lede, .tx-hero__actions, .tx-hero__note {
+    animation: tx-rise 700ms var(--tx-ease-spring) both;
+  }
+  .tx-hero__lede { animation-delay: 70ms; }
+  .tx-hero__actions { animation-delay: 140ms; }
+  .tx-hero__note { animation-delay: 200ms; }
+}
+@keyframes tx-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ─── Aasha, the character (components/AashaCharacter.jsx) ──────────────── */
+.tx-aasha { display: block; overflow: visible; max-width: 100%; height: auto; }
+.tx-aasha__open { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .tx-aasha__breathe { animation: tx-aasha-breathe 4.6s ease-in-out infinite; }
+  .tx-aasha__eyes { transform-box: fill-box; transform-origin: center; animation: tx-aasha-blink 4.2s infinite; }
+  .tx-aasha__pony { transform-box: fill-box; transform-origin: 4% 16%; animation: tx-aasha-pony 4.6s ease-in-out infinite; }
+  .tx-aasha--wave .tx-aasha__forearm {
+    transform-box: view-box; transform-origin: 42px 289px;
+    animation: tx-aasha-wave 6.5s ease-in-out 0.6s infinite;
+  }
+  .tx-aasha--talk .tx-aasha__open { animation: tx-aasha-talk-open 0.7s steps(1) infinite; }
+  .tx-aasha--talk .tx-aasha__smile { animation: tx-aasha-talk-smile 0.7s steps(1) infinite; }
+}
+@keyframes tx-aasha-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes tx-aasha-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.12); } }
+@keyframes tx-aasha-pony { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes tx-aasha-wave {
+  0%, 38%, 100% { transform: rotate(0deg); }
+  7% { transform: rotate(-13deg); }
+  14% { transform: rotate(6deg); }
+  21% { transform: rotate(-11deg); }
+  28% { transform: rotate(4deg); }
+}
+@keyframes tx-aasha-talk-open { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes tx-aasha-talk-smile { 0% { opacity: 0; } 50% { opacity: 1; } }
+
+/* the thali picture inside the Meal ring (art/ringArt.jsx) */
+.art-meal {
+  position: relative; display: inline-block; flex-shrink: 0; overflow: hidden; border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #F3F5FB 10%, #C9D0E6 100%);
+}
+.art-meal img { position: absolute; width: 117%; left: -8.5%; top: -8.5%; height: auto; }
