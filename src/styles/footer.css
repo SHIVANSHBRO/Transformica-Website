@@ -1,0 +1,83 @@
+/* The footer on every page (components/SiteFooter.jsx) and the short pages for
+   a wrong address or a page that didn't load. */
+.foot {
+  position: relative; overflow: clip; color: var(--tx-on-ink); font-family: var(--tx-font-body);
+  background:
+    radial-gradient(50% 60% at 50% 108%, rgba(46, 92, 246, .42) 0%, rgba(46, 92, 246, .12) 48%, transparent 76%),
+    var(--tx-abyss);
+  border-top: 1px solid rgba(255, 255, 255, .07);
+}
+.foot__in { max-width: var(--tx-max); margin: 0 auto; padding: clamp(56px, 7vw, 88px) var(--tx-gutter) 20px; }
+.foot__top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 24px; }
+.foot__brand { grid-column: 1 / -1; }
+.foot__mark { margin-left: -2px; }
+.foot__say { margin: 14px 0 24px; max-width: 24rem; font-size: 17px; line-height: 1.6; color: #C3C9DE; }
+.foot__reach { list-style: none; margin-top: 18px; }
+.foot__link {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; border-radius: 8px;
+  font: 500 16px/1.35 var(--tx-font-body); color: #C3C9DE; text-decoration: none; transition: color 150ms ease;
+}
+.foot__link svg { flex-shrink: 0; color: var(--tx-mint-soft); }
+.foot__link:focus-visible { outline: 3px solid var(--tx-mint-soft); outline-offset: 2px; }
+@media (hover: hover) { .foot__link:hover { color: #FFFFFF; text-decoration: underline; text-underline-offset: 4px; } }
+.foot__title { margin: 0 0 8px; font: 600 17px/1.3 var(--tx-font-display); letter-spacing: -0.01em; color: #FFFFFF; }
+.foot__col ul { list-style: none; }
+.foot__col--offices { grid-column: 1 / -1; }
+.foot__offices { display: grid; gap: 14px; margin-top: 14px; }
+.foot__offices li { font-size: 15.5px; line-height: 1.5; color: #C3C9DE; }
+.foot__offices b { display: block; font-weight: 700; color: #FFFFFF; }
+
+/* the name, as keys */
+.foot-word {
+  --gap: clamp(2px, .5vw, 7px);
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap);
+  margin-top: clamp(48px, 6vw, 76px); container-type: inline-size;
+  user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: pan-y;
+}
+.foot-word__key {
+  --d: clamp(3px, 1cqw, 10px);
+  position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1.22; cursor: pointer;
+  border-radius: clamp(5px, 1.5cqw, 16px); background: linear-gradient(180deg, #27315C 0%, #1A2145 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 var(--d) 0 #060914, 0 calc(var(--d) * 2.2) calc(var(--d) * 2.4) rgba(0, 0, 0, .4);
+  transition: transform 420ms var(--tx-ease-spring), box-shadow 420ms var(--tx-ease-spring), background-color 300ms ease;
+}
+.foot-word__key > span { pointer-events: none; font: 600 6.4cqw/1 var(--tx-font-display); letter-spacing: -0.03em; color: #E9EDFB; transform: translateY(-4%); }
+.foot-word__key[data-down] {
+  transform: translateY(var(--d)); transition-duration: 60ms;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 #060914, 0 0 0 rgba(0, 0, 0, .4);
+}
+/* the logo's mint dot sits on the i */
+.foot-word__key:nth-child(10) { background: linear-gradient(180deg, #3E6BFF 0%, #2450E0 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 var(--d) 0 #15308F, 0 calc(var(--d) * 2.2) calc(var(--d) * 2.4) rgba(0, 0, 0, .4); }
+.foot-word__key:nth-child(10)[data-down] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 #15308F; }
+.foot-word__key:nth-child(10)::after {
+  content: ""; position: absolute; left: 50%; top: 15%; width: 13%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+  background: var(--tx-mint); box-shadow: 0 0 1.6cqw rgba(23, 201, 143, .8);
+}
+
+.foot__end {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px;
+  margin-top: clamp(34px, 4vw, 48px); padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .1);
+  font-size: 15px; color: var(--tx-mist);
+}
+.foot__end ul { list-style: none; display: flex; gap: 24px; }
+.foot__end .foot__link { font-size: 15px; }
+
+@media (min-width: 700px) {
+  .foot__col--offices .foot__offices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) {
+  .foot__top { grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr)); gap: 40px; }
+  .foot__brand, .foot__col--offices { grid-column: auto; }
+  .foot__col--offices .foot__offices { grid-template-columns: minmax(0, 1fr); }
+  .foot__title { padding-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .foot-word__key { transition: none; } }
+
+/* ─── wrong address, or a page that didn't load ─────────────────────────── */
+.tx-lost {
+  min-height: 100svh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(var(--tx-nav-h) + 24px) var(--tx-gutter) 72px; text-align: center; color: var(--tx-on-ink);
+  background: radial-gradient(60% 50% at 50% 0%, rgba(46, 92, 246, .34) 0%, transparent 72%), var(--tx-ink);
+}
+.tx-lost .tx-lede { margin: 16px 0 30px; max-width: 32rem; color: #C3C9DE; }
+.tx-lost__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }

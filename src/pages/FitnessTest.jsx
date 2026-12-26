@@ -7,7 +7,8 @@ import { Stage3D } from "../components/Stage3D.jsx";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { useMedia } from "../lib/useMedia.js";
-import { supabase } from "../supabase";
+import { addRow, hasDatabase } from "../lib/db.js";
+import { PageLink } from "../lib/router.jsx";
 import { ChoiceKeys, FlipTiles, MultiChips, Ruler, SleepDial, StressBall } from "../test/controls.jsx";
 import {
   BODY_RANGES,
@@ -26,6 +27,7 @@ import {
   whatsappMessage,
 } from "../test/model.js";
 import { shareResultCard } from "../test/shareCard.js";
+import "../styles/test.css";
 
 // steps that move on by themselves once answered
 const AUTO = new Set(["flip", "choice", "support", "stress"]);
@@ -72,7 +74,7 @@ function MiniRings({ values }) {
   );
 }
 
-export default function FitnessTest({ setPage }) {
+export default function FitnessTest() {
   const wide = useMedia("(min-width: 1000px)");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState(emptyAnswers);
@@ -91,13 +93,7 @@ export default function FitnessTest({ setPage }) {
     setResult(r);
     window.scrollTo({ top: 0 });
     // anonymous, and never the health conditions (see supabase/03_fitness_results.sql)
-    supabase
-      .from("fitness_results")
-      .insert(anonymousRow(a, r))
-      .then(
-        () => {},
-        () => {},
-      );
+    if (hasDatabase) addRow("fitness_results", anonymousRow(a, r)).catch(() => {}); // the result shows either way
   }, []);
 
   const advance = useCallback(() => {
@@ -177,7 +173,7 @@ export default function FitnessTest({ setPage }) {
     window.scrollTo({ top: 0 });
   };
 
-  if (result) return <Result answers={answers} result={result} wide={wide} onRetake={retake} setPage={setPage} />;
+  if (result) return <Result answers={answers} result={result} wide={wide} onRetake={retake} />;
 
   const needsContinue = !AUTO.has(cur.kind);
   const control = (() => {
@@ -285,7 +281,7 @@ export default function FitnessTest({ setPage }) {
   );
 }
 
-function Result({ answers, result, wide, onRetake, setPage }) {
+function Result({ answers, result, wide, onRetake }) {
   const { score: s, estimates: e, rec } = result;
   const finding = FINDINGS[s.weakest ?? "none"];
   const [shareState, setShareState] = useState(null);
@@ -379,9 +375,9 @@ function Result({ answers, result, wide, onRetake, setPage }) {
             <button type="button" className="tx-link ft-link" onClick={onRetake}>
               <RotateCcw size={15} aria-hidden="true" /> Take it again
             </button>
-            <button type="button" className="tx-link ft-link" onClick={() => setPage("home")}>
+            <PageLink className="tx-link ft-link" to="home" anchor="pricing">
               Compare all plans
-            </button>
+            </PageLink>
           </div>
           <p className="ft-small">
             We save your answers anonymously, with no name or number, to improve this check. Health conditions are never

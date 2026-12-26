@@ -1,5 +1,4 @@
-// The three memberships. Prices and the crossed-out "was" prices were confirmed
-// by the owner on 2026-12-13 as prices actually charged before.
+// The three memberships, with the prices charged before crossed out.
 // The 7-day money-back guarantee covers Pro and Pro Max only (see Terms §5).
 
 export const PLANS = [
@@ -11,7 +10,7 @@ export const PLANS = [
     price: 999,
     was: 1500,
     summary: "Coach-made plans for a month, to see how it fits your life.",
-    highlights: ["Meal templates and calorie targets", "Home or gym workouts, step by step", "Up to 2 changes to your plan"],
+    highlights: ["Meal templates and calorie targets", "Home or gym workouts, step by step", "Up to 2 changes to your plan", "Email support from nutrition experts"],
     included: [
       "Meal templates and calorie targets",
       "Home or gym workout plans, step by step",
@@ -30,7 +29,7 @@ export const PLANS = [
     was: 10000,
     badge: "Most popular",
     summary: "Your own coach, a plan led by your blood work, and a check-in every week.",
-    highlights: ["Blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach"],
+    highlights: ["Blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach", "Full access to the Transformica app"],
     included: [
       "Complete blood work analysis, to find deficiencies holding you back",
       "Diet and workout plan written around your body and routine",

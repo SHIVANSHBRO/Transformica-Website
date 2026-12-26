@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { CycleDial, SEASON_ICON, SeasonSky } from "./CycleDial.jsx";
+import { CycleWorkout } from "./CycleWorkout.jsx";
 import { CYCLE, FEELINGS, HORMONES, PHASES, hormoneLevel, hormoneStory, hormoneWord, phaseOf } from "./cycle.js";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { useInView } from "../lib/useNearViewport.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { setCycleDay as setDay, useCycleDay } from "./cycleStore.js";
 
-// The App page's cycle infographic: one day of an example cycle, read four
-// ways (where you are, what your hormones do, how you may feel, how hard to
-// push). It plays through the cycle on its own until you take over: drag the
-// dial or the chart, tap a phase, or use the arrow keys.
+// The App page's cycle tracker, under a sky that turns with the season: one day
+// of an example cycle, read four ways (where you are, what your hormones do,
+// how you may feel, how hard to train). It plays through the cycle on its own
+// until you take over: drag the dial or the chart, tap a phase, or use the
+// arrow keys.
 
-const STEP_MS = 560;
+const STEP_MS = 700;
 
 /* ─── hormone chart ─────────────────────────────────────────────────────── */
 const CH = { w: 560, h: 178, left: 8, right: 8, top: 30, bottom: 26 };
@@ -96,31 +98,8 @@ function HormoneChart({ day, onScrub, drawn }) {
   );
 }
 
-/* ─── how hard to push: a gauge of working weight ─────────────────────── */
-function PushGauge({ weights, color }) {
-  // 80% … 100% of the working weights across a 220° arc
-  const k = (weights - 0.8) / 0.2;
-  const a = -110 + k * 220;
-  const R = 46;
-  const arc = (from, to) => {
-    const p = (deg) => [60 + R * Math.sin((deg * Math.PI) / 180), 60 - R * Math.cos((deg * Math.PI) / 180)];
-    const [x0, y0] = p(from);
-    const [x1, y1] = p(to);
-    return `M${x0} ${y0}A${R} ${R} 0 ${to - from > 180 ? 1 : 0} 1 ${x1} ${y1}`;
-  };
-  return (
-    <svg viewBox="0 0 120 104" className="cy-gauge" aria-hidden="true">
-      <path d={arc(-110, 110)} className="cy-gauge__track" />
-      <path d={arc(-110, 110)} className="cy-gauge__fill" stroke={color} pathLength="1" style={{ strokeDashoffset: 1 - Math.max(0.02, k) }} />
-      <g className="cy-gauge__needle" style={{ transform: `rotate(${a}deg)` }}>
-        <line x1="60" y1="60" x2="60" y2="24" />
-        <circle cx="60" cy="60" r="6" />
-      </g>
-    </svg>
-  );
-}
-
-export function CycleDemo() {
+/** `phone` is the app's own Cycle screen, showing the same day (wide screens). */
+export function CycleBand({ phone, children }) {
   const day = useCycleDay();
   const box = useRef(null);
   const inView = useInView(box, "-15% 0px");
@@ -143,103 +122,82 @@ export function CycleDemo() {
     if (d !== day) tapHaptic(4);
     setDay(d);
   };
-  const pct = Math.round(phase.push.weights * 100);
 
   return (
-    <div ref={box} className="cy" style={{ "--ph": phase.color, "--glow": phase.glow }}>
-      <div className="cy-top">
-        <SeasonSky phaseKey={phase.key} className="cy-top__sky">
-          <CycleDial day={day} size={232} onScrub={takeOver} label="Day of the example cycle">
+    <SeasonSky phaseKey={phase.key} className="cb-sky">
+      <div ref={box} className="cb" data-live={inView || undefined} style={{ "--ph": phase.color, "--glow": phase.glow }}>
+        <div className="cb-top">
+          <div className="cb-copy">
+            {children}
+            <div className="cy-controls">
+              <div className="cy-chips" role="group" aria-label="Jump to a phase">
+                {PHASES.map((p) => {
+                  const PIcon = SEASON_ICON[p.key];
+                  return (
+                    <button
+                      key={p.key}
+                      type="button"
+                      className="cy-chip"
+                      style={{ "--c": p.glow }}
+                      aria-pressed={p.key === phase.key}
+                      onClick={() => takeOver(p.key === "luteal" ? p.start + 4 : Math.round((p.start + p.end) / 2))}
+                    >
+                      <PIcon size={15} aria-hidden="true" />
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <button type="button" className="cy-play" onClick={() => setPlaying((v) => !v)}>
+                {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+                {playing ? "Pause" : "Play the cycle"}
+              </button>
+            </div>
+          </div>
+          <CycleDial day={day} size="100%" onScrub={takeOver} label="Day of the example cycle">
             <span className="cy-dial__day">Day</span>
             <b className="cy-dial__num">{day}</b>
             <span className="cy-dial__season">
               <Icon size={14} aria-hidden="true" /> {phase.season}
             </span>
           </CycleDial>
-        </SeasonSky>
-        <div className="cy-read" aria-live="polite">
-          <p className="cy-read__day">
-            Day {day} of {CYCLE.length}
-          </p>
-          <h3 className="cy-read__phase">{phase.long}</h3>
-          <p className="cy-read__mood">{phase.mood}</p>
-          <p className="cy-read__story">{hormoneStory(day)}</p>
+          {phone && <div className="cb-phone">{phone}</div>}
         </div>
-      </div>
 
-      <div className="cy-panel">
-        <p className="cy-panel__title">What your hormones are likely doing</p>
-        <HormoneChart day={day} onScrub={takeOver} drawn={drawn} />
-        <ul className="cy-legend">
-          {HORMONES.map((h) => (
-            <li key={h.key}>
-              <i style={{ background: h.color }} />
-              {h.label}
-              <b>{hormoneWord(h.key, day)}</b>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="cy-duo">
-        <div className="cy-panel">
-          <p className="cy-panel__title">How you may feel</p>
-          <ul className="cy-feel">
-            {FEELINGS.map((f) => (
-              <li key={f.key}>
-                <span>{f.label}</span>
-                <span className="cy-feel__bar" role="img" aria-label={`${f.label}: ${f.levels[phase.key]} of 5`}>
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <i key={n} data-on={n <= f.levels[phase.key] || undefined} />
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="cy-panel cy-push">
-          <p className="cy-panel__title">How hard to push</p>
-          <div className="cy-push__gauge">
-            <PushGauge weights={phase.push.weights} color={phase.glow} />
-            <p>
-              <b className="tx-num">{pct}%</b>
-              <span>working weights</span>
-            </p>
+        <div className="cb-panels">
+          <CycleWorkout day={day} className="cb-workout" />
+          <div className="cy-panel cb-hormones">
+            <h3 className="cy-panel__title">What your hormones are likely doing</h3>
+            <HormoneChart day={day} onScrub={takeOver} drawn={drawn} />
+            <ul className="cy-legend">
+              {HORMONES.map((h) => (
+                <li key={h.key}>
+                  <i style={{ background: h.color }} />
+                  {h.label}
+                  <b>{hormoneWord(h.key, day)}</b>
+                </li>
+              ))}
+            </ul>
+            <p className="cb-story">{hormoneStory(day)}</p>
           </div>
-          <dl className="cy-push__rows">
-            <div>
-              <dt>Rest between sets</dt>
-              <dd>{phase.push.rest ? `+${phase.push.rest} s` : "As planned"}</dd>
-            </div>
-          </dl>
-          <p className="cy-push__line">{phase.push.headline}</p>
+          <div className="cy-panel cb-feel">
+            <h3 className="cy-panel__title">How you may feel</h3>
+            <ul className="cy-feel">
+              {FEELINGS.map((f) => (
+                <li key={f.key}>
+                  <span>{f.label}</span>
+                  <span className="cy-feel__bar" role="img" aria-label={`${f.label}: ${f.levels[phase.key]} of 5`}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <i key={n} data-on={n <= f.levels[phase.key] || undefined} />
+                    ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="cb-story">{phase.mood}</p>
+          </div>
         </div>
       </div>
-
-      <div className="cy-controls">
-        <div className="cy-chips" role="group" aria-label="Jump to a phase">
-          {PHASES.map((p) => {
-            const PIcon = SEASON_ICON[p.key];
-            return (
-              <button
-                key={p.key}
-                type="button"
-                className="cy-chip"
-                style={{ "--c": p.color }}
-                aria-pressed={p.key === phase.key}
-                onClick={() => takeOver(p.key === "luteal" ? p.start + 4 : Math.round((p.start + p.end) / 2))}
-              >
-                <PIcon size={15} aria-hidden="true" />
-                {p.label}
-              </button>
-            );
-          })}
-        </div>
-        <button type="button" className="cy-play" onClick={() => setPlaying((v) => !v)} aria-pressed={playing}>
-          {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-          {playing ? "Pause" : "Play the cycle"}
-        </button>
-      </div>
-    </div>
+    </SeasonSky>
   );
 }

@@ -1,0 +1,161 @@
+// Moves between pages without reloading, while keeping the address bar, the
+// Back button, refresh and "open in a new tab" working as people expect.
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { PAGES, SITE, pageFor } from "./routes.js";
+
+const RouterContext = createContext({ page: "home", setPage: () => {} });
+export const useRouter = () => useContext(RouterContext);
+
+export const hrefFor = (id, anchor) => PAGES[id].path + (anchor ? `#${anchor}` : "");
+
+const SPOTS = "tx-scroll"; // where each visited page was scrolled to
+const readSpots = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(SPOTS)) ?? {};
+  } catch {
+    return {};
+  }
+};
+const newKey = () => Math.random().toString(36).slice(2, 9);
+
+function setMeta(page) {
+  const { title, description, path, hidden } = PAGES[page];
+  document.title = title;
+  const set = (selector, attr, value) => document.head.querySelector(selector)?.setAttribute(attr, value);
+  set('meta[name="description"]', "content", description);
+  set('meta[property="og:title"]', "content", title);
+  set('meta[property="og:description"]', "content", description);
+  set('meta[property="og:url"]', "content", SITE + path);
+  set('meta[name="twitter:title"]', "content", title);
+  set('meta[name="twitter:description"]', "content", description);
+  set('link[rel="canonical"]', "href", SITE + path);
+  set('meta[name="robots"]', "content", hidden ? "noindex" : "index, follow");
+}
+
+/** Scrolls once the page is there and tall enough (pages load on demand). */
+function scrollWhenReady(find, behavior = "auto") {
+  let alive = true;
+  const until = performance.now() + 2500;
+  const attempt = () => {
+    if (!alive) return;
+    const y = find();
+    const room = document.documentElement.scrollHeight - window.innerHeight;
+    if (y != null && (room >= y - 2 || performance.now() > until)) window.scrollTo({ top: Math.max(0, y), behavior });
+    else if (performance.now() < until) requestAnimationFrame(attempt);
+  };
+  attempt();
+  const stop = () => (alive = false);
+  // never fight the visitor for the scroll
+  window.addEventListener("wheel", stop, { once: true, passive: true });
+  window.addEventListener("touchstart", stop, { once: true, passive: true });
+  return stop;
+}
+const anchorTop = (id) => () => {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  return el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+};
+
+export function RouterProvider({ children }) {
+  const [page, setPageState] = useState(() => {
+    // addresses the old site used
+    if (window.location.hash === "#admin") window.history.replaceState(null, "", PAGES["admin-supplements"].path);
+    return pageFor(window.location.pathname);
+  });
+  const next = useRef({ type: "load" });
+  const moved = useRef(false);
+
+  useEffect(() => {
+    window.history.scrollRestoration = "manual";
+    if (!window.history.state?.key) window.history.replaceState({ key: newKey() }, "");
+    const remember = () => {
+      const key = window.history.state?.key;
+      if (key) sessionStorage.setItem(SPOTS, JSON.stringify({ ...readSpots(), [key]: Math.round(window.scrollY) }));
+    };
+    let t = 0;
+    const onScroll = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(remember, 120);
+    };
+    const onPop = () => {
+      window.clearTimeout(t);
+      next.current = { type: "pop" };
+      const to = pageFor(window.location.pathname);
+      setPageState((from) => {
+        if (from === to) land(next.current);
+        return to;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pagehide", remember);
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pagehide", remember);
+      window.removeEventListener("popstate", onPop);
+    };
+  }, []);
+
+  const setPage = useCallback((id, { anchor } = {}) => {
+    const here = window.location.pathname + window.location.hash;
+    const there = hrefFor(id, anchor);
+    const same = pageFor(window.location.pathname) === id;
+    if (here !== there) {
+      const key = window.history.state?.key;
+      if (key) sessionStorage.setItem(SPOTS, JSON.stringify({ ...readSpots(), [key]: Math.round(window.scrollY) }));
+      window.history.pushState({ key: newKey() }, "", there);
+    }
+    next.current = { type: "push", anchor, smooth: same };
+    if (same) land(next.current);
+    else {
+      moved.current = true;
+      setPageState(id);
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    setMeta(page);
+    const stop = land(next.current);
+    // a new page: screen readers and the Tab key start from its top
+    if (moved.current) document.getElementById("main")?.focus({ preventScroll: true });
+    return stop;
+  }, [page]);
+
+  const value = useMemo(() => ({ page, setPage }), [page, setPage]);
+  return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
+}
+
+function land({ type, anchor, smooth }) {
+  if (type === "push") {
+    if (anchor) return scrollWhenReady(anchorTop(anchor), smooth ? "smooth" : "auto");
+    window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+    return undefined;
+  }
+  const spot = readSpots()[window.history.state?.key];
+  if (spot != null) return scrollWhenReady(() => spot);
+  const hash = window.location.hash.slice(1);
+  if (hash) return scrollWhenReady(anchorTop(decodeURIComponent(hash)));
+  if (type === "pop") window.scrollTo(0, 0);
+  return undefined;
+}
+
+/** A real link to another page of the site. */
+export function PageLink({ to, anchor, onClick, children, ...rest }) {
+  const { page, setPage } = useRouter();
+  return (
+    <a
+      href={hrefFor(to, anchor)}
+      aria-current={!anchor && page === to ? "page" : undefined}
+      onClick={(e) => {
+        onClick?.(e);
+        // let the browser handle new tabs, new windows and downloads
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        setPage(to, { anchor });
+      }}
+      {...rest}
+    >
+      {children}
+    </a>
+  );
+}

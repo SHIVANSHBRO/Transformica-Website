@@ -1,12 +1,10 @@
 import { MessageCircle } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
 import { Key } from "../components/Key.jsx";
-import { whatsappLink } from "../lib/contact.js";
+import { PLAY_STORE_URL, whatsappLink } from "../lib/contact.js";
 import playBadge from "../assets/brand/google-play-badge.png";
 
-export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.app.transformica";
-
-export function Closing({ onStartTest }) {
+export function Closing() {
   return (
     <section className="tx-sec tx-sec--ink tx-on-ink tx-closing" aria-labelledby="closing-title">
       <div className="tx-wrap tx-closing__inner">
@@ -19,7 +17,7 @@ export function Closing({ onStartTest }) {
           away if you want one.
         </p>
         <div className="tx-closing__actions">
-          <Key size="lg" haptic onClick={onStartTest}>
+          <Key size="lg" haptic to="fitness-test">
             Take the 2-minute test
           </Key>
           <Key size="lg" variant="ink" href={whatsappLink()} external>

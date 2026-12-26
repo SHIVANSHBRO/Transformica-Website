@@ -1,77 +1,28 @@
-import { useEffect, useState } from "react";
+import { useMemo } from "react";
 import { ArrowRight, MessageCircle } from "lucide-react";
+import { ProductArt } from "../art/productArt.jsx";
 import { Key } from "../components/Key.jsx";
+import { CATEGORY_INFO, categoryLabel } from "../data/supplements.js";
 import { whatsappLink } from "../lib/contact.js";
-import { supabase } from "../supabase";
+import { useProducts } from "../lib/supplementsStore.js";
 
-// One product from each of these, in this order.
-const FEATURED_CATEGORIES = ["Whey Protein", "Creatine", "Multi Vitamins"];
-const CATEGORY_NAMES = { "Whey Protein": "Whey protein", Creatine: "Creatine", "Multi Vitamins": "Multivitamins" };
-const CATEGORY_BLURBS = {
-  "Whey Protein": "The easy way to reach your daily protein when dal and paneer fall short.",
-  Creatine: "One of the most researched supplements for strength and recovery.",
-  "Multi Vitamins": "Fills common gaps, ideally guided by your blood work.",
-};
+// One product from each of these, in this order, and when it's worth having.
+const PICKS = [
+  { cat: "Whey Protein", when: "The easy way to reach your daily protein when dal and paneer fall short." },
+  { cat: "Creatine", when: "One of the most researched supplements for strength and recovery." },
+  { cat: "Multi Vitamins", when: "Fills common gaps, ideally guided by your blood work." },
+];
 
-/** Three products for the home page, from the same table the shop uses (one read, no live updates). */
-function useFeaturedProducts() {
-  const [state, setState] = useState({ items: [], status: "loading" });
-  useEffect(() => {
-    let alive = true;
-    supabase
-      .from("products")
-      .select("id,name,brand,price,category,image_url,sort_order")
-      .in("category", FEATURED_CATEGORIES)
-      .order("sort_order", { ascending: true })
-      .then(({ data, error }) => {
-        if (!alive) return;
-        if (error || !data?.length) {
-          setState({ items: [], status: "empty" });
-          return;
-        }
-        const pick = FEATURED_CATEGORIES.map((cat) => {
-          const inCat = data.filter((p) => p.category === cat);
-          return inCat.find((p) => p.image_url) ?? inCat[0];
-        }).filter(Boolean);
-        setState({ items: pick, status: "ready" });
-      })
-      .catch(() => alive && setState({ items: [], status: "empty" }));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return state;
-}
-
-function ProductCard({ product }) {
-  const ask = whatsappLink(`Hi Transformica, I'd like to ask about ${product.name} (${product.brand}), ${product.price}.`);
-  return (
-    <li className="tx-product">
-      <div className="tx-product__shot" aria-hidden={!product.image_url}>
-        {product.image_url ? (
-          <img src={product.image_url} alt={`${product.brand} ${product.name}`} loading="lazy" decoding="async" />
-        ) : (
-          <span className="tx-product__brand-mark">{product.brand}</span>
-        )}
-      </div>
-      <div className="tx-product__body">
-        <p className="tx-product__cat">{CATEGORY_NAMES[product.category] ?? product.category}</p>
-        <h3 className="tx-product__name">{product.name}</h3>
-        <p className="tx-product__brand">{product.brand}</p>
-        <div className="tx-product__row">
-          <span className="tx-product__price tx-num">{product.price}</span>
-          <Key variant="light" size="sm" href={ask} external aria-label={`Ask about ${product.name} on WhatsApp`}>
-            <MessageCircle size={16} className="tx-wa-glyph" aria-hidden="true" />
-            Ask
-          </Key>
-        </div>
-      </div>
-    </li>
+export function SupplementsTeaser() {
+  const { items } = useProducts();
+  const cards = useMemo(
+    () =>
+      PICKS.map((p) => {
+        const inCat = items.filter((x) => x.category === p.cat);
+        return { ...p, product: inCat.find((x) => x.image) ?? inCat[0] };
+      }),
+    [items],
   );
-}
-
-export function SupplementsTeaser({ onOpenShop }) {
-  const { items, status } = useFeaturedProducts();
 
   return (
     <section id="supplements" className="tx-sec tx-sec--white" aria-labelledby="supps-title">
@@ -85,32 +36,49 @@ export function SupplementsTeaser({ onOpenShop }) {
               Genuine imported brands, at fair prices. Ask your coach what's actually worth taking before you buy anything.
             </p>
           </header>
-          <Key variant="light" onClick={onOpenShop} className="tx-supps__all">
+          <Key variant="light" to="supplements" className="tx-supps__all">
             See all supplements <ArrowRight size={18} aria-hidden="true" />
           </Key>
         </div>
 
-        {status === "ready" ? (
-          <ul className="tx-products">
-            {items.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </ul>
-        ) : (
-          <ul className="tx-products" aria-busy={status === "loading"}>
-            {FEATURED_CATEGORIES.map((cat) => (
-              <li key={cat} className="tx-product tx-product--category" data-loading={status === "loading" || undefined}>
-                <button type="button" className="tx-product__link" onClick={onOpenShop}>
-                  <span className="tx-product__name">{CATEGORY_NAMES[cat]}</span>
-                  <span className="tx-product__blurb">{CATEGORY_BLURBS[cat]}</span>
-                  <span className="tx-product__brand">
-                    Browse the range <ArrowRight size={15} aria-hidden="true" />
+        <ul className="tx-products">
+          {cards.map(({ cat, when, product }) => (
+            <li key={cat} className="tx-product">
+              <div className="tx-product__shot" style={{ "--tint": CATEGORY_INFO[cat].tint }}>
+                {product?.image ? (
+                  <img src={product.image} alt={`${product.brand} ${product.name}`} loading="lazy" decoding="async" />
+                ) : (
+                  <ProductArt category={cat} />
+                )}
+              </div>
+              <div className="tx-product__body">
+                <h3 className="tx-product__name">{categoryLabel(cat)}</h3>
+                <p className="tx-product__blurb">{when}</p>
+                <div className="tx-product__row">
+                  <span className="tx-product__from">
+                    {product ? (
+                      <>
+                        {product.brand} {product.name}
+                        {product.price && <b className="tx-num"> {product.price}</b>}
+                      </>
+                    ) : null}
                   </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+                  <Key
+                    variant="light"
+                    size="sm"
+                    href={whatsappLink(`Hi Transformica, do I need ${categoryLabel(cat).toLowerCase()} for my goal?`)}
+                    external
+                  >
+                    <MessageCircle size={16} className="tx-wa-glyph" aria-hidden="true" />
+                    <span>
+                      Do I need it?<span className="tx-sr"> Ask about {categoryLabel(cat).toLowerCase()} on WhatsApp</span>
+                    </span>
+                  </Key>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

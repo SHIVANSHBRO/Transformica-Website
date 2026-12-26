@@ -97,13 +97,6 @@ export function PlanCard({ plan }) {
 
             <p className="tx-plan__summary">{plan.summary}</p>
 
-            {plan.bonus && (
-              <p className="tx-plan__bonus">
-                <Watch size={18} aria-hidden="true" />
-                {plan.bonus}
-              </p>
-            )}
-
             <ul className="tx-plan__list">
               {plan.highlights.map((h) => (
                 <li key={h}>
@@ -112,6 +105,13 @@ export function PlanCard({ plan }) {
                 </li>
               ))}
             </ul>
+
+            {plan.bonus && (
+              <p className="tx-plan__bonus">
+                <Watch size={18} aria-hidden="true" />
+                {plan.bonus}
+              </p>
+            )}
 
             <div className="tx-plan__actions">
               {choose}

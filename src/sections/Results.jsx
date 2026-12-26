@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BeforeAfter } from "../components/BeforeAfter.jsx";
-import { RESULTS, STATS, resultDetail, resultHeadline, resultLabel } from "../data/results.js";
+import { RESULTS, STATS, resultDetail, resultHeadline, resultLabel, resultShort } from "../data/results.js";
 import { tapHaptic } from "../lib/haptics.js";
 
 const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
@@ -55,7 +55,7 @@ export function Results() {
                   >
                     <span className="tx-case__thumb" style={{ backgroundImage: `url(${r.src})` }} aria-hidden="true" />
                     <span className="tx-case__text">
-                      <span className="tx-case__head tx-num">{resultHeadline(r)}</span>
+                      <span className="tx-case__head tx-num">{resultShort(r)}</span>
                       <span className="tx-case__detail">{d ?? `Member ${i + 1}`}</span>
                     </span>
                   </button>
@@ -65,15 +65,16 @@ export function Results() {
             <p className="tx-results__consent">Photos shared with each member's permission. Results vary from person to person.</p>
           </div>
 
-          <dl className="tx-stats">
-            {STATS.map((s) => (
-              <div key={s.label} className="tx-stat">
-                <dt className="tx-stat__label">{s.label}</dt>
-                <dd className="tx-stat__value tx-num">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
+
+        <dl className="tx-stats">
+          {STATS.map((s) => (
+            <div key={s.label} className="tx-stat">
+              <dt className="tx-stat__label">{s.label}</dt>
+              <dd className="tx-stat__value tx-num">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

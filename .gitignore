@@ -6,3 +6,6 @@ dist
 .env
 .env.local
 .env.*.local
+
+# originals kept on this computer only
+_local-originals/

@@ -32,7 +32,7 @@ const RINGS = [
   { color: "#F0A84B", target: 0.91 }, // Move: 7,240 steps
 ];
 const RING_TUBE = 0.036;
-const RING_LIFT = 0.34;
+const RING_LIFT = 0.085; // higher and the tilt carries them off their icons
 const REFILL = { drain: 0.28, fill: 1.15 }; // seconds, when a ring is hovered or tapped
 const BADGE = { r: 0.37, depth: 0.08, rim: 0.019 };
 // Aasha's wave, as forearm angles over one wave (the same moves as the CSS one)

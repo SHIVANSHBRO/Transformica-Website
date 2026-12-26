@@ -1,7 +1,8 @@
 import { PlanCard } from "../components/PlanCard.jsx";
 import { PLANS } from "../data/plans.js";
+import { PageLink } from "../lib/router.jsx";
 
-export function Plans({ onStartTest }) {
+export function Plans() {
   return (
     <section id="pricing" className="tx-sec tx-sec--field" aria-labelledby="plans-title">
       <div className="tx-wrap">
@@ -24,9 +25,9 @@ export function Plans({ onStartTest }) {
         <div className="tx-plans__foot">
           <p>
             Not sure which one?{" "}
-            <button type="button" className="tx-link" onClick={onStartTest}>
+            <PageLink className="tx-link" to="fitness-test">
               Take the 2-minute test
-            </button>{" "}
+            </PageLink>{" "}
             and it recommends a plan.
           </p>
           <p className="tx-plans__fine">

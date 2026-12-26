@@ -1,0 +1,339 @@
+// The two people in the form scan: loads a figure (assets/lifter), and moves
+// its bones to follow the joints that app/formScan.js works out for each lift.
+//
+// Every bone gets a matrix straight from the joints it runs between, so hands
+// and feet land exactly where the lift puts them, whatever the person's build.
+import * as THREE from "three";
+import manBin from "../assets/lifter/man.bin?url";
+import manBrows from "../assets/lifter/man-brows.webp";
+import manHair from "../assets/lifter/man-hair.webp";
+import manShoes from "../assets/lifter/man-shoes.webp";
+import manSkin from "../assets/lifter/man-skin.webp";
+import manTop from "../assets/lifter/man-top-n.webp";
+import womanBin from "../assets/lifter/woman.bin?url";
+import womanBottom from "../assets/lifter/woman-bottom-n.webp";
+import womanBrows from "../assets/lifter/woman-brows.webp";
+import womanHair from "../assets/lifter/woman-hair.webp";
+import womanShoes from "../assets/lifter/woman-shoes.webp";
+import womanSkin from "../assets/lifter/woman-skin.webp";
+import womanTop from "../assets/lifter/woman-top-n.webp";
+import eyes from "../assets/lifter/eyes.webp";
+
+const PEOPLE = {
+  woman: { bin: womanBin, skin: womanSkin, top: womanTop, bottom: womanBottom, shoes: womanShoes, hair: womanHair, brows: womanBrows },
+  man: { bin: manBin, skin: manSkin, top: manTop, bottom: manTop, shoes: manShoes, hair: manHair, brows: manBrows },
+};
+const KIT = {
+  woman: { skin: "#E3CDBF", top: "#CDD4EA", bottom: "#20274B", hair: "#4E4040", shoes: "#D9DEEA" },
+  man: { skin: "#D6BDAC", top: "#39436F", bottom: "#1A1F38", hair: "#54484A", shoes: "#EDEFF6" },
+};
+
+/* ─── loading ─────────────────────────────────────────────────────────── */
+async function readBin(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`The figure didn't load (${res.status})`);
+  const buf = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  const len = new DataView(buf).getUint32(0, true);
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len)));
+  let at = 4 + len;
+  const take = (Type, count) => {
+    const a = new Type(buf, at, count);
+    at += a.byteLength;
+    return a;
+  };
+  const { n, i, mid, half } = head;
+  const geo = new THREE.BufferGeometry();
+  const q = take(Int16Array, n * 4);
+  const pos = new Float32Array(n * 3);
+  for (let v = 0; v < n; v++) for (let k = 0; k < 3; k++) pos[v * 3 + k] = mid[k] + (q[v * 4 + k] / 32767) * half[k];
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(take(Int8Array, n * 4), 4, true));
+  geo.setAttribute("uv", new THREE.BufferAttribute(take(Uint16Array, n * 2), 2, true));
+  geo.setAttribute("skinIndex", new THREE.BufferAttribute(take(Uint8Array, n * 4), 4));
+  geo.setAttribute("skinWeight", new THREE.BufferAttribute(take(Uint8Array, n * 4), 4, true));
+  geo.setIndex(new THREE.BufferAttribute(take(Uint16Array, i), 1));
+  head.groups.forEach((g, k) => geo.addGroup(g.start, g.count, k));
+  return { geo, head };
+}
+
+const loadImage = (url, color) =>
+  new THREE.TextureLoader().loadAsync(url).then((t) => {
+    if (color) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  });
+
+/** The light of the scan passing over whatever it's added to. */
+export function addScan(mat, uScan) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uScan = uScan;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying float vScanY;")
+      .replace("#include <project_vertex>", "#include <project_vertex>\nvScanY = (modelMatrix * vec4(transformed, 1.0)).y;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying float vScanY;\nuniform float uScan;")
+      .replace(
+        "#include <tonemapping_fragment>",
+        `float band = exp(-pow((vScanY - uScan) / 0.03, 2.0));
+         float wake = smoothstep(uScan, uScan + 0.5, vScanY) * (1.0 - smoothstep(uScan + 0.5, uScan + 0.9, vScanY));
+         float grid = smoothstep(0.82, 1.0, sin(vScanY * 160.0)) * wake;
+         gl_FragColor.rgb += vec3(0.37, 0.9, 0.72) * (band * 1.0 + wake * 0.1 + grid * 0.22) * step(-0.5, uScan);
+         #include <tonemapping_fragment>`,
+      );
+  };
+  mat.customProgramCacheKey = () => "tx-scan";
+  return mat;
+}
+
+const kept = {};
+/** Loads a person once; the page may show the same one more than once. */
+export function loadPerson(who) {
+  return (kept[who] ??= (async () => {
+    const p = PEOPLE[who];
+    const [{ geo, head }, skin, top, bottom, shoes, hair, brows, eye] = await Promise.all([
+      readBin(p.bin),
+      loadImage(p.skin, true),
+      loadImage(p.top),
+      loadImage(p.bottom),
+      loadImage(p.shoes, true),
+      loadImage(p.hair, true),
+      loadImage(p.brows, true),
+      loadImage(eyes, true),
+    ]);
+    return { who, geo, head, tex: { skin, top, bottom, shoes, hair, brows, eye } };
+  })().catch((e) => {
+    delete kept[who];
+    throw e;
+  }));
+}
+
+function materials({ who, head, tex }, uScan) {
+  const kit = KIT[who];
+  const make = {
+    skin: () => new THREE.MeshPhysicalMaterial({ map: tex.skin, color: kit.skin, roughness: 0.52, clearcoat: 0.22, clearcoatRoughness: 0.45, sheen: 0.2, sheenColor: new THREE.Color("#FFC4AC"), sheenRoughness: 0.6 }),
+    top: () => new THREE.MeshPhysicalMaterial({ color: kit.top, normalMap: tex.top, normalScale: new THREE.Vector2(1.9, 1.9), roughness: 0.86, sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color("#8FA8FF"), side: THREE.DoubleSide }),
+    bottom: () => new THREE.MeshPhysicalMaterial({ color: kit.bottom, normalMap: tex.bottom, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.62, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new THREE.Color("#7C93E8") }),
+    // set back a little in depth, so socks never show through the leggings
+    shoes: () => new THREE.MeshStandardMaterial({ map: tex.shoes, color: kit.shoes, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: 6, polygonOffsetUnits: 400 }),
+    hair: () => new THREE.MeshPhysicalMaterial({ map: tex.hair, color: kit.hair, roughness: 0.5, alphaTest: 0.42, side: THREE.DoubleSide, sheen: 0.4, sheenColor: new THREE.Color("#B9A79A") }),
+    brows: () => new THREE.MeshStandardMaterial({ map: tex.brows, color: "#3A2A22", roughness: 0.9, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+    eyes: () => new THREE.MeshPhysicalMaterial({ map: tex.eye, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 }),
+  };
+  return head.groups.map((g) => addScan(make[g.mat](), uScan));
+}
+
+/* ─── bones ───────────────────────────────────────────────────────────── */
+const V = (a) => new THREE.Vector3().fromArray(a);
+const Z = new THREE.Vector3(0, 0, 1);
+const t1 = new THREE.Vector3();
+const t2 = new THREE.Vector3();
+const t3 = new THREE.Vector3();
+const mA = new THREE.Matrix4();
+const mB = new THREE.Matrix4();
+
+/** Columns: across, along `dir`, and `hinge` squared up to it. */
+function basis(out, dir, hinge) {
+  t1.copy(dir).normalize();
+  t2.copy(hinge).addScaledVector(t1, -hinge.dot(t1)).normalize();
+  t3.crossVectors(t1, t2);
+  return out.makeBasis(t3, t1, t2);
+}
+/** out = move to `to` · turn `now` (from `rest`) · stretch along the bone · move from `from` */
+function place(out, to, now, restInv, from, stretch = 1) {
+  out.copy(now);
+  if (stretch !== 1) out.multiply(mA.makeScale(1, stretch, 1));
+  out.multiply(restInv);
+  out.multiply(mA.makeTranslation(-from.x, -from.y, -from.z));
+  return out.premultiply(mA.makeTranslation(to.x, to.y, to.z));
+}
+/** out = parent · turn by `angle` about `axis` through `pivot` */
+function turn(out, parent, pivot, axis, angle) {
+  out.makeTranslation(pivot.x, pivot.y, pivot.z).multiply(mA.makeRotationAxis(axis, angle)).multiply(mA.makeTranslation(-pivot.x, -pivot.y, -pivot.z));
+  return out.premultiply(parent);
+}
+/** Angle from `a` to `b` around `axis`. */
+function around(a, b, axis) {
+  t1.copy(a).addScaledVector(axis, -a.dot(axis)).normalize();
+  t2.copy(b).addScaledVector(axis, -b.dot(axis)).normalize();
+  return Math.atan2(t3.crossVectors(t1, t2).dot(axis), t1.dot(t2));
+}
+
+// how each lift holds its hands: which way the palm faces and the fingers point
+// (`fore` is the direction of the forearm, s is 1 for the right hand)
+const FLAT = { a: 0.12, b: 0.1, thumb: 0 };
+const GRIP = { a: 1.12, b: 1.5, thumb: 0.75 };
+const HANDS = {
+  squat: (s, fore, palm, fing) => {
+    palm.set(-0.1, 0.35, -s);
+    fing.copy(fore).multiplyScalar(0.7).add(t1.set(0.5, 0.6, 0));
+    return { a: 0.5, b: 0.55, thumb: 0.2 };
+  },
+  pushup: (s, fore, palm, fing) => {
+    palm.set(0, -1, 0);
+    fing.set(1, 0, -s * 0.12);
+    return FLAT;
+  },
+  hinge: (s, fore, palm, fing) => {
+    palm.set(-1, 0, -s * 0.15);
+    fing.copy(fore);
+    return GRIP;
+  },
+  curl: (s, fore, palm, fing) => {
+    palm.set(-fore.y, fore.x, 0);
+    fing.copy(fore);
+    return GRIP;
+  },
+  press: (s, fore, palm, fing) => {
+    palm.set(1, 0, 0);
+    fing.copy(fore);
+    return GRIP;
+  },
+  lunge: (s, fore, palm, fing) => {
+    palm.set(0, 0, -s);
+    fing.copy(fore);
+    return GRIP;
+  },
+};
+
+export class Lifter {
+  constructor(person) {
+    this.uScan = { value: -1 };
+    const { geo, head } = person;
+    this.mats = materials(person, this.uScan);
+    this.mesh = new THREE.SkinnedMesh(geo, this.mats);
+    this.mesh.castShadow = this.mesh.receiveShadow = true;
+    this.mesh.frustumCulled = false;
+    this.bones = head.bones.map(() => {
+      const b = new THREE.Bone();
+      b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false;
+      return b;
+    });
+    this.at = Object.fromEntries(head.bones.map((b, i) => [b, i]));
+    this.mesh.bind(new THREE.Skeleton(this.bones, this.bones.map(() => new THREE.Matrix4())), new THREE.Matrix4());
+    this.M = Object.fromEntries(head.bones.map((b, i) => [b, this.bones[i].matrixWorld]));
+
+    // the resting pose
+    const J = Object.fromEntries(Object.entries(head.joints).map(([k, v]) => [k, Array.isArray(v) ? V(v) : v]));
+    this.J = J;
+    this.hip0 = J.thighR.clone().add(J.thighL).multiplyScalar(0.5);
+    this.sh0 = J.armR.clone().add(J.armL).multiplyScalar(0.5);
+    this.side = ["R", "L"].map((s, i) => {
+      const r = i ? -1 : 1;
+      const dir = (a, b) => J[b + s].clone().sub(J[a + s]).normalize();
+      const inv = (d, h) => basis(new THREE.Matrix4(), d, h).transpose();
+      const upper = dir("arm", "fore");
+      const fore = dir("fore", "hand");
+      const elbow = new THREE.Vector3().crossVectors(upper, fore).normalize();
+      const toe = dir("foot", "toe").setY(0).normalize();
+      const knee = new THREE.Vector3().crossVectors(toe, new THREE.Vector3(0, 1, 0)).normalize();
+      const thigh = dir("thigh", "shin");
+      const shin = dir("shin", "foot");
+      const fing = dir("hand", "fing");
+      const knuckles = J[`pinky${s}`].clone().sub(J[`index${s}`]).normalize();
+      const palm = new THREE.Vector3().crossVectors(fing, knuckles).multiplyScalar(r).normalize();
+      return {
+        s, r, elbow, knee, fore, fing, palm,
+        upperInv: inv(upper, elbow),
+        foreInv: inv(fore, elbow),
+        thighInv: inv(thigh, knee),
+        shinInv: inv(shin, knee),
+        handInv: inv(fing, palm),
+        upperL: J[`arm${s}`].distanceTo(J[`fore${s}`]),
+        foreL: J[`fore${s}`].distanceTo(J[`hand${s}`]),
+        thighL: J[`thigh${s}`].distanceTo(J[`shin${s}`]),
+        shinL: J[`shin${s}`].distanceTo(J[`foot${s}`]),
+        knuckles,
+        twist0: around(elbow, knuckles, fore),
+        twistAt: J[`fore${s}`].distanceTo(J[`twist${s}`]) / J[`fore${s}`].distanceTo(J[`hand${s}`]),
+        curl: new THREE.Vector3().crossVectors(fing, palm).normalize(),
+        hold: J[`hand${s}`].clone().addScaledVector(fing, 0.082).addScaledVector(palm, 0.032),
+        hinge: elbow.clone(),
+      };
+    });
+    this.grips = [new THREE.Matrix4(), new THREE.Matrix4()]; // where a dumbbell sits in each hand
+    this.points = Array.from({ length: 17 }, () => [0, 0, 0]);
+  }
+
+  /** Moves the body to a pose from formScan's `solve`. */
+  pose(lift, p, breath = 0) {
+    const { M, J } = this;
+    const lean = new THREE.Matrix4().makeRotationZ((-p.lean * Math.PI) / 180);
+    const id = new THREE.Matrix4();
+    const hip = V(p.hip);
+    const sh = V(p.shoulders[0]).add(V(p.shoulders[1])).multiplyScalar(0.5);
+    place(M.hips, hip, lean, id, this.hip0);
+    place(M.chest, sh, lean, id, this.sh0);
+    // the waist follows both, half and half
+    for (let i = 0; i < 16; i++) M.spine.elements[i] = (M.hips.elements[i] + M.chest.elements[i]) / 2;
+    if (breath) M.chest.multiply(mA.makeTranslation(this.sh0.x, this.sh0.y, 0)).multiply(mB.makeScale(1 + breath, 1 + breath * 0.4, 1 + breath * 0.6)).multiply(mA.makeTranslation(-this.sh0.x, -this.sh0.y, 0));
+
+    const neckAt = J.neck.clone().applyMatrix4(M.chest);
+    place(M.neck, neckAt, new THREE.Matrix4().makeRotationZ((-(p.lean * 0.45 + p.neck * 0.55) * Math.PI) / 180), id, J.neck);
+    const headAt = J.head.clone().applyMatrix4(M.neck);
+    place(M.head, headAt, new THREE.Matrix4().makeRotationZ((-p.neck * Math.PI) / 180), id, J.head);
+
+    this.side.forEach((b, i) => {
+      const { s, r } = b;
+      // legs
+      const [h, k, a] = [V(p.hips[i]), V(p.knees[i]), V(p.ankles[i])];
+      place(M[`thigh${s}`], h, basis(mB, t1.copy(k).sub(h).clone(), b.knee), b.thighInv, J[`thigh${s}`], k.distanceTo(h) / b.thighL);
+      place(M[`shin${s}`], k, basis(mB, t1.copy(a).sub(k).clone(), b.knee), b.shinInv, J[`shin${s}`], a.distanceTo(k) / b.shinL);
+      const foot = (p.feet[i] * Math.PI) / 180;
+      place(M[`foot${s}`], a, new THREE.Matrix4().makeRotationZ(foot), id, J[`foot${s}`]);
+      turn(M[`toe${s}`], M[`foot${s}`], J[`toe${s}`], Z, -foot * 0.92);
+
+      // arms: raised arms lift the shoulder with them
+      const [e, w] = [V(p.elbows[i]), V(p.wrists[i])];
+      const s0 = V(p.shoulders[i]);
+      const raise = Math.max(0, (e.y - s0.y) / b.upperL);
+      const up = t1.set(Math.sin((p.lean * Math.PI) / 180), Math.cos((p.lean * Math.PI) / 180), 0).clone();
+      s0.addScaledVector(up, raise * 0.035);
+      turn(M[`clav${s}`], M.chest, J[`clav${s}`], new THREE.Vector3(1, 0, 0), -r * raise * 0.3);
+      const du = e.clone().sub(s0);
+      const df = w.clone().sub(e);
+      const fore = df.clone().normalize();
+      const hinge = new THREE.Vector3().crossVectors(du, df);
+      if (hinge.length() > 0.02 * b.upperL * b.foreL) b.hinge.copy(hinge.normalize());
+      place(M[`arm${s}`], s0, basis(mB, du.clone(), b.hinge), b.upperInv, J[`arm${s}`], du.length() / b.upperL);
+      place(M[`fore${s}`], e, basis(mB, df.clone(), b.hinge), b.foreInv, J[`fore${s}`], df.length() / b.foreL);
+
+      // hands: turn the wrist, and let half of the turn run up the forearm
+      const palm = new THREE.Vector3();
+      const fing = new THREE.Vector3();
+      const grip = HANDS[lift.id](r, fore, palm, fing);
+      fing.normalize();
+      const hand = place(M[`hand${s}`], w, basis(mB, fing.clone(), palm), b.handInv, J[`hand${s}`]);
+      const knuckles = b.knuckles.clone().transformDirection(hand);
+      let twist = around(b.hinge, knuckles, fore) - b.twist0;
+      twist = Math.atan2(Math.sin(twist), Math.cos(twist));
+      const mid = J[`fore${s}`].clone().lerp(J[`hand${s}`], b.twistAt);
+      turn(M[`twist${s}`], M[`fore${s}`], mid, b.fore, twist * 0.62);
+      turn(M[`fing${s}`], hand, J[`fing${s}`], b.curl, grip.a);
+      turn(M[`tip${s}`], M[`fing${s}`], J[`tip${s}`], b.curl, grip.b);
+      turn(M[`thumb${s}`], hand, J[`thumb${s}`], b.fing, -r * grip.thumb);
+
+      this.grips[i].makeBasis(
+        t1.copy(palm).normalize().clone(),
+        t2.copy(fing).clone(),
+        knuckles,
+      );
+      this.grips[i].setPosition(b.hold.clone().applyMatrix4(hand));
+    });
+    this.mesh.skeleton.update();
+
+    // the 17 points, on this person's own face and joints
+    const q = this.points;
+    const face = (n, at) => at.clone().applyMatrix4(M.head).toArray(q[n]);
+    face(0, J.nose);
+    face(1, J.eyeR);
+    face(2, J.eyeL);
+    face(3, J.earR);
+    face(4, J.earL);
+    [p.shoulders, p.elbows, p.wrists, p.hips, p.knees, p.ankles].forEach((pair, j) => pair.forEach((v, i) => (q[5 + j * 2 + i] = v)));
+  }
+
+  dispose() {
+    this.mats.forEach((m) => m.dispose());
+    this.mesh.skeleton.dispose();
+  }
+}

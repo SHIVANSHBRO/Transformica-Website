@@ -152,7 +152,7 @@ function ThaliBlock() {
   );
 }
 
-export function HowItWorks({ onStartTest }) {
+export function HowItWorks() {
   return (
     <section id="how-it-works" className="tx-sec tx-sec--white" aria-labelledby="how-title">
       <div className="tx-wrap">
@@ -172,7 +172,7 @@ export function HowItWorks({ onStartTest }) {
               <h3 className="tx-step__title">{s.title}</h3>
               <p className="tx-step__body">{s.body}</p>
               {i === 0 && (
-                <Key variant="light" size="sm" haptic onClick={onStartTest} className="tx-step__cta">
+                <Key variant="light" size="sm" haptic to="fitness-test" className="tx-step__cta">
                   Take the test <ArrowRight size={16} aria-hidden="true" />
                 </Key>
               )}

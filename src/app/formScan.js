@@ -42,7 +42,12 @@ function bend(a, c, l1, l2, pole) {
 }
 
 /* ─── the body, in metres (about 1.7 m tall) ──────────────────────────── */
-export const BODY = { shank: 0.41, thigh: 0.42, torso: 0.49, upper: 0.285, fore: 0.27, ankle: 0.09, hipZ: 0.098, shoulderZ: 0.185 };
+// Measured from the two people in assets/lifter, in metres.
+const BUILDS = {
+  man: { shank: 0.442, thigh: 0.427, torso: 0.499, upper: 0.257, fore: 0.262, ankle: 0.09, hipZ: 0.11, shoulderZ: 0.19 },
+  woman: { shank: 0.401, thigh: 0.392, torso: 0.504, upper: 0.246, fore: 0.24, ankle: 0.084, hipZ: 0.1, shoulderZ: 0.164 },
+};
+const BODY = { ...BUILDS.man };
 const SIDES = [1, -1]; // 1 = near the camera
 
 const up = (lean) => [Math.sin(lean * DEG), Math.cos(lean * DEG), 0];
@@ -88,17 +93,18 @@ export const LIFTS = [
     dir: -1,
     goal: "Full depth",
     frame: { w: 1.25, h: 1.86, y: 0.86 },
+    mat: 1.15, // length of the mat, in metres
     short: { button: "Stop short", cue: "Go deeper", fix: "Take every squat as deep as your first one" },
     style: { button: "Drop the chest", cue: "Chest up", said: "your chest dropped", fix: "Keep your chest up as you drive out of the bottom" },
     dumbbells: "goblet",
     solve(d, f) {
       const legs = standingLegs(4 + 21 * d, 4 + 72 * d, 0.16);
       const t = trunk(legs.hip, 3 + 27 * d + 21 * f, 4 + 6 * d + 12 * f);
-      const hold = add(t.chest, add(mul(up(t.lean), -0.16), mul(up(t.lean + 90), 0.2)));
+      const hold = add(t.chest, add(mul(up(t.lean), -0.09), mul(up(t.lean + 90), 0.215)));
       return {
         ...legs,
         ...t,
-        ...arms(t, (s) => add(hold, [0, 0, s * 0.035]), (s) => [0.35, -1, s * 0.5]),
+        ...arms(t, (s) => add(hold, [-0.03, -0.05, s * 0.075]), (s) => [0.35, -1, s * 0.5]),
         hold,
       };
     },
@@ -113,12 +119,13 @@ export const LIFTS = [
     dir: -1,
     goal: "Full depth",
     frame: { w: 2.0, h: 1.15, y: 0.36 },
+    mat: 2, // length of the mat, in metres
     short: { button: "Half rep", cue: "Lower all the way", fix: "Lower until your elbows reach a right angle, every rep" },
     style: { button: "Let the hips sag", cue: "Hips level", safety: true, said: "your hips sagged", fix: "Squeeze your glutes so your body stays in one line" },
     solve(d, f) {
-      const ankle = [-0.86, 0.12, 0];
-      const reach = (BODY.shank + BODY.thigh + BODY.torso) * (1 - 0.035 * f);
-      const y = mix(0.6, 0.35, d);
+      const ankle = [-0.86, 0.15, 0];
+      const reach = (BODY.shank + BODY.thigh + BODY.torso) * (1 - 0.016 * f);
+      const y = mix(0.085 + (BODY.upper + BODY.fore) * 0.985, 0.31, d);
       const chest = [ankle[0] + Math.sqrt(reach * reach - (y - ankle[1]) ** 2), y, 0];
       const { mid: hip } = bend(ankle, chest, BODY.shank + BODY.thigh, BODY.torso, [0, -1, 0]);
       const spine = sub(chest, hip);
@@ -129,8 +136,8 @@ export const LIFTS = [
         ...t,
         ankles: SIDES.map((s) => [ankle[0], ankle[1], s * 0.09]),
         knees: SIDES.map((s) => [knee[0], knee[1], s * 0.095]),
-        feet: [-68, -68],
-        ...arms(t, (s) => [0.44, 0.045, s * 0.27], (s) => [-1, 0.25, s * 0.75]),
+        feet: [-77, -77],
+        ...arms(t, (s) => [ankle[0] + (BODY.shank + BODY.thigh + BODY.torso) * 0.955, 0.055, s * 0.27], (s) => [-1, 0.25, s * 0.75]),
         flatHands: true,
       };
     },
@@ -146,6 +153,7 @@ export const LIFTS = [
     dir: -1,
     goal: "Full hinge",
     frame: { w: 1.4, h: 1.86, y: 0.86 },
+    mat: 1.15, // length of the mat, in metres
     short: { button: "Stop halfway", cue: "Finish the hinge", fix: "Push your hips back until the weights pass your knees" },
     dumbbells: "pair",
     solve(d) {
@@ -153,7 +161,7 @@ export const LIFTS = [
       const t = trunk(legs.hip, 3 + 60 * d, 3 + 40 * d);
       const x = mix(0.15, 0.17, d);
       const s0 = t.shoulders[0];
-      const drop = Math.sqrt(Math.max(0.05, 0.548 ** 2 - (s0[0] - x) ** 2));
+      const drop = Math.sqrt(Math.max(0.05, ((BODY.upper + BODY.fore) * 0.987) ** 2 - (s0[0] - x) ** 2));
       return { ...legs, ...t, ...arms(t, (s) => [x, s0[1] - drop, s * 0.17], (s) => [-1, 0, s * 0.4]) };
     },
     angle: (p) => angleAt(p.shoulders[0], p.hips[0], p.knees[0]),
@@ -168,6 +176,7 @@ export const LIFTS = [
     dir: 1,
     goal: "Full curl",
     frame: { w: 1.1, h: 1.86, y: 0.86 },
+    mat: 1.05, // length of the mat, in metres
     short: { button: "Half rep", cue: "Use the full range", fix: "Curl all the way up and lower all the way down" },
     style: { button: "Swing the weight", cue: "Don't swing", said: "you leaned back to swing the weight", fix: "Go a little lighter and keep your body still" },
     dumbbells: "pair",
@@ -195,6 +204,7 @@ export const LIFTS = [
     dir: 1,
     goal: "Lockout",
     frame: { w: 1.25, h: 2.18, y: 1.02 },
+    mat: 1.05, // length of the mat, in metres
     short: { button: "Skip the lockout", cue: "Lock out fully", fix: "Finish each press with straight arms overhead" },
     style: { button: "Lean back", cue: "Ribs down", said: "you leaned back to press", fix: "Brace your stomach and keep your ribs down" },
     dumbbells: "pair",
@@ -208,7 +218,7 @@ export const LIFTS = [
         ...t,
         ...arms(
           t,
-          (s) => [s0[0] + mix(0.09, 0.02, lift), s0[1] + mix(0.05, 0.552, d), s * mix(0.27, 0.2, d)],
+          (s) => [s0[0] + mix(0.09, 0.02, lift), s0[1] + mix(0.06, (BODY.upper + BODY.fore) * 0.994, d), s * mix(0.27, 0.2, d)],
           (s) => [0.5, -0.8, s * 1],
         ),
       };
@@ -224,20 +234,22 @@ export const LIFTS = [
     dir: -1,
     goal: "Full depth",
     frame: { w: 1.45, h: 1.8, y: 0.82 },
+    mat: 1.5, // length of the mat, in metres
     short: { button: "Stop short", cue: "Go deeper", fix: "Lower until your back knee is just off the floor" },
     style: { button: "Lean forward", cue: "Torso upright", said: "you tipped forward", fix: "Stay tall and drop straight down" },
     dumbbells: "pair",
     solve(d, f) {
-      const hip = [mix(-0.02, 0.0, d), mix(0.83, 0.5, d), 0];
+      const leg = BODY.thigh + BODY.shank;
+      const hip = [mix(-0.02, 0.0, d), mix(leg, leg * 0.6, d), 0];
       const t = trunk(hip, 2 + 4 * d + 30 * f, 3 + 14 * f);
-      const ankles = [[0.36, BODY.ankle, 0.1], [-0.42, mix(0.15, 0.17, d), -0.1]];
+      const ankles = [[leg * 0.43, BODY.ankle, 0.1], [-leg * 0.5, mix(0.15, 0.17, d), -0.1]];
       const knees = ankles.map((a, i) => bend(t.hips[i], a, BODY.thigh, BODY.shank, i ? [0.6, -0.8, 0] : [1, 0.15, 0]).mid);
       return {
         ...t,
         ankles,
         knees,
         feet: [0, -48],
-        ...arms(t, (s) => [t.chest[0] + 0.03, t.chest[1] - 0.575, s * 0.25], (s) => [-1, 0, s * 0.3]),
+        ...arms(t, (s) => [t.chest[0] + 0.03, t.chest[1] - 0.03 - (BODY.upper + BODY.fore) * 0.982, s * (BODY.shoulderZ + 0.065)], (s) => [-1, 0, s * 0.3]),
         alongX: true,
       };
     },
@@ -300,8 +312,15 @@ export function depthAt(t, fault, i = 0) {
 
 /** Plays sets: scan → six reps → review. `step` moves it on by dt seconds. */
 export class FormSet {
-  constructor(id) {
+  constructor(id, who = "man") {
+    this.who = who;
     this.start(id);
+  }
+
+  /** Where every joint is right now, for this person's build. */
+  pose() {
+    Object.assign(BODY, BUILDS[this.who]);
+    return this.lift.solve(this.d, this.f);
   }
 
   start(id) {

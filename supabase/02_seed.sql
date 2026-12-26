@@ -1,4 +1,4 @@
--- Seeds the 40 default supplement products.
+-- 2 of 4. The standard range of 40 supplement products.
 -- Safe to re-run: uses ON CONFLICT (id) DO NOTHING.
 
 insert into public.products (id, name, brand, price, category, tag, color, flavours, benefits, sort_order) values

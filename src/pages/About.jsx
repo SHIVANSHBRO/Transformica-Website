@@ -2,21 +2,18 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { Dumbbell, Lock, MapPin, MessageCircle, Plane, Salad, Smartphone, TestTube, UserCheck } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
 import { Key } from "../components/Key.jsx";
-import { goToLink, NAV_LINKS } from "../components/SiteNav.jsx";
 import { COACHES, COMPANY, MEMBERS, OFFICES } from "../data/company.js";
 import { RESULTS } from "../data/results.js";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
+import { useRouter } from "../lib/router.jsx";
 import { useNearViewport } from "../lib/useNearViewport.js";
 import markOnInk from "../assets/brand/ti-mark-on-ink.png";
+import "../styles/about.css";
 
-// Written for the clients the owner most wants to reach: founders, CXOs,
-// senior professionals and families abroad (questionnaire 80, C11–C15). No
+// Written for founders, CXOs, senior professionals and families abroad. No
 // client or coach is named; the team is shown by what it does, the founder by
-// his credentials. No "100% certified" claims (C12). No founding year and no
-// timeline (owner, 2026-12-16): the page leads with members helped and the team.
-// The member photos are the ones cleared for public use (data/results.js),
-// shown without names.
+// his credentials. The page leads with members helped and the team.
 
 const STATS = [
   { value: MEMBERS, label: "members coached" },
@@ -108,13 +105,13 @@ function ProofStack({ onSeeAll }) {
               className="ab-proof__card"
               data-pos={pos}
               style={{ zIndex: n - pos }}
-              aria-label={`Show the before and after photo: ${proofLine(r)}`}
               aria-pressed={pos === 0}
               onClick={() => setFront(i)}
               onFocus={() => setHold(true)}
               onBlur={() => setHold(false)}
               onContextMenu={(e) => e.preventDefault()}
             >
+              <span className="tx-visually-hidden">Show the before and after photo: </span>
               <span className="ab-proof__photo" style={{ backgroundImage: `url(${r.src})` }} />
               <span className="ab-proof__tags" aria-hidden="true">
                 <span>Before</span>
@@ -346,11 +343,12 @@ const ProgressVisual = () => (
   </div>
 );
 
-export default function About({ setPage }) {
+export default function About() {
   const [stats, statsSeen] = useSeen("-5% 0px");
   const [bento, bentoSeen] = useSeen();
   const [vision, visionSeen] = useSeen("-20% 0px");
-  const seeResults = () => goToLink(NAV_LINKS.find((l) => l.id === "results"), "about", setPage);
+  const { setPage } = useRouter();
+  const seeResults = () => setPage("home", { anchor: "results" });
 
   return (
     <div className="ab">
@@ -367,7 +365,7 @@ export default function About({ setPage }) {
               <Key size="lg" href={whatsappLink("Hi Transformica, I'd like to talk to a coach privately.")} external>
                 <MessageCircle size={20} className="tx-wa-glyph" aria-hidden="true" /> Talk to a coach
               </Key>
-              <Key size="lg" variant="ink" haptic onClick={() => setPage("fitness-test")}>
+              <Key size="lg" variant="ink" haptic to="fitness-test">
                 Take the 2-minute test
               </Key>
             </div>
@@ -496,7 +494,7 @@ export default function About({ setPage }) {
               <Key size="lg" href={whatsappLink("Hi Transformica, I'd like to talk to a coach privately.")} external>
                 <MessageCircle size={20} aria-hidden="true" /> Talk to a coach
               </Key>
-              <Key size="lg" variant="ink" haptic onClick={() => setPage("fitness-test")}>
+              <Key size="lg" variant="ink" haptic to="fitness-test">
                 Take the 2-minute test
               </Key>
             </div>

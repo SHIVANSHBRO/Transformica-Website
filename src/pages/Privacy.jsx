@@ -1,0 +1,226 @@
+import { EyeOff, HandCoins, Radar, Trash2 } from "lucide-react";
+import { LegalContact, LegalPage } from "../components/LegalPage.jsx";
+import { EMAIL } from "../lib/contact.js";
+
+const APP_POLICY = "https://shivanshbro.github.io/transformica-admin/privacy.html";
+const APP_DELETE = "https://shivanshbro.github.io/transformica-admin/delete-account.html";
+const Out = ({ href, children }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer">
+    {children}
+  </a>
+);
+
+const SHORT = [
+  { icon: HandCoins, title: "We never sell your information", body: "It's used to coach you, answer you and send your order, and for nothing else." },
+  { icon: EyeOff, title: "The fitness test is anonymous", body: "No name or number is saved with it, and health conditions are never saved at all." },
+  { icon: Radar, title: "No ad trackers here", body: "This website has no advertising pixels, no analytics scripts and no cookies." },
+  { icon: Trash2, title: "You can have it deleted", body: `Write to ${EMAIL} to see, correct or delete what we hold about you.` },
+];
+
+const SECTIONS = [
+  {
+    id: "covers",
+    title: "What this policy covers",
+    body: (
+      <>
+        <p>
+          This policy explains how Novablitz Smart Fitness Pvt Ltd ("Transformica", "we", "us") handles information on this
+          website, in our coaching plans and when you order supplements.
+        </p>
+        <p>
+          The Transformica app has <Out href={APP_POLICY}>its own privacy policy</Out>, because the app does more: it covers
+          your logs, the cycle tracker and AI form scan.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "collect",
+    title: "What we collect",
+    body: (
+      <>
+        <h3>When you take the 2-minute fitness test</h3>
+        <p>
+          We save your answers and your result: goal, gender, age, height, weight, food and exercise habits, sleep, stress,
+          score and suggested plan. There's no name, phone number, email or device ID with them, so we can't tell whose they
+          are.
+        </p>
+        <p>
+          If you tick a health condition such as PCOS, thyroid or an injury, it's used on your screen to shape your result
+          and is <strong>never saved</strong>. It reaches a coach only if you send your result on WhatsApp, and you can edit
+          that message first.
+        </p>
+        <h3>When you message or call us</h3>
+        <p>Your name, number and whatever you choose to write or send, such as a question, a photo or a test result.</p>
+        <h3>When you join a coaching plan</h3>
+        <ul>
+          <li>Your name, age, gender, city and contact details.</li>
+          <li>Height, weight, measurements, food preferences, exercise history, sleep and activity.</li>
+          <li>Medical history you choose to share and, on Pro and Pro Max, your blood report.</li>
+          <li>Progress photos, if you send them.</li>
+        </ul>
+        <h3>When you buy something</h3>
+        <p>
+          Your delivery details and order. Payments go through payment companies, and we never see or store your full card
+          details.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "use",
+    title: "How we use it",
+    body: (
+      <ul>
+        <li>To write, deliver and adjust your diet and workout plan, and to coach you.</li>
+        <li>To take payments, deliver orders, send service updates and answer you.</li>
+        <li>To tell you about our plans and offers. You can stop these messages at any time.</li>
+        <li>To improve the fitness test, using the anonymous results.</li>
+        <li>To prevent fraud and misuse, and to follow the law.</li>
+      </ul>
+    ),
+  },
+  {
+    id: "cookies",
+    title: "Cookies and tracking",
+    body: (
+      <>
+        <p>
+          This website doesn't use cookies, advertising pixels or analytics scripts. While a tab is open, your browser keeps
+          a note of how far you'd scrolled on each page so the Back button works. It's never sent to us and disappears when
+          you close the tab.
+        </p>
+        <p>
+          If we ever add a tool that measures visits or ads, we'll update this policy first and ask for your permission where
+          the law requires it.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "sharing",
+    title: "Who sees it",
+    body: (
+      <>
+        <p>We don't sell your personal information. It's shared only with:</p>
+        <ul>
+          <li>
+            <strong>Your coaching team</strong>, so they can plan for you.
+          </li>
+          <li>
+            <strong>Companies that run services for us</strong>: website hosting (GitHub), our database (Supabase), WhatsApp,
+            email, payments and delivery. They may only use it to provide that service. Like any web host, ours logs visitors'
+            IP addresses to keep the site running and secure.
+          </li>
+          <li>
+            <strong>Authorities</strong>, when the law or a court order requires it, or to protect someone's rights or safety.
+          </li>
+          <li>
+            <strong>A new owner</strong>, if the business is merged or sold. This policy would still apply.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "photos",
+    title: "Members' photos",
+    body: (
+      <p>
+        Before-and-after photos appear on this website only with the member's written consent. A member can withdraw it at any
+        time by writing to us, and we'll take the photo down.
+      </p>
+    ),
+  },
+  {
+    id: "rights",
+    title: "Your rights",
+    body: (
+      <>
+        <p>You can ask us to:</p>
+        <ul>
+          <li>show you the personal information we hold about you, or send you a copy;</li>
+          <li>correct it or delete it;</li>
+          <li>stop using it for marketing, or withdraw a consent you gave;</li>
+          <li>look into a complaint.</li>
+        </ul>
+        <p>
+          Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a> and we'll reply within 30 days. If you aren't satisfied, you can
+          complain to the data protection authority. We can't find a fitness test result for you, because it isn't linked to
+          anyone.
+        </p>
+        <p>
+          To delete an app account, use the app itself or <Out href={APP_DELETE}>the account deletion page</Out>.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "security",
+    title: "How we protect it",
+    body: (
+      <p>
+        We use encrypted connections (HTTPS), limit who on our team can open your records, and review our security. No system
+        is completely secure, so if something goes wrong that affects you, we'll tell you as the law requires.
+      </p>
+    ),
+  },
+  {
+    id: "keeping",
+    title: "How long we keep it",
+    body: (
+      <p>
+        We keep your information while you're a member and for a reasonable time afterwards, to meet legal duties, settle
+        disputes and enforce our agreements. You can ask us to delete it sooner; we'll do so unless the law requires us to keep
+        some of it.
+      </p>
+    ),
+  },
+  {
+    id: "children",
+    title: "Under 18s",
+    body: (
+      <p>
+        Our services are for people aged 18 and over, and we don't knowingly collect information from anyone younger. If you
+        think a child has sent us information, tell us and we'll delete it promptly.
+      </p>
+    ),
+  },
+  {
+    id: "transfers",
+    title: "Information outside India",
+    body: (
+      <p>
+        Your information is primarily stored in India. Some of the companies listed in section 5 process data in other
+        countries. Where they do, we take steps to see that it stays protected, through contracts and technical safeguards.
+      </p>
+    ),
+  },
+  {
+    id: "changes",
+    title: "Changes to this policy",
+    body: <p>If we change this policy, we'll update the date at the top. For a major change we'll also tell you on this website or by email.</p>,
+  },
+  {
+    id: "contact",
+    title: "Contact us",
+    body: (
+      <>
+        <p>For any question about your privacy, or to use your rights:</p>
+        <LegalContact />
+      </>
+    ),
+  },
+];
+
+export default function Privacy() {
+  return (
+    <LegalPage
+      title="Your privacy"
+      intro="What we collect, why we need it and how to have it deleted, in plain words."
+      updated="26 December 2026"
+      short={SHORT}
+      sections={SECTIONS}
+    />
+  );
+}

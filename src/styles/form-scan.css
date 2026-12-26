@@ -38,10 +38,12 @@
 .fs-3d[data-ready] { opacity: 1; }
 .fs-flat { position: absolute; inset: 4% 4% 5%; width: 92%; height: 91%; z-index: 1; overflow: visible; }
 .fs-flat line { stroke-linecap: round; }
-.fs-flat__skin { stroke: #F1F4FF; }
-.fs-flat__skin[data-far] { stroke: #A9BBF3; }
-.fs-flat__kit { stroke: #10173A; }
-.fs-flat__head { fill: #F1F4FF; }
+.fs-flat__skin { stroke: #C98F6B; }
+.fs-flat__skin[data-far] { stroke: #A8714F; }
+.fs-flat__kit { stroke: #1D264F; }
+.fs-flat__kit[data-far] { stroke: #131A3B; }
+.fs-flat__top { stroke: #39436F; }
+.fs-flat__head { fill: #C98F6B; }
 .fs-flat__shadow { fill: rgba(6, 10, 36, .35); }
 .fs-flat__bone { stroke: #5EE6B8; stroke-width: .016; }
 .fs-flat__bone[data-far] { stroke: #3E7FA8; stroke-width: .011; }
@@ -61,6 +63,15 @@
 .fs-corner--tr { right: 0; top: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 16px; }
 .fs-corner--bl { left: 0; bottom: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 16px; }
 .fs-corner--br { right: 0; bottom: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 16px; }
+
+/* choosing the lifter, inside the viewfinder */
+.fs-who { position: absolute; z-index: 4; left: 16px; top: 16px; display: flex; padding: 4px; border-radius: 13px; background: #1837AC; }
+.fs-who button {
+  appearance: none; margin: 0; min-width: 56px; min-height: 38px; padding: 0 12px; border: 0; border-radius: 10px; cursor: pointer;
+  background: transparent; color: #FFFFFF; font: 700 14.5px/1 var(--tx-font-body); transition: background-color 160ms ease, color 160ms ease;
+}
+.fs-who button[aria-pressed="true"] { background: #FFFFFF; color: var(--tx-ink); }
+.fs-who button:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
 
 /* ─── picking a lift ─── */
 .fs-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
@@ -174,3 +185,47 @@
   .fs-big { animation: fs-count 420ms var(--tx-ease-spring) both; }
 }
 @keyframes fs-count { from { transform: scale(.86); opacity: .3; } to { transform: none; opacity: 1; } }
+
+/* ─── on the home page: the lifter in the middle, a verdict for every rep ─── */
+.fs--home { background: linear-gradient(180deg, #2450E6 0%, #1D41C6 55%, #16309A 100%); }
+.fh { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 72px; }
+.fh .tx-h2 { max-width: 12ch; }
+.fh-lifts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 26px; }
+.fh-lifts .fs-lift { padding: 0; }
+.fh-more { margin-top: 24px; }
+.fh-play { position: absolute; z-index: 4; right: 14px; top: 14px; width: 44px; padding: 0; }
+.fh-log { min-width: 0; padding: 20px; border-radius: 24px; background: #0B1130; box-shadow: 0 6px 0 #081048; }
+.fh-log .fs-cue { margin: 0; }
+.fh-reps { list-style: none; margin: 16px 0 0; padding: 0; }
+.fh-reps li {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) 124px; align-items: center; gap: 12px; min-height: 40px;
+  border-top: 1px solid #1C2550; color: #8E9AC6; font: 600 15px/1.2 var(--tx-font-body); transition: color 200ms ease;
+}
+.fh-reps li:first-child { border-top: 0; }
+.fh-reps b { font: 600 17px/1 var(--tx-font-display); font-variant-numeric: tabular-nums; }
+.fh-reps__bar { height: 8px; border-radius: 4px; background: #1C2550; overflow: hidden; }
+.fh-reps__bar i { display: block; height: 100%; border-radius: 4px; background: #7F93D8; transform: scaleX(var(--d, 0)); transform-origin: 0 50%; }
+.fh-reps li[data-now] { color: #FFFFFF; }
+.fh-reps li[data-now] i { background: #FFFFFF; }
+.fh-reps li[data-done] { color: #7BF0C8; }
+.fh-reps li[data-done] i { background: var(--tx-mint); }
+.fh-reps li[data-fault] { color: var(--fs-warn); }
+.fh-reps li[data-fault] i { background: var(--fs-warn); }
+.fh-cheat { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; padding-top: 16px; border-top: 1px solid #232D5C; }
+.fh-cheat p { flex: 1 0 100%; margin: 0; font: 600 15px/1.4 var(--tx-font-body); color: #DDE2F2; }
+.fh-cheat .fs-told { flex: 1 0 100%; }
+.fh-private { margin: 12px 0 0; font: 500 14.5px/1.5 var(--tx-font-body); color: #B6C0E0; }
+@media (min-width: 700px) {
+  .fh { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .fh-copy { grid-column: 1 / -1; }
+  .fh-lifts { display: flex; flex-wrap: wrap; }
+  .fh-lifts .fs-lift { padding: 0 16px; }
+  .fh .fs-stage { height: auto; min-height: 480px; }
+}
+@media (min-width: 1100px) {
+  .fh { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, .86fr); gap: 44px; align-items: center; padding-block: 88px; }
+  .fh-copy { grid-column: auto; }
+  .fh .fs-stage { min-height: 620px; align-self: stretch; }
+  .fh .fs-big { font-size: 520px; }
+  .fh .fs-big[data-wide] { font-size: 360px; }
+}

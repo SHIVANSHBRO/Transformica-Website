@@ -1,7 +1,7 @@
-// Supplement categories as stored in the products table, with the names and
-// tile tints the site shows. SEED_PRODUCTS is the original built-in list
-// (also in supabase/02_seed.sql); the live site reads the products table and
-// only uses this for local previews (?demo in development).
+// Supplement categories as stored in the products table, with the names and tile
+// tints the site shows, and the standard range (also in supabase/02_seed.sql),
+// which the shop shows without prices while the products table can't be reached.
+
 
 export const SUPPLEMENT_CATEGORIES = ["Whey Protein", "Creatine", "Pre Workout", "Multi Vitamins", "Peptides", "Others"];
 

@@ -1,0 +1,41 @@
+/* The workout that retunes itself with the cycle (app/CycleWorkout.jsx),
+   on the home page and the App page. */
+.cw {
+  --glow: #5EE6B8;
+  box-sizing: border-box; padding: 22px; border-radius: 28px; background: var(--tx-ink); color: #FFFFFF; font-family: var(--tx-font-body);
+  box-shadow: 0 7px 0 #060918, 0 40px 60px -36px rgba(14, 19, 48, .55);
+}
+.cw p { margin: 0; }
+.cw-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.cw-head b { display: block; font: 600 20px/1.2 var(--tx-font-display); letter-spacing: -0.015em; }
+.cw-head p span { display: block; margin-top: 5px; font: 600 14.5px/1.3 var(--tx-font-body); color: var(--glow); font-variant-numeric: tabular-nums; transition: color 400ms ease; }
+.cw-tag { padding: 6px 10px; border-radius: 99px; background: var(--tx-ink-raised); color: #C3C9DE; font: 600 13px/1 var(--tx-font-body); }
+.cw-now { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 20px; margin-top: 16px; }
+.cw-pct b { display: block; min-width: 2.35em; font: 600 clamp(52px, 13vw, 66px)/1 var(--tx-font-display); letter-spacing: -0.045em; color: var(--glow); transition: color 400ms ease; }
+.cw-pct span { display: block; margin-top: 6px; font: 600 14.5px/1.35 var(--tx-font-body); color: #C3C9DE; }
+.cw-bar { display: block; width: 100%; height: auto; overflow: visible; }
+.cw-bar__rod { fill: #8F9ABF; }
+.cw-bar__grip { fill: #C6CEE6; }
+.cw-bar__collar { fill: #C6CEE6; }
+.cw-bar__plate { fill: var(--glow); transition: transform 620ms var(--tx-ease-spring), opacity 300ms ease, fill 400ms ease; }
+.cw-bar__plate--1 { opacity: .78; }
+.cw-bar__plate--2 { opacity: .58; }
+.cw-bar__plate[data-off] { transform: translateX(26px); opacity: 0; }
+.cw-line { min-height: 1.4em; padding-top: 14px; font: 600 16.5px/1.4 var(--tx-font-body); }
+.cw-list { list-style: none; margin: 14px 0 0; padding: 0; }
+.cw-list li { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 45px; border-top: 1px solid #232B4E; font: 600 15.5px/1.3 var(--tx-font-body); color: #E6E9F5; }
+.cw-list em { margin-left: 6px; font-style: normal; font-weight: 500; color: #A9B2D2; white-space: nowrap; }
+.cw-kg { display: inline-flex; align-items: baseline; gap: 9px; white-space: nowrap; }
+.cw-kg s { font-weight: 500; font-size: 14.5px; color: #97A1C6; }
+.cw-kg b { font: 600 18px/1 var(--tx-font-display); color: #FFFFFF; }
+.cw-switch { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 8px; padding: 13px 14px; border-radius: 16px; background: var(--tx-ink-raised); cursor: pointer; font: 700 15.5px/1.3 var(--tx-font-body); }
+.cw-switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cw-switch i { flex-shrink: 0; position: relative; width: 52px; height: 31px; border-radius: 99px; background: #4A5480; transition: background-color 220ms ease; }
+.cw-switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 25px; height: 25px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 0 rgba(6, 9, 24, .35); transition: transform 300ms var(--tx-ease-spring); }
+.cw-switch input:checked + i { background: var(--tx-mint); }
+.cw-switch input:checked + i::after { transform: translateX(21px); }
+.cw-switch input:focus-visible + i { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+@media (min-width: 560px) { .cw { padding: 28px; } }
+@media (prefers-reduced-motion: no-preference) { .cw-pct b, .cw-kg b { animation: cw-in 420ms var(--tx-ease-spring); } }
+@media (prefers-reduced-motion: reduce) { .cw-bar__plate, .cw-switch i::after { transition: none; } }
+@keyframes cw-in { from { transform: translateY(8px); opacity: .2; } }

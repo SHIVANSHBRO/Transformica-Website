@@ -44,3 +44,30 @@ export function useInView(ref, margin = "0px") {
   }, [ref, margin]);
   return inView;
 }
+
+
+/**
+ * True while the element is within `margin` of the screen, and false again
+ * once it's `away` or further. For 3D, so scenes far up or down a long page
+ * give their memory back.
+ */
+export function useWhileNear(ref, margin = "700px", away = "2400px") {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    if (!("IntersectionObserver" in window)) {
+      setNear(true);
+      return undefined;
+    }
+    const enter = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: margin });
+    const leave = new IntersectionObserver(([e]) => !e.isIntersecting && setNear(false), { rootMargin: away });
+    enter.observe(el);
+    leave.observe(el);
+    return () => {
+      enter.disconnect();
+      leave.disconnect();
+    };
+  }, [ref, margin, away]);
+  return near;
+}

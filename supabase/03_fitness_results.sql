@@ -1,10 +1,10 @@
 -- Anonymous results of the website's 2-minute fitness check.
--- Run once in the Supabase SQL editor (the website's project). Safe to re-run.
+-- 3 of 4. Run once in the Supabase SQL editor. Safe to re-run.
 --
 -- What's stored: the answers and the result, with no name, phone, email or
 -- device ID, and never the health conditions (PCOS, thyroid, diabetes,
 -- after pregnancy, injury): those only travel in the WhatsApp message the
--- visitor chooses to send (owner's decision, 2026-12-13).
+-- visitor chooses to send.
 --
 -- The public site can only INSERT. Nobody can read rows through the public
 -- key; read them in the dashboard or with the service role.

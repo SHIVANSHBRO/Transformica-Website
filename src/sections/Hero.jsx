@@ -7,7 +7,7 @@ import { heroPoster } from "./heroPoster.js";
 
 const HeroScene = lazy(() => import("../three/HeroScene.jsx"));
 
-export function Hero({ onStartTest }) {
+export function Hero() {
   const [load3D, setLoad3D] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -44,7 +44,7 @@ export function Hero({ onStartTest }) {
             WhatsApp. The app keeps meals, water and steps in one place.
           </p>
           <div className="tx-hero__actions" id="hero-ctas">
-            <Key size="lg" haptic onClick={onStartTest}>
+            <Key size="lg" haptic to="fitness-test">
               Take the 2-minute test
             </Key>
             <Key size="lg" variant="ink" href={whatsappLink()} external>

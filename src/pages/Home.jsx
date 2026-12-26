@@ -1,0 +1,27 @@
+import { CoachAasha } from "../sections/CoachAasha.jsx";
+import { CycleHome } from "../sections/CycleHome.jsx";
+import { Closing } from "../sections/Closing.jsx";
+import { Faq } from "../sections/Faq.jsx";
+import { FormScanHome } from "../sections/FormScanHome.jsx";
+import { Hero } from "../sections/Hero.jsx";
+import { HowItWorks } from "../sections/HowItWorks.jsx";
+import { Plans } from "../sections/Plans.jsx";
+import { Results } from "../sections/Results.jsx";
+import { SupplementsTeaser } from "../sections/SupplementsTeaser.jsx";
+
+export default function Home() {
+  return (
+    <div className="tx-home">
+      <Hero />
+      <Results />
+      <HowItWorks />
+      <FormScanHome />
+      <CoachAasha />
+      <CycleHome />
+      <Plans />
+      <SupplementsTeaser />
+      <Faq />
+      <Closing />
+    </div>
+  );
+}

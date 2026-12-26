@@ -1,0 +1,31 @@
+/* The page itself: resets and defaults. Loaded first, so everything else can
+   build on it. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--tx-ink); }
+/* clip, not hidden: hidden turns the page into a scroll box and breaks sticky */
+html, body { max-width: 100%; overflow-x: clip; }
+body {
+  min-height: 100svh; background: var(--tx-field); color: var(--tx-ink);
+  font-family: var(--tx-font-body); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+#root { min-height: 100svh; display: flex; flex-direction: column; }
+#main { flex: 1 0 auto; min-width: 0; }
+#main:focus { outline: none; } /* focus only lands here after changing pages */
+img { max-width: 100%; height: auto; }
+button, input, textarea, select { font: inherit; color: inherit; }
+input, textarea, select { width: 100%; }
+a { color: inherit; }
+
+/* while a page's code is on its way */
+.tx-page-wait { min-height: 100svh; background: var(--tx-ink); display: grid; place-items: center; }
+.tx-page-wait span {
+  width: 36px; height: 36px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .16); border-top-color: var(--tx-mint);
+  opacity: 0; animation: tx-wait-in 200ms ease 350ms forwards, tx-wait-turn 900ms linear infinite;
+}
+@keyframes tx-wait-in { to { opacity: 1; } }
+@keyframes tx-wait-turn { to { rotate: 1turn; } }
+
+.tx-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}

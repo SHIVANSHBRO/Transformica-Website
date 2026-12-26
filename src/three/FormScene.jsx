@@ -1,92 +1,22 @@
-// The lifter in the App page's AI form scan section: a smooth, featureless
-// figure doing the lift, with the 17 tracked points and their lines drawn over
-// the body the way the app draws them. The movement comes from app/formScan.js
-// through `set` (a ref to the running FormSet), read once a frame, so React
-// never re-renders for motion. Drag sideways to look around.
+// The lifter in the AI form scan section: a person doing the lift, with the 17
+// tracked points and their lines drawn over the body the way the app draws them.
+// The movement comes from app/formScan.js through `set` (a ref to the running
+// FormSet), read once a frame, so React never re-renders for motion. Drag
+// sideways to look around.
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { BODY, BONES, FAR, trackedPoints } from "../app/formScan.js";
+import { BONES, FAR } from "../app/formScan.js";
+import { Lifter, loadPerson } from "./lifter.js";
 import { makeGlowTexture } from "./materials.js";
 
-const SKIN = "#F1F4FF";
-const KIT = "#10173A";
 const MINT = "#5EE6B8";
 const MINT_DEEP = "#17C98F";
 const AMBER = "#FFC46B";
 const UP = new THREE.Vector3(0, 1, 0);
 
-/* ─── geometry ────────────────────────────────────────────────────────── */
-/**
- * A limb: a round-ended tube from (0,0,0) to (0,length,0). `radii` are widths
- * along it, start to end; `paint(t)` gives the colour at each height.
- */
-function limbGeometry(length, radii, paint = () => SKIN, squash = [1, 1]) {
-  const at = (t) => {
-    const x = t * (radii.length - 1);
-    const i = Math.min(radii.length - 2, Math.floor(x));
-    const k = x - i;
-    return radii[i] + (radii[i + 1] - radii[i]) * (k * k * (3 - 2 * k));
-  };
-  const pts = [];
-  const r0 = radii[0];
-  const r1 = radii[radii.length - 1];
-  for (let i = 0; i <= 7; i++) {
-    const a = (i / 7) * (Math.PI / 2);
-    pts.push([Math.sin(a) * r0, -Math.cos(a) * r0]);
-  }
-  for (let i = 1; i < 26; i++) pts.push([at(i / 26), (i / 26) * length]);
-  for (let i = 0; i <= 7; i++) {
-    const a = (i / 7) * (Math.PI / 2);
-    pts.push([Math.cos(a) * r1, length + Math.sin(a) * r1]);
-  }
-  const geo = new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(Math.max(0.0001, x), y)), 28);
-  const pos = geo.attributes.position;
-  const col = new Float32Array(pos.count * 3);
-  const c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    c.set(paint(pos.getY(i) / length)).toArray(col, i * 3);
-  }
-  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  geo.scale(squash[0], 1, squash[1]);
-  geo.computeVertexNormals();
-  return geo;
-}
-
-function solid(geo, hex) {
-  const n = geo.attributes.position.count;
-  const col = new Float32Array(n * 3);
-  const c = new THREE.Color(hex);
-  for (let i = 0; i < n; i++) c.toArray(col, i * 3);
-  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  return geo;
-}
-
-/** Shared by the whole figure: a soft coat, plus the scan line passing over it. */
-function bodyMaterial() {
-  const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.46, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.4 });
-  const uScan = { value: -1 };
-  mat.userData.uScan = uScan;
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uScan = uScan;
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nvarying float vScanY;")
-      .replace("#include <project_vertex>", "#include <project_vertex>\nvScanY = (modelMatrix * vec4(transformed, 1.0)).y;");
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nvarying float vScanY;\nuniform float uScan;")
-      .replace(
-        "#include <tonemapping_fragment>",
-        `float band = exp(-pow((vScanY - uScan) / 0.035, 2.0));
-         float wake = smoothstep(uScan, uScan + 0.5, vScanY) * (1.0 - smoothstep(uScan + 0.5, uScan + 0.9, vScanY));
-         gl_FragColor.rgb += vec3(0.37, 0.9, 0.72) * (band * 1.1 + wake * 0.12) * step(-0.5, uScan);
-         #include <tonemapping_fragment>`,
-      );
-  };
-  return mat;
-}
-
-/* ─── the figure ──────────────────────────────────────────────────────── */
+/* ─── the person ──────────────────────────────────────────────────────── */
 const vA = new THREE.Vector3();
 const vB = new THREE.Vector3();
 const qA = new THREE.Quaternion();
@@ -99,107 +29,79 @@ function lay(mesh, a, b) {
   mesh.quaternion.setFromUnitVectors(UP, vB);
 }
 
-function Figure({ set }) {
-  const mat = useMemo(() => bodyMaterial(), []);
-  const geo = useMemo(() => {
-    const shorts = (t) => (t < 0.52 ? KIT : SKIN);
-    const sleeve = (t) => (t < 0.46 ? KIT : SKIN);
-    const box = new THREE.CapsuleGeometry(0.042, 0.15, 6, 18);
-    box.rotateZ(Math.PI / 2);
-    box.scale(1, 0.92, 1.02);
-    const sole = new THREE.CapsuleGeometry(0.044, 0.155, 4, 18);
-    sole.rotateZ(Math.PI / 2);
-    sole.scale(1, 0.34, 1.04);
-    const hand = new THREE.SphereGeometry(0.043, 18, 14);
-    hand.scale(0.92, 1.12, 0.8);
-    const head = new THREE.SphereGeometry(0.102, 36, 28);
-    head.scale(0.98, 1.2, 0.84);
-    return {
-      thigh: limbGeometry(BODY.thigh, [0.088, 0.09, 0.076, 0.056], shorts),
-      shank: limbGeometry(BODY.shank, [0.055, 0.061, 0.047, 0.036]),
-      upper: limbGeometry(BODY.upper, [0.062, 0.057, 0.043], sleeve),
-      fore: limbGeometry(BODY.fore, [0.043, 0.043, 0.03]),
-      torso: limbGeometry(BODY.torso, [0.118, 0.112, 0.103, 0.122, 0.138, 0.128, 0.075], () => KIT, [0.86, 1.22]),
-      neck: limbGeometry(0.13, [0.056, 0.045, 0.044]),
-      shoe: solid(box, "#FFFFFF"),
-      sole: solid(sole, MINT_DEEP),
-      hand: solid(hand, SKIN),
-      head: solid(head, SKIN),
-    };
-  }, []);
-  useEffect(() => () => { mat.dispose(); Object.values(geo).forEach((g) => g.dispose()); }, [mat, geo]);
-
-  const m = useRef({});
-  const keep = (id) => (el) => { m.current[id] = el; };
-
-  useFrame(() => {
+/** `body` (a ref) hands the moving figure to the dumbbells and the tracking. */
+function Person({ set, person, body }) {
+  const lifter = useMemo(() => new Lifter(person), [person]);
+  body.current = lifter;
+  useEffect(() => () => lifter.dispose(), [lifter]);
+  useFrame((state) => {
     const s = set.current;
-    const p = s.lift.solve(s.d, s.f);
-    const n = m.current;
-    for (const i of [0, 1]) {
-      lay(n[`thigh${i}`], p.hips[i], p.knees[i]);
-      lay(n[`shank${i}`], p.knees[i], p.ankles[i]);
-      lay(n[`upper${i}`], p.shoulders[i], p.elbows[i]);
-      lay(n[`fore${i}`], p.elbows[i], p.wrists[i]);
-      const hand = n[`hand${i}`];
-      vA.fromArray(p.elbows[i]);
-      vB.fromArray(p.wrists[i]).sub(vA).normalize();
-      hand.position.fromArray(p.wrists[i]).addScaledVector(vB, 0.035);
-      hand.quaternion.setFromUnitVectors(UP, vB);
-      const foot = n[`foot${i}`];
-      foot.position.fromArray(p.ankles[i]);
-      foot.rotation.z = (p.feet[i] * Math.PI) / 180;
-    }
-    n.torso.position.fromArray(p.hip);
-    n.torso.rotation.z = (-p.lean * Math.PI) / 180;
-    lay(n.neck, p.chest, p.head);
-    n.head.position.fromArray(p.head);
-    n.head.rotation.z = (-p.neck * Math.PI) / 180;
-    mat.userData.uScan.value = s.scan < 0 ? -1 : 1.95 - s.scan * 2.1;
+    // breathes between reps, holds it on the way down
+    const breath = Math.sin(state.clock.elapsedTime * 1.9) * 0.008 * (1 - s.d);
+    lifter.pose(s.lift, s.pose(), breath);
+    lifter.uScan.value = s.scan < 0 ? -1 : 1.95 - s.scan * 2.1;
   });
-
-  const part = (id, g) => <mesh key={id} ref={keep(id)} geometry={g} material={mat} castShadow receiveShadow />;
-  return (
-    <group>
-      {part("torso", geo.torso)}
-      {part("neck", geo.neck)}
-      {part("head", geo.head)}
-      {[0, 1].map((i) => [
-        part(`thigh${i}`, geo.thigh),
-        part(`shank${i}`, geo.shank),
-        part(`upper${i}`, geo.upper),
-        part(`fore${i}`, geo.fore),
-        part(`hand${i}`, geo.hand),
-        <group key={`foot${i}`} ref={keep(`foot${i}`)}>
-          <mesh geometry={geo.shoe} material={mat} position={[0.062, -0.042, 0]} castShadow />
-          <mesh geometry={geo.sole} material={mat} position={[0.062, -0.072, 0]} />
-        </group>,
-      ])}
-    </group>
-  );
+  return <primitive object={lifter.mesh} />;
 }
 
 /* ─── dumbbells ───────────────────────────────────────────────────────── */
-function Dumbbells({ set }) {
+/** The weight printed on the end of a dumbbell. */
+function plateTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const x = c.getContext("2d");
+  x.beginPath();
+  x.arc(64, 64, 62, 0, Math.PI * 2);
+  x.fillStyle = MINT_DEEP;
+  x.fill();
+  x.lineWidth = 5;
+  x.strokeStyle = "rgba(255,255,255,0.4)";
+  x.stroke();
+  x.fillStyle = "#0E1330";
+  x.textAlign = "center";
+  x.font = "700 60px Sora, sans-serif";
+  x.fillText("10", 64, 78);
+  x.font = "600 22px Manrope, sans-serif";
+  x.fillText("kg", 64, 102);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+function Dumbbells({ set, body }) {
   const geo = useMemo(() => {
-    const bar = new THREE.CylinderGeometry(0.014, 0.014, 0.2, 14).rotateX(Math.PI / 2);
-    const head = new THREE.CylinderGeometry(0.056, 0.056, 0.062, 6).rotateX(Math.PI / 2);
-    const cap = new THREE.CylinderGeometry(0.034, 0.034, 0.066, 20).rotateX(Math.PI / 2);
+    // a handle that swells in the middle, and hexagonal heads with soft edges
+    const bar = new THREE.LatheGeometry(
+      [[0.0115, -0.06], [0.0135, -0.035], [0.0148, 0], [0.0135, 0.035], [0.0115, 0.06]].map(([r, y]) => new THREE.Vector2(r, y)),
+      18,
+    ).rotateX(Math.PI / 2);
+    const hex = new THREE.Shape();
+    for (let i = 0; i < 6; i++) hex[i ? "lineTo" : "moveTo"](Math.cos((i * Math.PI) / 3) * 0.047, Math.sin((i * Math.PI) / 3) * 0.047);
+    hex.closePath();
+    const head = new THREE.ExtrudeGeometry(hex, { depth: 0.046, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.008, bevelSegments: 4 }).translate(0, 0, -0.023);
+    const cap = new THREE.CircleGeometry(0.033, 32).translate(0, 0, 0.0325);
     return { bar, head, cap };
   }, []);
   const mats = useMemo(
     () => ({
       steel: new THREE.MeshStandardMaterial({ color: "#C8D0EA", metalness: 0.8, roughness: 0.3 }),
-      rubber: new THREE.MeshPhysicalMaterial({ color: "#1A2250", roughness: 0.5, clearcoat: 0.4, flatShading: true }),
-      cap: new THREE.MeshStandardMaterial({ color: MINT_DEEP, roughness: 0.4, emissive: MINT_DEEP, emissiveIntensity: 0.18 }),
+      rubber: new THREE.MeshPhysicalMaterial({ color: "#1B2040", roughness: 0.62, clearcoat: 0.25, clearcoatRoughness: 0.6 }),
+      cap: new THREE.MeshStandardMaterial({ map: plateTexture(), roughness: 0.45, transparent: true }),
     }),
     [],
   );
-  useEffect(() => () => [...Object.values(geo), ...Object.values(mats)].forEach((x) => x.dispose()), [geo, mats]);
+  useEffect(
+    () => () => {
+      mats.cap.map.dispose();
+      [...Object.values(geo), ...Object.values(mats)].forEach((x) => x.dispose());
+    },
+    [geo, mats],
+  );
   const refs = [useRef(), useRef()];
   useFrame(() => {
     const s = set.current;
-    const p = s.lift.solve(s.d, s.f);
+    const p = s.pose();
     refs.forEach((r, i) => {
       const g = r.current;
       const kind = s.lift.dumbbells;
@@ -208,17 +110,12 @@ function Dumbbells({ set }) {
       if (kind === "goblet") {
         // held upright against the chest, by its top end
         g.position.fromArray(p.hold);
-        g.position.y -= 0.03;
-        g.rotation.set(Math.PI / 2, 0, 0);
-        g.rotation.order = "ZXY";
-        g.rotation.z = (-p.lean * 0.5 * Math.PI) / 180;
-        g.scale.setScalar(1.18);
+        g.position.y -= 0.052;
+        g.rotation.set(Math.PI / 2, 0, (-p.lean * 0.5 * Math.PI) / 180, "ZXY");
+        g.scale.setScalar(1.32);
       } else {
-        vA.fromArray(p.elbows[i]);
-        vB.fromArray(p.wrists[i]).sub(vA).normalize();
-        g.position.fromArray(p.wrists[i]).addScaledVector(vB, 0.045);
-        g.rotation.set(0, p.alongX ? Math.PI / 2 : 0, 0);
-        g.scale.setScalar(1);
+        body.current.grips[i].decompose(g.position, g.quaternion, g.scale);
+        g.scale.setScalar(1.12);
       }
     });
   });
@@ -226,7 +123,7 @@ function Dumbbells({ set }) {
     <group key={i} ref={r}>
       <mesh geometry={geo.bar} material={mats.steel} castShadow />
       {[-0.085, 0.085].map((z) => (
-        <group key={z} position={[0, 0, z]}>
+        <group key={z} position={[0, 0, z]} rotation={[0, z < 0 ? Math.PI : 0, 0]}>
           <mesh geometry={geo.head} material={mats.rubber} castShadow />
           <mesh geometry={geo.cap} material={mats.cap} />
         </group>
@@ -240,8 +137,9 @@ const NEAR_C = new THREE.Color(MINT);
 const FAR_C = new THREE.Color("#3E7FA8");
 const WARN_C = new THREE.Color(AMBER);
 
-function Tracking({ set }) {
+function Tracking({ set, body }) {
   const bones = useRef();
+  const edges = useRef(); // a dark edge, so the lines read on any clothes
   const dots = useRef();
   const cores = useRef();
   const fan = useRef();
@@ -257,6 +155,7 @@ function Tracking({ set }) {
     const over = { transparent: true, depthTest: false, depthWrite: false, toneMapped: false };
     return {
       line: new THREE.MeshBasicMaterial({ ...over, opacity: 0.95 }),
+      edge: new THREE.MeshBasicMaterial({ ...over, color: "#0B1130", opacity: 0.42 }),
       dot: new THREE.MeshBasicMaterial({ ...over }),
       core: new THREE.MeshBasicMaterial({ ...over, color: "#0B1130" }),
       fan: new THREE.MeshBasicMaterial({ ...over, color: MINT, opacity: 0.42, side: THREE.DoubleSide }),
@@ -267,8 +166,8 @@ function Tracking({ set }) {
 
   useFrame((_, raw) => {
     const s = set.current;
-    const p = s.lift.solve(s.d, s.f);
-    const pts = trackedPoints(p);
+    const p = s.pose();
+    const pts = body.current.points;
     // each point appears as the scan line passes it
     const line = 1.95 - s.scan * 2.1;
     const shown = (i) => (s.scan < 0 ? 1 : THREE.MathUtils.clamp((pts[i][1] - line) * 14, 0, 1));
@@ -277,16 +176,19 @@ function Tracking({ set }) {
       const k = Math.min(shown(a), shown(b));
       lay(o, pts[a], pts[b]);
       const far = FAR.has(a) || FAR.has(b);
-      const r = i > 11 ? 0.0035 : far ? 0.0055 : 0.0085;
+      const r = i > 11 ? 0.003 : far ? 0.0045 : 0.0072;
       o.scale.set(r * k, Math.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1], pts[a][2] - pts[b][2]) * k, r * k);
       o.updateMatrix();
       bones.current.setMatrixAt(i, o.matrix);
+      o.scale.x = o.scale.z = (far || i > 11 ? r * 1.5 : r * 1.75) * k;
+      o.updateMatrix();
+      edges.current.setMatrixAt(i, o.matrix);
       bones.current.setColorAt(i, far && i > 1 ? FAR_C : NEAR_C);
     });
     pts.forEach((q, i) => {
       const k = shown(i);
       const far = FAR.has(i);
-      const r = (i < 5 ? 0.0085 : far ? 0.014 : 0.021) * k;
+      const r = (i < 5 ? 0.0072 : far ? 0.0125 : 0.019) * k;
       o.position.fromArray(q);
       o.quaternion.identity();
       o.scale.setScalar(Math.max(0.0001, r));
@@ -302,6 +204,7 @@ function Tracking({ set }) {
       mesh.instanceColor.needsUpdate = true;
     }
     cores.current.instanceMatrix.needsUpdate = true;
+    edges.current.instanceMatrix.needsUpdate = true;
 
     // the angle being read, as a filled wedge between the two bones
     const [a, c, b] = s.lift.at(p);
@@ -324,6 +227,7 @@ function Tracking({ set }) {
   return (
     <group>
       <mesh ref={fan} geometry={geo.sector} material={mats.fan} renderOrder={8} frustumCulled={false} />
+      <instancedMesh ref={edges} args={[geo.line, mats.edge, BONES.length]} renderOrder={8.5} frustumCulled={false} />
       <instancedMesh ref={bones} args={[geo.line, mats.line, BONES.length]} renderOrder={9} frustumCulled={false} />
       <instancedMesh ref={dots} args={[geo.dot, mats.dot, 17]} renderOrder={10} frustumCulled={false} />
       <instancedMesh ref={cores} args={[geo.dot, mats.core, 17]} renderOrder={11} frustumCulled={false} />
@@ -362,7 +266,7 @@ function Rig({ set, look, tag }) {
     const s = set.current;
     const el = tag.current;
     if (el) {
-      const p = s.lift.solve(s.d, s.f);
+      const p = s.pose();
       tmp.fromArray(s.lift.at(p)[1]).project(camera);
       const x = ((tmp.x + 1) / 2) * size.width;
       const y = ((1 - tmp.y) / 2) * size.height;
@@ -374,6 +278,40 @@ function Rig({ set, look, tag }) {
   return null;
 }
 
+/** A rounded mat 1 m long; `x` keeps the original corners so it can be lengthened. */
+function matGeometry() {
+  const [w, h, r] = [0.5, 0.36, 0.06];
+  const s = new THREE.Shape();
+  s.moveTo(-w + r, -h).lineTo(w - r, -h).quadraticCurveTo(w, -h, w, -h + r).lineTo(w, h - r).quadraticCurveTo(w, h, w - r, h);
+  s.lineTo(-w + r, h).quadraticCurveTo(-w, h, -w, h - r).lineTo(-w, -h + r).quadraticCurveTo(-w, -h, -w + r, -h);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 10 }).translate(0, 0, -0.0115);
+  return { geo, x: Float32Array.from({ length: geo.attributes.position.count }, (_, i) => geo.attributes.position.getX(i)) };
+}
+
+/** Speckled gym rubber. */
+function speckleTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const x = c.getContext("2d");
+  x.fillStyle = "#1A2148";
+  x.fillRect(0, 0, 256, 256);
+  // a fixed pattern, so it's the same on every visit
+  let n = 7;
+  const next = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 620; i++) {
+    x.fillStyle = ["#2B3568", "#3A4682", "#131938", "#17C98F"][i % 40 === 0 ? 3 : i % 3];
+    x.beginPath();
+    x.ellipse(next() * 256, next() * 256, 0.7 + next() * 1.5, 0.6 + next(), next() * 3, 0, 7);
+    x.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2.4, 2.4);
+  t.anisotropy = 8;
+  return t;
+}
+
 function Floor({ set }) {
   const glow = useMemo(() => makeGlowTexture(), []);
   const pool = useRef();
@@ -383,14 +321,42 @@ function Floor({ set }) {
     const s = pool.current.scale;
     s.setScalar(s.x + (w - s.x) * Math.min(1, raw * 5));
   });
-  useEffect(() => () => glow.dispose(), [glow]);
+  const mat = useMemo(() => matGeometry(), []);
+  const rubber = useMemo(() => {
+    const speckle = speckleTexture();
+    return new THREE.MeshStandardMaterial({ color: "#FFFFFF", map: speckle, roughness: 0.92, envMapIntensity: 0.5 });
+  }, []);
+  const wide = useRef(0);
+  // the exercise mat is as long as the lift needs
+  useFrame((_, raw) => {
+    const { mat: want } = set.current.lift;
+    const w = wide.current ? wide.current + (want - wide.current) * Math.min(1, raw * 5) : want;
+    if (Math.abs(w - wide.current) < 0.0005) return;
+    wide.current = w;
+    const { position, uv } = mat.geo.attributes;
+    for (let i = 0; i < position.count; i++) {
+      position.setX(i, mat.x[i] + Math.sign(mat.x[i]) * (w / 2 - 0.5));
+      uv.setX(i, position.getX(i));
+    }
+    position.needsUpdate = uv.needsUpdate = true;
+  });
+  useEffect(
+    () => () => {
+      glow.dispose();
+      mat.geo.dispose();
+      rubber.map.dispose();
+      rubber.dispose();
+    },
+    [glow, mat, rubber],
+  );
   return (
     <group rotation={[-Math.PI / 2, 0, 0]}>
-      <mesh ref={pool} position={[0, 0, -0.002]}>
+      <mesh geometry={mat.geo} material={rubber} receiveShadow frustumCulled={false} />
+      <mesh ref={pool} position={[0, 0, -0.016]}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={glow} color="#7FA0FF" transparent opacity={0.7} depthWrite={false} toneMapped={false} />
       </mesh>
-      <mesh receiveShadow>
+      <mesh receiveShadow position={[0, 0, -0.014]}>
         <planeGeometry args={[7, 7]} />
         <shadowMaterial color="#060A24" transparent opacity={0.5} />
       </mesh>
@@ -432,10 +398,26 @@ function Warm({ onReady, children }) {
   return <group visible={ok}>{children}</group>;
 }
 
-export default function FormScene({ set, look, tag, running, onReady }) {
+export default function FormScene({ set, look, tag, running, who = "man", onReady, onFail }) {
+  const [person, setPerson] = useState(null);
+  const body = useRef(null);
+  useEffect(() => {
+    let alive = true;
+    loadPerson(who).then(
+      (p) => {
+        if (!alive) return;
+        set.current.who = who; // the joints and the body change together
+        setPerson(p);
+      },
+      () => alive && onFail?.(),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [set, who, onFail]);
   return (
     <Canvas
-      shadows
+      shadows="percentage"
       dpr={[1, 1.75]}
       frameloop={running ? "always" : "never"}
       camera={{ fov: 24, near: 0.1, far: 40, position: [2, 1.2, 5] }}
@@ -466,12 +448,14 @@ export default function FormScene({ set, look, tag, running, onReady }) {
       />
       <directionalLight position={[-4, 2.4, -3]} intensity={2.6} color="#6F93FF" />
       <directionalLight position={[3, 0.6, -3]} intensity={1} color="#5EE6B8" />
-      <Warm onReady={onReady}>
-        <Floor set={set} />
-        <Figure set={set} />
-        <Dumbbells set={set} />
-        <Tracking set={set} />
-      </Warm>
+      {person && (
+        <Warm onReady={onReady}>
+          <Floor set={set} />
+          <Person set={set} person={person} body={body} />
+          <Dumbbells set={set} body={body} />
+          <Tracking set={set} body={body} />
+        </Warm>
+      )}
     </Canvas>
   );
 }

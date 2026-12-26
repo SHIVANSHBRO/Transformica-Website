@@ -3,6 +3,7 @@ import { Menu, MessageCircle, X } from "lucide-react";
 import { Key } from "./Key.jsx";
 import { BrandMark } from "./BrandMark.jsx";
 import { whatsappLink } from "../lib/contact.js";
+import { PageLink } from "../lib/router.jsx";
 
 // `anchor` links scroll to a section of the home page.
 export const NAV_LINKS = [
@@ -13,21 +14,7 @@ export const NAV_LINKS = [
   { id: "about", label: "About", page: "about" },
 ];
 
-export function goToLink(link, page, setPage) {
-  if (!link.anchor) {
-    setPage(link.page);
-    return;
-  }
-  const scroll = () => document.getElementById(link.anchor)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  if (page !== link.page) {
-    setPage(link.page);
-    setTimeout(scroll, 160);
-  } else {
-    scroll();
-  }
-}
-
-export function SiteNav({ page, setPage }) {
+export function SiteNav({ page }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const sheetRef = useRef(null);
@@ -70,43 +57,31 @@ export function SiteNav({ page, setPage }) {
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
-      opener?.focus();
+      // back to the button that opened it, unless a link just moved on to a new page
+      if (document.activeElement === document.body || sheet.contains(document.activeElement)) opener?.focus();
     };
   }, [open]);
 
-  const choose = (link) => {
-    setOpen(false);
-    goToLink(link, page, setPage);
-  };
-  const startTest = () => {
-    setOpen(false);
-    setPage("fitness-test");
-  };
-  const isCurrent = (link) => !link.anchor && page === link.page;
+  const close = () => setOpen(false);
 
   return (
     <>
       <a className="tx-skip" href="#main">Skip to content</a>
       <header className="tx-nav tx-on-ink" data-scrolled={scrolled} data-over-hero={page === "home"}>
         <nav className="tx-nav__inner" aria-label="Main">
-          <BrandMark onClick={() => setPage("home")} />
+          <BrandMark />
 
           <ul className="tx-nav__links">
             {NAV_LINKS.map((link) => (
               <li key={link.id}>
-                <button
-                  type="button"
-                  className="tx-nav__link"
-                  aria-current={isCurrent(link) ? "page" : undefined}
-                  onClick={() => choose(link)}
-                >
+                <PageLink className="tx-nav__link" to={link.page} anchor={link.anchor}>
                   {link.label}
-                </button>
+                </PageLink>
               </li>
             ))}
           </ul>
 
-          <Key className="tx-nav__cta" onClick={startTest} aria-current={page === "fitness-test" ? "page" : undefined}>
+          <Key className="tx-nav__cta" to="fitness-test">
             Take the test
           </Key>
 
@@ -124,7 +99,7 @@ export function SiteNav({ page, setPage }) {
         </nav>
       </header>
 
-      <div className="tx-sheet-scrim" data-open={open} onClick={() => setOpen(false)} aria-hidden="true" />
+      <div className="tx-sheet-scrim" data-open={open} onClick={close} aria-hidden="true" />
       <div
         ref={sheetRef}
         id="tx-menu-sheet"
@@ -138,27 +113,26 @@ export function SiteNav({ page, setPage }) {
         <div className="tx-sheet__handle" aria-hidden="true" />
         <div className="tx-sheet__head">
           <p className="tx-sheet__title">Menu</p>
-          <button type="button" className="tx-sheet__close" aria-label="Close menu" onClick={() => setOpen(false)}>
+          <button type="button" className="tx-sheet__close" aria-label="Close menu" onClick={close}>
             <X size={22} aria-hidden="true" />
           </button>
         </div>
         <ul className="tx-sheet__links">
           <li>
-            <button type="button" className="tx-sheet__link" aria-current={page === "home" ? "page" : undefined}
-              onClick={() => { setOpen(false); setPage("home"); }}>
+            <PageLink className="tx-sheet__link" to="home" onClick={close}>
               Home
-            </button>
+            </PageLink>
           </li>
           {NAV_LINKS.map((link) => (
             <li key={link.id}>
-              <button type="button" className="tx-sheet__link" aria-current={isCurrent(link) ? "page" : undefined} onClick={() => choose(link)}>
+              <PageLink className="tx-sheet__link" to={link.page} anchor={link.anchor} onClick={close}>
                 {link.label}
-              </button>
+              </PageLink>
             </li>
           ))}
         </ul>
         <div className="tx-sheet__actions">
-          <Key size="lg" block haptic onClick={startTest}>Take the 2-minute test</Key>
+          <Key size="lg" block haptic to="fitness-test" onClick={close}>Take the 2-minute test</Key>
           <Key size="lg" block variant="ink" href={whatsappLink()} external>
             <MessageCircle size={20} className="tx-wa-glyph" aria-hidden="true" />
             Talk to a coach

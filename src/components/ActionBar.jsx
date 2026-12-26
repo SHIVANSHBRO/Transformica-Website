@@ -28,7 +28,7 @@ function useHeroActionsVisible(page, enabled) {
 }
 
 /** Phones: a bar pinned to the bottom with the two main actions. */
-export function MobileActionBar({ page, setPage }) {
+export function MobileActionBar({ page }) {
   const enabled = !NO_BAR_PAGES.has(page);
   const heroActionsVisible = useHeroActionsVisible(page, enabled);
   if (!enabled) return null;
@@ -36,15 +36,28 @@ export function MobileActionBar({ page, setPage }) {
 
   return (
     <>
-      <div className="tx-mbar tx-on-ink" data-visible={visible} inert={!visible}>
-        <Key block haptic onClick={() => setPage("fitness-test")}>Take the 2-minute test</Key>
+      <aside className="tx-mbar tx-on-ink" aria-label="Quick actions" data-visible={visible} inert={!visible}>
+        <Key block haptic to="fitness-test">Take the 2-minute test</Key>
         <Key variant="ink" iconOnly href={whatsappLink()} external aria-label="Talk to a coach on WhatsApp">
           <MessageCircle size={22} className="tx-wa-glyph" aria-hidden="true" />
         </Key>
-      </div>
+      </aside>
       <div className="tx-mbar__spacer" aria-hidden="true" />
     </>
   );
+}
+
+/** True while the footer, which has its own WhatsApp key, is on screen. */
+function useFooterVisible() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = document.querySelector(".foot");
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: "0px 0px -120px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return visible;
 }
 
 /** Computers: a small "Talk to a coach" key in the corner. */
@@ -52,19 +65,23 @@ export function WhatsAppFab({ page }) {
   // the test has its own WhatsApp hand-off, and the key would cover Aasha
   const enabled = !NO_BAR_PAGES.has(page);
   const heroActionsVisible = useHeroActionsVisible(page, enabled);
+  const footerVisible = useFooterVisible();
   if (!enabled) return null;
+  const hidden = heroActionsVisible || footerVisible;
   return (
+    <aside aria-label="Contact">
     <Key
       className="tx-fab tx-on-ink"
       variant="ink"
       size="sm"
       href={whatsappLink()}
       external
-      data-visible={!heroActionsVisible}
-      inert={heroActionsVisible}
+      data-visible={!hidden}
+      inert={hidden}
     >
       <MessageCircle size={18} className="tx-wa-glyph" aria-hidden="true" />
       Talk to a coach
     </Key>
+    </aside>
   );
 }

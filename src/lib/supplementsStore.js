@@ -1,7 +1,11 @@
-// The supplements shop's data: the products table in Supabase, kept live with
-// a realtime subscription. Shared by the shop page and the admin screen.
+// The shop's products. They come from the products table; if the database can't
+// be reached, the shop still opens with the standard range, without prices,
+// so nobody sees an old price.
 import { useEffect, useState } from "react";
-import { supabase } from "../supabase";
+import { SEED_PRODUCTS, SUPPLEMENT_CATEGORIES } from "../data/supplements.js";
+import { readRows } from "./db.js";
+
+const httpsOnly = (u) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : null);
 
 export const rowToProduct = (r) => ({
   id: r.id,
@@ -10,8 +14,7 @@ export const rowToProduct = (r) => ({
   price: r.price,
   category: r.category,
   tag: r.tag || "",
-  color: r.color,
-  image: r.image_url || null,
+  image: httpsOnly(r.image_url),
   flavours: r.flavours || [],
   benefits: r.benefits || [],
 });
@@ -23,56 +26,36 @@ export const productToRow = (p) => ({
   price: p.price,
   category: p.category,
   tag: p.tag || null,
-  color: p.color,
-  image_url: p.image || null,
+  color: "#2E5CF6", // the first design coloured cards by product; the column is still required
+  image_url: httpsOnly(p.image),
   flavours: p.flavours || [],
   benefits: p.benefits || [],
 });
 
-export function useSupplementsStore() {
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+export const PRODUCTS_QUERY = "products?select=*&order=sort_order.asc,created_at.asc";
+// one of each kind in turn, so "All" opens with some variety
+const RANGE = SUPPLEMENT_CATEGORIES.flatMap((c, i) => SEED_PRODUCTS.filter((p) => p.category === c).map((p, j) => ({ ...p, price: null, tag: "", at: j * 10 + i })))
+  .sort((a, b) => a.at - b.at)
+  .map(({ at: _at, ...p }) => p);
 
-  const refresh = async () => {
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true });
-    if (error) { setError(error.message); setLoading(false); return; }
-    setItems((data || []).map(rowToProduct));
-    setError(null);
-    setLoading(false);
-  };
+let cached = null; // one request per visit, shared by Home and the shop
+const load = () =>
+  (cached ??= readRows(PRODUCTS_QUERY)
+    .then((rows) => (rows.length ? { items: rows.map(rowToProduct), live: true } : { items: RANGE, live: false }))
+    .catch(() => {
+      cached = null; // try again next time
+      return { items: RANGE, live: false };
+    }));
 
+/** { items, live, loading }: `live` is false when showing the standard range. */
+export function useProducts() {
+  const [state, setState] = useState({ items: [], live: false, loading: true });
   useEffect(() => {
-    refresh();
-    const channel = supabase
-      .channel("products-changes")
-      .on("postgres_changes", { event: "*", schema: "public", table: "products" }, () => refresh())
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+    let alive = true;
+    load().then((s) => alive && setState({ ...s, loading: false }));
+    return () => {
+      alive = false;
+    };
   }, []);
-
-  const add = async (product) => {
-    const id = product.id || `prod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const { error } = await supabase.from("products").insert(productToRow({ ...product, id }));
-    if (error) throw error;
-    await refresh();
-  };
-
-  const update = async (id, patch) => {
-    const { error } = await supabase.from("products").update(productToRow({ ...patch, id })).eq("id", id);
-    if (error) throw error;
-    await refresh();
-  };
-
-  const remove = async (id) => {
-    const { error } = await supabase.from("products").delete().eq("id", id);
-    if (error) throw error;
-    await refresh();
-  };
-
-  return { items, loading, error, add, update, remove, refresh };
+  return state;
 }

@@ -2,18 +2,17 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Camera, Check, Copy, Keyboard, MessageCircle, RotateCcw, ScanBarcode, Search, X } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
 import { FormScan } from "../app/FormScan.jsx";
-import { CycleDemo } from "../app/CycleDemo.jsx";
-import { phaseOf } from "../app/cycle.js";
-import { useCycleDay } from "../app/cycleStore.js";
+import { CycleBand } from "../app/CycleBand.jsx";
 import { Key } from "../components/Key.jsx";
 import { Stage3D } from "../components/Stage3D.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
-import { whatsappLink } from "../lib/contact.js";
+import { PLAY_STORE_URL, whatsappLink } from "../lib/contact.js";
+import { PageLink } from "../lib/router.jsx";
 import { tapHaptic } from "../lib/haptics.js";
 import { useMedia } from "../lib/useMedia.js";
-import { PLAY_STORE_URL } from "../sections/Closing.jsx";
 import playBadge from "../assets/brand/google-play-badge.png";
 import playQr from "../assets/brand/play-qr.svg";
+import "../styles/app-page.css";
 import {
   AASHA_SCRIPT,
   FOOD_METHODS,
@@ -36,7 +35,7 @@ const METHOD_ICONS = { snap: Camera, barcode: ScanBarcode, search: Search, type:
  * A phone you can hold: it leans toward the mouse, lifts when hovered and
  * sinks a little when pressed. `scale` fits it to the space it's given.
  */
-function Phone({ scale, children, label }) {
+function Phone({ scale = 1, children, label }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -77,15 +76,21 @@ function Phone({ scale, children, label }) {
 
 /* ─── page ────────────────────────────────────────────────────────────── */
 const SCREEN_FOR = { hero: "today", today: "today", food: "food", body: "body", cycle: "cycle", move: "move", aasha: "aasha", habits: "habits", plans: "plans" };
-// The form scan section runs the full width of the page, so the story is in two
-// parts, each with its own pinned phone and the screens its sections need.
+// The opening and the closing parts tell their story beside a pinned phone;
+// the sections between them each have a place, and a phone, of their own.
 const FIRST_SCREENS = ["today"];
-const NEXT_SCREENS = ["food", "body", "cycle", "move", "aasha", "habits", "plans"];
+const LAST_SCREENS = ["aasha", "habits"];
 
-/** A soft glow behind the pinned phone in the season's colour (cycle section). */
-function SeasonGlow({ on }) {
-  const day = useCycleDay();
-  return <div className="ap-stage__glow" data-on={on} style={{ "--glow": phaseOf(day).glow }} aria-hidden="true" />;
+/** The hills at dusk behind the Move section. */
+function Hills() {
+  return (
+    <svg className="ap-hills" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="1010" cy="150" r="58" fill="#FFD87A" />
+      <path d="M0 250 C150 170 280 190 420 236 C560 280 640 150 800 120 C940 94 1010 190 1130 206 C1260 222 1340 150 1440 168 V420 H0Z" fill="#3458D8" />
+      <path d="M0 316 C170 250 300 300 470 290 C650 280 740 214 900 226 C1080 240 1180 306 1300 280 C1370 266 1410 250 1440 252 V420 H0Z" fill="#2643B4" />
+      <path d="M0 372 C200 320 360 366 560 352 C760 338 900 300 1080 330 C1230 354 1340 340 1440 322 V420 H0Z" fill="#152B85" />
+    </svg>
+  );
 }
 const OBJECT_FOR = { today: "today", food: "food", body: "body", move: "move", habits: "habits" };
 
@@ -107,7 +112,6 @@ function StageColumn({ screens, active, state, asked, screen }) {
   return (
     <div className="ap-stage-col">
       <div className="ap-stage" ref={stage}>
-        {screens.includes("cycle") && <SeasonGlow on={shown === "cycle"} />}
         <Stage3D active={OBJECT_FOR[shown] ?? null} state={state} offset={[-0.92, 0.25, 0]} scale={0.6} className="ap-stage__3d" />
         <div className="ap-stage__phone">
           <Phone scale={scale} label="The Transformica app">
@@ -128,7 +132,7 @@ function StageColumn({ screens, active, state, asked, screen }) {
   );
 }
 
-export default function AppPage({ setPage }) {
+export default function AppPage() {
   const wide = useMedia("(min-width: 1000px)");
 
   // what the phone shows: a small, believable day
@@ -280,14 +284,14 @@ export default function AppPage({ setPage }) {
           {/* ─── opening ─── */}
           <section className="ap-block ap-hero" data-chapter="hero" ref={register("hero")} aria-labelledby="ap-title">
             <h1 id="ap-title" className="tx-h1">
-              Your coach's plan, in your pocket.
+              Your coach's plan, in{"\u00a0"}your pocket.
             </h1>
             <p className="tx-lede ap-hero__lede">
               Log a meal in seconds, have your reps counted and your form checked, see what your body may be missing and
               ask Aasha anything. All of it built around the plan your coach writes for you.
             </p>
             <div className="ap-hero__actions" id="hero-ctas">
-              <Key size="lg" haptic onClick={() => setPage("fitness-test")}>
+              <Key size="lg" haptic to="fitness-test">
                 Take the 2-minute test
               </Key>
               <Key size="lg" variant="ink" href={whatsappLink()} external>
@@ -340,10 +344,10 @@ export default function AppPage({ setPage }) {
       {/* ─── AI form scan ─── */}
       <FormScan register={register("form")} />
 
-      <div className="ap-story">
-        <div className="ap-col">
-          {/* ─── food ─── */}
-          <section className="ap-block" data-chapter="food" ref={register("food")} aria-labelledby="ap-food">
+      {/* ─── food ─── */}
+      <section className="ap-band ap-band--food ap-light" data-chapter="food" ref={register("food")} aria-labelledby="ap-food">
+        <div className="ap-band__in">
+          <div className="ap-band__copy">
             <h2 id="ap-food" className="tx-h2">
               Log a meal five ways, in seconds.
             </h2>
@@ -364,11 +368,15 @@ export default function AppPage({ setPage }) {
               {method.body}
             </p>
             <p className="ap-aside">Plus a recipe library, with calories and protein for every recipe.</p>
-            {inline("food", "food")}
-          </section>
+          </div>
+          {wide ? <StageColumn screens={["food"]} active="food" state={sceneState} asked={asked} screen={screen} /> : inline("food", "food")}
+        </div>
+      </section>
 
-          {/* ─── body ─── */}
-          <section className="ap-block" data-chapter="body" ref={register("body")} aria-labelledby="ap-body">
+      {/* ─── body ─── */}
+      <section className="ap-band ap-band--body" data-chapter="body" ref={register("body")} aria-labelledby="ap-body">
+        <div className="ap-band__in">
+          <div className="ap-band__copy">
             <h2 id="ap-body" className="tx-h2">
               Find out what your body may be missing.
             </h2>
@@ -402,51 +410,72 @@ export default function AppPage({ setPage }) {
               <li>Blood report reading: snap your lab report and see it explained</li>
               <li>AI body-fat estimate from a photo</li>
             </ul>
-            {inline("body", "body")}
-          </section>
+          </div>
+          {wide ? <StageColumn screens={["body"]} active="body" state={sceneState} asked={asked} screen={screen} /> : inline("body", "body")}
+        </div>
+      </section>
 
-          {/* ─── cycle ─── */}
-          <section className="ap-block ap-block--cycle" data-chapter="cycle" ref={register("cycle")} aria-labelledby="ap-cycle">
-            <h2 id="ap-cycle" className="tx-h2">
-              Train with your cycle, not against it.
-            </h2>
-            <p className="tx-lede">
-              Log your period and the cycle tracker maps the four phases onto your own dates. Every day it shows what your
-              hormones are likely doing, how you may feel and how hard to push, and it can tune your workout plan to match.
-            </p>
-            <CycleDemo />
-            <ul className="ap-list">
-              <li>Phases worked out from your own cycle and period length, not a textbook 28 days</li>
-              <li>
-                Plan tuning you switch on: 15% lighter weights and 20 seconds more rest on your period, 10% lighter and 15
-                seconds more in the luteal phase, full intensity when energy peaks. Undo it any time.
-              </li>
-              <li>Tips for every phase on training, food, recovery and mood, with Indian foods</li>
-              <li>A period care kit with cramp-relief stretches, and a 7-day forecast</li>
-            </ul>
-            <p className="ap-aside">
-              An example 28-day cycle. Research finds strength changes only a little across the cycle, and differently for
-              every woman, so the phase is a starting point and how you feel on the day decides. Predictions aren't
-              contraception.
-            </p>
-          </section>
+      {/* ─── cycle ─── */}
+      <section id="cycle" data-chapter="cycle" ref={register("cycle")} aria-labelledby="ap-cycle">
+        <CycleBand phone={wide && <Phone scale={0.9} label="The app's Cycle screen">{screen("cycle")}</Phone>}>
+          <h2 id="ap-cycle" className="tx-h2">
+            Train with your cycle.
+          </h2>
+          <p className="tx-lede">
+            Log your period and the cycle tracker maps the four phases onto your own dates. Then it recommends how hard to
+            train each day, and tunes the weights and rests in your workout plan to match.
+          </p>
+        </CycleBand>
+        <div className="cb-more">
+          <ul className="ap-list">
+            <li>
+              <b>Lighter when you need it.</b> 15% lighter weights and 20 seconds more rest on your period, 10% lighter and 15
+              seconds more in the luteal phase.
+            </li>
+            <li>
+              <b>Full intensity when energy peaks.</b> The follicular phase and ovulation keep your full weights. You switch
+              the tuning on, and you can undo it any time.
+            </li>
+            <li>
+              <b>Your dates, not a textbook's.</b> Phases come from your own cycle and period length, with a 7-day forecast.
+            </li>
+            <li>
+              <b>Care for every phase.</b> Tips on training, recovery and Indian foods, and a period kit with cramp-relief
+              stretches.
+            </li>
+          </ul>
+          <p className="ap-aside">
+            An example 28-day cycle. Research finds strength changes only a little across the cycle, and differently for every
+            woman, so the phase is a starting point and how you feel on the day decides. Predictions aren't contraception.
+          </p>
+        </div>
+      </section>
 
-          {/* ─── move ─── */}
-          <section className="ap-block ap-block--tall" data-chapter="move" ref={register("move")} aria-labelledby="ap-move">
-            <h2 id="ap-move" className="tx-h2">
-              Every step, on the road to 10,000.
-            </h2>
-            <p className="tx-lede">
-              Your steps become a walk up the hill, with milestones at 2k, 5k and 7.5k. Keep scrolling and watch the day's
-              steps climb.
-            </p>
-            <ul className="ap-list">
-              <li>Track a walk or run live: steps, distance, pace and time</li>
-              <li>Workouts with a looping demo for every exercise, women's and men's</li>
-            </ul>
-            {inline("move", "move")}
-          </section>
+      {/* ─── move ─── */}
+      <section className="ap-band ap-band--move" data-chapter="move" ref={register("move")} aria-labelledby="ap-move">
+        <div className="ap-band__pin">
+          <Hills />
+          <div className="ap-band__in">
+            <div className="ap-band__copy">
+              <h2 id="ap-move" className="tx-h2">
+                Every step, on the road to 10,000.
+              </h2>
+              <p className="tx-lede">
+                Your steps become a walk up the hill, with milestones at 2k, 5k and 7.5k. Keep scrolling and
+                watch the day's steps climb.
+              </p>
+              <ul className="ap-list">
+                <li>Track a walk or run live: steps, distance, pace and time</li>
+                <li>Workouts with a looping demo for every exercise, women's and men's</li>
+              </ul>
+            </div>
+            {wide ? <StageColumn screens={["move"]} active="move" state={sceneState} asked={asked} screen={screen} /> : inline("move", "move")}
+          </div>
+        </div>
+      </section>
 
+      <div className="ap-story">
+        <div className="ap-col">
           {/* ─── aasha ─── */}
           <section className="ap-block" data-chapter="aasha" ref={register("aasha")} aria-labelledby="ap-aasha">
             {!wide && <AashaCharacter size={170} mode="wave" className="ap-aasha-inline" />}
@@ -493,56 +522,58 @@ export default function AppPage({ setPage }) {
             {inline("habits", "habits")}
           </section>
 
-          {/* ─── plans ─── */}
-          <section className="ap-block" data-chapter="plans" ref={register("plans")} aria-labelledby="ap-plans">
-            <h2 id="ap-plans" className="tx-h2">
-              What each plan unlocks.
-            </h2>
-            <div className="ap-table" role="table" aria-label="What each plan includes in the app">
-              <div className="ap-table__row ap-table__head" role="row">
-                <span role="columnheader">In the app</span>
-                <span role="columnheader">
-                  Lite<em>₹999 a month</em>
-                </span>
-                <span role="columnheader">
-                  Pro<em>₹7,997 for 3 months</em>
-                </span>
-                <span role="columnheader">
-                  Pro Max<em>₹8,333 a month</em>
-                </span>
-              </div>
-              {PLAN_ROWS.map((row) => (
-                <div key={row.label} className="ap-table__row" role="row">
-                  <span role="rowheader">{row.label}</span>
-                  {[row.lite, row.pro, row.max].map((v, i) => (
-                    <span key={i} role="cell" className={v === false ? "is-no" : ""}>
-                      {v === true ? <Check size={17} strokeWidth={3} aria-label="Included" /> : v === false ? <span aria-label="Not included">–</span> : v}
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-            <p className="ap-aside">
-              Your first plan starts with a 7-day free trial, one per person. Pro and Pro Max also come with a 7-day
-              money-back guarantee.{" "}
-              <button type="button" className="tx-link ap-link" onClick={() => setPage("home")}>
-                See the plans in full
-              </button>
-            </p>
-            <div className="ap-hero__actions">
-              <Key size="lg" haptic onClick={() => setPage("fitness-test")}>
-                Take the 2-minute test
-              </Key>
-              <Key size="lg" variant="ink" href={whatsappLink()} external>
-                <MessageCircle size={20} className="tx-wa-glyph" aria-hidden="true" />
-                Talk to a coach
-              </Key>
-            </div>
-          </section>
         </div>
-
-        {wide && <StageColumn screens={NEXT_SCREENS} active={activeScreen} state={sceneState} asked={asked} screen={screen} />}
+        {wide && <StageColumn screens={LAST_SCREENS} active={activeScreen} state={sceneState} asked={asked} screen={screen} />}
       </div>
+
+      {/* ─── plans ─── */}
+      <section className="ap-band ap-band--plans ap-light" data-chapter="plans" ref={register("plans")} aria-labelledby="ap-plans">
+        <div className="ap-band__in">
+          <h2 id="ap-plans" className="tx-h2">
+            What each plan unlocks.
+          </h2>
+          <div className="ap-table" role="table" aria-label="What each plan includes in the app">
+            <div className="ap-table__row ap-table__head" role="row">
+              <span role="columnheader">In the app</span>
+              <span role="columnheader">
+                Lite<em>₹999 a month</em>
+              </span>
+              <span role="columnheader">
+                Pro<em>₹7,997 for 3 months</em>
+              </span>
+              <span role="columnheader">
+                Pro Max<em>₹8,333 a month</em>
+              </span>
+            </div>
+            {PLAN_ROWS.map((row) => (
+              <div key={row.label} className="ap-table__row" role="row">
+                <span role="rowheader">{row.label}</span>
+                {[row.lite, row.pro, row.max].map((v, i) => (
+                  <span key={i} role="cell" className={v === false ? "is-no" : ""}>
+                    {v === true ? <Check size={17} strokeWidth={3} aria-label="Included" /> : v === false ? <span aria-label="Not included">–</span> : v}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p className="ap-aside">
+            Your first plan starts with a 7-day free trial, one per person. Pro and Pro Max also come with a 7-day
+            money-back guarantee.{" "}
+            <PageLink className="tx-link ap-link" to="home" anchor="pricing">
+              See the plans in full
+            </PageLink>
+          </p>
+          <div className="ap-hero__actions">
+            <Key size="lg" haptic to="fitness-test">
+              Take the 2-minute test
+            </Key>
+            <Key size="lg" variant="light" href={whatsappLink()} external>
+              <MessageCircle size={20} className="tx-wa-glyph" aria-hidden="true" />
+              Talk to a coach
+            </Key>
+          </div>
+        </div>
+      </section>
 
       {/* ─── get the app ─── */}
       <section className="ap-final" aria-labelledby="ap-final-title">

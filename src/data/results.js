@@ -1,5 +1,8 @@
 // Members who gave written permission for their photos to be shown. Each file
 // is one picture: "before" on the left half, "after" on the right.
+//
+// Photos are cropped and resized only. Add one only from the original phone
+// photo, with the member's written consent, and with figures they gave us.
 import { COACHES, MEMBERS } from "./company.js";
 import Sakshi from "../assets/results/sakshi.webp";
 import Karthik from "../assets/results/karthik.webp";
@@ -17,6 +20,12 @@ export const RESULTS = [
 
 const kg = (n) => `${Number.isInteger(n) ? n : n.toFixed(1)} kg`;
 const lostKg = (r) => r.lost ?? (r.before != null ? Math.round((r.before - r.after) * 10) / 10 : null);
+
+/** The short line on a member's button: "98.7 → 86.5 kg". */
+export function resultShort(r) {
+  if (r.before != null) return `${r.before} → ${kg(r.after)}`;
+  return `${r.approx ? "~" : ""}${kg(r.lost)} lost`;
+}
 
 export function resultHeadline(r) {
   if (r.before != null) return `${kg(r.before)} → ${kg(r.after)}`;
@@ -40,8 +49,7 @@ export function resultLabel(r) {
   return `Before and after photos of ${who}, who lost ${r.approx ? "about " : ""}${kg(lost)}${when}${range}`;
 }
 
-// Headline numbers confirmed by the owner (2026-12-13). The rating comes from
-// Transformica's own member survey and must always say so.
+// The rating comes from Transformica's own member survey and must always say so.
 export const STATS = [
   { value: MEMBERS, label: "members coached" },
   { value: "12 kg", label: "average loss, in about 12 weeks" },

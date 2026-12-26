@@ -128,7 +128,7 @@ export const CHECKIN = [
 
 export const RANKS = { start: 135, next: 150, from: "Student", to: "Lifter", reward: 15 };
 
-// What each plan unlocks in the app. Owner's call (2026-12-13): no AI limits
+// What each plan unlocks in the app. No AI limits
 // on the page, only "higher limits" on Pro and Pro Max; Aasha is a Pro and
 // Pro Max feature.
 export const PLAN_ROWS = [

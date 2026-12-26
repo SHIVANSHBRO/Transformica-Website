@@ -1,8 +1,10 @@
 import { tapHaptic } from "../lib/haptics.js";
+import { PageLink } from "../lib/router.jsx";
 
 /**
  * The site's button: a physical key that sinks onto its edge when pressed.
- * Renders an <a> when given `href`, otherwise a <button type="button">.
+ * Renders a link when given `to` (a page of this site, see lib/routes.js) or
+ * `href` (anywhere else), otherwise a <button type="button">.
  *
  * variant: "primary" (blue) | "ink" (secondary on navy) | "light" (secondary on light)
  * size:    "sm" | "md" | "lg"
@@ -14,6 +16,8 @@ export function Key({
   block = false,
   iconOnly = false,
   haptic = false,
+  to,
+  anchor,
   href,
   external = false,
   className = "",
@@ -36,6 +40,14 @@ export function Key({
     if (haptic) tapHaptic();
     onPointerDown?.(e);
   };
+
+  if (to) {
+    return (
+      <PageLink to={to} anchor={anchor} className={classes} onPointerDown={handlePointerDown} {...rest}>
+        {children}
+      </PageLink>
+    );
+  }
 
   if (href) {
     return (
