@@ -27,7 +27,7 @@ export const TESTIMONIALS = [
     stars: 4.5,
     line: "I lost 8 kgs before my wedding without any strict diets.",
     quote:
-      "I lost 8 kgs before my wedding without any strict diets. I had tried losing weight before, but somehow I gained it back again. I had also tried a GLP-1 program from a very famous brand, but after 5 months, I had gained back around 7 kg that I had lost while I was on GLP-1. Special shout-out to Coach Shivansh, who had created an entire system for me to follow and I was able to lose weight without using any drugs.",
+      "I lost 8 kgs before my wedding without any strict diets. I had tried losing weight before, but somehow I gained it back again. I had also tried a GLP-1 program from a very famous brand, but after 5 months, I had gained back around 7 kg that I had lost while I was on GLP-1. Special shout-out to Coach Shivaansh, who had created an entire system for me to follow and I was able to lose weight without using any drugs.",
   },
   {
     id: "rajesh",
@@ -36,6 +36,6 @@ export const TESTIMONIALS = [
     stars: 5,
     line: "I specifically wanted an easier to follow diet plan and home exercises. I am really satisfied with the results.",
     quote:
-      "I was suffering from low energy levels throughout the day. During the onboarding process itself, I was asked for a complete blood work analysis, which revealed the fact that I was deficient in vitamin D3 and B12 levels. Also, I had low levels of testosterone. With proper guidance and supplementation, I was able to get my blood parameters in control, and I was able to consistently track all my blood markers after uploading my test reports in Transformica. The coaches are really professional, especially Coach Shivansh who helped me lose weight and get my energy levels back. I am a busy professional and travel a lot for work, I specifically wanted an easier to follow diet plan and home exercises. I am really satisfied with the results.",
+      "I was suffering from low energy levels throughout the day. During the onboarding process itself, I was asked for a complete blood work analysis, which revealed the fact that I was deficient in vitamin D3 and B12 levels. Also, I had low levels of testosterone. With proper guidance and supplementation, I was able to get my blood parameters in control, and I was able to consistently track all my blood markers after uploading my test reports in Transformica. The coaches are really professional, especially Coach Shivaansh who helped me lose weight and get my energy levels back. I am a busy professional and travel a lot for work, I specifically wanted an easier to follow diet plan and home exercises. I am really satisfied with the results.",
   },
 ];
