@@ -139,6 +139,6 @@ export const PLAN_ROWS = [
   { label: "Learn, challenges and streaks", lite: true, pro: true, max: true },
   { label: "Aasha, your AI coach", lite: false, pro: true, max: true },
   { label: "Your own coach in chat, with weekly check-ins", lite: false, pro: true, max: true },
-  { label: "AI form check with live rep counting", lite: "Try it free", pro: true, max: true },
+  { label: "AI form scan (beta), with live rep counting and a review", lite: "Try it free", pro: true, max: true },
   { label: "24×7 WhatsApp support, priority live classes, and a free smartwatch with 3 months", lite: false, pro: false, max: true },
 ];

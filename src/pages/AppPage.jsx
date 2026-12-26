@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Camera, Check, Copy, Keyboard, MessageCircle, RotateCcw, ScanBarcode, Search, X } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
-import { FormCheckDemo } from "../app/FormCheckDemo.jsx";
+import { FormScan } from "../app/FormScan.jsx";
 import { CycleDemo } from "../app/CycleDemo.jsx";
 import { phaseOf } from "../app/cycle.js";
 import { useCycleDay } from "../app/cycleStore.js";
@@ -77,7 +77,10 @@ function Phone({ scale, children, label }) {
 
 /* ─── page ────────────────────────────────────────────────────────────── */
 const SCREEN_FOR = { hero: "today", today: "today", food: "food", body: "body", cycle: "cycle", move: "move", aasha: "aasha", habits: "habits", plans: "plans" };
-const SCREENS = ["today", "food", "body", "cycle", "move", "aasha", "habits", "plans"];
+// The form scan section runs the full width of the page, so the story is in two
+// parts, each with its own pinned phone and the screens its sections need.
+const FIRST_SCREENS = ["today"];
+const NEXT_SCREENS = ["food", "body", "cycle", "move", "aasha", "habits", "plans"];
 
 /** A soft glow behind the pinned phone in the season's colour (cycle section). */
 function SeasonGlow({ on }) {
@@ -85,6 +88,45 @@ function SeasonGlow({ on }) {
   return <div className="ap-stage__glow" data-on={on} style={{ "--glow": phaseOf(day).glow }} aria-hidden="true" />;
 }
 const OBJECT_FOR = { today: "today", food: "food", body: "body", move: "move", habits: "habits" };
+
+/** The pinned column (desktop): the phone, its 3D object, and Aasha when it's her turn. */
+function StageColumn({ screens, active, state, asked, screen }) {
+  const stage = useRef(null);
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      setScale(Math.max(0.6, Math.min(1.08, (height - 24) / PHONE_H, (width * 0.62) / PHONE_W)));
+    });
+    ro.observe(stage.current);
+    return () => ro.disconnect();
+  }, []);
+  // keep the last screen of this part while another part of the page is active
+  const [shown, setShown] = useState(screens[0]);
+  if (screens.includes(active) && active !== shown) setShown(active);
+  return (
+    <div className="ap-stage-col">
+      <div className="ap-stage" ref={stage}>
+        {screens.includes("cycle") && <SeasonGlow on={shown === "cycle"} />}
+        <Stage3D active={OBJECT_FOR[shown] ?? null} state={state} offset={[-0.92, 0.25, 0]} scale={0.6} className="ap-stage__3d" />
+        <div className="ap-stage__phone">
+          <Phone scale={scale} label="The Transformica app">
+            {screens.map((id) => (
+              <div key={id} className="ap-screen" data-on={id === shown} inert={id !== shown} aria-hidden={id !== shown || undefined}>
+                {screen(id)}
+              </div>
+            ))}
+          </Phone>
+        </div>
+        {screens.includes("aasha") && (
+          <div className="ap-stage__aasha" data-on={shown === "aasha"} aria-hidden="true">
+            <AashaCharacter size={190} mode={asked == null ? "wave" : "talk"} label="" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function AppPage({ setPage }) {
   const wide = useMedia("(min-width: 1000px)");
@@ -208,22 +250,9 @@ export default function AppPage({ setPage }) {
     };
   }, []);
 
-  // fit the pinned phone to the screen height (desktop)
-  const stage = useRef(null);
-  const [stageScale, setStageScale] = useState(1);
-  useLayoutEffect(() => {
-    if (!wide || !stage.current) return undefined;
-    const ro = new ResizeObserver(([e]) => {
-      const { width, height } = e.contentRect;
-      setStageScale(Math.max(0.6, Math.min(1.08, (height - 24) / PHONE_H, (width * 0.62) / PHONE_W)));
-    });
-    ro.observe(stage.current);
-    return () => ro.disconnect();
-  }, [wide]);
   const inlineScale = useMemo(() => (typeof window === "undefined" ? 0.9 : Math.min(1, ((window.innerWidth - 48) * 0.86) / PHONE_W)), []);
 
-  const activeScreen = SCREEN_FOR[active] ?? "today";
-  const activeObject = OBJECT_FOR[activeScreen] ?? null;
+  const activeScreen = SCREEN_FOR[active] ?? null;
   // Every screen stays mounted (hidden ones too), so replay the meal method
   // (the photo being taken) each time its section comes on screen.
   useEffect(() => {
@@ -254,8 +283,8 @@ export default function AppPage({ setPage }) {
               Your coach's plan, in your pocket.
             </h1>
             <p className="tx-lede ap-hero__lede">
-              Log a meal in seconds, see what your body may be missing, walk your way up to 10,000 steps and ask Aasha
-              anything. All of it built around the plan your coach writes for you.
+              Log a meal in seconds, have your reps counted and your form checked, see what your body may be missing and
+              ask Aasha anything. All of it built around the plan your coach writes for you.
             </p>
             <div className="ap-hero__actions" id="hero-ctas">
               <Key size="lg" haptic onClick={() => setPage("fitness-test")}>
@@ -304,7 +333,15 @@ export default function AppPage({ setPage }) {
               <span>Try it: tap a ring to add a meal, a glass of water or 1,000 steps.</span>
             </p>
           </section>
+        </div>
+        {wide && <StageColumn screens={FIRST_SCREENS} active={activeScreen} state={sceneState} asked={asked} screen={screen} />}
+      </div>
 
+      {/* ─── AI form scan ─── */}
+      <FormScan register={register("form")} />
+
+      <div className="ap-story">
+        <div className="ap-col">
           {/* ─── food ─── */}
           <section className="ap-block" data-chapter="food" ref={register("food")} aria-labelledby="ap-food">
             <h2 id="ap-food" className="tx-h2">
@@ -406,9 +443,7 @@ export default function AppPage({ setPage }) {
             <ul className="ap-list">
               <li>Track a walk or run live: steps, distance, pace and time</li>
               <li>Workouts with a looping demo for every exercise, women's and men's</li>
-              <li>AI form check counts your reps live and reviews your form, on Pro and Pro Max</li>
             </ul>
-            <FormCheckDemo />
             {inline("move", "move")}
           </section>
 
@@ -506,27 +541,7 @@ export default function AppPage({ setPage }) {
           </section>
         </div>
 
-        {/* ─── the pinned stage (desktop) ─── */}
-        {wide && (
-          <div className="ap-stage-col">
-            <div className="ap-stage" ref={stage}>
-              <SeasonGlow on={activeScreen === "cycle"} />
-              <Stage3D active={activeObject} state={sceneState} offset={[-0.92, 0.25, 0]} scale={0.6} className="ap-stage__3d" />
-              <div className="ap-stage__phone">
-                <Phone scale={stageScale} label="The Transformica app">
-                  {SCREENS.map((id) => (
-                    <div key={id} className="ap-screen" data-on={id === activeScreen} inert={id !== activeScreen} aria-hidden={id !== activeScreen || undefined}>
-                      {screen(id)}
-                    </div>
-                  ))}
-                </Phone>
-              </div>
-              <div className="ap-stage__aasha" data-on={activeScreen === "aasha"} aria-hidden="true">
-                <AashaCharacter size={190} mode={asked == null ? "wave" : "talk"} label="" />
-              </div>
-            </div>
-          </div>
-        )}
+        {wide && <StageColumn screens={NEXT_SCREENS} active={activeScreen} state={sceneState} asked={asked} screen={screen} />}
       </div>
 
       {/* ─── get the app ─── */}
