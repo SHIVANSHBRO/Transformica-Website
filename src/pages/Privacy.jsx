@@ -124,11 +124,11 @@ const SECTIONS = [
   },
   {
     id: "photos",
-    title: "Members' photos",
+    title: "Members' photos and reviews",
     body: (
       <p>
-        Before-and-after photos appear on this website only with the member's written consent. A member can withdraw it at any
-        time by writing to us, and we'll take the photo down.
+        Before-and-after photos and members' reviews appear on this website only with the member's written consent. A member can
+        withdraw it at any time by writing to us, and we'll take the photo or review down.
       </p>
     ),
   },
@@ -218,7 +218,7 @@ export default function Privacy() {
     <LegalPage
       title="Your privacy"
       intro="What we collect, why we need it and how to have it deleted, in plain words."
-      updated="26 December 2026"
+      updated="27 December 2026"
       short={SHORT}
       sections={SECTIONS}
     />

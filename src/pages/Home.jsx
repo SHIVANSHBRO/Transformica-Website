@@ -8,6 +8,7 @@ import { HowItWorks } from "../sections/HowItWorks.jsx";
 import { Plans } from "../sections/Plans.jsx";
 import { Results } from "../sections/Results.jsx";
 import { SupplementsTeaser } from "../sections/SupplementsTeaser.jsx";
+import { Testimonials } from "../sections/Testimonials.jsx";
 
 export default function Home() {
   return (
@@ -18,6 +19,7 @@ export default function Home() {
       <FormScanHome />
       <CoachAasha />
       <CycleHome />
+      <Testimonials />
       <Plans />
       <SupplementsTeaser />
       <Faq />
