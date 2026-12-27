@@ -172,6 +172,14 @@
   --key-border: #DCE1EE;
 }
 
+/* A second action on dark colours, where blue would compete with the main key */
+.tx-key--mint {
+  --key-bg: #2BD9A0;
+  --key-bg-hover: #45E3AF;
+  --key-fg: #06221A;
+  --key-lip: #0C8C64;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tx-key { transition: background-color 120ms ease; }
   .tx-key:active, .tx-key[data-pressed="true"] {

@@ -1,6 +1,7 @@
 // Moves between pages without reloading, while keeping the address bar, the
 // Back button, refresh and "open in a new tab" working as people expect.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import counts from "virtual:counts";
 import { COLLECTIONS, PAGES, SITE, pathFor, routeFor } from "./routes.js";
 
 const RouterContext = createContext({ page: "home", slug: null, setPage: () => {} });
@@ -118,7 +119,8 @@ export function RouterProvider({ children }) {
   }, []);
 
   useLayoutEffect(() => {
-    setMeta(COLLECTIONS[page] ? { ...COLLECTIONS[page], path: pathFor(page, slug) } : PAGES[page]);
+    // Recipes and Articles stay out of search results until they have something in them
+    setMeta(COLLECTIONS[page] ? { ...COLLECTIONS[page], path: pathFor(page, slug) } : { ...PAGES[page], hidden: PAGES[page].hidden || counts[page] === 0 });
     const stop = land(next.current);
     // a new page: screen readers and the Tab key start from its top
     if (moved.current) document.getElementById("main")?.focus({ preventScroll: true });

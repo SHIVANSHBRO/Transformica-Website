@@ -1,24 +1,38 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, MessageCircle, Minus, Plus, RotateCcw, Search } from "lucide-react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, Download, MessageCircle, Minus, Plus, RotateCcw, Search } from "lucide-react";
+import mark from "../assets/brand/ti-mark-on-ink.png";
 import { FoodArt } from "../components/FoodArt.jsx";
 import { Key } from "../components/Key.jsx";
 import { FOODS } from "../data/foods.js";
 import { EATS, GROUPS, PORTION, PORTIONS, fits } from "../data/portions.js";
-import { Band, DoctorFirst, GoalPage, Pick, Questions, Ref, Slide, Sources, Toggles } from "../goals/parts.jsx";
+import { ASKS } from "../goals/asks.js";
+import { GoalClosing } from "../goals/coach.jsx";
+import { AskKey, Band, GoalPage, Pick, Questions, Ref, Slide, Sources, Toggles, useNote } from "../goals/parts.jsx";
 import { pick } from "../goals/sources.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
-import { MEALS, bmiOf, emptyDay, exampleDay, ideas, sum, target, total } from "../lib/protein.js";
+import { MEALS, SHARE, bmiOf, calories, emptyDay, exampleDay, ideas, say, sum, target, total } from "../lib/protein.js";
 import { useInView, useNearViewport } from "../lib/useNearViewport.js";
 import "../styles/calculator.css";
 
-const SOURCES = pick("ninRda", "protein", "build", "older", "kidney", "ifct");
-const ASK = { message: "Hi Transformica, I used the protein calculator and I'd like a coach to plan my meals." };
+const PlanDialog = lazy(() => import("../components/PlanDialog.jsx"));
+const SOURCES = pick("ninRda", "protein", "build", "older", "kidney", "mifflin", "ifct");
+const ASK = { message: ASKS["protein-calculator"] };
 
 const GOALS = [
   { id: "lose", label: "Lose fat" },
   { id: "build", label: "Build muscle" },
   { id: "healthy", label: "Stay healthy" },
+];
+const SEXES = [
+  { id: "woman", label: "Woman" },
+  { id: "man", label: "Man" },
+  { id: "none", label: "Prefer not to say" },
+];
+const ACTIVITY = [
+  { id: "sit", label: "Mostly sitting" },
+  { id: "some", label: "1 to 3 workouts a week" },
+  { id: "lots", label: "4 or more" },
 ];
 const NOW = [
   { id: "no", label: "No" },
@@ -31,7 +45,7 @@ const NOW = [
 
 /* ─── what the visitor set, kept on this device ─────────────────────────── */
 const KEEP = "tx-protein";
-const START = { weight: 65, height: 165, goal: "lose", now: "no", senior: false, kidney: false, eats: "veg", day: emptyDay() };
+const START = { weight: 65, height: 165, age: 30, sex: "woman", active: "some", goal: "lose", now: "no", kidney: false, eats: "veg", day: emptyDay() };
 function restore() {
   try {
     const s = JSON.parse(localStorage.getItem(KEEP));
@@ -46,7 +60,9 @@ function restore() {
       height: num(s.height, 140, 200, 165),
       goal: one(GOALS, s.goal, "lose"),
       now: one(NOW, s.now, "no"),
-      senior: !!s.senior,
+      age: num(s.age, 18, 85, s.senior ? 66 : 30),
+      sex: one(SEXES, s.sex, "woman"),
+      active: one(ACTIVITY, s.active, "some"),
       kidney: !!s.kidney,
       eats: one(EATS, s.eats, "veg"),
       day,
@@ -61,21 +77,10 @@ const feet = (cm) => {
   return `${Math.floor(inches / 12)} ft ${inches % 12}`;
 };
 const range = (t) => (t.max ? `${t.min} to ${t.max} g` : `${t.min} g`);
-const unitFor = (p, n) => (n === 1 ? p.unit : p.unit.replace(/^1 (\w+)/, (_, w) => `${n} ${{ katori: "katoris", glass: "glasses", bowl: "bowls", plate: "plates", slice: "slices", piece: "pieces", handful: "handfuls", scoop: "scoops" }[w] ?? w}`));
-/** "2 rotis", "1 katori dal": a food and how many, the way people say it. */
-const say = (p, n) => {
-  const name = p.name.toLowerCase();
-  const m = p.unit.match(/^1 (katori|glass|bowl|plate|slice|handful|scoop)/);
-  const grams = p.unit.match(/^(\d+) g/);
-  if (grams) return `${n * grams[1]} g ${name}`;
-  if (m) return `${n} ${m[1]}${n > 1 ? (m[1] === "glass" ? "es" : "s") : ""} ${name}`;
-  if (p.unit.startsWith("1 ")) return n > 1 && /^(roti|egg|idli|dosa)/.test(name) ? `${n} ${name.replace(/^(roti|egg|idli|dosa)/, "$1s")}` : `${n} ${name}`;
-  return `${n} ${name}`;
-};
 
 /* ─── your target ───────────────────────────────────────────────────────── */
 function You({ s, set }) {
-  const [more, setMore] = useState(s.now !== "no" || s.senior || s.kidney);
+  const [more, setMore] = useState(s.now !== "no" || s.kidney);
   const expecting = s.now !== "no";
   return (
     <div className="pc-you">
@@ -87,8 +92,17 @@ function You({ s, set }) {
       )}
       <Slide label={s.now.startsWith("preg") ? "Weight before pregnancy" : "Weight"} value={s.weight} min={35} max={150} onChange={(weight) => set({ weight })} show={`${s.weight} kg`} />
       <Slide label="Height" value={s.height} min={140} max={200} onChange={(height) => set({ height })} show={`${s.height} cm, ${feet(s.height)}`} />
+      <Slide label="Age" value={s.age} min={18} max={85} onChange={(age) => set({ age })} show={`${s.age} years`} />
+      <div className="pc-field">
+        <p className="pc-label">You are</p>
+        <Pick label="You are" options={SEXES} value={s.sex} onChange={(sex) => set({ sex })} />
+      </div>
+      <div className="pc-field">
+        <p className="pc-label">How active are you?</p>
+        <Pick label="How active you are" options={ACTIVITY} value={s.active} onChange={(active) => set({ active })} />
+      </div>
       <button type="button" className="pc-more" aria-expanded={more} aria-controls="pc-more" onClick={() => setMore(!more)}>
-        Pregnant, breastfeeding, over 65 or kidney trouble?
+        Pregnant, breastfeeding or kidney trouble?
         <ArrowDown size={17} aria-hidden="true" />
       </button>
       <div id="pc-more" className="pc-extra" hidden={!more}>
@@ -104,31 +118,35 @@ function You({ s, set }) {
         </label>
         <Toggles
           label="Also true for me"
-          options={[
-            { id: "senior", label: "I'm over 65" },
-            { id: "kidney", label: "I have kidney disease" },
-          ]}
-          on={["senior", "kidney"].filter((k) => s[k])}
-          onChange={(on) => set({ senior: on.includes("senior"), kidney: on.includes("kidney") })}
+          options={[{ id: "kidney", label: "I have kidney disease" }]}
+          on={s.kidney ? ["kidney"] : []}
+          onChange={(on) => set({ kidney: on.includes("kidney") })}
         />
       </div>
     </div>
   );
 }
 
-function Answer({ s, t, onUse }) {
-  const day = useMemo(() => exampleDay(s.eats, t.min), [s.eats, t.min]);
-  const got = Math.round(total(day).protein);
+function Answer({ s, t, kcal, onUse }) {
+  const aim = kcal?.aim;
+  const day = useMemo(() => exampleDay(s.eats, t.min, aim), [s.eats, t.min, aim]);
+  const all = total(day);
+  const got = Math.round(all.protein);
+  const left = aim ? Math.round((aim - all.kcal) / 50) * 50 : 0;
   const bmi = bmiOf(s.weight, s.height);
+  const most = Math.max(...Object.values(SHARE));
   if (s.kidney)
     return (
       <div className="pc-answer">
-        <p className="pc-answer__top">Your number comes from your doctor</p>
-        <p className="pc-answer__n pc-answer__n--words">Ask first.</p>
+        <p className="pc-answer__top">With kidney trouble</p>
+        <p className="pc-answer__n pc-answer__n--words">We'll set this one with you.</p>
         <p>
-          With kidney disease, too much protein can do harm, and so can too little. A kidney doctor or renal dietitian sets the amount for
-          you. You can still use the tray below to count what you eat and show it to them.
+          Too much protein can strain sick kidneys, and too little costs you muscle. Our dietitians work out your number from your latest
+          report, with a doctor's input. Send it to us, and use the tray below to show what you eat now.
         </p>
+        <AskKey size="lg" block className="pc-answer__ask" extra="I have kidney disease. Can your dietitian work out my protein from my report?">
+          Send my report to a dietitian
+        </AskKey>
       </div>
     );
   return (
@@ -168,7 +186,7 @@ function Answer({ s, t, onUse }) {
               <>
                 Add strength training, or it does little. Gains level off near the lower number. <Ref s="build" />
               </>
-            ) : s.senior ? (
+            ) : s.age > 65 ? (
               <>
                 Bodies use protein less well after 65, so the floor is higher. <Ref s="older" />
               </>
@@ -180,6 +198,38 @@ function Answer({ s, t, onUse }) {
           </>
         )}
       </p>
+      {kcal && (
+        <p className="pc-kcal">
+          <b className="tx-num">About {kcal.aim.toLocaleString("en-IN")} kcal a day</b>{" "}
+          {s.now !== "no" ? (
+            <>
+              keeps you and the milk going, with no cut. <Ref s="ninRda" />
+            </>
+          ) : kcal.aim < kcal.burn ? (
+            `to lose fat steadily. You burn about ${kcal.burn.toLocaleString("en-IN")}.`
+          ) : kcal.aim > kcal.burn ? (
+            `to build. You burn about ${kcal.burn.toLocaleString("en-IN")}.`
+          ) : (
+            s.goal === "build" ? "is enough to build on. There's no need to eat extra while you have fat to spare." : "keeps you where you are."
+          )}
+        </p>
+      )}
+      <div className="pc-share">
+        <p>
+          <b>Share it out like this</b>
+        </p>
+        <ul>
+          {MEALS.map((m) => (
+            <li key={m.id}>
+              <span className="pc-share__bar" aria-hidden="true">
+                <span style={{ height: `${(SHARE[m.id] / most) * 100}%` }} />
+              </span>
+              <b className="tx-num">{Math.round(t.min * SHARE[m.id])} g</b>
+              <span>{m.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
       {t.counted < s.weight - 2 && (
         <p className="pc-answer__small">
           We counted {Math.round(t.counted)} of your {s.weight} kg, because fat needs less protein than muscle does.
@@ -187,8 +237,8 @@ function Answer({ s, t, onUse }) {
       )}
       {s.goal === "lose" && s.now === "no" && bmi < 18.5 && (
         <p className="pc-answer__small">
-          <b>Your weight is already low for your height.</b> We wouldn't plan fat loss for you. Try "Build muscle", and see a doctor if you've
-          been losing weight without trying.
+          <b>Your weight is already low for your height.</b> We wouldn't plan fat loss for you, so the calories here hold it steady. Try "Build
+          muscle", and message us if you've been losing weight without trying.
         </p>
       )}
       <div className="pc-eg">
@@ -196,7 +246,9 @@ function Answer({ s, t, onUse }) {
           <p>
             <b>A day that gets you there</b>
           </p>
-          <span className="tx-num">{got} g</span>
+          <span className="tx-num">
+            {got} g{aim ? `, ${(Math.round(all.kcal / 10) * 10).toLocaleString("en-IN")} kcal` : ""}
+          </span>
         </div>
         <ul>
           {MEALS.filter((m) => Object.keys(day[m.id]).length).map((m) => (
@@ -212,6 +264,7 @@ function Answer({ s, t, onUse }) {
             </li>
           ))}
         </ul>
+        {left >= 100 && <p className="pc-eg__left">That leaves about {left} kcal for sabzi, salad and fruit, which we haven't counted.</p>}
         <Key haptic onClick={() => onUse(day)}>
           Put this on my tray
           <ArrowDown size={18} aria-hidden="true" />
@@ -233,7 +286,7 @@ function Gauge({ got, t }) {
   );
 }
 
-function Tray({ s, t, day, meal, setMeal, clear }) {
+function Tray({ t, kcal, day, meal, setMeal, clear }) {
   const all = total(day);
   const got = Math.round(all.protein);
   return (
@@ -242,7 +295,9 @@ function Tray({ s, t, day, meal, setMeal, clear }) {
         <p>
           <b className="tx-num">{got} g</b> {t ? (t.max ? `of ${range(t)}` : `of at least ${range(t)}`) : "protein so far"}
         </p>
-        <span className="tx-num">{all.kcal ? `about ${(Math.round(all.kcal / 10) * 10).toLocaleString("en-IN")} kcal` : ""}</span>
+        <span className="tx-num">
+          {all.kcal ? `${(Math.round(all.kcal / 10) * 10).toLocaleString("en-IN")}${kcal ? ` of ${kcal.aim.toLocaleString("en-IN")}` : ""} kcal` : ""}
+        </span>
         <Gauge got={got} t={t} />
       </div>
       <div className="pc-tray__meals" role="radiogroup" aria-label="Which meal you're adding to">
@@ -253,8 +308,13 @@ function Tray({ s, t, day, meal, setMeal, clear }) {
             <button key={m.id} type="button" role="radio" aria-checked={meal === m.id} className="pc-tray__well pc-meal" onClick={() => setMeal(m.id)}>
               <span className="pc-meal__top">
                 <b>{m.label}</b>
-                {items.length > 0 && <span className="tx-num">{g} g</span>}
+                {items.length > 0 && <span className="tx-num">{t ? `${g} of ${Math.round(t.min * SHARE[m.id])} g` : `${g} g`}</span>}
               </span>
+              {t && (
+                <span className="pc-meal__bar" aria-hidden="true">
+                  <span data-there={g >= t.min * SHARE[m.id] * 0.9} style={{ width: `${Math.min(100, (g / (t.min * SHARE[m.id])) * 100)}%` }} />
+                </span>
+              )}
               <span className="pc-meal__food">
                 {items.length ? (
                   items.map(([id, n]) => (
@@ -281,13 +341,24 @@ function Tray({ s, t, day, meal, setMeal, clear }) {
   );
 }
 
-function Gap({ s, t, day, add, meal }) {
+function Gap({ s, t, kcal, day, add, meal }) {
   if (!t) return null;
-  const got = total(day).protein;
+  const all = total(day);
+  const got = all.protein;
   const gap = t.min - got;
   if (got < 1) return null;
   if (gap <= 0.5) {
     const over = t.max && got > t.max * 1.1;
+    const extra = kcal ? Math.round((all.kcal - kcal.aim) / 50) * 50 : 0;
+    if (extra >= 150)
+      return (
+        <div className="pc-gap">
+          <p>
+            <b className="tx-num">The protein's there. The calories are about {extra.toLocaleString("en-IN")} over.</b> Trim rotis, rice and
+            fried food first, and keep the dal, curd, eggs or chicken.
+          </p>
+        </div>
+      );
     return (
       <div className="pc-gap" data-there="true">
         <p>
@@ -392,6 +463,74 @@ function FoodList({ s, set, day, meal, add }) {
   );
 }
 
+/* ─── the plan, on paper ────────────────────────────────────────────────── */
+/** What the PDF's first page will look like, with the food that's going into it. */
+function Paper({ day, t, kcal, onGet, own }) {
+  const all = total(day);
+  return (
+    <div className="pc-take">
+      <div>
+        <h2 id="take-t" className="tx-h2">
+          Take the plan to your kitchen
+        </h2>
+        <p className="tx-lede">
+          {own ? "Your tray becomes a PDF for the fridge door." : "Your tray is empty, so this is the example day for your target. Add your own food and it changes."}
+        </p>
+        <ul className="pc-take__list">
+          <li>Every meal with its portions, dry weights and protein</li>
+          <li>Swaps that bring the same protein</li>
+          <li>A shopping list for the week</li>
+        </ul>
+        <Key size="lg" haptic onClick={onGet}>
+          <Download size={20} aria-hidden="true" />
+          Download my meal plan
+        </Key>
+        <p className="gp-small">Free. We ask for your name and WhatsApp number first.</p>
+      </div>
+      <div className="pc-paper" aria-hidden="true">
+        <div className="pc-paper__back" />
+        <div className="pc-paper__page">
+          <p className="pc-paper__top">
+            <img src={mark} alt="" width="27" height="20" />
+            Transformica
+          </p>
+          <p className="pc-paper__t">Your meal plan</p>
+          <div className="pc-paper__nums tx-num">
+            {t && <span>{range(t)}</span>}
+            {kcal && <span>{kcal.aim.toLocaleString("en-IN")} kcal</span>}
+            <span>{Math.round(all.protein)} g planned</span>
+          </div>
+          <ul>
+            {MEALS.filter((m) => Object.keys(day[m.id]).length).map((m) => (
+              <li key={m.id}>
+                <b>{m.label}</b>
+                <span className="pc-paper__art">
+                  {Object.keys(day[m.id]).slice(0, 4).map((id) => (
+                    <FoodArt key={id} art={PORTION[id].art} size={30} />
+                  ))}
+                </span>
+                <span className="tx-num">{Math.round(sum(day[m.id]).protein)} g</span>
+              </li>
+            ))}
+          </ul>
+          <div className="pc-paper__mark">
+            {Array.from({ length: 15 }, (_, i) => (
+              <span key={i}>Transformica</span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Puts what's on the tray into the message at the end of the page. */
+function TellCoach({ lines }) {
+  const note = useNote();
+  useEffect(() => note("tray", lines), [note, lines]);
+  return null;
+}
+
 /* ─── protein for the calories ──────────────────────────────────────────── */
 const PER100 = [
   ["prawns", "Prawns", "nonveg"],
@@ -482,7 +621,8 @@ function Mix() {
 const FAQS = [
   { q: "Do I weigh food raw or cooked?", a: "Raw, if you weigh it. 30 g of dry dal becomes about a katori once it soaks up water, and the protein stays the same. That's why packet and cooked numbers look so different. This calculator does the conversion for you." },
   { q: "Can I get enough protein as a vegetarian?", a: "Yes. Dal with every main meal, plus curd, paneer, soya, tofu or roasted chana, gets most people to their target. Set the calculator to your diet and look at the example day." },
-  { q: "Is a lot of protein bad for the kidneys?", a: "Not in healthy adults. When 28 trials with 1,358 people were pooled, higher protein didn't harm kidney function. It's different if you already have kidney disease, so ask your doctor before you change anything." },
+  { q: "Is a lot of protein bad for the kidneys?", a: "Not in healthy adults. When 28 trials with 1,358 people were pooled, higher protein didn't harm kidney function. It's different if you already have kidney disease. Send us your report, and our dietitians will set your number with a doctor's input." },
+  { q: "I have gout, liver trouble or a special diet. Can I use this?", a: "Use it to count what you eat now, and send us the result with your report. Our dietitians adjust the number for your condition, and consult a doctor from our panel when it's needed." },
   { q: "Do I need whey?", a: "No. It's milk protein in a scoop, handy when you're short on time or appetite. If your meals already reach the target, it adds nothing." },
   { q: "How much protein can I use in one meal?", a: "There's no hard limit where the rest is wasted. Sharing it over three or four meals is simply easier to eat and keeps you full for longer. About 20 to 35 g at each main meal works for most people." },
   { q: "Why don't your numbers match my app?", a: "Portions and recipes differ. We list what we count as one roti or one katori further up this page, and take protein from India's national food tables. If your katori is bigger, count one and a half as two." },
@@ -492,11 +632,15 @@ export default function ProteinCalculator() {
   const [s, setS] = useState(restore);
   const [meal, setMeal] = useState("breakfast");
   const set = (part) => setS((was) => ({ ...was, ...part }));
-  const t = s.kidney ? null : target(s);
+  const t = s.kidney ? null : target({ ...s, senior: s.age > 65 });
+  const kcal = s.kidney ? null : calories(s);
+  const [asking, setAsking] = useState(false);
   const day = s.day;
   const got = Math.round(total(day).protein);
   const tray = useRef(null);
   const list = useRef(null);
+  const answer = useRef(null);
+  const answerOn = useInView(answer, "0px 0px -90px 0px");
   const listOn = useInView(list, "-40% 0px -20% 0px");
 
   useEffect(() => {
@@ -524,15 +668,39 @@ export default function ProteinCalculator() {
     set({ day: d });
     tray.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   };
-  const message = [
-    "Hi Transformica! I used the protein calculator.",
-    "",
-    t ? `My target: ${t.max ? range(t) : `at least ${range(t)}`} a day` : "I'd like help with my protein target.",
-    `What I eat now: about ${got} g`,
-    ...MEALS.filter((m) => Object.keys(day[m.id]).length).map((m) => `${m.label}: ${Object.entries(day[m.id]).map(([id, n]) => say(PORTION[id], n)).join(", ")}`),
-    "",
-    "Can a coach help me plan my meals?",
-  ].join("\n");
+  const foods = (d) => MEALS.filter((m) => Object.keys(d[m.id]).length).map((m) => `${m.label}: ${Object.entries(d[m.id]).map(([id, n]) => say(PORTION[id], n)).join(", ")}`);
+  const numbers = [t && `My protein target: ${t.max ? range(t) : `at least ${range(t)}`} a day`, got > 0 && `What I eat now: about ${got} g`].filter(Boolean);
+  const message = [ASK.message, "", ...numbers, ...foods(day)].join("\n");
+  // with nothing on the tray, the plan is the example day
+  const own = got > 0;
+  const plan = own || !t ? day : exampleDay(s.eats, t.min, kcal?.aim);
+  const goal = GOALS.find((g) => g.id === s.goal).label;
+  const mother = s.now !== "no";
+  const build = (name) => ({
+    name,
+    day: plan,
+    eats: s.eats,
+    min: t?.min,
+    aim: kcal?.aim,
+    target: t ? (t.max ? range(t) : `${t.min} g or more`) : "Set with your report",
+    kcal: kcal && `About ${kcal.aim.toLocaleString("en-IN")} kcal`,
+    about: `${mother || s.kidney ? "" : `${goal}. `}${EATS.find((e) => e.id === s.eats).label}. ${s.age} years, ${s.height} cm, ${s.weight} kg.`,
+    tips: s.kidney ? "kidney" : mother ? "mother" : s.goal,
+    message: ["Hi Transformica, I downloaded my meal plan. Can a coach check it?", "", ...numbers.slice(0, 1), ...foods(plan)].join("\n"),
+  });
+  // health details never go in: no kidney or pregnancy answers, and no numbers that would give them away
+  const quiet = mother || s.kidney;
+  const lead = {
+    goal: quiet ? "Protein calculator" : `Protein calculator: ${goal}`,
+    support: quiet ? "Meal plan PDF" : `Meal plan PDF, ${range(t)} protein a day`,
+    gender: SEXES.find((x) => x.id === s.sex).label,
+    age: s.age,
+    height_cm: s.height,
+    weight_kg: s.weight,
+    diet_type: EATS.find((e) => e.id === s.eats).label,
+    bmi: Math.round(bmiOf(s.weight, s.height) * 10) / 10,
+    kcal_estimate: quiet ? null : kcal.aim,
+  };
 
   return (
     <GoalPage theme="protein" sources={SOURCES} ask={ASK}>
@@ -543,8 +711,18 @@ export default function ProteinCalculator() {
               <h1 className="tx-h1">Your protein, in rotis and katoris.</h1>
               <p className="gp-hero__lede">Set your weight and goal to see how much you need in a day. Then add up what you eat, in portions you know.</p>
               <You s={s} set={set} />
+              {t && (
+                <a className="pc-live tx-num" href="#answer" data-off={answerOn} inert={answerOn}>
+                  <b>{range(t)}</b>
+                  {kcal ? `about ${kcal.aim.toLocaleString("en-IN")} kcal` : "a day, at least"}
+                  <ArrowDown size={19} aria-hidden="true" />
+                  <span className="tx-sr">See how to get there</span>
+                </a>
+              )}
             </div>
-            <Answer s={s} t={t ?? { min: 60, max: null }} onUse={use} />
+            <div ref={answer} id="answer" className="pc-answer__at">
+              <Answer s={s} t={t ?? { min: 60, max: null }} kcal={kcal} onUse={use} />
+            </div>
           </div>
         </header>
 
@@ -558,23 +736,43 @@ export default function ProteinCalculator() {
             </div>
             <div className="pc-work">
               <div className="pc-work__tray">
-                <Tray s={s} t={t} day={day} meal={meal} setMeal={setMeal} clear={() => set({ day: emptyDay() })} />
-                <Gap s={s} t={t} day={day} add={add} meal={meal} />
+                <Tray t={t} kcal={kcal} day={day} meal={meal} setMeal={setMeal} clear={() => set({ day: emptyDay() })} />
+                <Gap s={s} t={t} kcal={kcal} day={day} add={add} meal={meal} />
                 {got > 0 && (
-                  <Key className="pc-send" variant="light" href={whatsappLink(message)} external>
-                    <MessageCircle size={19} className="tx-wa-glyph" aria-hidden="true" />
-                    Send my day to a coach
-                  </Key>
+                  <div className="pc-send">
+                    <Key haptic onClick={() => setAsking(true)}>
+                      <Download size={19} aria-hidden="true" />
+                      Download as a PDF
+                    </Key>
+                    <Key variant="light" href={whatsappLink(message)} external>
+                      <MessageCircle size={19} className="tx-wa-glyph" aria-hidden="true" />
+                      Send to a coach
+                    </Key>
+                  </div>
                 )}
               </div>
               <div ref={list}>
                 <FoodList s={s} set={set} day={day} meal={meal} add={add} />
               </div>
             </div>
-            <p className="gp-small">Your weight and your tray stay on this device. We don't see them unless you send them.</p>
+            <p className="gp-small">Your numbers and your tray stay on this device until you send them or ask for the PDF.</p>
           </div>
         </section>
       </div>
+
+      {(own || t) && (
+        <section className="gp-band gp-band--white" id="take" aria-labelledby="take-t">
+          <div className="tx-wrap">
+            <Paper day={plan} t={t} kcal={kcal} own={own} onGet={() => setAsking(true)} />
+          </div>
+        </section>
+      )}
+      {asking && (
+        <Suspense fallback={null}>
+          <PlanDialog build={build} lead={lead} onClose={() => setAsking(false)} />
+        </Suspense>
+      )}
+      <TellCoach lines={[...numbers, ...foods(day)].join("\n")} />
 
       {/* phones: the total stays in sight while the list scrolls */}
       <div className="pc-mini" data-on={listOn} inert={!listOn}>
@@ -591,15 +789,15 @@ export default function ProteinCalculator() {
         </div>
       </div>
 
-      <Band id="per-calorie" tone="white" title="Which foods give the most for the calories?" lede="Dal brings carbs along with its protein, and paneer brings fat. Both are good food. If you're losing fat, build the meal from the top of this list.">
+      <Band id="per-calorie" tone="field" title="Which foods give the most for the calories?" lede="Dal brings carbs along with its protein, and paneer brings fat. Both are good food. If you're losing fat, build the meal from the top of this list.">
         <PerCalorie />
       </Band>
 
-      <Band id="mix" tone="field" title="Why dal with roti beats either one alone">
+      <Band id="mix" tone="white" title="Why dal with roti beats either one alone">
         <Mix />
       </Band>
 
-      <Band id="counts" tone="white" title="How we work it out">
+      <Band id="counts" tone="tint" title="How we work it out">
         <div className="pc-how">
           <div>
             <h3 className="tx-h3">Your target</h3>
@@ -639,7 +837,12 @@ export default function ProteinCalculator() {
             </table>
             <p className="gp-small">
               Above a BMI of 23 we count only half of the extra weight. That's our working rule, so heavier people don't get a target nobody can
-              eat. A coach or dietitian may set yours differently.
+              eat. Your dietitian may set yours differently.
+            </p>
+            <p className="gp-small">
+              Calories come from the Mifflin-St Jeor equation and how active you are. <Ref s="mifflin" /> To lose fat we take off 400 a day, and
+              never plan below 1,200 for women or 1,500 for men. To build, we add 250, unless you already
+              have fat to spare.
             </p>
           </div>
           <div>
@@ -654,7 +857,7 @@ export default function ProteinCalculator() {
                 {PORTIONS.map((p) => (
                   <li key={p.id}>
                     <b>
-                      {p.name}, {unitFor(p, 1)}
+                      {p.name}, {p.unit}
                     </b>
                     <span>{p.mix.map(([id, g]) => `${g} g ${FOODS[id].name.toLowerCase()}`).join(", ")}</span>
                   </li>
@@ -665,35 +868,13 @@ export default function ProteinCalculator() {
         </div>
       </Band>
 
-      <Band id="doctor" tone="tint" title="Who shouldn't use this on their own">
-        <DoctorFirst
-          title="Talk to a doctor or dietitian first if"
-          items={[
-            "You have kidney disease, or a report has shown high creatinine or protein in the urine.",
-            "You have serious liver disease, or gout that keeps coming back.",
-            "You're pregnant with twins, or your doctor has given you a special diet.",
-            "You're under 18. Growing bodies need their own numbers.",
-          ]}
-        />
-      </Band>
-
       <Questions items={FAQS} />
-      <section className="gp-end tx-on-ink">
-        <div className="tx-wrap">
-          <h2 className="tx-h2">Hitting the number is the hard part.</h2>
-          <p className="tx-lede">A coach turns it into breakfasts, tiffins and dinners you'd actually cook, and adjusts them every week.</p>
-          <div className="gp-end__acts">
-            <Key size="lg" haptic to="fitness-test">
-              Take the free test
-            </Key>
-            <Key size="lg" variant="ink" href={whatsappLink(ASK.message)} external>
-              <MessageCircle size={20} className="tx-wa-glyph" aria-hidden="true" />
-              Ask a coach
-            </Key>
-          </div>
-        </div>
-      </section>
       <Sources />
+      <GoalClosing
+        title="Hitting the number is the hard part."
+        body="A coach and a dietitian turn it into breakfasts, tiffins and dinners you'd actually cook, and change them with you every week."
+        next={["You send the message, with your tray in it.", "A dietitian looks at what you eat now.", "You hear what they'd change first, then decide."]}
+      />
     </GoalPage>
   );
 }

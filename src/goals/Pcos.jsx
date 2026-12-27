@@ -1,210 +1,261 @@
-import { lazy, useState } from "react";
+import { lazy, useMemo, useRef, useState } from "react";
+import { Dumbbell, MessageCircle, Ruler, Salad, TestTubeDiagonal } from "lucide-react";
 import { nutrition } from "../data/foods.js";
 import poster from "../assets/goals/pcos.webp";
+import loopStill from "../assets/goals/pcos-loop.webp";
+import thaliStill from "../assets/goals/pcos-thali.webp";
+import dayStill from "../assets/goals/pcos-day.webp";
+import { tapHaptic } from "../lib/haptics.js";
+import { ASKS } from "./asks.js";
+import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
+import { calmAt } from "./loop.js";
 import { MoveCards } from "./Moves.jsx";
-import {
-  Band,
-  DayPlate,
-  DoctorFirst,
-  Evidence,
-  GoalClosing,
-  GoalHero,
-  GoalPage,
-  Myths,
-  Pick,
-  Questions,
-  Ref,
-  SceneBox,
-  Slide,
-  Sources,
-  Toggles,
-  useGlide,
-} from "./parts.jsx";
-import { useMedia } from "../lib/useMedia.js";
+import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 
-const Scene = lazy(() => import("../three/goals/PcosScene.jsx"));
-const SOURCES = pick("pcosGuide", "pmos", "pcosTrain", "pcosProtein", "indiab", "order", "walkBreaks", "lift", "protein", "ifct");
-const ASK = { message: "Hi Transformica, I'd like to talk to a coach about losing fat with PCOS." };
+const BodyScene = lazy(() => import("../three/goals/BodyScene.jsx"));
+const LoopScene = lazy(() => import("../three/goals/LoopScene.jsx"));
+const ThaliScene = lazy(() => import("../three/goals/CalmThaliScene.jsx"));
+const SOURCES = pick("pcosGuide", "pmos", "insulinPcos", "pcosTrain", "pcosProtein", "metGlp", "glpCombo", "glpAfter", "ccjm", "order", "walkBreaks", "lift", "ifct");
+const ASK = { message: ASKS.pcos };
 
-/* ─── the loop, and where you can break it ─────────────────────────────── */
+/* ─── what bothers you ─────────────────────────────────────────────────── */
+const SPOTS = [
+  { id: "cravings", side: "l", at: 13, label: "Cravings", say: "cravings", title: "Cravings an hour after eating", why: "A meal that's mostly rice, roti or biscuits sends sugar up fast and insulin after it. When both drop again, hunger is back.", coach: "puts 20 to 30 g of protein in each meal, moves dal and sabzi to the front, and plans a 5 pm snack before the craving arrives." },
+  { id: "belly", side: "l", at: 44, label: "Belly fat", say: "belly fat", title: "Fat that settles at the waist", why: "Insulin is the signal to store. With PCOS there's often more of it around, and the waist is where it shows first.", coach: "opens a small calorie gap, adds two strength days and tracks your waist with a tape, because the scale misses half the story." },
+  { id: "energy", side: "l", at: 73, label: "Low energy", say: "low energy", title: "Tired by four in the afternoon", why: "Muscles that respond poorly to insulin take in less fuel. Broken sleep, low iron, B12 or vitamin D can add to it.", coach: "reads your blood work, fixes bedtime first and starts you on 20-minute sessions." },
+  { id: "skin", side: "r", at: 21, label: "Skin and hair", say: "skin and hair", title: "Acne, chin hair, hair fall", why: "Extra testosterone acts on skin and hair roots. It eases slowly as insulin settles, over months.", coach: "works on the insulin side with food and training, and brings in a doctor when skin or hair needs its own treatment." },
+  { id: "periods", side: "r", at: 56, label: "Irregular periods", say: "irregular periods", title: "Periods that come late, or don't", why: "High insulin and testosterone can stop an egg from ripening, so the month has no clear end.", coach: "keeps meals and training steady through the whole cycle and logs each one with you. Nobody can promise a date, and we won't." },
+];
+
+const STEPS = [
+  { icon: MessageCircle, when: "Day 1", title: "You tell us how PCOS shows up", text: "Your cycle, cravings, sleep, medicines and what your family cooks. On WhatsApp or a call, no forms to post." },
+  { icon: TestTubeDiagonal, when: "Week 1", title: "We read your blood work properly", text: "Blood sugar, cholesterol, thyroid, iron, B12 and vitamin D. If something needs a doctor's eye, we consult one from our panel." },
+  { icon: Salad, when: "Week 1", title: "A dietitian writes your plan", text: "Built from your kitchen and your timings, with the protein worked out. Rice, roti and chai stay." },
+  { icon: Dumbbell, when: "Weeks 2 to 11", title: "Your coach adjusts it every week", text: "A 1-on-1 check-in on waist, energy, strength and cycle. What isn't working gets changed, up to 2 full plan changes." },
+  { icon: Ruler, when: "Week 12", title: "We measure what moved", text: "Waist, strength, energy and your new reports beside the old ones. Then you choose: hold, or go again." },
+];
+const GET = ["Complete blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach", "Doctors consulted when your case needs one", "The Transformica app, with a cycle tracker"];
+
+/* ─── the loop, as a working model ─────────────────────────────────────── */
 const LEVERS = [
-  { id: "food", label: "Food", hits: [1], text: "Fewer refined carbs at a time, with protein beside them, means less insulin is needed after each meal." },
-  { id: "strength", label: "Strength", hits: [0], text: "Working muscle takes in sugar from the blood, so your cells need less insulin to do the same job." },
-  { id: "sleep", label: "Sleep", hits: [0, 3], text: "Short nights push hunger up. Sleep apnoea is also more common with PCOS at any weight, so loud snoring is worth a check." },
-  { id: "doctor", label: "Your doctor", hits: [1, 2], text: "Metformin, the pill and other medicines act on insulin and hormones directly. A plan works alongside them." },
+  { id: "food", label: "Food", note: "Protein first, half the rice" },
+  { id: "strength", label: "Strength", note: "Two short days a week" },
+  { id: "sleep", label: "Sleep", note: "Seven hours, same bedtime" },
+  { id: "doctor", label: "Your doctor", note: "Medicine, if you need it" },
 ];
-const NODES = [
-  { t: ["Cells respond", "less to insulin"] },
-  { t: ["Insulin", "runs high"] },
-  { t: ["Ovaries make more", "testosterone"] },
-  { t: ["Fat settles", "at the waist"] },
-];
-// a wide loop for computers, a tall one with full-size words for phones
-const WIDE = { box: "0 0 590 350", x: 250, y: 172, rx: 165, ry: 118, mid: 166, sub: 188, branch: "M328 290H430", side: [500, 290] };
-const TALL = { box: "0 0 360 372", x: 180, y: 150, rx: 96, ry: 112, mid: 105, sub: 212, branch: "M180 291V312", side: [178, 341] };
+const LEVER_SAYS = {
+  food: "Fewer refined carbs at a time, with protein beside them, so each meal calls for less insulin.",
+  strength: "Working muscle takes sugar out of the blood. Your cells start to listen to insulin again.",
+  sleep: "Short nights push hunger up the next day. Sleep apnoea is also more common with PCOS, so tell us if you snore.",
+  doctor: "Metformin, the pill and other medicines act on insulin and hormones directly. Your plan works alongside them.",
+};
+const STATION = {
+  muscle: { hot: "Cells ignore insulin", calm: "Cells listen again", text: "Insulin is the key that lets sugar into your muscles. In insulin resistance the lock is stiff, so sugar waits outside in the blood." },
+  insulin: { hot: "Insulin runs high", calm: "Insulin comes down", text: "The pancreas answers by making more keys. That works for a while, and it's why a sugar test can look normal for years." },
+  ovaries: { hot: "More testosterone", calm: "An egg can ripen", text: "High insulin pushes the ovaries to make more testosterone. Follicles stall while they're small, and the period drifts." },
+  waist: { hot: "Fat at the waist", calm: "The waist shrinks", text: "Insulin stores, and the waist fills first. That fat sends fatty acids back to the muscles, which stiffens the lock again." },
+};
 
 function Loop() {
-  const [on, setOn] = useState(["food"]);
-  const last = LEVERS.find((l) => l.id === on[on.length - 1]);
-  const wide = useMedia("(min-width: 700px)");
-  const L = wide ? WIDE : TALL;
-  const spots = [[L.x, L.y - L.ry], [L.x + L.rx, L.y], [L.x, L.y + L.ry], [L.x - L.rx, L.y]];
-  const calm = useGlide(on.length / LEVERS.length);
-  const hit = new Set(LEVERS.filter((l) => on.includes(l.id)).flatMap((l) => l.hits));
+  const [on, setOn] = useState([]);
+  const [look, setLook] = useState(null);
+  const marks = useRef({});
+  const tags = useRef({});
+  const state = useRef({ on, look, marks });
+  state.current.on = on;
+  state.current.look = look;
+  for (const id of [...Object.keys(STATION), "middle"])
+    marks.current[id] = (x, y) => {
+      const el = tags.current[id];
+      if (!el) return;
+      const half = el.offsetWidth / 2 + 8; // kept inside the box on small phones
+      const at = Math.min(Math.max(x, half), el.parentNode.clientWidth - half);
+      el.style.transform = `translate(${at.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+    };
+  const last = on[on.length - 1];
   return (
-    <div className="gp-loop">
-      <svg viewBox={L.box} role="img" aria-label="A loop: cells respond less to insulin, insulin runs high, the ovaries make more testosterone, fat settles at the waist, and round again. Testosterone also stalls egg release, so periods drift.">
-        <defs>
-          <path id="gp-loop-path" d={`M${L.x} ${L.y - L.ry}A${L.rx} ${L.ry} 0 1 1 ${L.x - 0.1} ${L.y - L.ry}`} />
-        </defs>
-        <ellipse cx={L.x} cy={L.y} rx={L.rx} ry={L.ry} className="gp-loop__track" />
-        <ellipse cx={L.x} cy={L.y} rx={L.rx} ry={L.ry} className="gp-loop__hot" style={{ strokeWidth: 15 - calm * 11, opacity: 1 - calm * 0.72 }} />
-        {/* the branch to periods */}
-        <path d={L.branch} className="gp-loop__branch" style={{ opacity: 1 - calm * 0.65 }} />
-        <g transform={`translate(${L.side[0]} ${L.side[1]})`}>
-          <rect x="-66" y="-29" width="136" height="58" rx="16" className="gp-loop__side" />
-          <text textAnchor="middle" y="-3">
-            Eggs stall, so
-          </text>
-          <text textAnchor="middle" y="16">
-            periods drift
-          </text>
-        </g>
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <circle key={`${i}-${on.length}-${wide}`} r={6 - calm * 2} className="gp-loop__dot">
-            <animateMotion dur={`${7 + on.length * 5}s`} begin={`${-i * ((7 + on.length * 5) / 6)}s`} repeatCount="indefinite">
-              <mpath href="#gp-loop-path" />
-            </animateMotion>
-          </circle>
-        ))}
-        {NODES.map((n, i) => (
-          <g key={n.t[0]} transform={`translate(${spots[i][0]} ${spots[i][1]})`} className="gp-loop__node" data-hit={hit.has(i)}>
-            <rect x="-78" y="-29" width="156" height="58" rx="16" />
-            <text textAnchor="middle" y="-3">
-              {n.t[0]}
-            </text>
-            <text textAnchor="middle" y="16">
-              {n.t[1]}
-            </text>
-          </g>
-        ))}
-        <text x={L.x} y={L.mid} textAnchor="middle" className="gp-loop__mid">
-          {["Running fast", "Slowing", "Slower", "Much slower", "Easing off"][on.length]}
-        </text>
-        <text x={L.x} y={L.sub} textAnchor="middle" className="gp-loop__sub">
-          {on.length} of 4 working{wide && " for you"}
-        </text>
-      </svg>
-      <div>
-        <Toggles label="What slows the loop" options={LEVERS} on={on} onChange={setOn} />
+    <div className="gp-model">
+      <SceneBox
+        scene={LoopScene}
+        state={state}
+        poster={loopStill}
+        className="gp-model__box"
+        label="A working model of the PCOS loop: muscles that ignore insulin, a pancreas making more of it, ovaries making more testosterone, and fat at the waist, joined by glass pipes in a ring."
+        overlay={
+          <div className="gp-tags" data-look={look ?? ""}>
+            {Object.entries(STATION).map(([id, s]) => (
+              <button
+                key={id}
+                ref={(el) => (tags.current[id] = el)}
+                type="button"
+                aria-pressed={look === id}
+                data-calm={calmAt(id, on) >= 0.5}
+                onClick={() => {
+                  tapHaptic(8);
+                  setLook(look === id ? null : id);
+                }}
+              >
+                {calmAt(id, on) >= 0.5 ? s.calm : s.hot}
+              </button>
+            ))}
+            <p ref={(el) => (tags.current.middle = el)} aria-hidden="true">
+              <b>{["Running fast", "Slowing", "Slower", "Much slower", "Easing off"][on.length]}</b>
+              <span className="tx-num">{on.length} of 4</span>
+            </p>
+          </div>
+        }
+      />
+      <div className="gp-model__say" aria-live="polite">
+        {look ? (
+          <p key={look}>
+            <b>{STATION[look].hot}.</b> {STATION[look].text}
+          </p>
+        ) : last ? (
+          <p key={last}>
+            <b>{LEVERS.find((l) => l.id === last).label}.</b> {LEVER_SAYS[last]}
+          </p>
+        ) : (
+          <p>
+            <b>Each part feeds the next.</b> Switch on what you could change, and watch the loop slow down. Tap a label to look closer.
+          </p>
+        )}
+      </div>
+      <Toggles
+        label="What slows the loop"
+        options={LEVERS}
+        on={on}
+        onChange={(next) => {
+          setLook(null);
+          setOn(next);
+        }}
+      />
+    </div>
+  );
+}
+
+/* ─── the thali ────────────────────────────────────────────────────────── */
+const CHANGES = [
+  { id: "carbs", label: "Half the rice, one roti", note: "Nothing is banned", cut: 0.3 },
+  { id: "protein", label: "Add 80 g paneer", note: "Or two eggs, or tofu", cut: 0.14 },
+  { id: "order", label: "Salad and sabzi first", note: "Then dal and curd, then rice and roti", cut: 0.16 },
+  { id: "walk", label: "Walk for ten minutes after", note: "Around the house counts", cut: 0.12 },
+];
+const DISH = {
+  dal: ["Dal", "Protein and fibre together, which slows the sugar from the roti beside it."],
+  sabzi: ["Palak, with paneer when you add it", "Fibre first, then 14 g or so of protein. This is what keeps you full at five o'clock."],
+  curd: ["Curd", "More protein and almost no effort. Hung curd doubles it."],
+  rice: ["Rice", "It stays on the plate. Half a katori, eaten last, does far less to your sugar than a big heap eaten first."],
+  roti: ["Roti", "One with rice, or two without. Swapping wheat for millet matters less than how many you eat."],
+  salad: ["Salad and sprouts", "Eat this before anything else. Vegetables first softened the rise after a meal in small trials."],
+};
+const usual = [["rice", 60], ["atta", 60], ["toor-dal", 30], ["spinach", 80], ["curd", 100], ["moong", 10], ["oil", 10]];
+function plateNow(on) {
+  const mix = usual.map(([id, g]) => (on.includes("carbs") && (id === "rice" || id === "atta") ? [id, g / 2] : [id, g]));
+  return nutrition(on.includes("protein") ? [...mix, ["paneer", 80]] : mix);
+}
+
+function Thali() {
+  const [on, setOn] = useState([]);
+  const [dish, setDish] = useState(null);
+  const marks = useRef({});
+  const tags = useRef({});
+  const level = 1 - CHANGES.filter((c) => on.includes(c.id)).reduce((n, c) => n + c.cut, 0);
+  const now = plateNow(on);
+  const [protein, kcal] = [useGlide(now.protein), useGlide(now.kcal)];
+  for (const id of ["start", "end", "top"])
+    marks.current[id] = (x, y) => {
+      const el = tags.current[id];
+      if (el) el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    };
+  const tap = (id) => {
+    tapHaptic(8);
+    setDish((was) => (was === id ? null : id));
+  };
+  return (
+    <div className="gp-thali">
+      <SceneBox
+        scene={ThaliScene}
+        state={{ on, level, dish, pick: tap, marks }}
+        poster={thaliStill}
+        className="gp-thali__box"
+        label="A steel thali with rice, rotis, dal, palak, curd and salad. Behind it, a glass hill shows blood sugar after the meal. Each change makes the hill lower and flatter."
+        overlay={
+          <div className="gp-hill" aria-hidden="true">
+            <span ref={(el) => (tags.current.top = el)} data-at="top">
+              {level > 0.95 ? "Usual lunch" : level > 0.5 ? "Lower" : "Low and steady"}
+            </span>
+            <span ref={(el) => (tags.current.start = el)}>First bite</span>
+            <span ref={(el) => (tags.current.end = el)} data-at="end">
+              3 hours later
+            </span>
+          </div>
+        }
+      >
+        <ul className="gp-dishes" aria-label="What's on the plate">
+          {Object.entries(DISH).map(([id, [name]]) => (
+            <li key={id}>
+              <button type="button" aria-pressed={dish === id} onClick={() => tap(id)}>
+                {name.split(/,| and /)[0]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </SceneBox>
+      <div className="gp-thali__side">
+        <Toggles label="Changes to the plate" options={CHANGES} on={on} onChange={setOn} />
+        <dl className="gp-read">
+          <div>
+            <dt>Protein</dt>
+            <dd className="tx-num">{Math.round(protein)} g</dd>
+          </div>
+          <div>
+            <dt>Calories</dt>
+            <dd className="tx-num">{Math.round(kcal / 10) * 10}</dd>
+          </div>
+        </dl>
         <p className="gp-say" aria-live="polite">
-          {last ? last.text : "Turn one on to see where it breaks the loop."}
+          {dish ? (
+            <>
+              <b>{DISH[dish][0]}.</b> {DISH[dish][1]}
+            </>
+          ) : on.length === 4 ? (
+            <>
+              <b>Same kitchen, same dishes.</b> More protein, and a much smaller rise.
+            </>
+          ) : (
+            "Turn on the changes, or tap a dish to see what it does for you."
+          )}
+        </p>
+        <p className="gp-small">
+          The hill is a sketch of the direction, not a reading. Eating vegetables and protein first <Ref s="order" /> and short walks{" "}
+          <Ref s="walkBreaks" /> both lowered the rise in small trials. Your own depends on your body and the meal.
         </p>
       </div>
     </div>
   );
 }
 
-/* ─── one plate, four changes ──────────────────────────────────────────── */
-const CHANGES = [
-  { id: "rice", label: "Half the rice", note: "One small katori", cut: 0.3 },
-  { id: "protein", label: "Add paneer or eggs", note: "A palm-sized portion", cut: 0.14 },
-  { id: "order", label: "Sabzi and dal first", note: "Rice and roti last", cut: 0.16 },
-  { id: "walk", label: "Walk for ten minutes after", note: "Around the house counts", cut: 0.12 },
+const g = (mix) => nutrition(mix).protein;
+const DAY = [
+  { dish: "chilla-curd", when: "Breakfast", title: "2 besan chillas with hung curd", tip: "Protein first thing keeps the morning steady.", protein: g([["chana-dal", 60], ["hung-curd", 100]]) },
+  { dish: "rajma-roti", when: "Lunch", title: "Rajma, 1 roti, salad and 80 g paneer", tip: "Salad and rajma first, roti last.", protein: g([["rajma", 50], ["atta", 30], ["paneer", 80]]) },
+  { dish: "chana-chaas", when: "Five o'clock", title: "Roasted chana and a glass of chaas", tip: "In before the craving. Beats biscuits with chai.", protein: g([["chana", 35], ["curd", 100]]) },
+  { dish: "soya-roti", when: "Dinner", title: "Soya bhurji, 1 roti, dal and salad", tip: "By 8.30 if your evenings allow it.", protein: g([["soya", 35], ["atta", 30], ["moong-dal", 30]]) },
 ];
-
-function Plate() {
-  const [on, setOn] = useState([]);
-  const cut = CHANGES.filter((c) => on.includes(c.id)).reduce((n, c) => n + c.cut, 0);
-  const h = useGlide(1 - cut);
-  const rice = useGlide(on.includes("rice") ? 0.55 : 1);
-  const paneer = useGlide(on.includes("protein") ? 1 : 0);
-  const top = 178 - 142 * h;
-  const curve = `M20 178C70 178 78 ${top} 128 ${top}S 208 ${150 + 20 * (1 - h)} 260 ${166 + 6 * (1 - h)}S 350 178 380 178`;
-  const first = on.includes("order");
-  return (
-    <div className="gp-plate">
-      <Toggles label="Changes to the plate" options={CHANGES} on={on} onChange={setOn} />
-      <div className="gp-plate__pics">
-        <svg viewBox="0 0 220 220" role="img" aria-label="A steel thali with rice, dal, sabzi, curd and paneer that changes with your choices">
-          <circle cx="110" cy="110" r="104" className="gp-steel" />
-          <circle cx="110" cy="110" r="92" className="gp-steel gp-steel--in" />
-          <g transform={`translate(110 128) scale(${rice})`}>
-            <path d="M-44 14C-44 -20 -22 -34 0 -34S 44 -20 44 14C30 26 -30 26 -44 14Z" fill="#fff" stroke="#E3E0D6" strokeWidth="2" />
-            {[-28, -14, 0, 14, 26].map((x, i) => (
-              <path key={x} d={`M${x} ${-4 + (i % 2) * 12}l7 -4`} stroke="#DAD5C6" strokeWidth="3" strokeLinecap="round" />
-            ))}
-          </g>
-          {[
-            [58, 66, "#E9A72E", "dal", 1],
-            [110, 46, "#4E9A53", "sabzi", 1],
-            [162, 66, "#FBFAF5", "curd", 0],
-          ].map(([x, y, c, id, early]) => (
-            <g key={id} transform={`translate(${x} ${y})`}>
-              <circle r="25" className="gp-steel" />
-              <circle r="20" fill={c} />
-              {first && early === 1 && (
-                <text className="gp-plate__n" textAnchor="middle" y="6">
-                  1
-                </text>
-              )}
-            </g>
-          ))}
-          <g style={{ opacity: paneer }} transform={`translate(164 124) scale(${0.6 + paneer * 0.4})`}>
-            {[
-              [-13, -11],
-              [6, -14],
-              [-4, 6],
-              [15, 5],
-            ].map(([x, y]) => (
-              <rect key={`${x}${y}`} x={x - 8} y={y - 8} width="17" height="17" rx="4" fill="#FFF3D9" stroke="#E5C98F" strokeWidth="2" />
-            ))}
-          </g>
-          {first && (
-            <text className="gp-plate__n gp-plate__n--ink" textAnchor="middle" x="110" y="138">
-              2
-            </text>
-          )}
-        </svg>
-        <figure>
-          <svg viewBox="0 0 400 206" role="img" aria-label="Sketch of blood sugar after the meal. Each change makes the rise lower and flatter.">
-            <path d="M20 178C70 178 78 36 128 36S 208 150 260 166S 350 178 380 178" className="gp-curve gp-curve--was" />
-            <path d={`${curve}V178H20Z`} className="gp-curve__fill" />
-            <path d={curve} className="gp-curve" />
-            <path d="M20 178H380" className="gp-axis" />
-            <text x="20" y="199">
-              First bite
-            </text>
-            <text x="380" y="199" textAnchor="end">
-              3 hours later
-            </text>
-          </svg>
-          <figcaption>A sketch of the direction, not a reading. Your own rise depends on your body and the meal.</figcaption>
-        </figure>
-      </div>
-      <p className="gp-plate__why">
-        In a national survey, people eating the most carbohydrate had more diabetes and belly fat, and swapping rice for whole wheat or
-        millet without eating less of it made no clear difference. <Ref s="indiab" /> In small trials, eating vegetables and protein
-        first <Ref s="order" /> and short walks <Ref s="walkBreaks" /> both lowered the rise after a meal.
-      </p>
-    </div>
-  );
-}
 
 /* ─── the training week ────────────────────────────────────────────────── */
 const KINDS = { walk: "Brisk walk", hard: "Hard cardio", lift: "Strength" };
 const WEEKS = {
   start: { label: "Weeks 1 to 3", plan: [["walk", 20], ["lift", 20], ["walk", 20], ["walk", 20], ["lift", 20], ["walk", 30], null], say: "Start here if you're not exercising now. It's meant to feel easy to repeat." },
-  steady: { label: "Brisk pace", plan: [["walk", 45], ["lift", 40], ["walk", 45], ["walk", 40], ["lift", 40], ["walk", 60], ["walk", 60]], say: "250 minutes of brisk walking, cycling or dancing, plus two strength days. You can talk, but not sing." },
-  hard: { label: "Hard pace", plan: [["hard", 30], ["lift", 40], ["hard", 40], null, ["lift", 40], ["hard", 50], ["hard", 30]], say: "150 minutes at a pace where you can only say a few words, plus two strength days. Same credit in less time." },
+  steady: { label: "Brisk pace", plan: [["walk", 45], ["lift", 40], ["walk", 45], ["walk", 40], ["lift", 40], ["walk", 60], ["walk", 60]], say: "The guideline's level for weight loss: 250 brisk minutes, plus two strength days. You can talk, but not sing." },
+  hard: { label: "Hard pace", plan: [["hard", 30], ["lift", 40], ["hard", 40], null, ["lift", 40], ["hard", 50], ["hard", 30]], say: "150 minutes at a pace where you can only say a few words. Same credit in less time." },
 };
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function TrainWeek() {
   const [w, setW] = useState("start");
   const { plan, say } = WEEKS[w];
-  const cardio = plan.filter((d) => d && d[0] !== "lift").reduce((n, d) => n + d[1], 0);
   return (
     <div className="gp-week">
       <Pick label="Which week" options={Object.entries(WEEKS).map(([id, x]) => ({ id, label: x.label }))} value={w} onChange={setW} />
@@ -229,105 +280,194 @@ function TrainWeek() {
         ))}
       </div>
       <p className="gp-say" aria-live="polite">
-        <b className="tx-num">{cardio} minutes of cardio.</b> {say}
+        {say} <Ref s="pcosGuide" />
       </p>
     </div>
   );
 }
 
-const g = (mix) => nutrition(mix).protein;
-const MEALS = [
-  { when: "Breakfast", what: "2 besan chillas with hung curd", why: "Protein first thing keeps the morning steady", protein: g([["chana-dal", 60], ["hung-curd", 100]]) },
-  { when: "Lunch", what: "Rajma, 1 roti, salad and 80 g paneer", why: "Salad and rajma first, roti last", protein: g([["rajma", 50], ["atta", 30], ["paneer", 80]]) },
-  { when: "Evening", what: "Roasted chana and a glass of chaas", why: "Beats biscuits with chai for staying full", protein: g([["chana", 35], ["curd", 100]]) },
-  { when: "Dinner", what: "Soya and vegetable bhurji, 1 roti, dal", why: "Eat by 8.30 if your evenings allow it", protein: g([["soya", 35], ["atta", 30], ["moong-dal", 30]]) },
+/* ─── three steps to start with ────────────────────────────────────────── */
+const EATS = [
+  { id: "veg", label: "Vegetarian" },
+  { id: "egg", label: "I eat eggs" },
+  { id: "nonveg", label: "Chicken and fish too" },
 ];
+const NOW = [
+  { id: "none", label: "Nothing yet" },
+  { id: "walk", label: "I walk" },
+  { id: "train", label: "I train already" },
+];
+const FIRST = {
+  veg: ["Change breakfast", `Two besan chillas with a katori of hung curd, ${Math.round(DAY[0].protein)} g of protein before you leave home.`],
+  egg: ["Change breakfast", `Three-egg bhurji with one roti, ${Math.round(g([["egg", 150], ["atta", 30]]))} g of protein in ten minutes.`],
+  nonveg: ["Change lunch", `Chicken curry with 120 g of chicken, half a katori of rice and a salad first, ${Math.round(g([["chicken-breast", 120], ["rice", 30]]))} g of protein.`],
+};
+const MOVE = {
+  none: ["Walk after two meals", "Ten minutes after lunch and after dinner. Nothing else for a week."],
+  walk: ["Add two strength days", "Keep the walk. On Tuesday and Friday, do the four moves on this page for 20 minutes."],
+  train: ["Make one day harder", "Keep two full-body strength days, and turn one cardio day into short, hard intervals."],
+};
+const THIRD = {
+  cravings: ["Eat before the craving", "Roasted chana and chaas at five o'clock, every day, hungry or not."],
+  belly: ["Measure your waist", "At the navel, this Sunday morning. Then every second Sunday, same time."],
+  energy: ["Find your last blood report", "Look for iron, B12, vitamin D and TSH. Send us a photo and we'll tell you what we'd check."],
+  skin: ["Take one photo today", "Same light, same spot. Skin changes slowly, so the next one is in twelve weeks."],
+  periods: ["Write down one date", "The first day of your last period. Log each one from now and bring the list to your coach."],
+};
+
+function FirstSteps({ spot, setSpot }) {
+  const note = useNote();
+  const [eats, setEats] = useState("veg");
+  const [now, setNow] = useState("none");
+  const steps = [FIRST[eats], MOVE[now], THIRD[spot]];
+  const tell = (id, line, set) => (v) => {
+    set(v);
+    note(id, line(v));
+  };
+  return (
+    <div className="gp-start">
+      <div className="gp-start__ask">
+        <p>What bothers you most?</p>
+        <Pick label="What bothers you most" options={SPOTS.map((s) => ({ id: s.id, label: s.label }))} value={spot} onChange={tell("spot", (v) => `What bothers me most: ${SPOTS.find((s) => s.id === v).say}`, setSpot)} />
+        <p>What do you eat?</p>
+        <Pick label="What do you eat" options={EATS} value={eats} onChange={tell("eats", (v) => `What I eat: ${{ veg: "vegetarian", egg: "vegetarian plus eggs", nonveg: "chicken and fish too" }[v]}`, setEats)} />
+        <p>Exercise now?</p>
+        <Pick label="Exercise now" options={NOW} value={now} onChange={tell("now", (v) => `Exercise now: ${{ none: "nothing yet", walk: "I walk", train: "I train already" }[v]}`, setNow)} />
+      </div>
+      <div className="gp-start__out" aria-live="polite">
+        <ol key={`${spot}${eats}${now}`}>
+          {steps.map(([title, text]) => (
+            <li key={title}>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+        <AskKey size="lg" block extra="I tried the first three steps on your page. What comes next?">
+          Ask a coach what comes next
+        </AskKey>
+      </div>
+    </div>
+  );
+}
+
+/* ─── medicines, in 2026 ───────────────────────────────────────────────── */
+function Medicines() {
+  return (
+    <>
+      <div className="gp-meds">
+        <article>
+          <p className="gp-meds__who">Your doctor decides</p>
+          <h3 className="tx-h3">Metformin</h3>
+          <p>
+            Still in the international guideline for insulin and blood sugar, mainly with a BMI of 25 or more. It works about as well as an
+            active routine does. <Ref s="pcosGuide" />
+          </p>
+          <p>
+            What changed: reviews in 2026 no longer see it as a weight-loss medicine. <Ref s="ccjm" /> Taken for years it can lower B12, so
+            that's one we check.
+          </p>
+        </article>
+        <article>
+          <p className="gp-meds__who">Your doctor decides</p>
+          <h3 className="tx-h3">GLP-1 medicines, such as semaglutide</h3>
+          <p>
+            The newer option when weight is high, used along with food and exercise. In 2026's pooled trials women lost about 3 kg more and 2 cm
+            more off the waist than the comparison groups. <Ref s="metGlp" /> With metformin added, insulin improved more. <Ref s="glpCombo" />
+          </p>
+          <p>
+            Nausea was about twice as common, much of the weight tends to return after stopping <Ref s="glpAfter" />, and pregnancy has to be
+            avoided while taking them. <Ref s="pcosGuide" />
+          </p>
+        </article>
+        <article data-us="true">
+          <p className="gp-meds__who">We do this part</p>
+          <h3 className="tx-h3">Food, strength and sleep</h3>
+          <p>
+            First for every woman with PCOS, with or without medicine. <Ref s="pcosGuide" /> It's also what protects your muscle on a GLP-1, and
+            what helps the weight stay off after it.
+          </p>
+          <p>Tell your coach what you take. Your protein, training and meal times get planned around it, and we can speak to a doctor with you.</p>
+          <AskKey extra="I take, or I'm thinking about, medicine for PCOS. Can you plan around it?">Plan around my medicine</AskKey>
+        </article>
+      </div>
+      <p className="gp-small">Neither medicine is a shortcut, and neither is a failure. Most of the trials so far are small, and doctors are still learning who gains most.</p>
+    </>
+  );
+}
 
 const FAQS = [
-  { q: "Can I lose weight with PCOS?", a: "Yes. It can take more patience, because insulin and hunger may work against you, but the same basics still work: a modest calorie gap, enough protein, strength training and regular movement. The international guideline says healthy habits help with PCOS even before the scale moves." },
-  { q: "What is the best diet for PCOS?", a: "There isn't one. The international guideline looked at the evidence and found no diet better than another for weight, hormones or periods. The best one is balanced and close enough to how you already eat that you can keep going. Your coach builds yours around your kitchen." },
-  { q: "Do I have to give up rice, roti, milk or gluten?", a: "No. Portion size and what you eat with it matter more. If a food clearly upsets you, talk to your doctor or coach, but cutting whole food groups isn't needed for PCOS itself." },
-  { q: "Is PCOS the same as PCOD or PMOS?", a: "PCOD is an older name many Indian doctors still use. In May 2026 an international group renamed PCOS to PMOS, polyendocrine metabolic ovarian syndrome, because the condition isn't really about cysts. You'll hear all three for a while." },
-  { q: "How long until my periods become regular?", a: "It differs a lot between women, and a coach can't promise it. Track your cycle for at least three months, and see a gynaecologist if you go longer than 90 days without a period." },
-  { q: "Can I train while taking metformin or the pill?", a: "Usually yes. Tell your coach what you take, and ask your doctor before changing any dose." },
+  { q: "Can I lose weight with PCOS?", a: "Yes. It can take more patience, because insulin and hunger may work against you, but the same basics still work: a modest calorie gap, enough protein, strength training and regular movement. Healthy habits help with PCOS even before the scale moves." },
+  { q: "How is this different from a diet chart?", a: "A chart is written once. Your coach talks to you every week, sees what you ate and how you slept, and changes the plan. On Pro we also read your blood work before the plan is written, and consult a doctor when your case needs one." },
+  { q: "What is the best diet for PCOS?", a: "There isn't one. The international guideline looked at the evidence and found no diet better than another for weight, hormones or periods. The best one is balanced and close enough to how you already eat that you can keep going." },
+  { q: "Do I have to give up rice, roti, milk or gluten?", a: "No. Portion size and what you eat with it matter more. If a food clearly upsets you, tell your coach, but cutting whole food groups isn't needed for PCOS itself." },
+  { q: "Is PCOD the same as PCOS or PMOS?", a: "PCOD is an older name many Indian doctors still use for the same condition. In May 2026 an international group renamed PCOS to PMOS, polyendocrine metabolic ovarian syndrome, because it isn't really about cysts. You'll hear all three for a while." },
+  { q: "How long until my periods become regular?", a: "It differs a lot between women, and a coach can't promise it. We log your cycle with you. If you go longer than 90 days without a period, or bleed very heavily, a gynaecologist should have a look, and we'll help you prepare for that visit." },
+  { q: "I'm trying to get pregnant. Can I join?", a: "Yes, and tell us on day one. The plan then avoids a hard calorie cut and works with your gynaecologist's advice." },
+];
+
+const EVIDENCE = [
+  { sure: 2, source: "pcosGuide", claim: "No single diet wins", detail: "The 2023 international guideline found no evidence that any one diet is better for weight, hormones or periods.", so: "we start from what you already cook and change portions before foods." },
+  { sure: 2, source: "pcosTrain", claim: "Harder exercise helps insulin more", detail: "Across 19 studies, vigorous training brought the largest drops in insulin resistance and about 4% off the waist.", so: "intensity goes up slowly once walking and strength days are a habit." },
+  { sure: 2, source: "pcosProtein", claim: "More protein lowers fasting insulin", detail: "In 8 trials, higher-protein diets lowered insulin more than balanced diets with the same calories. Weight loss was about equal.", so: "protein goes in every meal, and calories still count." },
+  { sure: 3, source: "lift", claim: "Strength training protects muscle", detail: "Adding resistance training to a diet didn't change total weight lost, but more of it was fat and less was muscle.", so: "we follow your waist and your lifts as well as the scale." },
 ];
 
 export default function Pcos() {
-  const [insulin, setInsulin] = useState(85);
+  const [spot, setSpot] = useState("cravings");
+  const steps = useMemo(() => <FirstSteps spot={spot} setSpot={setSpot} />, [spot]);
   return (
     <GoalPage theme="pcos" sources={SOURCES} ask={ASK}>
-      <GoalHero
-        title="Fat loss with PCOS, one steady meal at a time."
-        lede="PCOS can make you hungrier, more tired and quicker to store fat around the waist. A plan with enough protein, calmer carbs and strength training works with that. Your coach builds it around your food, your cycle and your reports."
-        note="PCOS, PCOD and the new name, PMOS, all mean the same condition. It affects about one in eight women."
-        stage={
-          <SceneBox
-            scene={Scene}
-            state={{ insulin: insulin / 100 }}
-            poster={poster}
-            label="An ovary shown as a glass orb with pearl-like follicles. When insulin is high they all stay small; when it settles, one grows and is released."
-          >
-            <div className="gp-dock">
-              <Slide
-                label="Insulin"
-                min={0}
-                max={100}
-                value={insulin}
-                onChange={setInsulin}
-                show={insulin > 66 ? "High: every follicle stalls" : insulin > 33 ? "Coming down" : "Settled: one grows and is released"}
-              />
-            </div>
-          </SceneBox>
-        }
+      <FigureHero
+        title="Lose fat with PCOS, and a coach who gets it."
+        lede="PCOS and PCOD can leave you hungrier, more tired and quicker to store fat at the waist. Our dietitians and coaches plan around that, with your food, your reports and your cycle in front of them."
+        facts={["Certified dietitians on the team", "Doctors consulted when your case needs one", "7-day money-back on Pro and Pro Max"]}
+        scene={BodyScene}
+        poster={poster}
+        label="A woman in frosted glass, with the parts of the body PCOS touches lit inside: brain, pancreas, ovaries and muscles."
+        spots={SPOTS}
+        prompt="Tap what bothers you most. See what's behind it, and what a coach does about it."
+        onSpot={setSpot}
       />
+
+      <Band id="help" tone="white" title="How we help you, week by week" lede="You don't get a PDF and good luck. You get a person who knows your reports and talks to you every week.">
+        <WithCoach steps={STEPS} get={GET} />
+      </Band>
 
       <Band
         id="loop"
-        tone="white"
+        tone="ink"
         title="Why it feels harder, and where to push back"
         lede={
           <>
-            For many women with PCOS, insulin sits at the centre. <Ref s="pcosGuide" /> Each step feeds the next. You don't have to fix
-            all of it: slowing any part slows the whole loop.
+            It isn't willpower. For many women with PCOS, four things keep feeding each other. <Ref s="insulinPcos" /> Slow any one of them and
+            the whole loop slows.
           </>
         }
       >
         <Loop />
+        <Nudge say="I'd like help with food, strength and sleep together.">Three of these four are our job. You don't have to pull them alone.</Nudge>
       </Band>
 
-      <Band id="plate" tone="tint" title="Same thali, calmer sugar" lede="Four changes to an ordinary lunch. Turn them on and watch the curve after the meal.">
-        <Plate />
+      <Band id="plate" tone="tint" title="Same thali, calmer sugar" lede="Four changes to an ordinary lunch. Turn them on and watch the hill behind the plate.">
+        <Thali />
       </Band>
 
-      <Band id="approach" tone="field" title="How to approach fat loss with PCOS" lede="Three stages over about twelve weeks. Move on when a stage feels ordinary, even if that takes longer.">
-        <ol className="gp-stages">
-          <li>
-            <span>Weeks 1 to 3</span>
-            <h3>Steady the day</h3>
-            <p>Three meals at regular times, protein in each, and sweet drinks out. No calorie counting yet.</p>
-          </li>
-          <li>
-            <span>Weeks 4 to 8</span>
-            <h3>Add strength, open a small gap</h3>
-            <p>Two strength days and a daily walk. Portions come down a little, mostly rice, roti, oil and sugar. Protein stays up.</p>
-          </li>
-          <li>
-            <span>Weeks 9 to 12</span>
-            <h3>Build up the minutes</h3>
-            <p>
-              Work towards 250 brisk minutes or 150 hard ones a week, the guideline's level for modest weight loss. <Ref s="pcosGuide" />
-            </p>
-          </li>
-          <li>
-            <span>After that</span>
-            <h3>Hold it, then decide</h3>
-            <p>Two to four weeks at your new weight before another round. Keeping it off is part of the plan.</p>
-          </li>
-        </ol>
-        <TrainWeek />
+      <Band id="day" tone="white" title="A day you'd actually eat" lede="Vegetarian, for about 65 kg. Your dietitian swaps in whatever your kitchen makes.">
+        <MealTable
+          items={DAY}
+          poster={dayStill}
+          label="Four meals on a wooden table that turns: besan chilla with hung curd, a rajma thali, roasted chana with chaas, and soya bhurji with dal."
+          note={
+            <>
+              <b className="tx-num">About {Math.round(DAY.reduce((n, m) => n + m.protein, 0))} g of protein in the day.</b> Worked out from India's
+              national food tables, <Ref s="ifct" /> except soya and hung curd, which are typical figures.
+            </>
+          }
+        />
       </Band>
 
-      <Band id="moves" tone="white" title="Four moves to start with" lede="Twice a week, on days that aren't next to each other. A water bottle or a school bag works if you have no dumbbells.">
+      <Band id="train" tone="field" title="Two strength days and a walk" lede="Muscle is where most of your blood sugar goes. These four moves train the biggest ones, at home, with a water bottle or a school bag.">
         <MoveCards
           items={[
             { move: "squat", name: "Goblet squat", dose: "3 sets of 8 to 12", why: "The biggest muscles in your body, so the biggest effect on blood sugar." },
@@ -336,52 +476,39 @@ export default function Pcos() {
             { move: "press", name: "Overhead press", dose: "3 sets of 8 to 10", why: "Shoulders and core together. Sit down if your lower back arches." },
           ]}
         />
+        <TrainWeek />
       </Band>
 
-      <Band id="day" tone="tint" title="One day on your plate" lede="An example for a vegetarian who weighs about 65 kg. Yours changes with your weight, appetite and what's in the kitchen.">
-        <DayPlate meals={MEALS} note="across four sittings. Values come from India's national food tables, except soya and hung curd, which are typical figures." />
+      <Band id="start" tone="tint" title="Your first three steps" lede="Three taps, and you have something to do today. Free, whether you join us or not.">
+        {steps}
       </Band>
 
-      <Band id="proof" tone="field" title="What the research says">
-        <Evidence
-          items={[
-            { sure: 2, source: "pcosGuide", claim: "No single diet wins", detail: "The 2023 international guideline found no evidence that any one diet is better for weight, hormones or periods.", so: "we start from what you already cook and change portions before foods." },
-            { sure: 2, source: "pcosTrain", claim: "Harder exercise helps insulin more", detail: "Across 19 studies, vigorous training brought the largest drops in insulin resistance and about 4% off the waist.", so: "intensity goes up slowly once walking and strength days are a habit." },
-            { sure: 2, source: "pcosProtein", claim: "More protein lowers fasting insulin", detail: "In 8 trials, higher-protein diets lowered insulin more than balanced diets with the same calories. Weight loss was about equal.", so: "protein goes in every meal, and calories still count." },
-            { sure: 3, source: "lift", claim: "Strength training protects muscle", detail: "Adding resistance training to a diet didn't change total weight lost, but more of it was fat and less was muscle.", so: "we follow your waist and your lifts as well as the scale." },
-          ]}
-        />
+      <Band id="medicines" tone="white" title="Metformin, GLP-1s, and where a coach fits" lede="The advice has moved in the last two years. Here's where it stands, in plain words.">
+        <Medicines />
+      </Band>
+
+      <Band id="members" tone="field" title="What coaching feels like">
+        <div className="gp-voices">
+          <Voice id="rajesh" part="During the onboarding process itself, I was asked for a complete blood work analysis, which revealed the fact that I was deficient in vitamin D3 and B12 levels." />
+          <Voice id="kanika" part="Without making drastic changes in my diet and without spending hours and hours in the gym, I was able to lose 7 kg." />
+        </div>
       </Band>
 
       <Band id="myths" tone="white" title="Things you've probably been told">
         <Myths
           items={[
-            { said: "Lose the weight first, then the rest will follow", call: "no", truth: "The guideline is clear that healthy habits help with PCOS even without weight loss. Better energy, strength and sleep count from week one.", source: "pcosGuide" },
-            { said: "Take inositol, it fixes PCOS", call: "partly", truth: "It has few side effects and may help some blood markers, but the guideline found limited benefit for ovulation, hair growth or weight. Tell your doctor if you take it.", source: "pcosGuide" },
-            { said: "Get your insulin tested every few months", call: "no", truth: "Insulin blood tests aren't accurate enough to guide treatment, so the guideline advises against them in routine care. Ask your doctor about a glucose test instead.", source: "pcosGuide" },
+            { said: "Lose the weight first, then the rest will follow", call: "no", truth: "Healthy habits help with PCOS even without weight loss. Better energy, strength and sleep count from week one.", source: "pcosGuide" },
+            { said: "Take inositol, it fixes PCOS", call: "partly", truth: "It has few side effects and may help some blood markers, but the guideline found limited benefit for ovulation, hair growth or weight.", source: "pcosGuide" },
+            { said: "Get your insulin tested every few months", call: "no", truth: "Insulin blood tests aren't accurate enough to guide treatment, so the guideline advises against them in routine care. A glucose test tells you more.", source: "pcosGuide" },
             { said: "Thin women don't get PCOS", call: "no", truth: "Women of any size can have it. The plan then focuses on strength, sleep and regular meals, with no calorie cut." },
             { said: "Only cardio burns PCOS weight", call: "no", truth: "The guideline asks for muscle-strengthening work on two days a week as well as cardio.", source: "pcosGuide" },
           ]}
         />
       </Band>
 
-      <Band id="doctor" tone="tint" title="Know when it's a doctor's job">
-        <DoctorFirst
-          items={[
-            "You've gone more than 90 days without a period, or your bleeding is very heavy.",
-            "You're trying to get pregnant, or you might be pregnant.",
-            "You snore loudly and wake up tired, or feel sleepy through the day.",
-            "Your mood has been low or anxious for two weeks or more.",
-            "Facial hair or hair loss has come on quickly.",
-          ]}
-        >
-          <p>Your coach can work alongside your gynaecologist or endocrinologist, and will ask to see recent reports on Pro and Pro Max.</p>
-        </DoctorFirst>
-      </Band>
-
       <Questions items={FAQS} />
-      <GoalClosing title="Bring your reports. We'll bring the plan." body="Tell a coach how PCOS shows up for you: cycles, cravings, energy, sleep. You'll hear what they'd change first." />
-      <Sources />
+      <Sources evidence={EVIDENCE} />
+      <GoalClosing title="Bring your reports. We'll bring the plan." body="Tell a coach how PCOS shows up for you. This message is ready to send, and you can change any word of it." />
     </GoalPage>
   );
 }

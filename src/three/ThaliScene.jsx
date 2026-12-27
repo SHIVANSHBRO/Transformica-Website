@@ -2,7 +2,8 @@
 // coach would: dal, palak paneer with extra paneer, hung curd raita, half a
 // katori of rice, one roti and a sprout salad (values in data/thali.js). Tap a dish (here or in the list beside it) and
 // it lifts off the plate on a mint ring while the panel shows what it adds.
-// Everything is modelled and textured in code: no downloads.
+// Everything is modelled and textured in code: no downloads. The PCOS page
+// (three/goals/CalmThaliScene.jsx) uses the same dishes.
 // Rendered on demand (only when something moves), and lazily loaded.
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -27,7 +28,7 @@ const LAYOUT = {
 const MINT = new THREE.Color("#17C98F");
 
 /* ─── small helpers ─────────────────────────────────────────────────────── */
-function seeded(seed) {
+export function seeded(seed) {
   let s = seed >>> 0;
   return () => {
     s = (s * 1664525 + 1013904223) >>> 0;
@@ -35,7 +36,7 @@ function seeded(seed) {
   };
 }
 
-function paintTexture(size, paint, { color = true } = {}) {
+export function paintTexture(size, paint, { color = true } = {}) {
   const c = document.createElement("canvas");
   c.width = c.height = size;
   const g = c.getContext("2d");
@@ -46,7 +47,7 @@ function paintTexture(size, paint, { color = true } = {}) {
   return t;
 }
 
-function speckle(g, rand, { count, color, rMin, rMax, area, cx, cy, stretch = 1, alpha = 1 }) {
+export function speckle(g, rand, { count, color, rMin, rMax, area, cx, cy, stretch = 1, alpha = 1 }) {
   g.fillStyle = color;
   g.globalAlpha = alpha;
   for (let i = 0; i < count; i++) {
@@ -60,7 +61,7 @@ function speckle(g, rand, { count, color, rMin, rMax, area, cx, cy, stretch = 1,
   g.globalAlpha = 1;
 }
 
-function blotches(g, rand, { count, colors, rMin, rMax, area, cx, cy, alpha }) {
+export function blotches(g, rand, { count, colors, rMin, rMax, area, cx, cy, alpha }) {
   for (let i = 0; i < count; i++) {
     const a = rand() * Math.PI * 2;
     const d = Math.sqrt(rand()) * area;
@@ -79,7 +80,7 @@ function blotches(g, rand, { count, colors, rMin, rMax, area, cx, cy, alpha }) {
 }
 
 /* ─── textures ──────────────────────────────────────────────────────────── */
-function makeTextures() {
+export function makeTextures() {
   const brushed = paintTexture(
     512,
     (g, s) => {
@@ -220,7 +221,7 @@ function makeTextures() {
 }
 
 /** Soft navy shadow under the plate; fully transparent well inside its own edges. */
-function makeShadowTexture() {
+export function makeShadowTexture() {
   return paintTexture(256, (g, s) => {
     const c = s / 2;
     const grad = g.createRadialGradient(c, c, 0, c, c, c);
@@ -236,7 +237,7 @@ function makeShadowTexture() {
 /* ─── geometry ──────────────────────────────────────────────────────────── */
 const v2 = (r, y) => new THREE.Vector2(r, y);
 
-function plateGeometry() {
+export function plateGeometry() {
   // Traced underside first, then over the lip and inward across the top, so
   // LatheGeometry's normals face out of the metal everywhere.
   const pts = [
@@ -273,7 +274,7 @@ function riceGeometry() {
 }
 
 /* ─── dishes ────────────────────────────────────────────────────────────── */
-const steelProps = { color: "#D3D8E0", metalness: 1, roughness: 1, clearcoat: 0.35, clearcoatRoughness: 0.2 };
+export const steelProps = { color: "#D3D8E0", metalness: 1, roughness: 1, clearcoat: 0.35, clearcoatRoughness: 0.2 };
 
 /** A katori's filling: flat, or domed a little above the rim for thick food. */
 function fillGeometry(dome) {
@@ -288,7 +289,7 @@ function fillGeometry(dome) {
   return geo;
 }
 
-function Katori({ fillMap, fillRoughness = 0.42, dome = 0, children }) {
+export function Katori({ fillMap, fillRoughness = 0.42, dome = 0, children }) {
   const geo = useMemo(() => katoriGeometry(), []);
   const fill = useMemo(() => fillGeometry(dome), [dome]);
   useEffect(() => () => [geo, fill].forEach((g) => g.dispose()), [geo, fill]);
@@ -328,7 +329,7 @@ function PaneerCubes() {
   ));
 }
 
-function Rice() {
+export function Rice() {
   const mound = useMemo(() => riceGeometry(), []);
   const grain = useMemo(() => new THREE.CapsuleGeometry(0.016, 0.05, 2, 6), []);
   const grains = useRef();
@@ -380,7 +381,7 @@ function Rice() {
   );
 }
 
-function Roti({ map }) {
+export function Roti({ map }) {
   const geo = useMemo(() => new THREE.CylinderGeometry(0.66, 0.66, 0.03, 64), []);
   useEffect(() => () => geo.dispose(), [geo]);
   // Cylinder caps use the same UV square as the canvas, so one texture works.
@@ -396,7 +397,7 @@ function Roti({ map }) {
 }
 
 /** A heap of moong sprouts: green beans (a few split, showing yellow), each with a pale tail. */
-function Sprouts({ count = 170, radius = 0.3, height = 0.15 }) {
+export function Sprouts({ count = 170, radius = 0.3, height = 0.15 }) {
   const bean = useMemo(() => new THREE.SphereGeometry(1, 12, 8), []);
   const tail = useMemo(() => new THREE.CapsuleGeometry(0.008, 1, 2, 6), []);
   const beans = useRef();
@@ -453,7 +454,7 @@ function Sprouts({ count = 170, radius = 0.3, height = 0.15 }) {
 }
 
 /** Sprout salad: a heap of moong sprouts with cucumber, tomato and onion around it. */
-function Salad({ cucumberMap, tomatoMap }) {
+export function Salad({ cucumberMap, tomatoMap }) {
   const cuc = useMemo(() => new THREE.CylinderGeometry(0.15, 0.15, 0.04, 40), []);
   const tom = useMemo(() => new THREE.CylinderGeometry(0.17, 0.17, 0.04, 40), []);
   const onion = useMemo(() => new THREE.TorusGeometry(0.13, 0.016, 10, 48), []);

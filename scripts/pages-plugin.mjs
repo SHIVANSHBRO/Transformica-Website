@@ -59,7 +59,7 @@ const articleLd = (a) => ({
   description: a.summary,
   datePublished: a.date,
   author: { "@type": "Organization", name: "Transformica", url: SITE },
-  publisher: { "@type": "Organization", name: "Transformica", logo: `${SITE}/favicon.png` },
+  publisher: { "@type": "Organization", name: "Transformica", logo: `${SITE}/logo.png` },
 });
 
 /** Every recipe and article as a page: its address, title and description. */

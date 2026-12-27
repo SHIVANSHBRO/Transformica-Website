@@ -2,9 +2,12 @@ import { useEffect, useId, useState } from "react";
 import { PageLink } from "../lib/router.jsx";
 import { CODES, checkContact } from "./contact.js";
 
+const RESULT_NOTE =
+  "A Transformica coach will message you on WhatsApp about your result. We save your name, number and answers for that, never the health conditions you ticked, and we don't sell or share them. You can ask us to stop or delete them any time.";
+
 /** Name and WhatsApp number. A field is checked when it's left, and its message
- *  goes away as soon as it's put right. */
-export function ContactStep({ value, onChange, tried }) {
+ *  goes away as soon as it's put right. `note` says what happens with them. */
+export function ContactStep({ value, onChange, tried, note = RESULT_NOTE }) {
   const id = useId();
   const [left, setLeft] = useState({});
   const wrong = checkContact(value);
@@ -54,8 +57,7 @@ export function ContactStep({ value, onChange, tried }) {
         {error("phone")}
       </div>
       <p className="ft-contact__note">
-        A Transformica coach will message you on WhatsApp about your result. We save your name, number and answers for that, never the health
-        conditions you ticked, and we don't sell or share them. You can ask us to stop or delete them any time.{" "}
+        {note}{" "}
         <PageLink className="tx-link" to="privacy">
           Privacy
         </PageLink>

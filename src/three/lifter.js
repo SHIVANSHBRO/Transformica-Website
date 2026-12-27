@@ -85,6 +85,17 @@ export function addScan(mat, uScan) {
   return mat;
 }
 
+const shapes = {};
+/** Only the shape and the hair picture, for scenes that light the figure their own way. */
+export function loadShape(who) {
+  return (shapes[who] ??= Promise.all([readBin(PEOPLE[who].bin), loadImage(PEOPLE[who].hair, true)])
+    .then(([{ geo, head }, hair]) => ({ who, geo, head, hair }))
+    .catch((e) => {
+      delete shapes[who];
+      throw e;
+    }));
+}
+
 const kept = {};
 /** Loads a person once; the page may show the same one more than once. */
 export function loadPerson(who) {
@@ -188,6 +199,24 @@ const HANDS = {
     fing.copy(fore);
     return GRIP;
   },
+  // standing easy: the right hand rests on the hip, the left hangs
+  stand: (s, fore, palm, fing) => {
+    palm.set(0, 0, -s);
+    if (s > 0) fing.set(0.78, -0.5, -0.3);
+    else fing.copy(fore);
+    return { a: 0.34, b: 0.42, thumb: 0.2 };
+  },
+  // a baby on the left shoulder: the right hand under it, the left on its back
+  hold: (s, fore, palm, fing) => {
+    if (s > 0) {
+      palm.set(-0.2, 0.95, 0);
+      fing.set(0.06, 0.04, -1);
+    } else {
+      palm.set(-1, 0.05, 0.12);
+      fing.set(-0.04, 0.5, 0.86);
+    }
+    return { a: 0.3, b: 0.28, thumb: 0.1 };
+  },
   lunge: (s, fore, palm, fing) => {
     palm.set(0, 0, -s);
     fing.copy(fore);
@@ -196,10 +225,11 @@ const HANDS = {
 };
 
 export class Lifter {
-  constructor(person) {
+  /** `mats`: materials to use instead of the person's own, one for each part. */
+  constructor(person, mats) {
     this.uScan = { value: -1 };
     const { geo, head } = person;
-    this.mats = materials(person, this.uScan);
+    this.mats = mats ?? materials(person, this.uScan);
     this.mesh = new THREE.SkinnedMesh(geo, this.mats);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
@@ -268,9 +298,12 @@ export class Lifter {
     if (breath) M.chest.multiply(mA.makeTranslation(this.sh0.x, this.sh0.y, 0)).multiply(mB.makeScale(1 + breath, 1 + breath * 0.4, 1 + breath * 0.6)).multiply(mA.makeTranslation(-this.sh0.x, -this.sh0.y, 0));
 
     const neckAt = J.neck.clone().applyMatrix4(M.chest);
-    place(M.neck, neckAt, new THREE.Matrix4().makeRotationZ((-(p.lean * 0.45 + p.neck * 0.55) * Math.PI) / 180), id, J.neck);
+    // `face`: how far the head turns to the side and tilts, shared between neck and head
+    const [side = 0, tilt = 0] = p.face ?? [];
+    const look = (m, k) => (p.face ? m.premultiply(mA.makeRotationY(side * k)).premultiply(mA.makeRotationX(tilt * k)) : m);
+    place(M.neck, neckAt, look(new THREE.Matrix4().makeRotationZ((-(p.lean * 0.45 + p.neck * 0.55) * Math.PI) / 180), 0.45), id, J.neck);
     const headAt = J.head.clone().applyMatrix4(M.neck);
-    place(M.head, headAt, new THREE.Matrix4().makeRotationZ((-p.neck * Math.PI) / 180), id, J.head);
+    place(M.head, headAt, look(new THREE.Matrix4().makeRotationZ((-p.neck * Math.PI) / 180), 1), id, J.head);
 
     this.side.forEach((b, i) => {
       const { s, r } = b;

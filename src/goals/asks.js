@@ -1,0 +1,25 @@
+import { useSyncExternalStore } from "react";
+
+// What the WhatsApp message says when someone writes to a coach from each page.
+export const ASKS = {
+  pcos: "Hi Transformica, I have PCOS and I'd like a coach to help me lose fat and feel better.",
+  thyroid: "Hi Transformica, I have a thyroid condition and I'd like a coach to help me lose fat.",
+  "post-pregnancy": "Hi Transformica, I've had a baby and I'd like a coach to help me get strong and lose fat.",
+  wedding: "Hi Transformica, there's a wedding coming up and I'd like a coach to plan my weeks.",
+  "busy-professionals": "Hi Transformica, I work long hours and I'd like a coach to plan fat loss around my week.",
+  "protein-calculator": "Hi Transformica, I used the protein calculator and I'd like a coach to plan my meals.",
+};
+
+// The pinned keys sit outside the page, so the page tells them what the
+// visitor has picked and they send the same message.
+let now = null;
+const listeners = new Set();
+const listen = (f) => {
+  listeners.add(f);
+  return () => listeners.delete(f);
+};
+export function tellKeys(message) {
+  now = message;
+  listeners.forEach((f) => f());
+}
+export const usePageAsk = (page) => useSyncExternalStore(listen, () => now) ?? ASKS[page];

@@ -1,31 +1,18 @@
 import { lazy, useState } from "react";
-import { Bone, Coffee, Droplets, Pill, UtensilsCrossed } from "lucide-react";
+import { Bone, Coffee, Droplets, Dumbbell, MessageCircle, Pill, Ruler, Salad, TestTubeDiagonal, UtensilsCrossed } from "lucide-react";
 import { nutrition } from "../data/foods.js";
 import poster from "../assets/goals/thyroid.webp";
-import { MoveCards } from "./Moves.jsx";
-import {
-  Band,
-  DayPlate,
-  DoctorFirst,
-  Evidence,
-  GoalClosing,
-  GoalHero,
-  GoalPage,
-  Myths,
-  Pick,
-  Questions,
-  Ref,
-  SceneBox,
-  Slide,
-  Sources,
-  useGlide,
-} from "./parts.jsx";
+import dayStill from "../assets/goals/thyroid-day.webp";
 import { useMedia } from "../lib/useMedia.js";
+import { ASKS } from "./asks.js";
+import { GoalClosing, MealTable, Nudge, WithCoach } from "./coach.jsx";
+import { MoveCards } from "./Moves.jsx";
+import { Band, GoalHero, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 
 const Scene = lazy(() => import("../three/goals/ThyroidScene.jsx"));
 const SOURCES = pick("ataWeight", "ataTablet", "label", "btf", "thyroidIndia", "thyroidMove", "selenium", "protein", "lift", "ifct");
-const ASK = { message: "Hi Transformica, I'd like to talk to a coach about losing fat with a thyroid condition." };
+const ASK = { message: ASKS.thyroid };
 
 /* ─── how much of it is the thyroid? ───────────────────────────────────── */
 // The American Thyroid Association's 5 to 10 pounds, in kilos.
@@ -33,6 +20,7 @@ const LOW = 2.3;
 const HIGH = 4.5;
 
 function Share() {
+  const note = useNote();
   const [kg, setKg] = useState(12);
   const v = useGlide(kg, 300);
   const wide = useMedia("(min-width: 700px)");
@@ -42,7 +30,17 @@ function Share() {
   const rest = Math.max(0, kg - HIGH);
   return (
     <div className="gp-share">
-      <Slide label="Weight you've put on" min={2} max={25} value={kg} onChange={setKg} show={`${kg} kg`} />
+      <Slide
+        label="Weight you've put on"
+        min={2}
+        max={25}
+        value={kg}
+        onChange={(v) => {
+          setKg(v);
+          note("gained", `Weight I've put on: about ${v} kg`);
+        }}
+        show={`${kg} kg`}
+      />
       <svg viewBox={`0 0 ${W} 190`} role="img" aria-label={`Of ${kg} kg gained, up to about ${Math.min(kg, HIGH)} kg may be linked to the thyroid.`}>
         <rect x="20" y="58" width={W - 40} height="64" rx="18" className="gp-share__rail" />
         <rect x="20" y="58" width={px(v)} height="64" rx="18" className="gp-share__all" />
@@ -69,7 +67,7 @@ function Share() {
           </>
         ) : (
           <>
-            <b>That much could be your thyroid alone.</b> Get your levels checked before you change what you eat.
+            <b>That much could be your thyroid alone.</b> We'd look at your levels before changing what you eat.
           </>
         )}
       </p>
@@ -210,11 +208,20 @@ const ENERGY = {
 };
 
 function EnergyDay() {
+  const note = useNote();
   const [e, setE] = useState("low");
   const d = ENERGY[e];
   return (
     <div className="gp-energy" data-e={e}>
-      <Pick label="Your energy today" options={Object.entries(ENERGY).map(([id, x]) => ({ id, label: x.label }))} value={e} onChange={setE} />
+      <Pick
+        label="Your energy today"
+        options={Object.entries(ENERGY).map(([id, x]) => ({ id, label: x.label }))}
+        value={e}
+        onChange={(v) => {
+          setE(v);
+          note("energy", `My energy these days: ${ENERGY[v].label.toLowerCase()}`);
+        }}
+      />
       <div className="gp-energy__card" key={e} aria-live="polite">
         <svg viewBox="0 0 64 120" aria-hidden="true">
           <rect x="22" y="4" width="20" height="10" rx="4" />
@@ -237,19 +244,37 @@ function EnergyDay() {
 
 const g = (mix) => nutrition(mix).protein;
 const MEALS = [
-  { when: "Breakfast", what: "Moong chilla stuffed with paneer, an hour after your tablet", why: "Protein early, once the tablet has had its time", protein: g([["moong-dal", 60], ["paneer", 30], ["curd", 100]]) },
-  { when: "Lunch", what: "2 rotis, palak dal, sabzi, 75 g paneer", why: "Plenty of fibre, which helps when digestion is slow", protein: g([["atta", 60], ["toor-dal", 30], ["spinach", 60], ["paneer", 75]]) },
-  { when: "Evening", what: "Two boiled eggs, or roasted chana", why: "Something with protein before the evening slump", protein: g([["egg", 100]]) },
-  { when: "Dinner", what: "Khichdi, more moong dal than rice, and a bowl of curd", why: "Warm, light and easy to digest", protein: g([["rice", 40], ["moong-dal", 45], ["curd", 150]]) },
+  { dish: "chilla-curd", when: "Breakfast", title: "Moong chilla with paneer, and curd", tip: "An hour after your tablet.", protein: g([["moong-dal", 60], ["paneer", 30], ["curd", 100]]) },
+  { dish: "palak-thali", when: "Lunch", title: "2 rotis, palak, dal and 75 g paneer", tip: "Plenty of fibre, which helps when digestion is slow.", protein: g([["atta", 60], ["toor-dal", 30], ["spinach", 60], ["paneer", 75]]) },
+  { dish: "eggs-chana", when: "Evening", title: "2 boiled eggs, or roasted chana", tip: "Something with protein before the evening slump.", protein: g([["egg", 100]]) },
+  { dish: "khichdi", when: "Dinner", title: "Moong khichdi, curd and sabzi", tip: "More dal than rice. Warm, light and easy to digest.", protein: g([["rice", 40], ["moong-dal", 45], ["curd", 150]]) },
 ];
 
+const STEPS = [
+  { icon: MessageCircle, when: "Day 1", title: "You send your last thyroid report", text: "Your TSH, your dose and when you take it. No recent report? We'll tell you which test to get." },
+  { icon: TestTubeDiagonal, when: "Week 1", title: "Levels first", text: "We read it with the rest of your blood work. If the numbers are off, we consult a doctor from our panel before cutting any calories." },
+  { icon: Salad, when: "Week 1", title: "A dietitian plans around your tablet", text: "Chai, breakfast, calcium and soya each get a time that keeps the tablet working. Then protein goes into every meal." },
+  { icon: Dumbbell, when: "Weeks 2 to 11", title: "Training follows your energy", text: "Two or three strength days with a ten-minute version for bad ones. Your coach checks in 1-on-1 every week and adjusts." },
+  { icon: Ruler, when: "Week 12", title: "We measure and check again", text: "Waist, strength, energy and a fresh report. As you lose weight your dose may need another look, so we remind you to ask." },
+];
+const GET = ["Complete blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach", "Doctors consulted when your case needs one", "The Transformica app, to log meals by voice"];
+
 const FAQS = [
-  { q: "Can I lose weight with hypothyroidism?", a: "Yes. The American Thyroid Association says that once your thyroid levels are back to normal, your ability to lose or gain weight is the same as anyone else's. So the first step is getting your dose right with your doctor, and the second is food and training." },
+  { q: "Can I lose weight with hypothyroidism?", a: "Yes. The American Thyroid Association says that once your thyroid levels are back to normal, your ability to lose or gain weight is the same as anyone else's. So we start with your report, and then build food and training on top of it." },
   { q: "How much weight gain is because of thyroid?", a: "For most people about 5 to 10 pounds, which is roughly 2 to 5 kg, and most of that is salt and water. More than that usually has other causes as well." },
-  { q: "When should I take my thyroid tablet?", a: "Usually on an empty stomach with water, half an hour to an hour before breakfast, at the same time every day. Keep calcium, iron and antacids at least four hours away. Your doctor may suggest a different time, so follow that." },
-  { q: "Should I stop eating cabbage and cauliflower?", a: "No. They'd only matter in very large amounts. In normal home cooking they're good, filling vegetables for fat loss." },
+  { q: "I'm tired and gaining weight, but I've never been tested. What now?", a: "Message us before you change your food. We'll tell you which blood test to ask for, help you read the result, and consult a doctor if it shows a problem." },
+  { q: "When should I take my thyroid tablet?", a: "Usually on an empty stomach with water, half an hour to an hour before breakfast, at the same time every day. Keep calcium, iron and antacids at least four hours away. If your doctor has given you a different time, follow that and we'll plan around it." },
+  { q: "I'm pregnant, or trying to be. Can I join?", a: "Tell us on day one. Thyroid needs change quickly in pregnancy, so we work alongside your gynaecologist and there's no calorie cut." },
   { q: "Can exercise cure my thyroid?", a: "No. Studies show exercise doesn't change thyroid levels much. It does improve fitness, mood and quality of life, and it protects your muscle while you lose fat." },
-  { q: "I have hyperthyroidism. Is this page for me?", a: "No, this page is about an underactive thyroid. With an overactive one, speak to your doctor before you change your food or start hard exercise." },
+  { q: "I have hyperthyroidism. Can you still help?", a: "Yes, with a different plan. This page is about a slow thyroid. With an overactive one, treatment comes first, and hard training waits until your levels have settled. Send us your report and we'll take it from there." },
+  { q: "Which signs shouldn't wait?", a: "A racing heart with shaking hands, a new lump in your neck or trouble swallowing should be checked this week. If you feel very sleepy, confused or unusually cold, go to a hospital the same day." },
+];
+
+const EVIDENCE = [
+  { sure: 3, source: "ataWeight", claim: "Treated thyroid, normal fat loss", detail: "The American Thyroid Association says that with levels back to normal, you can gain or lose weight like people without a thyroid problem.", so: "we ask for your latest report first and plan around it." },
+  { sure: 2, source: "thyroidMove", claim: "Exercise is safe and worth it", detail: "Ten studies found better physical and mental health with cardio and strength training. Thyroid levels themselves hardly changed.", so: "training is there for energy, muscle and mood. The tablet looks after the hormone." },
+  { sure: 3, source: "lift", claim: "Strength keeps the loss to fat", detail: "Dieters who lifted lost the same weight as those who didn't, but kept more muscle and lost more fat.", so: "two strength days stay in, even in busy weeks." },
+  { sure: 2, source: "selenium", claim: "Selenium isn't a fat-loss supplement", detail: "A review of 35 studies found it can lower thyroid antibodies. Weight loss isn't what it was shown to do.", so: "we suggest it only when your report gives a reason." },
 ];
 
 export default function Thyroid() {
@@ -264,12 +289,7 @@ export default function Thyroid() {
             steady, your body can lose fat as well as anyone's. <Ref s="ataWeight" />
           </>
         }
-        note={
-          <>
-            In a study across eight Indian cities, about 1 in 10 adults had an underactive thyroid, and nearly a third of them hadn't known.{" "}
-            <Ref s="thyroidIndia" />
-          </>
-        }
+        facts={["We read your report before we plan", "Dietitians and doctors behind your coach", "7-day money-back on Pro and Pro Max"]}
         stage={
           <SceneBox
             scene={Scene}
@@ -303,41 +323,23 @@ export default function Thyroid() {
         }
       >
         <Share />
+        <Nudge say="I haven't had a thyroid test recently. Which one should I get?" cta="Ask which test to get">
+          <>
+            About 1 in 10 adults in eight Indian cities had a slow thyroid, and nearly a third of them hadn't known. <Ref s="thyroidIndia" />
+          </>
+        </Nudge>
       </Band>
 
-      <Band id="thermostat" tone="tint" title="How the system talks to itself" lede="It works like the thermostat on an AC. See what changes on your blood report, and why.">
+      <Band id="help" tone="tint" title="How we help you, week by week" lede="The order matters more here than on any other plan. Your levels come first, then food and training.">
+        <WithCoach steps={STEPS} get={GET} />
+      </Band>
+
+      <Band id="thermostat" tone="white" title="How the system talks to itself" lede="It works like the thermostat on an AC. See what changes on your blood report, and why.">
         <Thermostat />
       </Band>
 
       <Band id="tablet" tone="field" title="Plan the morning around your tablet" lede="A tablet taken with chai may not be fully absorbed. Set your time and see where everything else fits.">
         <Morning />
-      </Band>
-
-      <Band id="approach" tone="white" title="How to approach fat loss with a slow thyroid" lede="The order matters more here than on any other plan. Food and training come second, after your levels.">
-        <ol className="gp-stages">
-          <li>
-            <span>First</span>
-            <h3>Get your levels steady</h3>
-            <p>See your doctor, take the tablet the same way every day and repeat the blood test when they ask you to. A big calorie cut can wait.</p>
-          </li>
-          <li>
-            <span>Weeks 1 to 4</span>
-            <h3>Protein and an easy walk</h3>
-            <p>Protein at each meal, more vegetables and dal, and a walk you can manage on a tired day.</p>
-          </li>
-          <li>
-            <span>Weeks 5 to 12</span>
-            <h3>Strength, and a gentle gap</h3>
-            <p>
-              Two or three strength days. A modest cut in portions, with enough protein to hold on to muscle. <Ref s="protein" />
-            </p>
-          </li>
-          <li>
-            <span>Every few months</span>
-            <h3>Check and adjust</h3>
-            <p>Ask your doctor whether losing weight, new medicines or pregnancy plans mean your dose needs another look.</p>
-          </li>
-        </ol>
       </Band>
 
       <Band id="energy" tone="tint" title="Train by today's energy" lede="Tiredness comes and goes with thyroid trouble. Pick how you feel, and the session changes to match.">
@@ -352,18 +354,17 @@ export default function Thyroid() {
         />
       </Band>
 
-      <Band id="day" tone="field" title="One day on your plate" lede="An example for about 65 kg, with a tablet at 6.30 am. Iodised salt, normal cabbage, no special flour.">
-        <DayPlate meals={MEALS} note="across the day, using India's national food tables." />
-      </Band>
-
-      <Band id="proof" tone="white" title="What the research says">
-        <Evidence
-          items={[
-            { sure: 3, source: "ataWeight", claim: "Treated thyroid, normal fat loss", detail: "The American Thyroid Association says that with levels back to normal, you can gain or lose weight like people without a thyroid problem.", so: "we ask for your latest report first and plan around it." },
-            { sure: 2, source: "thyroidMove", claim: "Exercise is safe and worth it", detail: "Ten studies found better physical and mental health with cardio and strength training. Thyroid levels themselves hardly changed.", so: "training is there for energy, muscle and mood. The tablet looks after the hormone." },
-            { sure: 3, source: "lift", claim: "Strength keeps the loss to fat", detail: "Dieters who lifted lost the same weight as those who didn't, but kept more muscle and lost more fat.", so: "two strength days stay in, even in busy weeks." },
-            { sure: 2, source: "selenium", claim: "Selenium isn't a fat-loss supplement", detail: "A review of 35 studies found it can lower thyroid antibodies. Weight loss isn't what it was shown to do.", so: "we suggest it only if your doctor does." },
-          ]}
+      <Band id="day" tone="white" title="A day that works with your tablet" lede="An example for about 65 kg, with a tablet at 6.30 am. Iodised salt, normal cabbage, no special flour.">
+        <MealTable
+          items={MEALS}
+          poster={dayStill}
+          label="Four meals on a wooden table that turns: moong chilla with curd, a palak and dal thali with paneer, boiled eggs with roasted chana, and khichdi."
+          note={
+            <>
+              <b className="tx-num">About {Math.round(MEALS.reduce((n, m) => n + m.protein, 0))} g of protein in the day,</b> worked out from
+              India's national food tables. <Ref s="ifct" /> Enough of it protects your muscle while the fat goes. <Ref s="protein" />
+            </>
+          }
         />
       </Band>
 
@@ -379,21 +380,13 @@ export default function Thyroid() {
         />
       </Band>
 
-      <Band id="doctor" tone="field" title="Know when it's a doctor's job">
-        <DoctorFirst
-          items={[
-            "You've never had a thyroid blood test and you're tired, cold, constipated or gaining weight without a reason.",
-            "You're pregnant or planning to be. Thyroid needs change quickly in pregnancy.",
-            "Your heart races, your hands shake or you're losing weight fast.",
-            "There's a new lump or swelling in your neck, or trouble swallowing.",
-            "You feel very sleepy, confused or unusually cold. Go to a hospital the same day.",
-          ]}
-        />
-      </Band>
-
       <Questions items={FAQS} />
-      <GoalClosing title="Send your last report. Start from there." body="A coach will read your levels with you in mind, plan meals around your tablet and train you at the pace your energy allows." />
-      <Sources />
+      <Sources evidence={EVIDENCE} />
+      <GoalClosing
+        title="Send your last report. Start from there."
+        body="A coach reads your levels, plans meals around your tablet and trains you at the pace your energy allows."
+        next={["You send the message, with your report if you have one.", "A coach asks about your tablet, food and energy.", "You hear what they'd change first, then decide."]}
+      />
     </GoalPage>
   );
 }

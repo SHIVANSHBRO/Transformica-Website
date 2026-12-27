@@ -1,29 +1,17 @@
 import { lazy, useMemo, useState } from "react";
+import { CalendarClock, Dumbbell, MessageCircle, Salad, TestTubeDiagonal } from "lucide-react";
 import { nutrition } from "../data/foods.js";
 import poster from "../assets/goals/busy.webp";
+import mealStill from "../assets/goals/busy-meals.webp";
+import { ASKS } from "./asks.js";
+import { GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { MoveCards } from "./Moves.jsx";
-import {
-  Band,
-  DoctorFirst,
-  Evidence,
-  GoalClosing,
-  GoalHero,
-  GoalPage,
-  Myths,
-  Pick,
-  Questions,
-  Ref,
-  SceneBox,
-  Slide,
-  Sources,
-  Toggles,
-  useGlide,
-} from "./parts.jsx";
+import { Band, GoalHero, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 
 const Scene = lazy(() => import("../three/goals/WeekScene.jsx"));
-const SOURCES = pick("weekend", "snacks", "sleep", "steps", "sitting", "protein", "lift", "ifct");
-const ASK = { message: "Hi Transformica, I work long hours and I'd like a coach to plan fat loss around my week." };
+const SOURCES = pick("weekend", "snacks", "sleep", "steps", "sitting", "lift", "ifct");
+const ASK = { message: ASKS["busy-professionals"] };
 
 /* ─── 168 hours ────────────────────────────────────────────────────────── */
 // 24 letters a day, midnight first: s sleep, w work, c commute, f free, t train
@@ -62,6 +50,28 @@ function Hours({ week }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function WeekStage() {
+  const note = useNote();
+  const [shift, setShift] = useState("office");
+  const cur = PATTERNS[shift];
+  return (
+    <SceneBox scene={Scene} state={{ week: cur.week }} poster={poster} label={`A week as seven towers of 24 floors, lit by how the hours are spent. ${cur.say}`}>
+      <div className="gp-dock gp-dock--rings">
+        <Pick
+          label="Your work pattern"
+          options={Object.entries(PATTERNS).map(([id, x]) => ({ id, label: x.label }))}
+          value={shift}
+          onChange={(v) => {
+            setShift(v);
+            note("pattern", `My week: ${PATTERNS[v].label.toLowerCase()}`);
+          }}
+        />
+        <Hours week={cur.week} />
+      </div>
+    </SceneBox>
   );
 }
 
@@ -111,38 +121,53 @@ function DeskDay() {
 }
 
 /* ─── what to order ────────────────────────────────────────────────────── */
-const p = (mix) => Math.round(nutrition(mix).protein);
+const p = (mix) => nutrition(mix).protein;
 const PLACES = {
-  canteen: { label: "Office canteen", rows: [["Dal, sabzi, 2 rotis and curd", p([["toor-dal", 30], ["atta", 60], ["curd", 100]]), "Take the dal twice and the rice once."], ["Egg curry with 2 rotis", p([["egg", 100], ["atta", 60]]), "Leave most of the gravy."], ["Rajma chawal with salad", p([["rajma", 45], ["rice", 50]]), "Ask for more rajma and less rice."]] },
-  app: { label: "Food delivery", rows: [["Tandoori chicken, half, with salad", p([["chicken-thigh", 220]]), "Add one roti. Skip the mayonnaise dip."], ["Paneer tikka with 1 roti", p([["paneer", 150], ["atta", 30]]), "Tikka without the butter masala."], ["Idli sambar, 4 pieces", p([["rice", 60], ["urad-dal", 20], ["toor-dal", 25]]), "Two bowls of sambar, chutney on the side."]] },
-  dinner: { label: "Client dinner", rows: [["Grilled fish with vegetables", p([["rohu", 180]]), "Order first, so the table follows you."], ["Dal and tandoori roti", p([["masoor-dal", 40], ["atta", 45]]), "Fine at any Indian restaurant."], ["Starters: tikka instead of fried", p([["chicken-breast", 120]]), "Soup first. Alternate drinks with water."]] },
-  airport: { label: "Airport", rows: [["2 boiled eggs and a banana", p([["egg", 100], ["banana", 100]]), "Most lounges have them."], ["Chicken or paneer roll, one", p([["paneer", 70], ["atta", 45]]), "Skip the fries and the cola."], ["Roasted chana, 50 g", p([["chana", 50]]), "Pack it from home. It never goes bad."]] },
-  late: { label: "Late night", rows: [["Moong chilla, 2", p([["moong-dal", 60]]), "Ten minutes if the batter's in the fridge."], ["Curd, fruit and nuts", p([["curd", 200], ["almonds", 12]]), "When you want something sweet."], ["Egg bhurji on toast", p([["egg", 100], ["atta", 40]]), "Faster than waiting for delivery."]] },
+  canteen: { label: "Office canteen", meals: [
+    { dish: "thali", title: "Dal, sabzi, 2 rotis and curd", protein: p([["toor-dal", 30], ["atta", 60], ["curd", 100]]), tip: "Take the dal twice and the rice once." },
+    { dish: "egg-curry", title: "Egg curry with 2 rotis", protein: p([["egg", 100], ["atta", 60]]), tip: "Leave most of the gravy." },
+    { dish: "rajma", title: "Rajma chawal with salad", protein: p([["rajma", 45], ["rice", 50]]), tip: "Ask for more rajma and less rice." },
+  ] },
+  app: { label: "Food delivery", meals: [
+    { dish: "tandoori-chicken", title: "Half tandoori chicken with salad", protein: p([["chicken-thigh", 220]]), tip: "Add one roti. Skip the mayonnaise dip." },
+    { dish: "paneer-tikka", title: "Paneer tikka with 1 roti", protein: p([["paneer", 150], ["atta", 30]]), tip: "Tikka without the butter masala." },
+    { dish: "idli", title: "Idli sambar, 4 pieces", protein: p([["rice", 60], ["urad-dal", 20], ["toor-dal", 25]]), tip: "Two bowls of sambar, chutney on the side." },
+  ] },
+  dinner: { label: "Client dinner", meals: [
+    { dish: "grilled-fish", title: "Grilled fish with vegetables", protein: p([["rohu", 180]]), tip: "Order first, so the table follows you." },
+    { dish: "dal-tandoori", title: "Dal and tandoori roti", protein: p([["masoor-dal", 40], ["atta", 45]]), tip: "Fine at any Indian restaurant." },
+    { dish: "chicken-tikka", title: "Tikka instead of fried starters", protein: p([["chicken-breast", 120]]), tip: "Soup first. Alternate drinks with water." },
+  ] },
+  airport: { label: "Airport", meals: [
+    { dish: "eggs-banana", title: "2 boiled eggs and a banana", protein: p([["egg", 100], ["banana", 100]]), tip: "Most lounges have them." },
+    { dish: "roll", title: "One paneer or chicken roll", protein: p([["paneer", 70], ["atta", 45]]), tip: "Skip the fries and the cola." },
+    { dish: "chana", title: "Roasted chana, 50 g", protein: p([["chana", 50]]), tip: "Pack it from home. It never goes bad." },
+  ] },
+  late: { label: "Late night", meals: [
+    { dish: "chilla", title: "2 moong chillas", protein: p([["moong-dal", 60]]), tip: "Ten minutes if the batter's in the fridge." },
+    { dish: "fruit-curd", title: "Curd, fruit and nuts", protein: p([["curd", 200], ["almonds", 12]]), tip: "When you want something sweet." },
+    { dish: "bhurji-toast", title: "Egg bhurji on toast", protein: p([["egg", 100], ["atta", 40]]), tip: "Faster than waiting for delivery." },
+  ] },
 };
 
 function Order() {
   const [w, setW] = useState("canteen");
+  const { label, meals } = PLACES[w];
   return (
-    <div className="gp-order">
-      <Pick label="Where you're eating" options={Object.entries(PLACES).map(([id, x]) => ({ id, label: x.label }))} value={w} onChange={setW} />
-      <ul key={w}>
-        {PLACES[w].rows.map(([dish, protein, tip]) => (
-          <li key={dish}>
-            <span className="gp-order__p tx-num">
-              {protein} g<small>protein</small>
-            </span>
-            <span>
-              <b>{dish}</b>
-              {tip}
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="gp-small">
-        Protein is worked out from typical home portions with India's national food tables. <Ref s="ifct" /> Restaurant portions and oil vary
-        a lot.
-      </p>
-    </div>
+    <>
+      <Pick className="gp-places" label="Where you're eating" options={Object.entries(PLACES).map(([id, x]) => ({ id, label: x.label }))} value={w} onChange={setW} />
+      <MealTable
+        items={meals}
+        poster={mealStill}
+        label={`${label}, on a wooden table that turns: ${meals.map((m) => m.title.toLowerCase()).join("; ")}.`}
+        note={
+          <>
+            Protein is worked out from typical home portions with India's national food tables. <Ref s="ifct" /> Restaurant portions and oil
+            vary a lot.
+          </>
+        }
+      />
+    </>
   );
 }
 
@@ -155,11 +180,20 @@ const SHAPES = {
 };
 
 function Shapes() {
+  const note = useNote();
   const [s, setS] = useState("three");
   const d = SHAPES[s];
   return (
     <div className="gp-week gp-week--slim">
-      <Pick label="Shape of the week" options={Object.entries(SHAPES).map(([id, x]) => ({ id, label: x.label }))} value={s} onChange={setS} />
+      <Pick
+        label="Shape of the week"
+        options={Object.entries(SHAPES).map(([id, x]) => ({ id, label: x.label }))}
+        value={s}
+        onChange={(v) => {
+          setS(v);
+          note("shape", `Training I could keep up: ${SHAPES[v].label.toLowerCase()}`);
+        }}
+      />
       <ol className="gp-week__bars">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((n, i) => (
           <li key={n}>
@@ -228,71 +262,65 @@ function SleepScale() {
   );
 }
 
+const STEPS = [
+  { icon: MessageCircle, when: "Day 1", title: "You send us a normal week", text: "Your hours, commute, travel and what the canteen serves. A voice note between meetings is enough." },
+  { icon: TestTubeDiagonal, when: "Week 1", title: "We read your blood work", text: "Long hours hide low vitamin D, B12 and iron, or sugar creeping up. We look at your reports before writing anything, and consult a doctor if one needs a closer look." },
+  { icon: Salad, when: "Week 1", title: "A dietitian fixes two meals", text: "One breakfast and one weekday lunch, each with 20 to 30 g of protein. You repeat them, so there's nothing to decide at 9 am." },
+  { icon: CalendarClock, when: "Weeks 2 to 11", title: "Your coach moves it with your calendar", text: "Flight on Thursday? The session moves to Friday. A 1-on-1 check-in every week, and a hold-steady version for launch weeks." },
+  { icon: Dumbbell, when: "Week 12", title: "You've got a week that runs itself", text: "Two or three sessions that survived real life, and measurements that show what they did." },
+];
+const GET = ["Complete blood work analysis", "Diet plan, with home and hotel workouts", "Weekly 1-on-1 check-in with your coach", "Doctors consulted when your case needs one", "The Transformica app, to log meals by voice"];
+
 const FAQS = [
   { q: "Can I lose fat with only 2 workouts a week?", a: "Yes. Food creates most of the calorie gap, and two full-body strength sessions are enough to protect your muscle while you lose. Add walking wherever it fits." },
-  { q: "I work night shifts. When should I eat and train?", a: "Treat your wake-up as morning. Eat a proper meal then, train before the shift, take a protein-rich meal to work, and keep the last meal before bed light. A coach will plan it around your roster." },
-  { q: "Are 10-minute workouts worth it?", a: "For fitness, blood sugar and blood pressure, yes. In pooled studies, short bursts through the day didn't change body weight by themselves, so pair them with changes to food." },
-  { q: "What if I travel every week?", a: "Your plan comes in two versions, home and hotel. The hotel one needs a room and a bag. On WhatsApp you can send a menu photo and ask what to order." },
   { q: "How much time does coaching take?", a: "A few minutes a day to log meals, and one check-in a week on Pro and Pro Max. Pro Max adds 24×7 WhatsApp support if your day doesn't follow office hours." },
+  { q: "I work night shifts. When should I eat and train?", a: "Treat your wake-up as morning. Eat a proper meal then, train before the shift, take a protein-rich meal to work, and keep the last meal before bed light. A coach will plan it around your roster." },
+  { q: "What if I travel every week?", a: "Your plan comes in two versions, home and hotel. The hotel one needs a room and a bag. On WhatsApp you can send a menu photo and ask what to order." },
+  { q: "Are 10-minute workouts worth it?", a: "For fitness, blood sugar and blood pressure, yes. In pooled studies, short bursts through the day didn't change body weight by themselves, so pair them with changes to food." },
+  { q: "I'm over 40 and my reports aren't great. Can I join?", a: "Yes. Send us the reports first. Your coach starts you at a level that suits them, and we consult a doctor from our panel before harder training if your blood pressure, sugar, cholesterol or heart history calls for it. If you get chest pain or feel breathless on the stairs, have that seen to straight away." },
+];
+
+const EVIDENCE = [
+  { sure: 2, source: "weekend", claim: "Weekend exercise counts", detail: "Among 9,863 adults, people active on one or two days a week had less belly fat than inactive people, as regular exercisers did.", so: "if weekdays are impossible, we build two bigger days." },
+  { sure: 2, source: "snacks", claim: "Short bursts build fitness, not weight loss", detail: "In 27 studies, brief bouts through the day improved fitness, blood pressure and blood sugar. Body weight didn't change.", so: "we use them for health and rely on food for fat loss." },
+  { sure: 1, source: "sitting", claim: "Five minutes every half hour steadies sugar", detail: "In a small trial of 11 people, that was the only pattern of breaks that clearly lowered blood sugar. Shorter breaks still helped blood pressure.", so: "we aim for breaks you'll take, such as walking calls." },
+  { sure: 3, source: "lift", claim: "Strength is the session to keep", detail: "Pooled trials show lifting protects muscle and increases fat loss during a diet.", so: "when time runs out, cardio goes first." },
 ];
 
 export default function Busy() {
-  const [shift, setShift] = useState("office");
-  const cur = PATTERNS[shift];
   return (
     <GoalPage theme="busy" sources={SOURCES} ask={ASK}>
       <GoalHero
         title="Three hours out of 168."
         lede="That's all the training a good fat loss plan needs. The rest is what you order, how you sleep and how much you move between meetings. Your coach fits it round the job you already have."
-        note="Each tower is a day and each floor is an hour. The mint floors are your training."
-        stage={
-          <SceneBox scene={Scene} state={{ week: cur.week }} poster={poster} label={`A week as seven towers of 24 floors, lit by how the hours are spent. ${cur.say}`}>
-            <div className="gp-dock gp-dock--rings">
-              <Pick label="Your work pattern" options={Object.entries(PATTERNS).map(([id, x]) => ({ id, label: x.label }))} value={shift} onChange={setShift} />
-              <Hours week={cur.week} />
-            </div>
-          </SceneBox>
-        }
+        facts={["Plans for office, night shift and travel weeks", "Dietitians and doctors behind your coach", "7-day money-back on Pro and Pro Max"]}
+        stage={<WeekStage />}
       />
 
-      <Band id="shape" tone="white" title="Pick the shape your week can hold" lede="Any of these works better than the perfect plan you follow for nine days.">
+      <Band id="order" tone="white" title="What to order when you didn't cook" lede="Fifteen good choices in five places. Protein first, then the rest.">
+        <Order />
+        <Nudge say="Here's a menu I'm looking at. What should I order?" cta="Send a menu photo">
+          Staring at a menu right now? Send your coach a photo and order what they'd pick.
+        </Nudge>
+      </Band>
+
+      <Band id="help" tone="tint" title="How we make it fit" lede="You've got enough to manage. Decide once with a coach, then stop deciding.">
+        <WithCoach steps={STEPS} get={GET} />
+      </Band>
+
+      <Band id="rajesh" tone="white" title="From someone with your calendar">
+        <Voice id="rajesh" part="I am a busy professional and travel a lot for work, I specifically wanted an easier to follow diet plan and home exercises. I am really satisfied with the results." />
+      </Band>
+
+      <Band id="shape" tone="tint" title="Pick the shape your week can hold" lede="Any of these works better than the perfect plan you follow for nine days.">
         <Shapes />
       </Band>
 
-      <Band id="desk" tone="tint" title="Find 4,000 steps in a desk day" lede="Turn on the ones you could do tomorrow.">
+      <Band id="desk" tone="white" title="Find 4,000 steps in a desk day" lede="Turn on the ones you could do tomorrow.">
         <DeskDay />
       </Band>
 
-      <Band id="order" tone="field" title="What to order when you didn't cook" lede="Three good choices in five places. Protein first, then the rest.">
-        <Order />
-      </Band>
-
-      <Band id="approach" tone="white" title="How to approach fat loss with no spare time" lede="Decide once, then stop deciding. That's what makes it last through a bad quarter.">
-        <ol className="gp-stages">
-          <li>
-            <span>Week 1</span>
-            <h3>Fix two meals</h3>
-            <p>Pick one breakfast and one weekday lunch, both with 20 to 30 g of protein. Repeat them.</p>
-          </li>
-          <li>
-            <span>Weeks 2 to 4</span>
-            <h3>Book the sessions</h3>
-            <p>Two or three slots in your calendar, treated like client calls. If one is lost, it moves. It isn't cancelled.</p>
-          </li>
-          <li>
-            <span>Weeks 5 to 12</span>
-            <h3>Trim the edges</h3>
-            <p>Dinner portions, alcohol, chai sugar and the 11 pm snack. These usually make the whole gap.</p>
-          </li>
-          <li>
-            <span>Travel and launch weeks</span>
-            <h3>Switch to holding</h3>
-            <p>Protein, steps and sleep only. Holding your weight in a hard week is a win.</p>
-          </li>
-        </ol>
-      </Band>
-
-      <Band id="moves" tone="tint" title="Twenty minutes, no gym" lede="Four moves, three rounds, one minute of rest between rounds. A loaded laptop bag is a good weight.">
+      <Band id="moves" tone="field" title="Twenty minutes, no gym" lede="Four moves, three rounds, one minute of rest between rounds. A loaded laptop bag is a good weight.">
         <MoveCards
           items={[
             { move: "incline", name: "Desk push-up", dose: "8 to 15 each round", why: "Hands on a sturdy desk. Lower is harder." },
@@ -307,18 +335,7 @@ export default function Busy() {
         <SleepScale />
       </Band>
 
-      <Band id="proof" tone="white" title="What the research says">
-        <Evidence
-          items={[
-            { sure: 2, source: "weekend", claim: "Weekend exercise counts", detail: "Among 9,863 adults, people active on one or two days a week had less belly fat than inactive people, as regular exercisers did.", so: "if weekdays are impossible, we build two bigger days." },
-            { sure: 2, source: "snacks", claim: "Short bursts build fitness, not weight loss", detail: "In 27 studies, brief bouts through the day improved fitness, blood pressure and blood sugar. Body weight didn't change.", so: "we use them for health and rely on food for fat loss." },
-            { sure: 1, source: "sitting", claim: "Five minutes every half hour steadies sugar", detail: "In a small trial of 11 people, that was the only pattern of breaks that clearly lowered blood sugar. Shorter breaks still helped blood pressure.", so: "we aim for breaks you'll take, such as walking calls." },
-            { sure: 3, source: "lift", claim: "Strength is the session to keep", detail: "Pooled trials show lifting protects muscle and increases fat loss during a diet.", so: "when time runs out, cardio goes first." },
-          ]}
-        />
-      </Band>
-
-      <Band id="myths" tone="field" title="Beliefs that waste your time">
+      <Band id="myths" tone="white" title="Beliefs that waste your time">
         <Myths
           items={[
             { said: "Less than an hour isn't worth it", call: "no", truth: "Twenty focused minutes twice a week protects muscle far better than a one-hour plan you skip." },
@@ -329,20 +346,9 @@ export default function Busy() {
         />
       </Band>
 
-      <Band id="doctor" tone="white" title="When to see a doctor first">
-        <DoctorFirst
-          items={[
-            "You're over 40 and haven't exercised in years, or heart disease runs in your family.",
-            "You get chest pain, breathlessness or dizziness when you climb stairs.",
-            "Your last health check showed high blood pressure, sugar or cholesterol.",
-            "You snore loudly and feel sleepy while driving.",
-          ]}
-        />
-      </Band>
-
       <Questions items={FAQS} />
-      <GoalClosing title="Send us a normal week." body="Tell a coach your hours, commute and travel. They'll show you where the three hours go." />
-      <Sources />
+      <Sources evidence={EVIDENCE} />
+      <GoalClosing title="Send us a normal week." body="Tell a coach your hours, commute and travel. They'll show you where the three hours go." next={["You send the message, between two meetings.", "A coach asks about your week, food and health.", "You see where the hours fit, then decide."]} />
     </GoalPage>
   );
 }

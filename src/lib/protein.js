@@ -31,6 +31,25 @@ export function target({ weight, height, goal, now, senior }) {
   return { min: Math.round(rate[0] * counted), max: Math.round(rate[1] * counted), rate, counted };
 }
 
+/** What the body burns in a day (Mifflin-St Jeor), and what to eat for the goal.
+ *  The fitness test uses the same sums. Nothing in pregnancy: nobody should cut then.
+ *  Extra food to build only makes sense without much fat to spare. */
+const ACTIVE = { sit: 1.2, some: 1.375, lots: 1.55 };
+const BY_SEX = { woman: -161, man: 5, none: -78 };
+const MILK = { "feed-1": 600, "feed-2": 520 }; // ICMR-NIN 2020
+export function calories({ weight, height, age, sex, active, goal, now }) {
+  if (now.startsWith("preg")) return null;
+  const burn = (10 * weight + 6.25 * height - 5 * age + BY_SEX[sex]) * ACTIVE[active] + (MILK[now] ?? 0);
+  let aim = burn;
+  if (now === "no" && goal === "build" && bmiOf(weight, height) < 27.5) aim = burn + 250;
+  if (now === "no" && goal === "lose" && bmiOf(weight, height) >= 18.5) aim = Math.min(burn, Math.max(sex === "man" ? 1500 : 1200, burn - 400));
+  const round = (n) => Math.round(n / 50) * 50;
+  return { burn: round(burn), aim: round(aim) };
+}
+
+/** How a day's protein is best shared between meals. */
+export const SHARE = { breakfast: 0.25, lunch: 0.3, snacks: 0.15, dinner: 0.3 };
+
 export const MEALS = [
   { id: "breakfast", label: "Breakfast" },
   { id: "lunch", label: "Lunch" },
@@ -73,16 +92,71 @@ const DAYS = {
   },
 };
 
-/** A day of ordinary food that reaches `min` grams. */
-export function exampleDay(eats, min) {
+const FILL = [[L, "roti"], [D, "roti"], [B, "milk"], [L, "rice"], [S, "peanuts"], [B, "roti"], [D, "rice"], [L, "dal"], [B, "roti"], [S, "milk"], [D, "dal"], [L, "rice"], [D, "roti"], [S, "almonds"], [B, "peanuts"], [L, "roti"], [D, "rice"]];
+/** Left out of every example day, for the sabzi, salad and fruit we don't count. */
+export const GREENS = 250;
+
+/** A day of ordinary food that reaches `min` grams. With `kcal`, it starts
+ *  lighter and is filled up to leave room for vegetables. */
+export function exampleDay(eats, min, kcal) {
   const day = emptyDay();
   const add = (meal, id, n = 1) => (day[meal][id] = (day[meal][id] ?? 0) + n);
-  for (const [meal, id, n] of DAYS[eats].base) add(meal, id, n);
+  for (const [meal, id, n] of DAYS[eats].base) add(meal, id, kcal && id === "roti" ? 1 : n);
   for (const [meal, id] of DAYS[eats].adds) {
     if (total(day).protein >= min) break;
     add(meal, id);
   }
+  for (const [meal, id] of kcal ? FILL : []) {
+    if (total(day).kcal >= kcal - GREENS - 60) break;
+    add(meal, id === "milk" && eats === "vegan" ? "soy-milk" : id);
+  }
   return day;
+}
+
+const MANY = { glass: "glasses" };
+/** "2 rotis", "1 katori dal", "50 g paneer": a food and how many, the way people say it. */
+export function say(p, n) {
+  // "Milk, cow's" is said "cow's milk"
+  const name = p.name.toLowerCase().replace(/, unsweetened$/, "").replace(/^(.+), (.+)$/, "$2 $1");
+  const grams = p.unit.match(/^(\d+) g\b/);
+  if (grams) return `${n * grams[1]} g ${name}`;
+  const pieces = p.unit.match(/^(\d+) pieces/);
+  if (pieces) return `${n * pieces[1]} ${name}`;
+  const unit = p.unit.match(/^1 (katori|glass|bowl|plate|slice|handful|scoop|tablespoon)/)?.[1] ?? (/^1 [\w-]+ piece/.test(p.unit) ? "piece" : null);
+  if (unit) return `${n} ${n > 1 ? (MANY[unit] ?? `${unit}s`) : unit} ${name}`;
+  return `${n} ${n > 1 ? name.replace(/(roti|egg|idli|dosa|paratha|chilla)$/, "$1s") : name}`;
+}
+
+/** For the foods that bring most of a day's protein: what else brings as much. */
+export function swaps(eats, day, count = 4) {
+  const all = {};
+  for (const m of MEALS) for (const [id, n] of Object.entries(day[m.id])) all[id] = (all[id] ?? 0) + n;
+  return Object.keys(all)
+    .map((id) => PORTION[id])
+    .filter((p) => p.protein >= 5)
+    .sort((a, b) => b.protein * all[b.id] - a.protein * all[a.id])
+    .slice(0, count)
+    .map((p) => {
+      const groups = new Set();
+      const instead = PORTIONS.filter((q) => fits(q, eats) && q.id !== p.id && !q.quiet && q.protein >= 3)
+        .map((q) => {
+          const n = Math.min(3, Math.max(1, Math.round(p.protein / q.protein)));
+          return { ...q, n, off: Math.abs(q.protein * n - p.protein) + (n - 1) * 1.2 + (all[q.id] ? 1.5 : 0) + (q.kcal * n > p.kcal * 1.6 ? 6 : 0) };
+        })
+        .filter((q) => Math.abs(q.protein * q.n - p.protein) <= Math.max(3, p.protein * 0.3))
+        .sort((a, b) => a.off - b.off)
+        .filter((q) => !groups.has(q.group) && groups.add(q.group))
+        .slice(0, 2);
+      return { food: p, instead };
+    })
+    .filter((x) => x.instead.length);
+}
+
+/** Ingredients for seven days like this one: [{ id, grams }]. Roasted chana is bought roasted. */
+export function shopping(day, days = 7) {
+  const g = {};
+  for (const m of MEALS) for (const [id, n] of Object.entries(day[m.id])) for (const [food, grams] of id === "roasted-chana" ? [[id, 30]] : PORTION[id].mix) g[food] = (g[food] ?? 0) + grams * n * days;
+  return Object.entries(g).map(([id, grams]) => ({ id, grams }));
 }
 
 /** Up to three foods that would close a gap, the best fit first. */

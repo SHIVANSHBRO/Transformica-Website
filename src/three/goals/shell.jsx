@@ -1,6 +1,6 @@
 // What the goal pages' 3D scenes share: the canvas, soft studio reflections and
 // a signal once everything has been compiled and drawn.
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -17,6 +17,36 @@ export const seeded = (seed) => () => {
   seed = (seed * 16807) % 2147483647;
   return (seed - 1) / 2147483646;
 };
+
+/** Dragging sideways turns the scene, and it eases back when let go. Up and down still scrolls the page. */
+export function useTurn(limit = 0.7) {
+  const gl = useThree((s) => s.gl);
+  const turn = useRef(0);
+  const held = useRef(null);
+  useEffect(() => {
+    const el = gl.domElement;
+    const down = (e) => (held.current = { x: e.clientX, from: turn.current });
+    const move = (e) => {
+      if (!held.current) return;
+      turn.current = THREE.MathUtils.clamp(held.current.from + (e.clientX - held.current.x) * 0.008, -limit, limit);
+    };
+    const up = () => (held.current = null);
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, [gl, limit]);
+  useFrame((_, dt) => {
+    if (!held.current) turn.current = ease(turn.current, 0, Math.min(dt, 1 / 30), 0.9);
+  });
+  return turn;
+}
 
 function Inside({ children, look, env, onReady }) {
   const { gl, scene, camera, size } = useThree();

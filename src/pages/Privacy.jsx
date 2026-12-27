@@ -12,7 +12,7 @@ const Out = ({ href, children }) => (
 
 const SHORT = [
   { icon: HandCoins, title: "We never sell your information", body: "It's used to coach you, answer you and send your order, and for nothing else." },
-  { icon: EyeOff, title: "Health conditions stay with you", body: "If you tick one in the fitness test, it's never saved. It reaches a coach only if you send it." },
+  { icon: EyeOff, title: "Health conditions stay with you", body: "If you tick one in the fitness test or the calculator, it's never saved. It reaches a coach only if you send it." },
   { icon: Radar, title: "No ad trackers here", body: "This website has no advertising pixels, no analytics scripts and no cookies." },
   { icon: Trash2, title: "You can have it deleted", body: `Write to ${EMAIL} to see, correct or delete what we hold about you.` },
 ];
@@ -59,7 +59,13 @@ const SECTIONS = [
         </p>
         <h3>When you use the protein calculator</h3>
         <p>
-          Your weight, goal and the food on your tray stay in your own browser. They reach us only if you send them on WhatsApp.
+          Your numbers and the food on your tray stay in your own browser. They reach us only if you send them on WhatsApp.
+        </p>
+        <p>
+          To download your meal plan as a PDF, you give us your name and WhatsApp number. We save them with your age, gender,
+          height, weight, goal, diet, protein and calories, so a coach can message you about your plan. If you told the calculator
+          that you're pregnant, breastfeeding or have kidney disease, that isn't saved, and neither are your goal and targets. The
+          PDF itself is made in your browser, and we don't get a copy.
         </p>
         <h3>When you message or call us</h3>
         <p>Your name, number and whatever you choose to write or send, such as a question, a photo or a test result.</p>
@@ -86,7 +92,7 @@ const SECTIONS = [
         <li>To write, deliver and adjust your diet and workout plan, and to coach you.</li>
         <li>To take payments, deliver orders, send service updates and answer you.</li>
         <li>To tell you about our plans and offers. You can stop these messages at any time.</li>
-        <li>To message you on WhatsApp about your fitness test result, and to improve the test.</li>
+        <li>To message you on WhatsApp about your fitness test result or the meal plan you downloaded, and to improve both.</li>
         <li>To prevent fraud and misuse, and to follow the law.</li>
       </ul>
     ),
@@ -99,7 +105,8 @@ const SECTIONS = [
         <p>
           This website doesn't use cookies, advertising pixels or analytics scripts. While a tab is open, your browser keeps
           a note of how far you'd scrolled on each page so the Back button works, and of the ad you came from, if there was
-          one. Both disappear when you close the tab. The ad is sent to us only if you finish the fitness test.
+          one. Both disappear when you close the tab. The ad is sent to us only if you finish the fitness test or
+          download a meal plan.
         </p>
         <p>
           If we ever add a tool that measures visits or ads, we'll update this policy first and ask for your permission where
@@ -157,7 +164,7 @@ const SECTIONS = [
         </ul>
         <p>
           Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a> and we'll reply within 30 days. If you aren't satisfied, you can
-          complain to the data protection authority. For a fitness test result, tell us the WhatsApp number you gave and we'll
+          complain to the data protection authority. For a fitness test result or a meal plan, tell us the WhatsApp number you gave and we'll
           find it. To stop our messages, reply "stop" on WhatsApp.
         </p>
         <p>

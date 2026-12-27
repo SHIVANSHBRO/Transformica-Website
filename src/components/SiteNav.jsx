@@ -26,7 +26,7 @@ export const NAV_LINKS = [
 ];
 
 // pages whose opening runs its own colours up behind a clear bar
-const CLEAR_OVER = new Set(["home", "pcos", "thyroid", "wedding", "busy-professionals", "protein-calculator"]);
+const CLEAR_OVER = new Set(["post-pregnancy", "home", "pcos", "thyroid", "wedding", "busy-professionals", "protein-calculator"]);
 
 /** A header item that opens a short list: click or tap, or rest a mouse on it. */
 function NavMenu({ label, items, page }) {

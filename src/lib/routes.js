@@ -28,7 +28,7 @@ export const PAGES = {
     path: "/post-pregnancy",
     title: "Getting fit after pregnancy: a step-by-step plan for the first year | Transformica",
     description:
-      "Heal, breathe, walk, get strong, then lose fat. A calm first-year plan after a normal or C-section birth, with food for breastfeeding and signs to see a doctor.",
+      "Heal, breathe, walk, get strong, then lose fat. A calm first-year plan after a normal or C-section birth, with food for breastfeeding and a coach who checks in every week.",
   },
   wedding: {
     path: "/wedding",
@@ -53,7 +53,7 @@ export const PAGES = {
     path: "/protein-calculator",
     title: "Protein calculator for Indian food: roti, dal, paneer, eggs and more | Transformica",
     description:
-      "Find out how much protein you need, then add up your day in rotis, katoris and pieces. Food values from India's national food tables. Free, nothing to sign up for.",
+      "Find out how much protein you need, then add up your day in rotis, katoris and pieces. Download the day as a free meal plan PDF, with swaps and a shopping list.",
   },
   recipes: {
     path: "/recipes",

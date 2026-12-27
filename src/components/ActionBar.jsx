@@ -1,11 +1,43 @@
 import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { Key } from "./Key.jsx";
+import { ASKS, usePageAsk } from "../goals/asks.js";
 import { whatsappLink } from "../lib/contact.js";
 
 const NO_BAR_PAGES = new Set(["fitness-test", "admin-supplements"]);
 // pages whose opening section has its own two main buttons (id="hero-ctas")
-const HERO_PAGES = new Set(["home", "app", "pcos", "thyroid", "post-pregnancy", "wedding", "busy-professionals", "protein-calculator"]);
+const HERO_PAGES = new Set(["home", "app", ...Object.keys(ASKS)]);
+// the goal pages' own keys to a coach
+const OWN_KEYS = ".gp-offer, .gp-nudge, .pc-take, #talk";
+
+/** True while one of the page's own keys to a coach is on screen: the pinned
+ *  ones would repeat it, or cover it. */
+function useOwnKeysVisible(page) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    setSeen(false);
+    if (!ASKS[page]) return undefined;
+    const on = new Set();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.isIntersecting ? on.add(e.target) : on.delete(e.target);
+        setSeen(on.size > 0);
+      },
+      { rootMargin: "-90px 0px -90px 0px" },
+    );
+    let raf = 0;
+    const find = () => {
+      if (document.getElementById("talk")) document.querySelectorAll(OWN_KEYS).forEach((el) => io.observe(el));
+      else raf = requestAnimationFrame(find);
+    };
+    find();
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
+  }, [page]);
+  return seen;
+}
 
 /** True while the page's own opening buttons are on screen, so the pinned
  *  shortcuts don't repeat them. */
@@ -37,20 +69,35 @@ function useHeroActionsVisible(page, enabled) {
   return visible;
 }
 
-/** Phones: a bar pinned to the bottom with the two main actions. */
+/** Phones: a bar pinned to the bottom with the two main actions. On a goal page
+ *  the coach comes first. */
 export function MobileActionBar({ page }) {
   const enabled = !NO_BAR_PAGES.has(page);
   const heroActionsVisible = useHeroActionsVisible(page, enabled);
+  const ownKeys = useOwnKeysVisible(page);
+  const ask = usePageAsk(page);
   if (!enabled) return null;
-  const visible = !heroActionsVisible;
+  const visible = !heroActionsVisible && !ownKeys;
 
   return (
     <>
       <aside className="tx-mbar tx-on-ink" aria-label="Quick actions" data-visible={visible} inert={!visible}>
-        <Key block haptic to="fitness-test">Take the 2-minute test</Key>
-        <Key variant="ink" iconOnly href={whatsappLink()} external aria-label="Talk to a coach on WhatsApp">
-          <MessageCircle size={22} className="tx-wa-glyph" aria-hidden="true" />
-        </Key>
+        {ask ? (
+          <>
+            <Key block haptic href={whatsappLink(ask)} external>
+              <MessageCircle size={20} aria-hidden="true" />
+              Talk to a coach
+            </Key>
+            <Key variant="ink" to="fitness-test">Free test</Key>
+          </>
+        ) : (
+          <>
+            <Key block haptic to="fitness-test">Take the 2-minute test</Key>
+            <Key variant="ink" iconOnly href={whatsappLink()} external aria-label="Talk to a coach on WhatsApp">
+              <MessageCircle size={22} className="tx-wa-glyph" aria-hidden="true" />
+            </Key>
+          </>
+        )}
       </aside>
       <div className="tx-mbar__spacer" aria-hidden="true" />
     </>
@@ -76,15 +123,17 @@ export function WhatsAppFab({ page }) {
   const enabled = !NO_BAR_PAGES.has(page);
   const heroActionsVisible = useHeroActionsVisible(page, enabled);
   const footerVisible = useFooterVisible();
+  const ownKeys = useOwnKeysVisible(page);
+  const ask = usePageAsk(page);
   if (!enabled) return null;
-  const hidden = heroActionsVisible || footerVisible;
+  const hidden = heroActionsVisible || footerVisible || ownKeys;
   return (
     <aside aria-label="Contact">
     <Key
       className="tx-fab tx-on-ink"
       variant="ink"
       size="sm"
-      href={whatsappLink()}
+      href={whatsappLink(ask)}
       external
       data-visible={!hidden}
       inert={hidden}

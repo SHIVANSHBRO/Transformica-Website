@@ -1,28 +1,57 @@
 // Pieces the five goal pages share. Each page keeps its own opening, its own 3D
-// object and its own diagrams; what repeats is the evidence, the doctor's
-// panel, the questions and the sources, so they read the same way everywhere.
-import { Component, Suspense, createContext, lazy, useContext, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, MessageCircle, Stethoscope } from "lucide-react";
+// object and its own diagrams; what repeats is the evidence, the questions and
+// the sources, so they read the same way everywhere. coach.jsx has the parts
+// that lead to a coach.
+import { Component, Suspense, createContext, lazy, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Check, ChevronDown, MessageCircle } from "lucide-react";
 import counts from "virtual:counts";
 import { Key } from "../components/Key.jsx";
 import { FaqList } from "../sections/Faq.jsx";
 import { canRun3D } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
-import { PageLink } from "../lib/router.jsx";
 import { useInView, useWhileNear } from "../lib/useNearViewport.js";
+import { tellKeys } from "./asks.js";
 import "../styles/goals.css";
 
 const GoalRecipes = lazy(() => import("./GoalRecipes.jsx"));
 const RECIPES_FOR = { pcos: "pcos", thyroid: "thyroid", baby: "post-pregnancy", wedding: "wedding", busy: "busy" };
-const Page = createContext({ sources: [], ask: "" });
+const Page = createContext({ sources: [], ask: { message: "" }, notes: {} });
+
+const write = (ask, lines) => [ask.message, ...(lines.length ? ["", ...lines] : [])].join("\n");
 
 /** One goal page: its colours, its sources and what the WhatsApp message says. */
 export function GoalPage({ theme, sources, ask, children }) {
+  const [notes, setNotes] = useState({});
+  const note = useCallback((id, line) => setNotes((was) => (was[id] === line ? was : { ...was, [id]: line })), []);
+  const message = write(ask, Object.values(notes).filter(Boolean));
+  useEffect(() => {
+    tellKeys(message);
+    return () => tellKeys(null);
+  }, [message]);
   return (
-    <Page.Provider value={{ sources, ask, theme }}>
+    <Page.Provider value={{ sources, ask, theme, notes, note }}>
       <article className={`gp gp--${theme}`}>{children}</article>
     </Page.Provider>
+  );
+}
+
+/** Adds a line to the visitor's message (or takes it out, when empty). */
+export const useNote = () => useContext(Page).note;
+
+/** The WhatsApp message so far: the page's own words, then what they picked. */
+export function useAsk(extra) {
+  const { ask, notes } = useContext(Page);
+  const message = write(ask, [...Object.values(notes), extra].filter(Boolean));
+  return { message, href: whatsappLink(message) };
+}
+export function AskKey({ extra, children, ...rest }) {
+  const { href } = useAsk(extra);
+  return (
+    <Key haptic href={href} external {...rest}>
+      <MessageCircle size={rest.size === "sm" ? 18 : 20} aria-hidden="true" />
+      {children}
+    </Key>
   );
 }
 
@@ -32,10 +61,16 @@ export function Ref({ s }) {
   const n = sources.findIndex((x) => x.id === s) + 1;
   if (!n) throw new Error(`No source called "${s}" on this page`);
   return (
-    <a className="gp-ref" href={`#source-${n}`} aria-label={`Source ${n}`}>
+    <a className="gp-ref" href={`#source-${n}`} aria-label={`Source ${n}`} onClick={openSources}>
       {n}
     </a>
   );
+}
+
+/** The list of sources is folded away, so a link into it opens it first. */
+function openSources() {
+  const box = document.getElementById("research");
+  if (box) box.open = true;
 }
 
 /** If the 3D can't load or run, the still picture stays and the page carries on. */
@@ -55,8 +90,9 @@ class SceneGuard extends Component {
 /**
  * A box for a page's 3D object. The still picture shows first, and stays on
  * devices that get no 3D. It loads near the screen and pauses when off it.
+ * `overlay` sits on top, in the same box as the picture.
  */
-export function SceneBox({ scene: Scene, state, poster, label, className = "", children }) {
+export function SceneBox({ scene: Scene, state, poster, label, className = "", overlay, children }) {
   const box = useRef(null);
   const near = useWhileNear(box, "400px", "1800px");
   const inView = useInView(box, "100px");
@@ -75,25 +111,41 @@ export function SceneBox({ scene: Scene, state, poster, label, className = "", c
   }, []);
   return (
     <div className={`gp-scene ${className}`} ref={box}>
-      <div className="gp-scene__view" role="img" aria-label={label}>
-        {poster && <img className="gp-scene__still" src={poster} alt="" decoding="async" data-hidden={ready} />}
-        {ok && idle && near && (
-          <div className="gp-scene__live" data-ready={ready}>
-            <SceneGuard onFail={() => setOk(false)}>
-              <Suspense fallback={null}>
-                <Scene state={state} running={inView} onReady={() => setReady(true)} onFallback={() => setOk(false)} />
-              </Suspense>
-            </SceneGuard>
-          </div>
-        )}
+      <div className="gp-scene__frame" data-live={ready} data-flat={!ok}>
+        <div className="gp-scene__view" role="img" aria-label={label}>
+          {poster && <img className="gp-scene__still" src={poster} alt="" decoding="async" data-hidden={ready} />}
+          {ok && idle && near && (
+            <div className="gp-scene__live" data-ready={ready}>
+              <SceneGuard onFail={() => setOk(false)}>
+                <Suspense fallback={null}>
+                  <Scene state={state} running={inView} onReady={() => setReady(true)} onFallback={() => setOk(false)} />
+                </Suspense>
+              </SceneGuard>
+            </div>
+          )}
+        </div>
+        {overlay}
       </div>
       {children}
     </div>
   );
 }
 
-export function GoalHero({ title, lede, note, stage }) {
-  const { ask } = useContext(Page);
+/** Short reasons to trust us, under the opening's buttons. */
+export function Facts({ items }) {
+  return (
+    <ul className="gp-facts">
+      {items.map((f) => (
+        <li key={f}>
+          <Check size={18} strokeWidth={2.6} aria-hidden="true" />
+          {f}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function GoalHero({ title, lede, facts, note, stage }) {
   return (
     <header className="gp-hero">
       <div className="tx-wrap gp-hero__in">
@@ -101,14 +153,12 @@ export function GoalHero({ title, lede, note, stage }) {
           <h1 className="tx-h1">{title}</h1>
           <p className="gp-hero__lede">{lede}</p>
           <div className="gp-hero__acts" id="hero-ctas">
-            <Key size="lg" haptic to="fitness-test">
+            <AskKey size="lg">Talk to a coach</AskKey>
+            <Key size="lg" variant="ink" haptic to="fitness-test">
               Take the free test
             </Key>
-            <Key size="lg" variant={ask.light ? "light" : "ink"} href={whatsappLink(ask.message)} external>
-              <MessageCircle size={20} className="tx-wa-glyph" aria-hidden="true" />
-              Ask a coach
-            </Key>
           </div>
+          {facts && <Facts items={facts} />}
           {note && <p className="gp-hero__note">{note}</p>}
         </div>
         <div className="gp-hero__stage">{stage}</div>
@@ -263,53 +313,6 @@ export function Myths({ items }) {
   );
 }
 
-/** A day of eating, with the protein each meal brings. */
-export function DayPlate({ meals, note }) {
-  const total = Math.round(meals.reduce((n, m) => n + m.protein, 0));
-  return (
-    <div className="gp-day">
-      <ol>
-        {meals.map((m) => (
-          <li key={m.when}>
-            <span className="gp-day__when">{m.when}</span>
-            <span className="gp-day__what">
-              <b>{m.what}</b>
-              <span>{m.why}</span>
-            </span>
-            <span className="gp-day__g tx-num" style={{ "--g": Math.min(1, m.protein / 40) }}>
-              {Math.round(m.protein)} g
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p className="gp-day__sum">
-        <b className="tx-num">About {total} g protein</b> {note}{" "}
-        <PageLink className="tx-link" to="protein-calculator">
-          Work out yours
-        </PageLink>
-      </p>
-    </div>
-  );
-}
-
-/** When to put the plan aside and see a doctor. */
-export function DoctorFirst({ title = "See a doctor first if", items, children }) {
-  return (
-    <aside className="gp-doc">
-      <Stethoscope size={30} strokeWidth={1.6} aria-hidden="true" />
-      <div>
-        <h3 className="tx-h3">{title}</h3>
-        <ul>
-          {items.map((i) => (
-            <li key={i}>{i}</li>
-          ))}
-        </ul>
-        {children}
-      </div>
-    </aside>
-  );
-}
-
 export function Questions({ items }) {
   const goal = RECIPES_FOR[useContext(Page).theme];
   return (
@@ -328,50 +331,37 @@ export function Questions({ items }) {
   );
 }
 
-export function Sources({ checked = "27 December 2026" }) {
+/** The studies and guidelines behind the page, folded away for whoever wants them. */
+export function Sources({ checked = "27 December 2026", evidence }) {
   const { sources } = useContext(Page);
   return (
-    <section className="gp-src" aria-labelledby="sources-t">
+    <section className="gp-src" aria-label="Research">
       <div className="tx-wrap">
-        <h2 id="sources-t" className="tx-h3">
-          Where this comes from
-        </h2>
-        <ol>
-          {sources.map((s, i) => (
-            <li key={s.id} id={`source-${i + 1}`}>
-              <a href={s.url} target="_blank" rel="noopener noreferrer">
-                {s.title}
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
-              <span>{s.from}</span>
-            </li>
-          ))}
-        </ol>
-        <p>
-          Sources last checked on {checked}. This page is general information for adults and doesn't replace advice from your own
-          doctor. Coaching supports medical treatment and never replaces it.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-export function GoalClosing({ title, body }) {
-  const { ask } = useContext(Page);
-  return (
-    <section className="gp-end tx-on-ink">
-      <div className="tx-wrap">
-        <h2 className="tx-h2">{title}</h2>
-        <p className="tx-lede">{body}</p>
-        <div className="gp-end__acts">
-          <Key size="lg" haptic href={whatsappLink(ask.message)} external>
-            <MessageCircle size={20} aria-hidden="true" />
-            Message a coach
-          </Key>
-          <Key size="lg" variant="ink" to="home" anchor="pricing">
-            See plans and prices
-          </Key>
-        </div>
+        <details id="research">
+          <summary>
+            <span>
+              <b>The research behind this page</b>
+              {sources.length} studies, guidelines and food tables we read
+            </span>
+            <ChevronDown size={24} aria-hidden="true" />
+          </summary>
+          {evidence && <Evidence items={evidence} />}
+          <ol className="gp-src__list">
+            {sources.map((s, i) => (
+              <li key={s.id} id={`source-${i + 1}`}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer">
+                  {s.title}
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+                <span>{s.from}</span>
+              </li>
+            ))}
+          </ol>
+          <p>
+            Last checked on {checked}. This page is general information for adults. Your plan is made for you by your coach, alongside any
+            treatment your doctor has given you.
+          </p>
+        </details>
       </div>
     </section>
   );

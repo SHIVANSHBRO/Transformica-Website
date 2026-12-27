@@ -1,4 +1,4 @@
-// People who finish the fitness test leave a name and a WhatsApp number, so a
+// People who finish the fitness test or download a meal plan leave a name and a WhatsApp number, so a
 // coach can write to them. If saving fails (no signal, or the database is
 // down) the details wait in this browser and are sent on a later visit.
 import { addRow } from "./db.js";
