@@ -5,5 +5,4 @@ export const COACHES = "10+";
 export const OFFICES = [
   { city: "Noida", line: "Sector 132, Uttar Pradesh" },
   { city: "Gurugram", line: "Sector 44, Haryana" },
-  { city: "Aligarh", line: "Ramghat Road, Uttar Pradesh" },
 ];

@@ -369,7 +369,6 @@ export default function About() {
                 Take the 2-minute test
               </Key>
             </div>
-            <p className="ab-company">{COMPANY} · Noida, Gurugram and Aligarh</p>
           </div>
           <ProofStack onSeeAll={seeResults} />
         </div>

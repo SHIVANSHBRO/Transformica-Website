@@ -25,7 +25,7 @@ export const PAGES = {
   about: {
     path: "/about",
     title: "About Transformica: private, personal fitness coaching",
-    description: "Who coaches you, how the coaching works and how your privacy is protected. Offices in Noida, Gurugram and Aligarh.",
+    description: "Who coaches you, how the coaching works and how your privacy is protected. Offices in Noida and Gurugram.",
   },
   "fitness-test": {
     path: "/fitness-test",

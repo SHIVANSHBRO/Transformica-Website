@@ -349,7 +349,7 @@
   transition: transform 320ms var(--tx-ease-spring);
 }
 .tx-mbar[data-visible="true"] { transform: none; }
-.tx-mbar__spacer { height: 82px; }
+.tx-mbar__spacer { height: 82px; background: var(--tx-ink); }
 @media (min-width: 900px) {
   .tx-mbar, .tx-mbar__spacer { display: none; }
 }

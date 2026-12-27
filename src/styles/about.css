@@ -13,12 +13,11 @@
 .ab-title { max-width: 14ch; }
 .ab-lede { margin: 20px 0 0; max-width: 36rem; }
 .ab-hero__actions { display: flex; flex-direction: column; gap: 14px; margin-top: 30px; }
-.ab-company { margin: 22px 0 0; font: 600 14px var(--tx-font-body); color: var(--tx-mist); }
 .ab-link { font-size: inherit; color: var(--tx-blue-on-ink); }
 
 /* the members' photos, fanned like prints on a table */
 .ab-proof { margin: 0; width: 100%; justify-self: center; }
-.ab-proof__stack { position: relative; width: min(78%, 380px); aspect-ratio: 1; margin: 6% auto 0; }
+.ab-proof__stack { container-type: inline-size; position: relative; width: min(78%, 380px); aspect-ratio: 1; margin: 6% auto 0; }
 .ab-proof__card {
   position: absolute; inset: 0; margin: 0; padding: 0; border: 0; border-radius: 22px; overflow: hidden; cursor: pointer;
   background: #DDE1EC; color: #FFFFFF; font: inherit; text-align: left;
@@ -41,7 +40,9 @@
 .ab-proof__tags { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; }
 .ab-proof__tags span, .ab-proof__line { padding: 5px 10px; border-radius: 99px; background: rgba(8, 11, 26, .72); font: 700 12px/1.2 var(--tx-font-body); }
 .ab-proof__line { position: absolute; left: 12px; bottom: 12px; padding: 8px 12px; border-radius: 12px; font-size: 14px; }
-.ab-proof__card .tx-ba__mark { top: 44px; bottom: auto; }
+/* above the figures on a small photo, beside them on a larger one */
+.ab-proof__card .tx-ba__mark { right: 12px; bottom: 54px; }
+@container (min-width: 350px) { .ab-proof__card .tx-ba__mark { bottom: 17px; } }
 .ab-proof__cap { margin: 26px 0 0; text-align: center; font: 600 14px/1.5 var(--tx-font-body); color: var(--tx-mist); }
 
 /* headline numbers */
