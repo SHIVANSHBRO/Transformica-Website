@@ -1,0 +1,26 @@
+{
+  "title": "Palak dal without onion or garlic",
+  "summary": "Toor dal cooked down with a whole bunch of spinach. Light, filling and easy to digest.",
+  "meals": ["lunch", "dinner"],
+  "diet": "jain",
+  "minutes": 30,
+  "serves": 3,
+  "goodFor": ["post-pregnancy", "thyroid"],
+  "ingredients": [
+    { "amount": "120 g", "text": "toor dal", "food": "toor-dal", "grams": 120 },
+    { "amount": "250 g", "text": "spinach, washed and chopped", "food": "spinach", "grams": 250 },
+    { "amount": "1", "text": "large tomato, chopped", "food": "tomato", "grams": 100 },
+    { "amount": "2 teaspoons", "text": "ghee", "food": "ghee", "grams": 10 },
+    { "amount": "1 teaspoon", "text": "jeera, with a pinch of hing" },
+    { "amount": "½ teaspoon", "text": "haldi, and salt to taste" },
+    { "amount": "½", "text": "lemon", "food": "lemon", "grams": 15 }
+  ],
+  "steps": [
+    "Pressure cook the dal with haldi, salt and 3 cups of water for 4 whistles.",
+    "Heat the ghee. Add the jeera and hing, then the tomato, and cook until soft.",
+    "Add the spinach and stir until it wilts, about 3 minutes.",
+    "Pour in the dal and simmer for 5 minutes. Squeeze in the lemon just before serving."
+  ],
+  "art": { "kind": "bowl", "color": "#8FA23C" },
+  "draft": true
+}

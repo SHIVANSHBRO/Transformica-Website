@@ -52,7 +52,7 @@ export function Hero() {
               Talk to a coach
             </Key>
           </div>
-          <p className="tx-hero__note">Free, takes two minutes, no sign-up.</p>
+          <p className="tx-hero__note">Free, and it takes two minutes.</p>
         </div>
 
         <div

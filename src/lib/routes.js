@@ -11,11 +11,59 @@ export const PAGES = {
     description:
       "A real coach builds your meals and workouts around your food and your schedule, and adjusts them every week on WhatsApp. Start with a free 2-minute test.",
   },
+  // ─── one page per goal (src/goals/) ───
+  pcos: {
+    path: "/pcos",
+    title: "Fat loss with PCOS: food, strength and a coach who plans around it | Transformica",
+    description:
+      "How to lose fat with PCOS or PCOD on Indian food: what insulin does, how to build a plate, how much to train and what to skip. Based on the international PCOS guideline.",
+  },
+  thyroid: {
+    path: "/thyroid",
+    title: "Fat loss with hypothyroidism: what your thyroid does and doesn't change | Transformica",
+    description:
+      "How much weight a slow thyroid really adds, when to take your tablet around chai and calcium, and how to lose fat once your levels are steady. With sources.",
+  },
+  "post-pregnancy": {
+    path: "/post-pregnancy",
+    title: "Getting fit after pregnancy: a step-by-step plan for the first year | Transformica",
+    description:
+      "Heal, breathe, walk, get strong, then lose fat. A calm first-year plan after a normal or C-section birth, with food for breastfeeding and signs to see a doctor.",
+  },
+  wedding: {
+    path: "/wedding",
+    title: "Wedding weight loss plan by date, for brides and grooms | Transformica",
+    description:
+      "Enter your wedding date and see what's realistic by then. A week-by-week food and training plan that covers fittings, functions and the final week, without crash diets.",
+  },
+  "busy-professionals": {
+    path: "/busy-professionals",
+    title: "Fat loss for busy professionals: training that fits your week | Transformica",
+    description:
+      "Lose fat around long hours, travel and night shifts. See where three hours fit in your week, what to order at work and how short workouts really help.",
+  },
   app: {
     path: "/app",
     title: "The Transformica app: AI form scan, cycle tracker and your coach's plan",
     description:
       "AI form scan (beta) counts your reps and flags the ones that fall short. The cycle tracker suggests how hard to train in each phase. Log Indian meals five ways. On Android.",
+  },
+  // ─── free tools and reading ───
+  "protein-calculator": {
+    path: "/protein-calculator",
+    title: "Protein calculator for Indian food: roti, dal, paneer, eggs and more | Transformica",
+    description:
+      "Find out how much protein you need, then add up your day in rotis, katoris and pieces. Food values from India's national food tables. Free, nothing to sign up for.",
+  },
+  recipes: {
+    path: "/recipes",
+    title: "Healthy Indian recipes with protein and calories worked out | Transformica",
+    description: "Indian recipes you can filter by meal, diet, time and goal, each with protein and calories per serving.",
+  },
+  articles: {
+    path: "/articles",
+    title: "Fat loss, food and training articles | Transformica",
+    description: "Clear answers on fat loss, protein, PCOS, thyroid, training and Indian food, with sources.",
   },
   supplements: {
     path: "/supplements",
@@ -30,7 +78,7 @@ export const PAGES = {
   "fitness-test": {
     path: "/fitness-test",
     title: "Free 2-minute fitness test | Transformica",
-    description: "Answer a few questions about your body, food and routine. See your fitness level and the plan that fits you. Free, with no sign-up.",
+    description: "Answer a few questions about your body, food and routine. See your fitness level and the plan that fits you, and hear from a coach on WhatsApp. Free.",
   },
   privacy: {
     path: "/privacy",
@@ -47,9 +95,26 @@ export const PAGES = {
   "not-found": { path: "/404", title: "Page not found | Transformica", description: "This page doesn't exist.", hidden: true },
 };
 
-/** The page an address belongs to. */
-export function pageFor(pathname) {
+/** Pages with one address per item, such as /recipes/moong-dal-chilla. The
+ *  items live in content/, and each one's title comes from its own file. */
+export const COLLECTIONS = {
+  recipe: { list: "recipes", title: "Recipe | Transformica", description: PAGES.recipes.description },
+  article: { list: "articles", title: "Article | Transformica", description: PAGES.articles.description },
+};
+
+/** Which page an address belongs to, and which item of a collection. */
+export function routeFor(pathname) {
   const path = pathname.replace(/\.html$/, "").replace(/\/+$/, "").toLowerCase() || "/";
-  if (path === "/index") return "home";
-  return Object.keys(PAGES).find((id) => id !== "not-found" && PAGES[id].path === path) ?? "not-found";
+  if (path === "/index") return { page: "home", slug: null };
+  const page = Object.keys(PAGES).find((id) => id !== "not-found" && PAGES[id].path === path);
+  if (page) return { page, slug: null };
+  for (const [id, { list }] of Object.entries(COLLECTIONS)) {
+    const base = `${PAGES[list].path}/`;
+    const slug = path.startsWith(base) ? path.slice(base.length) : "";
+    if (/^[a-z0-9-]+$/.test(slug)) return { page: id, slug };
+  }
+  return { page: "not-found", slug: null };
 }
+export const pageFor = (pathname) => routeFor(pathname).page;
+
+export const pathFor = (id, slug) => (COLLECTIONS[id] ? `${PAGES[COLLECTIONS[id].list].path}/${slug}` : PAGES[id].path);

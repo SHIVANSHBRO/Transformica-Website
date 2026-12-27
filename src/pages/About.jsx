@@ -18,7 +18,7 @@ import "../styles/about.css";
 const STATS = [
   { value: MEMBERS, label: "members coached" },
   { value: COACHES, label: "coaches and nutrition experts" },
-  { value: "12 kg", label: "average loss, in about 12 weeks" },
+  { value: "8 kg", label: "average loss, in about 12 weeks" },
   { value: "4.5 / 5", label: "rating in our member survey" },
 ];
 

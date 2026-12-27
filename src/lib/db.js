@@ -1,5 +1,5 @@
 // The website's database (Supabase). Visitors only ever read the shop's
-// products and save an anonymous fitness test, so the public pages use two
+// products and save their own fitness test, so the public pages use two
 // small requests; the full library loads on the admin page alone.
 const URL_ = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY; // the public key: what it may do is set in supabase/04_security.sql

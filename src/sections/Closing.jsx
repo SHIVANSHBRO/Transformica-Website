@@ -13,7 +13,7 @@ export function Closing() {
           Start with the test.
         </h2>
         <p className="tx-lede">
-          Two minutes, free, no sign-up. You'll see your fitness level and the plan that fits you, and a coach is a message
+          Free, and it takes two minutes. You'll see your fitness level and the plan that fits you, and a coach is a message
           away if you want one.
         </p>
         <div className="tx-closing__actions">

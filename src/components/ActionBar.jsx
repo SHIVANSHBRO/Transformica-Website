@@ -5,7 +5,7 @@ import { whatsappLink } from "../lib/contact.js";
 
 const NO_BAR_PAGES = new Set(["fitness-test", "admin-supplements"]);
 // pages whose opening section has its own two main buttons (id="hero-ctas")
-const HERO_PAGES = new Set(["home", "app"]);
+const HERO_PAGES = new Set(["home", "app", "pcos", "thyroid", "post-pregnancy", "wedding", "busy-professionals", "protein-calculator"]);
 
 /** True while the page's own opening buttons are on screen, so the pinned
  *  shortcuts don't repeat them. */
@@ -13,16 +13,26 @@ function useHeroActionsVisible(page, enabled) {
   const [visible, setVisible] = useState(HERO_PAGES.has(page));
   useEffect(() => {
     if (!enabled) return undefined;
-    const target = HERO_PAGES.has(page) ? document.getElementById("hero-ctas") : null;
-    if (!target) {
+    if (!HERO_PAGES.has(page)) {
       setVisible(false);
       return undefined;
     }
+    setVisible(true);
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
       rootMargin: "0px 0px -8% 0px",
     });
-    io.observe(target);
-    return () => io.disconnect();
+    // pages load on demand, so the buttons may not be there yet
+    let raf = 0;
+    const find = () => {
+      const target = document.getElementById("hero-ctas");
+      if (target) io.observe(target);
+      else raf = requestAnimationFrame(find);
+    };
+    find();
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
   }, [page, enabled]);
   return visible;
 }

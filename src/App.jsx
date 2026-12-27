@@ -1,9 +1,10 @@
-import { Component, Suspense, lazy } from "react";
+import { Component, Suspense, lazy, useEffect } from "react";
 import { RotateCcw } from "lucide-react";
 import { MobileActionBar, WhatsAppFab } from "./components/ActionBar.jsx";
 import { Key } from "./components/Key.jsx";
 import { SiteFooter } from "./components/SiteFooter.jsx";
 import { SiteNav } from "./components/SiteNav.jsx";
+import { rememberAd, retryLead } from "./lib/leads.js";
 import { RouterProvider, useRouter } from "./lib/router.jsx";
 import Home from "./pages/Home.jsx";
 
@@ -13,6 +14,16 @@ const LOADERS = {
   supplements: () => import("./pages/Supplements.jsx"),
   about: () => import("./pages/About.jsx"),
   "fitness-test": () => import("./pages/FitnessTest.jsx"),
+  pcos: () => import("./goals/Pcos.jsx"),
+  thyroid: () => import("./goals/Thyroid.jsx"),
+  "post-pregnancy": () => import("./goals/PostPregnancy.jsx"),
+  wedding: () => import("./goals/Wedding.jsx"),
+  "busy-professionals": () => import("./goals/Busy.jsx"),
+  "protein-calculator": () => import("./pages/ProteinCalculator.jsx"),
+  recipes: () => import("./pages/Recipes.jsx"),
+  recipe: () => import("./pages/Recipe.jsx"),
+  articles: () => import("./pages/Articles.jsx"),
+  article: () => import("./pages/Article.jsx"),
   privacy: () => import("./pages/Privacy.jsx"),
   terms: () => import("./pages/Terms.jsx"),
   "admin-supplements": () => import("./pages/Admin.jsx"),
@@ -78,6 +89,10 @@ function Site() {
 }
 
 export default function App() {
+  useEffect(() => {
+    rememberAd();
+    retryLead();
+  }, []);
   return (
     <RouterProvider>
       <Site />

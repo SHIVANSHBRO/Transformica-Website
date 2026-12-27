@@ -12,7 +12,7 @@ const Out = ({ href, children }) => (
 
 const SHORT = [
   { icon: HandCoins, title: "We never sell your information", body: "It's used to coach you, answer you and send your order, and for nothing else." },
-  { icon: EyeOff, title: "The fitness test is anonymous", body: "No name or number is saved with it, and health conditions are never saved at all." },
+  { icon: EyeOff, title: "Health conditions stay with you", body: "If you tick one in the fitness test, it's never saved. It reaches a coach only if you send it." },
   { icon: Radar, title: "No ad trackers here", body: "This website has no advertising pixels, no analytics scripts and no cookies." },
   { icon: Trash2, title: "You can have it deleted", body: `Write to ${EMAIL} to see, correct or delete what we hold about you.` },
 ];
@@ -41,14 +41,25 @@ const SECTIONS = [
       <>
         <h3>When you take the 2-minute fitness test</h3>
         <p>
-          We save your answers and your result: goal, gender, age, height, weight, food and exercise habits, sleep, stress,
-          score and suggested plan. There's no name, phone number, email or device ID with them, so we can't tell whose they
-          are.
+          The test asks for your name and WhatsApp number at the end. We save them with your answers and your result: goal,
+          gender, age, height, weight, food and exercise habits, sleep, stress, score and suggested plan. If you came from one
+          of our ads, we also save which ad it was. A coach uses this to message you on WhatsApp about your result and our plans.
+        </p>
+        <p>
+          If you're under 18, the test doesn't ask for your name or number and nothing is saved.
+        </p>
+        <p>
+          If our database can't be reached at that moment, your details wait in your own browser for up to a week and are sent
+          on your next visit.
         </p>
         <p>
           If you tick a health condition such as PCOS, thyroid or an injury, it's used on your screen to shape your result
           and is <strong>never saved</strong>. It reaches a coach only if you send your result on WhatsApp, and you can edit
           that message first.
+        </p>
+        <h3>When you use the protein calculator</h3>
+        <p>
+          Your weight, goal and the food on your tray stay in your own browser. They reach us only if you send them on WhatsApp.
         </p>
         <h3>When you message or call us</h3>
         <p>Your name, number and whatever you choose to write or send, such as a question, a photo or a test result.</p>
@@ -75,7 +86,7 @@ const SECTIONS = [
         <li>To write, deliver and adjust your diet and workout plan, and to coach you.</li>
         <li>To take payments, deliver orders, send service updates and answer you.</li>
         <li>To tell you about our plans and offers. You can stop these messages at any time.</li>
-        <li>To improve the fitness test, using the anonymous results.</li>
+        <li>To message you on WhatsApp about your fitness test result, and to improve the test.</li>
         <li>To prevent fraud and misuse, and to follow the law.</li>
       </ul>
     ),
@@ -87,8 +98,8 @@ const SECTIONS = [
       <>
         <p>
           This website doesn't use cookies, advertising pixels or analytics scripts. While a tab is open, your browser keeps
-          a note of how far you'd scrolled on each page so the Back button works. It's never sent to us and disappears when
-          you close the tab.
+          a note of how far you'd scrolled on each page so the Back button works, and of the ad you came from, if there was
+          one. Both disappear when you close the tab. The ad is sent to us only if you finish the fitness test.
         </p>
         <p>
           If we ever add a tool that measures visits or ads, we'll update this policy first and ask for your permission where
@@ -146,8 +157,8 @@ const SECTIONS = [
         </ul>
         <p>
           Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a> and we'll reply within 30 days. If you aren't satisfied, you can
-          complain to the data protection authority. We can't find a fitness test result for you, because it isn't linked to
-          anyone.
+          complain to the data protection authority. For a fitness test result, tell us the WhatsApp number you gave and we'll
+          find it. To stop our messages, reply "stop" on WhatsApp.
         </p>
         <p>
           To delete an app account, use the app itself or <Out href={APP_DELETE}>the account deletion page</Out>.

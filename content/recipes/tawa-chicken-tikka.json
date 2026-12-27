@@ -1,0 +1,26 @@
+{
+  "title": "Tawa chicken tikka",
+  "summary": "Tandoor taste without a tandoor. Marinate in the morning, cook in 15 minutes at night.",
+  "meals": ["dinner", "snack"],
+  "diet": "nonveg",
+  "minutes": 25,
+  "serves": 2,
+  "goodFor": ["high-protein", "wedding", "pcos"],
+  "ingredients": [
+    { "amount": "300 g", "text": "boneless chicken breast, in large cubes", "food": "chicken-breast", "grams": 300 },
+    { "amount": "80 g", "text": "hung curd", "food": "hung-curd", "grams": 80 },
+    { "amount": "1 tablespoon", "text": "ginger garlic paste" },
+    { "amount": "1 tablespoon", "text": "besan, lightly roasted", "food": "chana-dal", "grams": 10 },
+    { "amount": "1 teaspoon", "text": "Kashmiri chilli powder, with ½ teaspoon each of haldi and garam masala" },
+    { "amount": "2 teaspoons", "text": "mustard oil", "food": "oil", "grams": 10 },
+    { "amount": "1", "text": "capsicum, in squares", "food": "capsicum", "grams": 100 }
+  ],
+  "steps": [
+    "Mix everything except the capsicum with a teaspoon of salt. Leave it in the fridge for at least 2 hours.",
+    "Heat a heavy tawa until it's properly hot. Lay out the chicken with space between the pieces.",
+    "Leave it alone for 4 minutes, then turn. Add the capsicum and cook 5 minutes more, until no pink is left inside.",
+    "Rest for 2 minutes. Serve with onion, lemon and green chutney."
+  ],
+  "art": { "kind": "leg", "color": "#C9582F" },
+  "draft": true
+}

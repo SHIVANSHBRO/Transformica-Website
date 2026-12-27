@@ -1,0 +1,24 @@
+{
+  "title": "Egg bhurji with peas",
+  "summary": "Ten minutes, one pan. A late dinner that beats waiting for delivery.",
+  "meals": ["breakfast", "dinner"],
+  "diet": "egg",
+  "minutes": 12,
+  "serves": 1,
+  "goodFor": ["high-protein", "busy", "wedding"],
+  "ingredients": [
+    { "amount": "3", "text": "eggs", "food": "egg", "grams": 150 },
+    { "amount": "40 g", "text": "green peas, boiled", "food": "peas", "grams": 40 },
+    { "amount": "1", "text": "small onion, chopped", "food": "onion", "grams": 50 },
+    { "amount": "1", "text": "small tomato, chopped", "food": "tomato", "grams": 60 },
+    { "amount": "1 teaspoon", "text": "oil", "food": "oil", "grams": 5 },
+    { "amount": "a pinch", "text": "of haldi and chilli powder, and salt to taste" }
+  ],
+  "steps": [
+    "Heat the oil and cook the onion for 2 minutes. Add the tomato, spices and salt, and cook until soft.",
+    "Add the peas, then break in the eggs. Wait 10 seconds before you stir.",
+    "Stir slowly on low heat and take it off while the eggs still look slightly wet."
+  ],
+  "art": { "kind": "egg" },
+  "draft": true
+}

@@ -3,12 +3,14 @@
 // questionnaire (section F, 2026-12-13): about 10 steps, age/height/weight on
 // dials with BMI and a calorie estimate in the result, gender, diet type,
 // optional health conditions (never stored), a support question that maps
-// onto Lite / Pro / Pro Max.
+// onto Lite / Pro / Pro Max. A name and WhatsApp number close it (compulsory
+// since 2026-12-27).
 
 import { PLANS, rupees } from "../data/plans.js";
+import { contactOk, emptyContact, fullNumber } from "./contact.js";
 
 /* ─── steps ───────────────────────────────────────────────────────────── */
-// kind: "flip" | "body" | "choice" | "sleep" | "stress" | "multi" | "support"
+// kind: "flip" | "body" | "choice" | "sleep" | "stress" | "multi" | "support" | "contact"
 // ring: which progress ring the step fills (move | eat | recover)
 export const STEPS = [
   {
@@ -106,14 +108,23 @@ export const STEPS = [
     kind: "support",
     ring: "recover",
     q: "How much help would you like?",
-    aasha: "Last one. How much should your coach be there for you?",
+    aasha: "Nearly there. How much should your coach be there for you?",
     options: [
       { label: "A plan, then I'll do it on my own", note: "Coach-made plan and the app" },
       { label: "A coach checking in every week", note: "Weekly check-ins on WhatsApp" },
       { label: "A coach I can message any time", note: "24×7 WhatsApp support" },
     ],
   },
+  {
+    id: "contact",
+    kind: "contact",
+    q: "Where should your coach reach you?",
+    aasha: "Last one. Your result comes up right after this.",
+  },
 ];
+
+/** Under-18s see their result without leaving any details. */
+export const stepsFor = (a) => (a.body.age < 18 ? STEPS.filter((s) => s.kind !== "contact") : STEPS);
 
 // same order as the 3D rings (and the app's Meal, Water, Move)
 export const RINGS = [
@@ -143,6 +154,7 @@ export const emptyAnswers = () => ({
   stress: null,
   health: [],
   support: null,
+  contact: { ...emptyContact },
 });
 
 export function isAnswered(step, a) {
@@ -153,6 +165,8 @@ export function isAnswered(step, a) {
       return a.sleep != null;
     case "multi":
       return true;
+    case "contact":
+      return contactOk(a.contact);
     default:
       return a[step.id] != null;
   }
@@ -261,8 +275,9 @@ const hours = (h) => `${Number.isInteger(h) ? h : h.toFixed(1)} hours`;
 export function whatsappMessage(a, result) {
   const { level } = result.score;
   const e = result.estimates;
+  const name = a.body.age >= 18 && a.contact.name.trim();
   const lines = [
-    "Hi Transformica! I just took the 2-minute fitness check.",
+    `Hi Transformica! ${name ? `I'm ${name}. ` : ""}I just took the 2-minute fitness check.`,
     "",
     `Level: ${level}. ${FINDINGS[result.score.weakest ?? "none"].title}`,
     `Suggested plan: ${result.rec.plan.fullName} (${rupees(result.rec.plan.price)} ${result.rec.plan.billing ?? `for ${result.rec.plan.duration}`})`,
@@ -279,9 +294,11 @@ export function whatsappMessage(a, result) {
   return lines.join("\n");
 }
 
-/** What's stored (anonymously): never health conditions, never contact details. */
-export function anonymousRow(a, result) {
+/** What's stored: the contact details and answers, never the health conditions. */
+export function leadRow(a, result) {
   return {
+    name: a.contact.name.trim(),
+    phone: fullNumber(a.contact),
     goal: opt("goal", a.goal),
     gender: GENDERS[a.body.gender],
     age: a.body.age,

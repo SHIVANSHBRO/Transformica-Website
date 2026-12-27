@@ -1,8 +1,10 @@
 import { useRef } from "react";
 import { Mail, MessageCircle, Phone } from "lucide-react";
+import counts from "virtual:counts";
 import { BrandMark } from "./BrandMark.jsx";
 import { Key } from "./Key.jsx";
 import { COMPANY, OFFICES } from "../data/company.js";
+import { GOAL_PAGES } from "../data/goalPages.js";
 import { EMAIL, PHONES, whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { PageLink } from "../lib/router.jsx";
@@ -12,17 +14,17 @@ const EXPLORE = [
   { label: "Member results", to: "home", anchor: "results" },
   { label: "The app", to: "app" },
   { label: "Supplements", to: "supplements" },
+  { label: "Protein calculator", to: "protein-calculator" },
+  counts.recipes > 0 && { label: "Recipes", to: "recipes" },
+  counts.articles > 0 && { label: "Articles", to: "articles" },
   { label: "About us", to: "about" },
   { label: "Common questions", to: "home", anchor: "faq" },
-];
+].filter(Boolean);
 
-const GOALS = [
-  { label: "Fat loss", topic: "fat loss" },
+// goals without a page of their own go straight to a coach
+const ASK_ABOUT = [
   { label: "Building muscle", topic: "building muscle" },
-  { label: "PCOS and PCOD", topic: "training and eating with PCOS" },
-  { label: "After pregnancy", topic: "getting back in shape after pregnancy" },
   { label: "Coming back from injury", topic: "training after an injury" },
-  { label: "Body recomposition", topic: "body recomposition" },
 ];
 
 const WORD = [..."Transformıca"]; // the i has no dot of its own: the mint one is drawn on its key
@@ -104,19 +106,28 @@ export function SiteFooter() {
             </ul>
           </nav>
 
-          <div className="foot__col">
-            <h2 className="foot__title">Ask a coach about</h2>
+          <nav className="foot__col" aria-labelledby="foot-goals">
+            <h2 id="foot-goals" className="foot__title">
+              Your goal
+            </h2>
             <ul>
-              {GOALS.map((g) => (
+              {GOAL_PAGES.map((g) => (
+                <li key={g.page}>
+                  <PageLink className="foot__link" to={g.page}>
+                    {g.label}
+                  </PageLink>
+                </li>
+              ))}
+              {ASK_ABOUT.map((g) => (
                 <li key={g.label}>
                   <a className="foot__link" href={whatsappLink(`Hi Transformica, I'd like to ask a coach about ${g.topic}.`)} target="_blank" rel="noopener noreferrer">
                     {g.label}
-                    <span className="tx-sr"> on WhatsApp</span>
+                    <span className="tx-sr">, ask on WhatsApp</span>
                   </a>
                 </li>
               ))}
             </ul>
-          </div>
+          </nav>
 
           <div className="foot__col foot__col--offices">
             <h2 className="foot__title">Offices</h2>

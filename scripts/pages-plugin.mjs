@@ -1,9 +1,11 @@
 // Vite plugin: one HTML file per page (about.html, app.html, …), each with its
-// own title, description and preview tags, plus 404.html and sitemap.xml.
+// own title, description and preview tags, plus one per recipe and article
+// (content/), 404.html and sitemap.xml.
 // GitHub Pages serves about.html at /about.
 import fs from "node:fs";
 import path from "node:path";
-import { PAGES, SITE, pageFor } from "../src/lib/routes.js";
+import { COLLECTIONS, PAGES, SITE, pathFor, routeFor } from "../src/lib/routes.js";
+import { readContent } from "./content.mjs";
 
 const esc = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 
@@ -32,8 +34,49 @@ const APP_LD = {
   publisher: { "@type": "Organization", name: "Novablitz Smart Fitness Pvt Ltd" },
 };
 
-function head(id) {
-  const p = PAGES[id];
+/** What Google needs to show a recipe as a recipe. */
+function recipeLd(r) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Recipe",
+    name: r.title,
+    description: r.summary,
+    ...(r.photo ? { image: [`${SITE}${r.photo}`] } : {}),
+    author: { "@type": "Organization", name: "Transformica" },
+    totalTime: `PT${r.minutes}M`,
+    recipeYield: `${r.serves} servings`,
+    recipeCategory: r.meals.join(", "),
+    recipeCuisine: "Indian",
+    recipeIngredient: r.ingredients.map((i) => [i.amount, i.text].filter(Boolean).join(" ")),
+    recipeInstructions: r.steps.map((s) => ({ "@type": "HowToStep", text: s.text })),
+    nutrition: { "@type": "NutritionInformation", calories: `${r.per.kcal} calories`, proteinContent: `${r.per.protein} g` },
+  };
+}
+const articleLd = (a) => ({
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: a.title,
+  description: a.summary,
+  datePublished: a.date,
+  author: { "@type": "Organization", name: "Transformica", url: SITE },
+  publisher: { "@type": "Organization", name: "Transformica", logo: `${SITE}/favicon.png` },
+});
+
+/** Every recipe and article as a page: its address, title and description. */
+function items() {
+  const all = readContent({ drafts: !!process.env.SHOW_DRAFTS });
+  return Object.keys(COLLECTIONS).flatMap((id) =>
+    all[COLLECTIONS[id].list].map((x) => ({
+      path: pathFor(id, x.slug),
+      title: `${x.title} | Transformica`,
+      description: x.summary,
+      hidden: x.draft,
+      ld: id === "recipe" ? recipeLd(x) : articleLd(x),
+    })),
+  );
+}
+
+function head(p) {
   const url = SITE + p.path;
   return [
     `<title>${esc(p.title)}</title>`,
@@ -54,7 +97,7 @@ function head(id) {
     `<meta name="twitter:title" content="${esc(p.title)}" />`,
     `<meta name="twitter:description" content="${esc(p.description)}" />`,
     `<meta name="twitter:image" content="${SITE}/share.jpg" />`,
-    id === "app" ? `<script type="application/ld+json">${JSON.stringify(APP_LD)}</script>` : "",
+    p.ld ? `<script type="application/ld+json">${JSON.stringify(p.ld).replaceAll("<", "\\u003c")}</script>` : "",
   ]
     .filter(Boolean)
     .map((l) => `    ${l}`)
@@ -62,6 +105,10 @@ function head(id) {
 }
 
 const SLOT = "<!--page-head-->";
+const devPage = (pathname) => {
+  const { page, slug } = routeFor(pathname);
+  return COLLECTIONS[page] ? { ...COLLECTIONS[page], path: pathFor(page, slug) } : PAGES[page];
+};
 
 export function pages() {
   let outDir = "dist";
@@ -76,7 +123,7 @@ export function pages() {
       order: "pre",
       handler(html, ctx) {
         if (building) return html.replace("<!--csp-->", `<meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
-        return html.replace("<!--csp-->", "").replace(SLOT, head(pageFor((ctx.originalUrl ?? "/").split(/[?#]/)[0])));
+        return html.replace("<!--csp-->", "").replace(SLOT, head(devPage((ctx.originalUrl ?? "/").split(/[?#]/)[0])));
       },
     },
     closeBundle() {
@@ -94,11 +141,23 @@ export function pages() {
         .filter(([f]) => f)
         .map(([f, media]) => `    <link rel="preload" as="image" href="/assets/${f}" media="${media}" fetchpriority="high" />`)
         .join("\n");
-      for (const id of Object.keys(PAGES)) {
-        const name = id === "home" ? "index.html" : `${PAGES[id].path.slice(1)}.html`;
-        fs.writeFileSync(path.join(outDir, name), html.replace(SLOT, `${head(id)}${id === "home" ? `\n${preload}` : ""}`.trimStart()));
+      const all = items();
+      const write = (name, p, extra = "") => {
+        const file = path.join(outDir, name);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, html.replace(SLOT, () => `${head(p)}${extra}`.trimStart()));
+      };
+      // an empty list isn't worth showing to anyone who searches
+      const empty = (id) => Object.entries(COLLECTIONS).some(([, c]) => c.list === id && !all.some((p) => p.path.startsWith(`${PAGES[id].path}/`)));
+      const list = Object.entries(PAGES).map(([id, p]) => ({ id, ...p, hidden: p.hidden || empty(id), ld: id === "app" ? APP_LD : undefined }));
+      for (const p of list) {
+        if (p.id === "home") write("index.html", p, `\n${preload}`);
+        else write(`${p.path.slice(1)}.html`, p);
+        // /recipes is a page and a folder: a copy inside answers "/recipes/" too
+        if (Object.values(COLLECTIONS).some((c) => c.list === p.id)) write(`${p.path.slice(1)}/index.html`, p);
       }
-      const urls = Object.values(PAGES).filter((p) => !p.hidden);
+      for (const p of all) write(`${p.path.slice(1)}.html`, p);
+      const urls = [...list, ...all].filter((p) => !p.hidden);
       fs.writeFileSync(
         path.join(outDir, "sitemap.xml"),
         `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls

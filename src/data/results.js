@@ -52,7 +52,7 @@ export function resultLabel(r) {
 // The rating comes from Transformica's own member survey and must always say so.
 export const STATS = [
   { value: MEMBERS, label: "members coached" },
-  { value: "12 kg", label: "average loss, in about 12 weeks" },
+  { value: "8 kg", label: "average loss, in about 12 weeks" },
   { value: COACHES, label: "coaches and nutrition experts" },
   { value: "1 lakh+", label: "meals logged in the app" },
   { value: "4.5 / 5", label: "rating in our member survey" },

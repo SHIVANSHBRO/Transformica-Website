@@ -1,12 +1,12 @@
 // Moves between pages without reloading, while keeping the address bar, the
 // Back button, refresh and "open in a new tab" working as people expect.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { PAGES, SITE, pageFor } from "./routes.js";
+import { COLLECTIONS, PAGES, SITE, pathFor, routeFor } from "./routes.js";
 
-const RouterContext = createContext({ page: "home", setPage: () => {} });
+const RouterContext = createContext({ page: "home", slug: null, setPage: () => {} });
 export const useRouter = () => useContext(RouterContext);
 
-export const hrefFor = (id, anchor) => PAGES[id].path + (anchor ? `#${anchor}` : "");
+export const hrefFor = (id, anchor, slug, search = "") => pathFor(id, slug) + search + (anchor ? `#${anchor}` : "");
 
 const SPOTS = "tx-scroll"; // where each visited page was scrolled to
 const readSpots = () => {
@@ -18,8 +18,9 @@ const readSpots = () => {
 };
 const newKey = () => Math.random().toString(36).slice(2, 9);
 
-function setMeta(page) {
-  const { title, description, path, hidden } = PAGES[page];
+/** What the browser tab, search engines and link previews say. A recipe or an
+ *  article calls this itself once its own title has loaded. */
+export function setMeta({ title, description, path, hidden }) {
   document.title = title;
   const set = (selector, attr, value) => document.head.querySelector(selector)?.setAttribute(attr, value);
   set('meta[name="description"]', "content", description);
@@ -57,11 +58,12 @@ const anchorTop = (id) => () => {
 };
 
 export function RouterProvider({ children }) {
-  const [page, setPageState] = useState(() => {
+  const [route, setRoute] = useState(() => {
     // addresses the old site used
     if (window.location.hash === "#admin") window.history.replaceState(null, "", PAGES["admin-supplements"].path);
-    return pageFor(window.location.pathname);
+    return routeFor(window.location.pathname);
   });
+  const { page, slug } = route;
   const next = useRef({ type: "load" });
   const moved = useRef(false);
 
@@ -80,10 +82,11 @@ export function RouterProvider({ children }) {
     const onPop = () => {
       window.clearTimeout(t);
       next.current = { type: "pop" };
-      const to = pageFor(window.location.pathname);
-      setPageState((from) => {
-        if (from === to) land(next.current);
-        return to;
+      const to = routeFor(window.location.pathname);
+      setRoute((from) => {
+        if (from.page !== to.page || from.slug !== to.slug) return to;
+        land(next.current);
+        return from;
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -96,10 +99,11 @@ export function RouterProvider({ children }) {
     };
   }, []);
 
-  const setPage = useCallback((id, { anchor } = {}) => {
-    const here = window.location.pathname + window.location.hash;
-    const there = hrefFor(id, anchor);
-    const same = pageFor(window.location.pathname) === id;
+  const setPage = useCallback((id, { anchor, slug: item = null, search = "" } = {}) => {
+    const here = window.location.pathname + (search ? window.location.search : "") + window.location.hash;
+    const there = hrefFor(id, anchor, item, search);
+    const now = routeFor(window.location.pathname);
+    const same = now.page === id && now.slug === item;
     if (here !== there) {
       const key = window.history.state?.key;
       if (key) sessionStorage.setItem(SPOTS, JSON.stringify({ ...readSpots(), [key]: Math.round(window.scrollY) }));
@@ -109,19 +113,19 @@ export function RouterProvider({ children }) {
     if (same) land(next.current);
     else {
       moved.current = true;
-      setPageState(id);
+      setRoute({ page: id, slug: item });
     }
   }, []);
 
   useLayoutEffect(() => {
-    setMeta(page);
+    setMeta(COLLECTIONS[page] ? { ...COLLECTIONS[page], path: pathFor(page, slug) } : PAGES[page]);
     const stop = land(next.current);
     // a new page: screen readers and the Tab key start from its top
     if (moved.current) document.getElementById("main")?.focus({ preventScroll: true });
     return stop;
-  }, [page]);
+  }, [page, slug]);
 
-  const value = useMemo(() => ({ page, setPage }), [page, setPage]);
+  const value = useMemo(() => ({ page, slug, setPage }), [page, slug, setPage]);
   return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
 }
 
@@ -140,18 +144,18 @@ function land({ type, anchor, smooth }) {
 }
 
 /** A real link to another page of the site. */
-export function PageLink({ to, anchor, onClick, children, ...rest }) {
-  const { page, setPage } = useRouter();
+export function PageLink({ to, anchor, slug = null, search = "", onClick, children, ...rest }) {
+  const here = useRouter();
   return (
     <a
-      href={hrefFor(to, anchor)}
-      aria-current={!anchor && page === to ? "page" : undefined}
+      href={hrefFor(to, anchor, slug, search)}
+      aria-current={!anchor && here.page === to && here.slug === slug ? "page" : undefined}
       onClick={(e) => {
         onClick?.(e);
         // let the browser handle new tabs, new windows and downloads
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
-        setPage(to, { anchor });
+        here.setPage(to, { anchor, slug, search });
       }}
       {...rest}
     >

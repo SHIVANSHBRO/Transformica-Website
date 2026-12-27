@@ -12,7 +12,7 @@ const ThaliScene = lazy(() => import("../three/ThaliScene.jsx"));
 const STEPS = [
   {
     title: "Take the 2-minute test",
-    body: "A few questions about your body, routine and goal. You see your fitness level and which plan suits you. Free, with no sign-up.",
+    body: "A few questions about your body, routine and goal. You see your fitness level and which plan suits you, and a coach writes to you on WhatsApp. It's free.",
   },
   {
     title: "Your coach writes your plan",

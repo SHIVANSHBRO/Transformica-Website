@@ -1,0 +1,19 @@
+{
+  "title": "Masala chaas",
+  "summary": "Cold, salty and done in three minutes. A better 4 pm drink than another sweet chai.",
+  "meals": ["drink", "snack"],
+  "diet": "jain",
+  "minutes": 5,
+  "serves": 2,
+  "goodFor": ["busy", "post-pregnancy"],
+  "ingredients": [
+    { "amount": "200 g", "text": "curd", "food": "curd", "grams": 200 },
+    { "amount": "2 cups", "text": "cold water" },
+    { "amount": "½ teaspoon", "text": "roasted jeera powder" },
+    { "amount": "8 to 10", "text": "mint leaves, torn" },
+    { "amount": "a pinch", "text": "of kala namak" }
+  ],
+  "steps": ["Whisk the curd until smooth.", "Add the water, jeera, mint and kala namak. Whisk again until it froths and pour over ice."],
+  "art": { "kind": "glass", "color": "#F4F8EC" },
+  "draft": true
+}

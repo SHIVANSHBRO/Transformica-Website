@@ -6,11 +6,11 @@ import { whatsappLink } from "../lib/contact.js";
 
 const FITNESS_PREVIEW = 5;
 
-function FaqRow({ item, open, onToggle, hidden }) {
+function FaqRow({ item, open, onToggle, hidden, as: Heading = "h4" }) {
   const id = useId();
   return (
     <li className="tx-faq-row" data-open={open} hidden={hidden}>
-      <h4 className="tx-faq-row__q">
+      <Heading className="tx-faq-row__q">
         <button
           type="button"
           className="tx-faq-row__btn"
@@ -22,11 +22,40 @@ function FaqRow({ item, open, onToggle, hidden }) {
           <span>{item.q}</span>
           <Plus size={20} className="tx-faq-row__icon" aria-hidden="true" />
         </button>
-      </h4>
+      </Heading>
       <div className="tx-faq-row__a" id={`${id}-a`} role="region" aria-labelledby={`${id}-q`} hidden={!open}>
         <p>{item.a}</p>
       </div>
     </li>
+  );
+}
+
+/** What search engines read the questions from. */
+const FaqLd = ({ items }) => (
+  <script
+    type="application/ld+json"
+    dangerouslySetInnerHTML={{
+      __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      }),
+    }}
+  />
+);
+
+/** A plain list of questions, for other pages. */
+export function FaqList({ items }) {
+  const [open, setOpen] = useState(0);
+  return (
+    <>
+      <ul className="tx-faq-list">
+        {items.map((item, i) => (
+          <FaqRow key={item.q} item={item} as="h3" open={open === i} onToggle={() => setOpen(open === i ? -1 : i)} />
+        ))}
+      </ul>
+      <FaqLd items={items} />
+    </>
   );
 }
 
@@ -83,20 +112,7 @@ export function Faq() {
           <FaqGroup title="Fitness questions" items={FITNESS_FAQS} preview={FITNESS_PREVIEW} />
         </div>
       </div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: all.map((f) => ({
-              "@type": "Question",
-              name: f.q,
-              acceptedAnswer: { "@type": "Answer", text: f.a },
-            })),
-          }),
-        }}
-      />
+      <FaqLd items={all} />
     </section>
   );
 }

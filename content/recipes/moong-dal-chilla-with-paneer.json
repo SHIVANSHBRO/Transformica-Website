@@ -1,0 +1,28 @@
+{
+  "title": "Moong dal chilla with paneer",
+  "summary": "Soft lentil pancakes with a paneer filling. Soak the dal at night and breakfast takes 20 minutes.",
+  "meals": ["breakfast", "snack"],
+  "diet": "veg",
+  "minutes": 20,
+  "serves": 2,
+  "goodFor": ["high-protein", "pcos", "thyroid", "busy", "tiffin"],
+  "ingredients": [
+    { "amount": "120 g", "text": "yellow moong dal, soaked overnight", "food": "moong-dal", "grams": 120 },
+    { "amount": "100 g", "text": "paneer, crumbled", "food": "paneer", "grams": 100 },
+    { "amount": "1", "text": "small onion, finely chopped", "food": "onion", "grams": 50 },
+    { "amount": "1", "text": "green chilli and a small piece of ginger" },
+    { "amount": "2 tablespoons", "text": "chopped coriander" },
+    { "amount": "½ teaspoon", "text": "roasted jeera powder, and salt to taste" },
+    { "amount": "2 teaspoons", "text": "oil", "food": "oil", "grams": 10 }
+  ],
+  "steps": [
+    "Drain the dal. Blend it with the chilli, ginger, salt and about 4 tablespoons of water until smooth. The batter should pour slowly.",
+    "Mix the paneer with the onion, coriander, jeera powder and a pinch of salt.",
+    "Heat a non-stick tawa on medium. Spread a ladle of batter into a thin circle and drizzle a few drops of oil around it.",
+    "When the edges lift, about 2 minutes, flip it and cook the other side for 1 minute.",
+    "Spoon some paneer on one half, fold and press lightly. Repeat with the rest. Makes 4."
+  ],
+  "tip": "The batter keeps in the fridge for 2 days, so you can soak and blend once for two breakfasts.",
+  "art": { "kind": "chilla", "color": "#E3B23C" },
+  "draft": true
+}

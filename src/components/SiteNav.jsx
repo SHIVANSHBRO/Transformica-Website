@@ -1,18 +1,95 @@
-import { useEffect, useRef, useState } from "react";
-import { Menu, MessageCircle, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown, Menu, MessageCircle, X } from "lucide-react";
+import counts from "virtual:counts";
 import { Key } from "./Key.jsx";
 import { BrandMark } from "./BrandMark.jsx";
 import { whatsappLink } from "../lib/contact.js";
+import { GOAL_PAGES } from "../data/goalPages.js";
 import { PageLink } from "../lib/router.jsx";
 
-// `anchor` links scroll to a section of the home page.
+// Recipes and articles join the menu once there's something in them.
+const LEARN = [
+  { page: "protein-calculator", label: "Protein calculator", note: "Your daily target, in rotis and katoris" },
+  counts.recipes > 0 && { page: "recipes", label: "Recipes", note: "Indian food with the numbers worked out" },
+  counts.articles > 0 && { page: "articles", label: "Articles", note: "Clear answers, with sources" },
+].filter(Boolean);
+
+// `anchor` links scroll to a section of the home page; `items` open a small menu.
 export const NAV_LINKS = [
+  { id: "goals", label: "Goals", items: GOAL_PAGES },
   { id: "plans", label: "Plans", page: "home", anchor: "pricing" },
   { id: "results", label: "Results", page: "home", anchor: "results" },
-  { id: "supplements", label: "Supplements", page: "supplements" },
   { id: "app", label: "App", page: "app" },
+  { id: "supplements", label: "Supplements", page: "supplements" },
+  { id: "learn", label: "Learn", items: LEARN },
   { id: "about", label: "About", page: "about" },
 ];
+
+// pages whose opening runs its own colours up behind a clear bar
+const CLEAR_OVER = new Set(["home", "pcos", "thyroid", "wedding", "busy-professionals", "protein-calculator"]);
+
+/** A header item that opens a short list: click or tap, or rest a mouse on it. */
+function NavMenu({ label, items, page }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  const button = useRef(null);
+  const timer = useRef(0);
+  const id = useId();
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => setOpen(false), [page]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => !box.current.contains(e.target) && setOpen(false);
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+  const hover = (next, wait) => (e) => {
+    if (e.pointerType !== "mouse") return;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpen(next), wait);
+  };
+  return (
+    <li
+      ref={box}
+      className="tx-menu"
+      onPointerEnter={hover(true, 60)}
+      onPointerLeave={hover(false, 180)}
+      onBlur={(e) => !box.current.contains(e.relatedTarget) && e.relatedTarget && setOpen(false)}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        setOpen(false);
+        button.current.focus();
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        className="tx-nav__link tx-menu__btn"
+        aria-expanded={open}
+        aria-controls={id}
+        data-here={items.some((i) => i.page === page)}
+        onClick={(e) => {
+          window.clearTimeout(timer.current);
+          // a mouse has already opened it by resting there
+          setOpen(e.nativeEvent.pointerType === "mouse" ? true : !open);
+        }}
+      >
+        {label}
+        <ChevronDown size={17} strokeWidth={2.2} aria-hidden="true" />
+      </button>
+      <ul id={id} className="tx-menu__list" data-open={open} inert={!open}>
+        {items.map((i) => (
+          <li key={i.page}>
+            <PageLink className="tx-menu__item" to={i.page} onClick={() => setOpen(false)}>
+              <b>{i.label}</b>
+              <span>{i.note}</span>
+            </PageLink>
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+}
 
 export function SiteNav({ page }) {
   const [scrolled, setScrolled] = useState(false);
@@ -67,18 +144,22 @@ export function SiteNav({ page }) {
   return (
     <>
       <a className="tx-skip" href="#main">Skip to content</a>
-      <header className="tx-nav tx-on-ink" data-scrolled={scrolled} data-over-hero={page === "home"}>
+      <header className="tx-nav tx-on-ink" data-scrolled={scrolled} data-over-hero={CLEAR_OVER.has(page)}>
         <nav className="tx-nav__inner" aria-label="Main">
           <BrandMark />
 
           <ul className="tx-nav__links">
-            {NAV_LINKS.map((link) => (
-              <li key={link.id}>
-                <PageLink className="tx-nav__link" to={link.page} anchor={link.anchor}>
-                  {link.label}
-                </PageLink>
-              </li>
-            ))}
+            {NAV_LINKS.map((link) =>
+              link.items ? (
+                <NavMenu key={link.id} label={link.label} items={link.items} page={page} />
+              ) : (
+                <li key={link.id}>
+                  <PageLink className="tx-nav__link" to={link.page} anchor={link.anchor}>
+                    {link.label}
+                  </PageLink>
+                </li>
+              ),
+            )}
           </ul>
 
           <Key className="tx-nav__cta" to="fitness-test">
@@ -123,7 +204,7 @@ export function SiteNav({ page }) {
               Home
             </PageLink>
           </li>
-          {NAV_LINKS.map((link) => (
+          {NAV_LINKS.filter((l) => !l.items).map((link) => (
             <li key={link.id}>
               <PageLink className="tx-sheet__link" to={link.page} anchor={link.anchor} onClick={close}>
                 {link.label}
@@ -131,6 +212,20 @@ export function SiteNav({ page }) {
             </li>
           ))}
         </ul>
+        {NAV_LINKS.filter((l) => l.items).map((group) => (
+          <div className="tx-sheet__group" key={group.id}>
+            <p id={`sheet-${group.id}`}>{group.label}</p>
+            <ul aria-labelledby={`sheet-${group.id}`}>
+              {group.items.map((i) => (
+                <li key={i.page}>
+                  <PageLink className="tx-sheet__chip" to={i.page} onClick={close}>
+                    {i.label}
+                  </PageLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
         <div className="tx-sheet__actions">
           <Key size="lg" block haptic to="fitness-test" onClick={close}>Take the 2-minute test</Key>
           <Key size="lg" block variant="ink" href={whatsappLink()} external>

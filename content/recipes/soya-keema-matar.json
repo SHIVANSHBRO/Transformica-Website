@@ -1,0 +1,28 @@
+{
+  "title": "Soya keema matar",
+  "summary": "All the comfort of keema with no meat. Good with roti, and even better in the next day's tiffin.",
+  "meals": ["lunch", "dinner"],
+  "diet": "vegan",
+  "minutes": 30,
+  "serves": 3,
+  "goodFor": ["high-protein", "pcos", "wedding", "tiffin"],
+  "ingredients": [
+    { "amount": "100 g", "text": "soya granules or chunks", "food": "soya", "grams": 100 },
+    { "amount": "100 g", "text": "green peas", "food": "peas", "grams": 100 },
+    { "amount": "1", "text": "large onion, finely chopped", "food": "onion", "grams": 120 },
+    { "amount": "2", "text": "tomatoes, pureed", "food": "tomato", "grams": 160 },
+    { "amount": "1 tablespoon", "text": "ginger garlic paste" },
+    { "amount": "2 teaspoons", "text": "coriander powder, with ½ teaspoon each of haldi, chilli powder and garam masala" },
+    { "amount": "1 tablespoon", "text": "oil", "food": "oil", "grams": 14 }
+  ],
+  "steps": [
+    "Soak the soya in hot salted water for 10 minutes. Squeeze it dry twice, which takes away the raw smell. Pulse chunks briefly in a mixer.",
+    "Heat the oil and cook the onion until golden. Add the ginger garlic paste and stir for a minute.",
+    "Add the tomato and the powdered spices. Cook until the oil shows at the edges, about 6 minutes.",
+    "Add the soya, peas and a cup of water. Cover and simmer for 10 minutes.",
+    "Finish with garam masala and coriander."
+  ],
+  "tip": "Take a thyroid tablet? Soya can get in the way of it, so ask your doctor how far apart to keep them.",
+  "art": { "kind": "bowl", "color": "#A9643A", "extra": "meat" },
+  "draft": true
+}

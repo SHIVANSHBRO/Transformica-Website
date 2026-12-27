@@ -7,8 +7,10 @@ import { Stage3D } from "../components/Stage3D.jsx";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { useMedia } from "../lib/useMedia.js";
-import { addRow, hasDatabase } from "../lib/db.js";
+import { saveLead } from "../lib/leads.js";
 import { PageLink } from "../lib/router.jsx";
+import { ContactStep } from "../test/ContactStep.jsx";
+import { readableNumber } from "../test/contact.js";
 import { ChoiceKeys, FlipTiles, MultiChips, Ruler, SleepDial, StressBall } from "../test/controls.jsx";
 import {
   BODY_RANGES,
@@ -18,12 +20,13 @@ import {
   RINGS,
   SLEEP_RANGE,
   STEPS,
-  anonymousRow,
   emptyAnswers,
   estimates,
   isAnswered,
+  leadRow,
   recommend,
   score,
+  stepsFor,
   whatsappMessage,
 } from "../test/model.js";
 import { shareResultCard } from "../test/shareCard.js";
@@ -79,28 +82,36 @@ export default function FitnessTest() {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState(emptyAnswers);
   const [result, setResult] = useState(null);
+  const [saved, setSaved] = useState(null); // null while sending, then true or false
+  const [tried, setTried] = useState(0); // times "See my result" was pressed with something missing
   const answersRef = useRef(answers);
   answersRef.current = answers;
   const stepRef = useRef(step);
   stepRef.current = step;
   const timer = useRef(0);
   const heading = useRef(null);
-  const cur = STEPS[step];
+  const steps = stepsFor(answers);
+  const cur = steps[step];
 
   const finish = useCallback(() => {
     const a = answersRef.current;
     const r = { score: score(a), rec: recommend(a), estimates: estimates(a) };
     setResult(r);
     window.scrollTo({ top: 0 });
-    // anonymous, and never the health conditions (see supabase/03_fitness_results.sql)
-    if (hasDatabase) addRow("fitness_results", anonymousRow(a, r)).catch(() => {}); // the result shows either way
+    // never the health conditions, and nothing at all for under-18s (see supabase/05_leads.sql)
+    setSaved(null);
+    if (a.body.age >= 18) saveLead(leadRow(a, r)).then(setSaved); // the result shows either way
   }, []);
 
   const advance = useCallback(() => {
     window.clearTimeout(timer.current);
     const s = stepRef.current;
-    if (!isAnswered(STEPS[s], answersRef.current)) return;
-    if (s >= STEPS.length - 1) finish();
+    const list = stepsFor(answersRef.current);
+    if (!isAnswered(list[s], answersRef.current)) {
+      if (list[s].kind === "contact") setTried((n) => n + 1);
+      return;
+    }
+    if (s >= list.length - 1) finish();
     else setStep(s + 1);
   }, [finish]);
 
@@ -127,13 +138,13 @@ export default function FitnessTest() {
     if (result) return undefined;
     const onKey = (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      const s = STEPS[stepRef.current];
-      if (e.key === "Escape") {
+      const s = stepsFor(answersRef.current)[stepRef.current];
+      if (e.key === "Escape" && !e.target.closest?.("select")) {
         e.preventDefault();
         back();
         return;
       }
-      if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement)) {
+      if (e.key === "Enter" && !e.target.closest?.("a, button, select")) {
         e.preventDefault();
         advance();
         return;
@@ -167,13 +178,14 @@ export default function FitnessTest() {
   }, [step, answers]);
 
   const retake = () => {
-    setAnswers(emptyAnswers());
+    setAnswers((a) => ({ ...emptyAnswers(), contact: a.contact }));
+    setTried(0);
     setStep(0);
     setResult(null);
     window.scrollTo({ top: 0 });
   };
 
-  if (result) return <Result answers={answers} result={result} wide={wide} onRetake={retake} />;
+  if (result) return <Result answers={answers} result={result} saved={saved} wide={wide} onRetake={retake} />;
 
   const needsContinue = !AUTO.has(cur.kind);
   const control = (() => {
@@ -218,6 +230,8 @@ export default function FitnessTest() {
         return <StressBall options={cur.options} value={answers.stress} onPick={(i) => pick("stress", i)} />;
       case "multi":
         return <MultiChips options={cur.options} value={answers.health} onChange={(v) => set("health", v)} />;
+      case "contact":
+        return <ContactStep value={answers.contact} onChange={(v) => set("contact", v)} tried={tried} />;
       case "support":
         return <ChoiceKeys options={cur.options} value={answers.support} onPick={(i) => pick("support", i)} label={cur.q} twoLine />;
       default:
@@ -236,7 +250,7 @@ export default function FitnessTest() {
             <p className="ft-count" aria-live="polite">
               <MiniRings values={progress} />
               <span className="tx-num">
-                {step + 1} of {STEPS.length}
+                {step + 1} of {steps.length}
               </span>
             </p>
           </header>
@@ -257,13 +271,14 @@ export default function FitnessTest() {
             {control}
             <div className="ft-foot">
               {needsContinue && (
-                <Key size="lg" haptic onClick={advance} disabled={!isAnswered(cur, answers)}>
-                  {step === STEPS.length - 1 ? "See my result" : cur.kind === "multi" && answers.health.length === 0 ? "Skip" : "Continue"}
+                <Key size="lg" haptic onClick={advance} disabled={cur.kind !== "contact" && !isAnswered(cur, answers)}>
+                  {step === steps.length - 1 ? "See my result" : cur.kind === "multi" && answers.health.length === 0 ? "Skip" : "Continue"}
                   <ArrowRight size={18} aria-hidden="true" />
                 </Key>
               )}
               {wide && <p className="ft-keys">{needsContinue ? "Press Enter to continue · Esc to go back" : "Press 1–4 to answer · Esc to go back"}</p>}
             </div>
+            {step === 0 && <p className="ft-small">At the end we ask for your name and WhatsApp number, so a coach can write to you about your result.</p>}
           </section>
         </div>
 
@@ -281,9 +296,42 @@ export default function FitnessTest() {
   );
 }
 
-function Result({ answers, result, wide, onRetake }) {
+/** What happens next, straight after the result. */
+function Next({ answers, result, saved }) {
+  const adult = answers.body.age >= 18;
+  const first = answers.contact.name.trim().split(/\s+/)[0];
+  return (
+    <section className="ft-next" aria-live="polite">
+      <p>
+        {!adult ? (
+          <>
+            <b>Show this to a parent.</b> Our coaching is for people aged 18 and over, so they can message us for you. We haven't saved your
+            answers.
+          </>
+        ) : saved === false ? (
+          <>
+            <b>One more tap, {first}.</b> We couldn't reach our system just now, so please send your result to a coach on WhatsApp yourself.
+          </>
+        ) : (
+          <>
+            <b>Thanks, {first}.</b> A coach will message you on <span className="ft-nowrap tx-num">{readableNumber(answers.contact)}</span>. Want to start now? Message them first.
+          </>
+        )}
+      </p>
+      {adult && (
+        <Key haptic href={whatsappLink(whatsappMessage(answers, result))} external>
+          <MessageCircle size={19} aria-hidden="true" />
+          Send my result on WhatsApp
+        </Key>
+      )}
+    </section>
+  );
+}
+
+function Result({ answers, result, saved, wide, onRetake }) {
   const { score: s, estimates: e, rec } = result;
   const finding = FINDINGS[s.weakest ?? "none"];
+  const adult = answers.body.age >= 18; // calorie targets and adult BMI bands aren't for under-18s
   const [shareState, setShareState] = useState(null);
   const share = async () => {
     tapHaptic(10);
@@ -332,10 +380,11 @@ function Result({ answers, result, wide, onRetake }) {
           </h1>
           <p className="ft-finding">{finding.title}</p>
           <p className="tx-lede ft-tip">{finding.tip}</p>
+          <Next answers={answers} result={result} saved={saved} />
           {rings}
           {!wide && <Stage3D active="today" state={ringScene(s.rings)} scale={1.1} className="ft-inline3d" />}
 
-          <div className="ft-est">
+          {adult && <div className="ft-est">
             <div className="ft-est__card">
               <span>Daily calories</span>
               <b className="tx-num">About {fmt(e.kcal)} kcal</b>
@@ -346,8 +395,8 @@ function Result({ answers, result, wide, onRetake }) {
               <b className="tx-num">{e.bmi}</b>
               <span>{e.band} for Indian adults (18.5–22.9)</span>
             </div>
-          </div>
-          <p className="ft-small">Rough estimates from your answers, not medical advice. Your coach sets your real targets.</p>
+          </div>}
+          {adult && <p className="ft-small">Rough estimates from your answers, not medical advice. Your coach sets your real targets.</p>}
 
           <h2 className="tx-h3 ft-sub">Your profile</h2>
           {!wide && <Stage3D active="body" state={{ ...ringScene(s.rings), scores: s.profile }} scale={1.2} className="ft-inline3d" />}
@@ -380,8 +429,9 @@ function Result({ answers, result, wide, onRetake }) {
             </PageLink>
           </div>
           <p className="ft-small">
-            We save your answers anonymously, with no name or number, to improve this check. Health conditions are never
-            saved: they only reach a coach if you send them.
+            {adult
+              ? "We save your name, number and answers so a coach can write to you. Health conditions are never saved: they only reach a coach if you send them."
+              : "Nothing from this check has been saved."}
           </p>
         </div>
 
