@@ -9,11 +9,12 @@ import { whatsappLink } from "../lib/contact.js";
 import { useRouter } from "../lib/router.jsx";
 import { useNearViewport } from "../lib/useNearViewport.js";
 import markOnInk from "../assets/brand/ti-mark-on-ink.png";
+import founderPhoto from "../assets/founder.webp";
 import "../styles/about.css";
 
 // Written for founders, CXOs, senior professionals and families abroad. No
-// client or coach is named; the team is shown by what it does, the founder by
-// his credentials. The page leads with members helped and the team.
+// client or coach is named; the team is shown by what it does, the founder by a
+// small photo and credentials. The page leads with members helped and the team.
 
 const STATS = [
   { value: MEMBERS, label: "members coached" },
@@ -398,9 +399,7 @@ export default function About() {
               works with our members, with Aasha and the app keeping things moving between check-ins.
             </p>
             <div className="ab-founder">
-              <span className="ab-founder__mark" aria-hidden="true">
-                <img src={markOnInk} alt="" width="40" height="30" />
-              </span>
+              <img className="ab-founder__photo" src={founderPhoto} alt="Transformica's founder" width="112" height="140" loading="lazy" decoding="async" />
               <div>
                 <h3 className="ab-founder__title">Built by an exercise scientist</h3>
                 <p>
