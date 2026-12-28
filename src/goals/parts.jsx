@@ -1,4 +1,4 @@
-// Pieces the five goal pages share. Each page keeps its own opening, its own 3D
+// Pieces the goal pages share. Each page keeps its own opening, its own 3D
 // object and its own diagrams; what repeats is the evidence, the questions and
 // the sources, so they read the same way everywhere. coach.jsx has the parts
 // that lead to a coach.

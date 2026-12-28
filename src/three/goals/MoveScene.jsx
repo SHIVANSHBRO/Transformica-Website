@@ -4,7 +4,7 @@
 // rep at a time. Choosing another exercise glides straight into it.
 //   state.move: a name from moves.js       state.who: "woman" | "man"
 //   state.load: 0 light … 2 heavy          state.pace: 1 is about 3 seconds a rep
-//   state.set: "office" | "home" | "nap" brings what those exercises are done with
+//   state.set: "office" | "home" | "nap" | "gym" brings what those exercises are done with
 //   state.cue: told "out" or "in" as each breath should begin
 //   state.colors: { glow, work, top, bottom, floor, edge, seat, wall }
 import { useFrame, useThree } from "@react-three/fiber";
@@ -21,7 +21,7 @@ import { MOVES, blend } from "./moves.js";
 import { Shell, ease, seeded, useTurn } from "./shell.jsx";
 
 /** Each set is fetched only by the page that uses it. */
-const SETS = { office: () => import("./office.js"), home: () => import("./home.js"), nap: () => import("./nap.js") };
+const SETS = { office: () => import("./office.js"), home: () => import("./home.js"), nap: () => import("./nap.js"), gym: () => import("./gym.js") };
 const FOV = 26;
 const LOOK = { at: [0, 1, 5], to: [0, 0.8, 0] };
 const REPS = 10;
@@ -182,6 +182,7 @@ const PATH = {
   wall: (p) => add3(p.wrists[0], 0.04, 0.07, 0.09),
   heelslide: (p) => add3(p.ankles[0], 0.02, 0.02, 0.13),
   homerow: (p) => add3(p.wrists[0], 0, 0.02, 0.13),
+  gymrow: (p) => add3(p.wrists[0], 0, 0.02, 0.15),
 };
 const BOTH = ["press", "wall"];
 const kin = (move) => MOVES[move].like ?? move; // the exercise it's a version of
@@ -357,6 +358,12 @@ function Kit({ make, state, live }) {
       const g = made.stands[id].root;
       g.visible = R.up[id] > 0.02;
       g.scale.y = Math.max(0.001, R.up[id]);
+    }
+    if (made.scenery) {
+      // out for a walk, it's left behind
+      R.near = ease(R.near ?? 1, m.by ? 1 : 0, dt, 6);
+      made.scenery.root.visible = R.near > 0.02;
+      made.scenery.root.scale.setScalar(Math.max(0.001, R.near));
     }
     if (made.scenery && m.by) {
       // it keeps its place in the picture, so it glides round as the view turns

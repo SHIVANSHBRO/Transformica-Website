@@ -7,6 +7,7 @@ export const ASKS = {
   "post-pregnancy": "Hi Transformica, I've had a baby and I'd like a coach to help me get strong and lose fat.",
   wedding: "Hi Transformica, there's a wedding coming up and I'd like a coach to plan my weeks.",
   "busy-professionals": "Hi Transformica, I work long hours and I'd like a coach to plan fat loss around my week.",
+  "glp-1": "Hi Transformica, I'd like to know about your doctor-led GLP-1 programme.",
   "protein-calculator": "Hi Transformica, I used the protein calculator and I'd like a coach to plan my meals.",
   recipes: "Hi Transformica, I found your recipes and I'd like a coach to plan my meals.",
   recipe: "Hi Transformica, I'm cooking from your recipes and I'd like a coach to plan my meals.",

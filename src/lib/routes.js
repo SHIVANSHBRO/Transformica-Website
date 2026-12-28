@@ -42,6 +42,12 @@ export const PAGES = {
     description:
       "Lose fat around long hours, travel and night shifts. See where three hours fit in your week, what to order at work and how short workouts really help.",
   },
+  "glp-1": {
+    path: "/glp-1",
+    title: "Doctor-led GLP-1 programme, starting with your blood tests | Transformica",
+    description:
+      "Get your blood tests done at any lab you like. Our in-house doctor decides if you need a GLP-1, and a dietitian and coach plan your food, strength training and the months after.",
+  },
   app: {
     path: "/app",
     title: "The Transformica app: AI form scan, cycle tracker and your coach's plan",

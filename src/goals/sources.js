@@ -1,5 +1,5 @@
-// Every study and guideline the goal pages lean on, read and checked on
-// 27 December 2026. Pages list the ones they use; the numbers in the text link
+// Every study and guideline the goal pages lean on, read and checked on 27 and
+// 28 December 2026. Pages list the ones they use; the numbers in the text link
 // to that list.
 const doi = (d) => `https://doi.org/${d}`;
 
@@ -12,6 +12,19 @@ export const SOURCES = {
   metGlp: { title: "Effects of GLP-1 receptor agonists on metabolic and reproductive outcomes in women with PCOS: systematic review and meta-analysis", from: "Endocrine, 2026. 20 trials, 1,190 women", url: doi("10.1007/s12020-026-04877-0") },
   glpCombo: { title: "GLP-1R agonists in polyendocrine metabolic ovarian syndrome: network meta-analysis and drug-target Mendelian randomization", from: "European Journal of Endocrinology, 2026. 35 trials, 2,580 women", url: doi("10.1093/ejendo/lvag203") },
   glpAfter: { title: "Weight regain after discontinuation of GLP-1 and GIP/GLP-1 receptor agonists: a systematic review", from: "Metabolites, 2026", url: doi("10.3390/metabo16100757") },
+  pcosAfter: { title: "The maintenance of long-term weight loss after semaglutide withdrawal in obese women with PCOS treated with metformin", from: "Frontiers in Endocrinology, 2024. 25 women followed for two years, no comparison group", url: doi("10.3389/fendo.2024.1366940") },
+  // weight medicines, and what goes with them
+  glpLabel: { title: "Semaglutide injection for weight management: prescribing information", from: "US label, DailyMed, June 2026", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ee06186f-2aa3-4990-a760-757579d8f77b" },
+  whoGlp: { title: "Global guideline on the use of GLP-1 medicines in treating obesity", from: "World Health Organization, December 2025", url: "https://www.who.int/news/item/01-12-2025-who-issues-global-guideline-on-the-use-of-glp-1-medicines-in-treating-obesity" },
+  regain: { title: "Weight regain after cessation of medication for weight management: systematic review and meta-analysis", from: "BMJ, 2026. 37 studies, 9,341 people", url: doi("10.1136/bmj-2025-085304") },
+  stepOff: { title: "Weight regain and cardiometabolic effects after withdrawal of semaglutide: the STEP 1 trial extension", from: "Diabetes, Obesity and Metabolism, 2022. 327 people, one year after stopping", url: doi("10.1111/dom.14725") },
+  trained: { title: "Healthy weight loss maintenance with exercise, GLP-1 receptor agonist, or both combined followed by one year without treatment", from: "eClinicalMedicine, 2024. Randomised trial, 109 people measured a year after stopping", url: doi("10.1016/j.eclinm.2024.102475") },
+  scans: { title: "Body composition changes during weight reduction with tirzepatide in the SURMOUNT-1 study", from: "Diabetes, Obesity and Metabolism, 2025. Body scans of 160 people", url: doi("10.1111/dom.16275") },
+  leanShare: { title: "Changes in lean body mass with GLP-1-based therapies and mitigation strategies", from: "Diabetes, Obesity and Metabolism, 2024. Review", url: doi("10.1111/dom.15728") },
+  glpFood: { title: "Nutritional priorities to support GLP-1 therapy for obesity: a joint advisory", from: "Obesity, 2025. Four US societies for nutrition, lifestyle and obesity medicine", url: doi("10.1002/oby.24336") },
+  glpIndia: { title: "Nutritional considerations for glucagon-like peptide-based therapies: an Asian Indian consensus recommendation", from: "Obesity Pillars, 2026. 13 Indian specialists, with support from a nutrition company", url: doi("10.1016/j.obpill.2026.100296") },
+  glpGaps: { title: "Nutritional deficiencies and muscle loss in adults with type 2 diabetes using GLP-1 receptor agonists", from: "Obesity Pillars, 2025. Records of 461,382 US adults", url: doi("10.1016/j.obpill.2025.100186") },
+  glpGut: { title: "Clinical recommendations to manage gastrointestinal adverse events in patients treated with GLP-1 receptor agonists", from: "Journal of Clinical Medicine, 2022. Expert consensus", url: doi("10.3390/jcm12010145") },
   ccjm: { title: "Polycystic ovary syndrome: an update on diagnosis and management", from: "Cleveland Clinic Journal of Medicine, 2026", url: doi("10.3949/ccjm.93a.25090") },
   insulinPcos: { title: "Insulin resistance in polycystic ovary syndrome across various tissues: an updated review", from: "Journal of Ovarian Research, 2023", url: doi("10.1186/s13048-022-01091-0") },
   // food

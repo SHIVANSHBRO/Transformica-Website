@@ -10,6 +10,7 @@ export const LOADERS = {
   "post-pregnancy": () => import("../goals/PostPregnancy.jsx"),
   wedding: () => import("../goals/Wedding.jsx"),
   "busy-professionals": () => import("../goals/Busy.jsx"),
+  "glp-1": () => import("../goals/Glp1.jsx"),
   "protein-calculator": () => import("../pages/ProteinCalculator.jsx"),
   recipes: () => import("../pages/Recipes.jsx"),
   recipe: () => import("../pages/Recipe.jsx"),

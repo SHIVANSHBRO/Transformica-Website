@@ -91,7 +91,8 @@ export function MobileActionBar({ page }) {
               <MessageCircle size={20} aria-hidden="true" />
               Talk to a coach
             </Key>
-            <Key variant="ink" to="fitness-test">Free test</Key>
+            {/* /glp-1 talks about blood tests, which aren't free */}
+            <Key variant="ink" to="fitness-test">{page === "glp-1" ? "Fitness test" : "Free test"}</Key>
           </>
         ) : (
           <>

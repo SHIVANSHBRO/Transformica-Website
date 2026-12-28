@@ -1,5 +1,5 @@
 import { lazy, useMemo, useRef, useState } from "react";
-import { Dumbbell, MessageCircle, Ruler, Salad, TestTubeDiagonal } from "lucide-react";
+import { ArrowRight, Dumbbell, MessageCircle, Ruler, Salad, TestTubeDiagonal } from "lucide-react";
 import { nutrition } from "../data/foods.js";
 import poster from "../assets/goals/pcos.webp";
 import loopStill from "../assets/goals/pcos-loop.webp";
@@ -7,6 +7,8 @@ import thaliStill from "../assets/goals/pcos-thali.webp";
 import dayStill from "../assets/goals/pcos-day.webp";
 import moveStill from "../assets/goals/pcos-move.webp";
 import { tapHaptic } from "../lib/haptics.js";
+import { PageLink } from "../lib/router.jsx";
+import { useNearViewport } from "../lib/useNearViewport.js";
 import { ASKS } from "./asks.js";
 import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { calmAt } from "./loop.js";
@@ -21,7 +23,7 @@ const BodyScene = lazy(() => {
 });
 const LoopScene = lazy(() => import("../three/goals/LoopScene.jsx"));
 const ThaliScene = lazy(() => import("../three/goals/CalmThaliScene.jsx"));
-const SOURCES = pick("pcosGuide", "pmos", "insulinPcos", "pcosTrain", "pcosProtein", "metGlp", "glpCombo", "glpAfter", "ccjm", "order", "walkBreaks", "lift", "ifct");
+const SOURCES = pick("pcosGuide", "pmos", "insulinPcos", "pcosTrain", "pcosProtein", "metGlp", "glpCombo", "glpAfter", "regain", "stepOff", "pcosAfter", "trained", "ccjm", "order", "walkBreaks", "lift", "ifct");
 const ASK = { message: ASKS.pcos };
 
 /* ─── what bothers you ─────────────────────────────────────────────────── */
@@ -365,6 +367,83 @@ function FirstSteps({ spot, setSpot }) {
   );
 }
 
+/* ─── after a GLP-1 ────────────────────────────────────────────────────── */
+/** The one follow-up in women with PCOS: their average weight before, after 16 weeks, and two years after stopping. */
+function AfterLine() {
+  const box = useRef(null);
+  const seen = useNearViewport(box, "-60px");
+  return (
+    <figure>
+      <svg ref={box} viewBox="0 0 460 270" role="img" aria-label="Average weight of 25 women with PCOS: 101 kg at the start, 92 kg after 16 weeks of semaglutide, and 95 kg two years after stopping it." data-in={seen}>
+        <path d="M34 62H440" className="gp-after__base" />
+        <path d="M46 62C78 62 92 190 126 190" pathLength="1" className="gp-after__line" data-k="on" />
+        <path d="M126 190C220 190 300 150 414 147" pathLength="1" className="gp-after__line" data-k="after" />
+        <circle cx="46" cy="62" r="8" className="gp-after__dot" />
+        <circle cx="126" cy="190" r="8" className="gp-after__dot" />
+        <circle cx="414" cy="147" r="8" className="gp-after__dot" data-k="after" />
+        <text x="40" y="40" className="gp-after__n">101 kg</text>
+        <text x="126" y="229" textAnchor="middle" className="gp-after__n">92 kg</text>
+        <text x="126" y="252" textAnchor="middle">after 16 weeks</text>
+        <text x="440" y="188" textAnchor="end" className="gp-after__n">95 kg</text>
+        <text x="440" y="211" textAnchor="end">two years after stopping</text>
+        <text x="440" y="50" textAnchor="end">where they started</text>
+      </svg>
+      <figcaption>
+        <b>In women with PCOS, one small study.</b> 25 women stopped semaglutide but stayed on metformin, with advice on food and exercise. Two
+        years on they had put back about a third, and 21 of them still weighed less than at the start. With no comparison group, it can't say
+        what made the difference. <Ref s="pcosAfter" />
+      </figcaption>
+    </figure>
+  );
+}
+
+function AfterStopping() {
+  return (
+    <div className="gp-after" id="after">
+      <div>
+        <h3 className="tx-h3">What happens to the weight when you stop</h3>
+        <p>
+          For most people a good part of it returns, because hunger returns. That isn't a lack of willpower, and it's worth knowing before the
+          first dose.
+        </p>
+        <ul>
+          <li>
+            <b className="tx-num">0.8 kg</b>
+            <span>
+              a month comes back on average after one of the newer medicines, about 10 of the 15 kg lost within a year. <Ref s="regain" />
+            </span>
+          </li>
+          <li>
+            <b className="tx-num">2 in 3</b>
+            <span>
+              of the kilos lost on semaglutide were back a year after 327 people stopped it, along with the diet and exercise support.{" "}
+              <Ref s="stepOff" />
+            </span>
+          </li>
+          <li>
+            <b className="tx-num">1.5 years</b>
+            <span>
+              is when the average person would reach their old weight, if it carried on at that pace. <Ref s="regain" />
+            </span>
+          </li>
+          <li>
+            <b className="tx-num">5 kg</b>
+            <span>
+              less regained overall by people who had also trained during a year on an older GLP-1, measured a year after both stopped.{" "}
+              <Ref s="trained" />
+            </span>
+          </li>
+        </ul>
+        <PageLink to="glp-1" className="gp-after__more">
+          On one, or thinking about it? See how we do it
+          <ArrowRight size={19} aria-hidden="true" />
+        </PageLink>
+      </div>
+      <AfterLine />
+    </div>
+  );
+}
+
 /* ─── medicines, in 2026 ───────────────────────────────────────────────── */
 function Medicines() {
   return (
@@ -405,6 +484,7 @@ function Medicines() {
           <AskKey extra="I take, or I'm thinking about, medicine for PCOS. Can you plan around it?">Plan around my medicine</AskKey>
         </article>
       </div>
+      <AfterStopping />
       <p className="gp-small">Neither medicine is a shortcut, and neither is a failure. Most of the trials so far are small, and doctors are still learning who gains most.</p>
     </>
   );
@@ -521,7 +601,7 @@ export default function Pcos() {
       </Band>
 
       <Questions items={FAQS} />
-      <Sources evidence={EVIDENCE} />
+      <Sources evidence={EVIDENCE} checked="28 December 2026" />
       <GoalClosing title="Bring your reports. We'll bring the plan." body="Tell a coach how PCOS shows up for you. This message is ready to send, and you can change any word of it." />
     </GoalPage>
   );

@@ -6,4 +6,5 @@ export const GOAL_PAGES = [
   { page: "post-pregnancy", label: "After pregnancy", note: "Heal and get strong before losing fat" },
   { page: "wedding", label: "Wedding", note: "A plan counted back from your date" },
   { page: "busy-professionals", label: "Busy professionals", note: "Three hours of training a week" },
+  { page: "glp-1", label: "GLP-1 programme", note: "Blood tests first, then a doctor decides" },
 ];

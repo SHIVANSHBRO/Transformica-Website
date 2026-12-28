@@ -4,8 +4,9 @@
 // Directions are [x forward, y up, z towards the camera], in metres.
 import { BODY, SIDES, add, arms, bend, liftById, mix, mul, smooth, standingLegs, trunk, up } from "../../app/formScan.js";
 
-/** How high an office desk is. */
+/** How high an office desk is, and a gym bench. */
 export const DESK = 0.74;
+export const BENCH = 0.47;
 const PALM = 0.05; // from a flat palm up to the wrist
 const DEG = Math.PI / 180;
 const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -384,6 +385,57 @@ Object.assign(MOVES, {
   napbridge: { ...MOVES.bridge, like: "bridge", turn: 0.34, pitch: 0.24, frame: { w: 1.95, h: 1.3, y: 0.43, x: 0.32 }, mat: 1.95, by: [-0.18, 0.62], breathe: 1 },
   napsit: { ...MOVES.sitstand, like: "sitstand", turn: 0.4, frame: { w: 2.06, h: 1.76, y: 0.82, x: 0.26 }, by: [0.51, 0.46], breathe: -1 },
   napwall: { ...MOVES.wall, like: "wall", turn: 1.12, frame: { w: 1.95, h: 2.06, y: 0.98, x: 0.12, z: -0.32 }, by: [0.42, 0.0], breathe: 1 },
+});
+
+// in a small home gym, with real dumbbells, and a walk outside carrying them
+Object.assign(MOVES, {
+  gymsquat: { ...MOVES.squat, like: "squat", turn: 0.6, frame: { w: 1.9, h: 1.84, y: 0.86, x: 0.04 }, by: [0.04, 0.62] },
+  gymhinge: { ...MOVES.hinge, like: "hinge", turn: 0.46, frame: { w: 1.9, h: 1.84, y: 0.86, x: 0.04 }, by: [0.02, 0.66] },
+  gymrow: {
+    name: "Supported row",
+    turn: 0.3,
+    pitch: 0.16,
+    frame: { w: 2.1, h: 1.5, y: 0.7, x: 0.24 },
+    prop: "gymbench",
+    hands: "brace",
+    held: true,
+    work: ["upper", "lats"],
+    by: [0.1, 0.78],
+    solve(d) {
+      const hip = [-0.16, BODY.ankle + (BODY.shank + BODY.thigh) * 0.9, 0];
+      const t = trunk(hip, 64 - 2 * d, 40);
+      const sh = t.shoulders[0];
+      const u = up(t.lean);
+      const top = add(add(t.hip, mul(u, 0.2)), mul(up(t.lean + 90), 0.08));
+      const ankles = [[-0.36, BODY.ankle, 0.12], [0.02, BODY.ankle, -0.12]];
+      return {
+        ...t,
+        ankles,
+        knees: ankles.map((a, i) => bend(t.hips[i], a, BODY.thigh, BODY.shank, [1, 0.1, 0]).mid),
+        feet: [0, 0],
+        ...arms(
+          t,
+          (s) => (s > 0 ? lerp([sh[0] + 0.02, sh[1] - reach() * 0.985, 0.225], [top[0], top[1], 0.25], smooth(clamp(d))) : [t.shoulders[1][0] + 0.1, BENCH + PALM - 0.018, -0.19]),
+          (s) => (s > 0 ? [-1, 0.7, 0.3] : [-0.4, -0.2, -1]),
+        ),
+      };
+    },
+  },
+  gymcarry: {
+    ...MOVES.walk,
+    name: "Farmer's carry",
+    like: "walk",
+    turn: 0.62,
+    hands: "lunge",
+    dumbbells: "pair",
+    work: ["upper", "core", "calves"],
+    solve(p) {
+      const t = MOVES.walk.solve(p);
+      const sway = Math.sin(2 * Math.PI * p) * 0.016;
+      // shoulders back, arms long, the weights hanging just clear of the legs
+      return { ...t, ...arms(t, (s) => [t.shoulders[0][0] + 0.012 + sway * s, t.shoulders[0][1] - reach() * 0.985, s * 0.262], (s) => [-1, -0.2, s * 0.5]) };
+    },
+  },
 });
 
 /** Halfway between two poses, for gliding from one exercise to the next. */

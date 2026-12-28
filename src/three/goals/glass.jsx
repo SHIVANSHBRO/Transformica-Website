@@ -1,5 +1,6 @@
-// The frosted-glass woman in the openings of /pcos and /post-pregnancy: one
-// shape and one surface, posed, coloured and lit by the scene that uses her.
+// The frosted-glass people in the openings of the goal pages: one shape and one
+// surface each, posed, coloured and lit by the scene that uses them. She wears
+// her hair in a bun.
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
@@ -150,8 +151,8 @@ function bunFor(shape, looks, spots) {
   return { bun, place, spare: [shell, mat, solid] };
 }
 
-/** `drive(spots, dt, t)` runs every frame and moves the glows and the clear part of the glass. */
-export function GlassFigure({ shape, looks, pose, hands = "stand", drive }) {
+/** `drive(spots, dt, t)` runs every frame and moves the glows and the clear part of the glass. `coats`: materials for more skins over the first, which move with it. */
+export function GlassFigure({ shape, looks, pose, hands = "stand", drive, coats }) {
   const made = useMemo(() => {
     const { mats, spots } = glass(shape, looks);
     const lifter = new Lifter(shape, mats);
@@ -167,9 +168,17 @@ export function GlassFigure({ shape, looks, pose, hands = "stand", drive }) {
     under.bind(mesh.skeleton, new THREE.Matrix4());
     under.frustumCulled = false;
     under.renderOrder = 3;
-    const { bun, place, spare } = bunFor(shape, looks, spots);
-    return { lifter, spots, under, bun, place, spare: [depth, hidden, ...spare] };
-  }, [shape, looks]);
+    const { bun, place, spare } = shape.who === "man" ? { spare: [] } : bunFor(shape, looks, spots);
+    const over = (coats ?? []).map((mat, i) => {
+      const skin = new THREE.SkinnedMesh(shape.geo, shape.head.groups.map((g) => (/hair|brows|eyes/.test(g.mat) ? hidden : mat)));
+      skin.bindMode = THREE.DetachedBindMode;
+      skin.bind(mesh.skeleton, new THREE.Matrix4());
+      skin.frustumCulled = false;
+      skin.renderOrder = 5 + i;
+      return skin;
+    });
+    return { lifter, spots, under, over, bun, place, spare: [depth, hidden, ...spare] };
+  }, [shape, looks, coats]);
   useEffect(
     () => () => {
       made.lifter.dispose();
@@ -180,30 +189,36 @@ export function GlassFigure({ shape, looks, pose, hands = "stand", drive }) {
   useFrame((st, raw) => {
     const t = st.clock.elapsedTime;
     made.lifter.pose({ id: hands }, pose, Math.sin(t * 1.5) * 0.007);
-    made.bun.matrix.copy(made.lifter.M.head).multiply(made.place);
-    made.bun.matrixWorldNeedsUpdate = true;
+    if (made.bun) {
+      made.bun.matrix.copy(made.lifter.M.head).multiply(made.place);
+      made.bun.matrixWorldNeedsUpdate = true;
+    }
     drive(made.spots, Math.min(raw, 1 / 30), t);
   });
   return (
     <>
       <primitive object={made.under} />
       <primitive object={made.lifter.mesh} />
-      <primitive object={made.bun} />
+      {made.over.map((o) => (
+        <primitive key={o.uuid} object={o} />
+      ))}
+      {made.bun && <primitive object={made.bun} />}
     </>
   );
 }
 
-/** Loads the woman's shape, or tells the page to keep its still picture. */
-export function useWoman(onFallback) {
+/** Loads a person's shape, or tells the page to keep its still picture. */
+export function useFigure(who, onFallback) {
   const [shape, setShape] = useState(null);
   useEffect(() => {
     let alive = true;
-    loadShape("woman")
-      .then((s) => alive && setShape(pinUp(s)))
+    loadShape(who)
+      .then((s) => alive && setShape(who === "woman" ? pinUp(s) : s))
       .catch(() => alive && onFallback?.());
     return () => {
       alive = false;
     };
-  }, [onFallback]);
+  }, [who, onFallback]);
   return shape;
 }
+export const useWoman = (onFallback) => useFigure("woman", onFallback);

@@ -34,8 +34,12 @@ export const WORKS = {
   napbridge: "hips, back of the thighs",
   napsit: "front of the thighs, hips",
   napwall: "shoulders, upper back",
+  gymsquat: "front of the thighs, hips",
+  gymhinge: "back of the thighs, hips, lower back",
+  gymrow: "upper back, sides of the back",
+  gymcarry: "grip, upper back, core",
 };
-const FLAT = { walk: "march", hotel: "march", desk: "incline", sitbag: "sitstand", bagrow: "row", homesquat: "squat", homerow: "row", homehinge: "hinge", homepress: "press", napbridge: "bridge", napsit: "sitstand", napwall: "wall" }; // the drawing to show where 3D can't run
+const FLAT = { walk: "march", hotel: "march", desk: "incline", sitbag: "sitstand", bagrow: "row", homesquat: "squat", homerow: "row", homehinge: "hinge", homepress: "press", napbridge: "bridge", napsit: "sitstand", napwall: "wall", gymsquat: "squat", gymhinge: "hinge", gymrow: "row", gymcarry: "march" }; // the drawing to show where 3D can't run
 
 /** items: [{ move, name, dose, why }]. `set` is what they train with (see MoveScene.jsx); `breathing` says when to breathe out and in. `children` sits above the list. */
 export function MoveStage({ items, who = "woman", colors, pace = 1, set, breathing = false, poster, label, children }) {

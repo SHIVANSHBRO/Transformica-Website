@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import busy from "../assets/goals/small/busy.webp";
 import pcos from "../assets/goals/small/pcos.webp";
+import glp from "../assets/goals/small/glp-1.webp";
 import baby from "../assets/goals/small/post-pregnancy.webp";
 import thyroid from "../assets/goals/small/thyroid.webp";
 import wedding from "../assets/goals/small/wedding.webp";
@@ -14,9 +15,10 @@ const DOORS = [
   { page: "post-pregnancy", img: baby, title: "After pregnancy", note: "Heal, get strong, then lose fat." },
   { page: "wedding", img: wedding, title: "Your wedding", note: "A plan counted back from the date." },
   { page: "busy-professionals", img: busy, title: "No spare time", note: "Three hours out of your 168." },
+  { page: "glp-1", img: glp, title: "GLP-1 programme", note: "Blood tests first. Then a doctor decides if you need it." },
 ];
 
-/** Five doors to the goal pages, and a strip to the protein calculator. */
+/** Doors to the goal pages, and a strip to the protein calculator. */
 export function Goals() {
   return (
     <section id="goals" className="tx-sec tx-sec--field" aria-labelledby="goals-title">

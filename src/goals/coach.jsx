@@ -68,7 +68,8 @@ function Leads({ spots, spot, choose, pins }) {
   );
 }
 
-export function FigureHero({ title, lede, facts, scene, poster, label, spots, prompt, onSpot }) {
+/** `other`: a second key in place of the one to the fitness test. */
+export function FigureHero({ title, lede, facts, scene, poster, label, spots, prompt, onSpot, other }) {
   const [spot, setSpot] = useState("all");
   const pins = useRef({});
   const note = useNote();
@@ -88,9 +89,11 @@ export function FigureHero({ title, lede, facts, scene, poster, label, spots, pr
           <p className="gp-hero__lede">{lede}</p>
           <div className="gp-hero__acts" id="hero-ctas">
             <AskKey size="lg">Talk to a coach</AskKey>
-            <Key size="lg" variant="ink" haptic to="fitness-test">
-              Take the free test
-            </Key>
+            {other ?? (
+              <Key size="lg" variant="ink" haptic to="fitness-test">
+                Take the free test
+              </Key>
+            )}
           </div>
           <Facts items={facts} />
         </div>
@@ -123,8 +126,8 @@ const PRO = PLANS.find((p) => p.id === "pro");
 // the ways the app logs a meal, in the order people reach for them
 const WAYS = [[Camera, "Photo"], [ScanBarcode, "Barcode"], [Search, "Search"], [Keyboard, "Type it"], [Copy, "Repeat"]];
 
-/** The weeks with a coach on one side, what you get and what it costs on the other. */
-export function WithCoach({ steps, get }) {
+/** The weeks with a coach on one side, what you get and what it costs on the other. `aside`: what the price leaves out. */
+export function WithCoach({ steps, get, title = "What you get on Pro", aside }) {
   return (
     <div className="gp-with">
       <ol className="gp-path">
@@ -140,7 +143,7 @@ export function WithCoach({ steps, get }) {
         ))}
       </ol>
       <aside className="gp-offer tx-on-ink">
-        <h3 className="tx-h3">What you get on Pro</h3>
+        <h3 className="tx-h3">{title}</h3>
         <ul>
           {get.map((g) => (
             <li key={g}>
@@ -165,7 +168,7 @@ export function WithCoach({ steps, get }) {
         <p className="gp-offer__price">
           <b className="tx-num">{rupees(PRO.price)}</b> for {PRO.duration}
         </p>
-        <p className="gp-offer__back">Not for you? Ask within 7 days and get your money back.</p>
+        <p className="gp-offer__back">{aside ?? "Not for you? Ask within 7 days and get your money back."}</p>
         <AskKey block>Ask a coach first</AskKey>
         <PageLink className="gp-offer__all" to="home" anchor="pricing">
           Compare all plans, from {rupees(PLANS[0].price)}
