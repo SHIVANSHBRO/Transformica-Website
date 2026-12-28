@@ -387,10 +387,19 @@ Object.assign(MOVES, {
   napwall: { ...MOVES.wall, like: "wall", turn: 1.12, frame: { w: 1.95, h: 2.06, y: 0.98, x: 0.12, z: -0.32 }, by: [0.42, 0.0], breathe: 1 },
 });
 
+/** A goblet squat, thighs down to level: feet a little wider, and the weight held close under the chin. */
+function goblet(d) {
+  const legs = standingLegs(4 + 24 * d, 4 + 83 * d, 0.172);
+  const t = trunk(legs.hip, 3 + 25 * d, 4 + 4 * d);
+  const hold = add(t.chest, add(mul(up(t.lean), -0.085), mul(up(t.lean + 90), 0.182)));
+  return { ...legs, ...t, ...arms(t, (s) => add(hold, [-0.03, -0.05, s * 0.075]), (s) => [0.3, -1, s * 0.42]), hold };
+}
+
 // in a small home gym, with real dumbbells, and a walk outside carrying them
 Object.assign(MOVES, {
-  gymsquat: { ...MOVES.squat, like: "squat", turn: 0.6, frame: { w: 1.9, h: 1.84, y: 0.86, x: 0.04 }, by: [0.04, 0.62] },
+  gymsquat: { ...MOVES.squat, like: "squat", solve: goblet, turn: 0.6, frame: { w: 1.9, h: 1.84, y: 0.86, x: 0.04 }, by: [0.04, 0.62] },
   gymhinge: { ...MOVES.hinge, like: "hinge", turn: 0.46, frame: { w: 1.9, h: 1.84, y: 0.86, x: 0.04 }, by: [0.02, 0.66] },
+  gympress: { ...MOVES.press, like: "press", turn: 0.86, frame: { w: 1.9, h: 2.14, y: 1.0, x: 0 }, by: [0, 0.68] },
   gymrow: {
     name: "Supported row",
     turn: 0.3,

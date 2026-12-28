@@ -341,7 +341,7 @@ function Props({ state, colors }) {
 }
 
 /** What a set is made of: things that rise when an exercise needs them, scenery that stays, and a bag and bottles that go wherever the hands take them. */
-function Kit({ make, state, live }) {
+function Kit({ make, state, live, grow }) {
   const { colors } = state;
   const made = useMemo(() => ({ stands: {}, held: [], ...make.build(colors) }), [make, colors]);
   useEffect(() => () => [...Object.values(made.stands), ...made.held, made.scenery, made.bag].forEach((x) => x?.dispose()), [made]);
@@ -361,7 +361,7 @@ function Kit({ make, state, live }) {
     }
     if (made.scenery) {
       // out for a walk, it's left behind
-      R.near = ease(R.near ?? 1, m.by ? 1 : 0, dt, 6);
+      R.near = ease(R.near ?? (grow ? 0 : 1), m.by ? 1 : 0, dt, 6);
       made.scenery.root.visible = R.near > 0.02;
       made.scenery.root.scale.setScalar(Math.max(0.001, R.near));
     }
@@ -565,14 +565,14 @@ function Rig({ state, live }) {
 export default function MoveScene({ state, onFallback, ...rest }) {
   const { who = "woman", colors, set } = state;
   const [person, setPerson] = useState(null);
-  const [make, setMake] = useState(null);
+  const [make, setMake] = useState(null); // { set, build, swapped }
   const live = useRef({});
   useEffect(() => {
     let alive = true;
     Promise.all([loadPerson(who), SETS[set]?.()])
       .then(([p, kit]) => {
         if (!alive) return;
-        setMake(kit);
+        setMake((was) => (was?.set === set ? was : kit ? { set, build: kit.build, swapped: !!was } : null));
         setPerson(p);
       })
       .catch(() => alive && onFallback?.());
@@ -604,7 +604,7 @@ export default function MoveScene({ state, onFallback, ...rest }) {
       <Props state={state} colors={colors} />
       <Path state={state} live={live} colors={colors} />
       <Figure key={person.who} person={person} state={state} live={live} />
-      {make && <Kit make={make} state={state} live={live} />}
+      {make && <Kit key={make.set} make={make} grow={make.swapped} state={state} live={live} />}
       <Weights live={live} />
       <Trace state={state} live={live} glow={colors.glow} />
       <Rig state={state} live={live} />

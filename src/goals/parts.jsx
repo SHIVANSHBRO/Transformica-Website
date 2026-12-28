@@ -95,7 +95,7 @@ export class SceneGuard extends Component {
  * `overlay` sits on top, in the same box as the picture. A scene that is laid
  * out differently on phones has two stills: [wide, tall].
  */
-export function SceneBox({ scene: Scene, state, poster, label, className = "", overlay, children }) {
+export function SceneBox({ scene: Scene, state, poster, still, label, className = "", overlay, children }) {
   const box = useRef(null);
   const near = useWhileNear(box, "800px", "1800px");
   const close = useNearViewport(box, "200px"); // pictures further down wait, so the opening gets the connection
@@ -107,6 +107,7 @@ export function SceneBox({ scene: Scene, state, poster, label, className = "", o
   const fail = useCallback(() => setOk(false), []);
   const on = useMyTurn(box, ok && idle && near, ready);
   if (ready && !on) setReady(false);
+  const picture = ok ? poster : (still ?? poster);
   // the words come first: 3D starts once the page has settled
   useEffect(() => {
     if (!("requestIdleCallback" in window)) {
@@ -120,10 +121,10 @@ export function SceneBox({ scene: Scene, state, poster, label, className = "", o
     <div className={`gp-scene ${className}`} ref={box}>
       <div className="gp-scene__frame" data-live={ready} data-flat={!ok}>
         <div className="gp-scene__view" role="img" aria-label={label}>
-          {poster && close && (
+          {picture && close && (
             <picture>
-              {Array.isArray(poster) && <source media="(max-width: 899px)" srcSet={poster[1]} />}
-              <img className="gp-scene__still" src={Array.isArray(poster) ? poster[0] : poster} alt="" decoding="async" data-hidden={ready} />
+              {Array.isArray(picture) && <source media="(max-width: 899px)" srcSet={picture[1]} />}
+              <img className="gp-scene__still" src={Array.isArray(picture) ? picture[0] : picture} alt="" decoding="async" data-hidden={ready} />
             </picture>
           )}
           {on && (

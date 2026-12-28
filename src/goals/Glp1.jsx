@@ -530,7 +530,7 @@ function Settle() {
 }
 
 /* ─── strength ─────────────────────────────────────────────────────────── */
-const PETROL = { glow: "#38C6DA", work: "#FF7F45", top: "#C4EBF2", bottom: "#123A52", floor: "#DDF1F5", edge: "#A6D7E0", seat: "#1597AE", rim: "#CFF3F8", ball: "#FF7A66" };
+const PETROL = { glow: "#38C6DA", work: "#FF7F45", top: "#C4EBF2", bottom: "#123A52", floor: "#DDF1F5", edge: "#A6D7E0", seat: "#1597AE", rim: "#CFF3F8", ball: "#8C9AF0" };
 const STRENGTH = [
   { move: "gymsquat", name: "Goblet squat", dose: "3 sets of 8 to 12", why: "One dumbbell at your chest. Your thighs are the most muscle you can protect at once." },
   { move: "gymrow", name: "Supported row", dose: "3 sets of 10 each side", why: "A hand on a bench or a bed. Pull to your hip, not your shoulder." },

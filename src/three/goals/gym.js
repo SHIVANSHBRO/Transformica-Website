@@ -5,7 +5,7 @@ import { TAU, box, cord, grain, kit, painted, plant, rod, turned } from "./kit.j
 import { BENCH, MOVES } from "./moves.js";
 
 const metals = (colors) => ({
-  iron: new THREE.MeshPhysicalMaterial({ color: "#1B2C3A", roughness: 0.5, metalness: 0.2, clearcoat: 0.45, clearcoatRoughness: 0.4 }),
+  iron: new THREE.MeshPhysicalMaterial({ color: colors.iron ?? "#1B2C3A", roughness: 0.5, metalness: 0.2, clearcoat: 0.45, clearcoatRoughness: 0.4 }),
   steel: new THREE.MeshPhysicalMaterial({ color: "#D3DEE6", roughness: 0.24, metalness: 0.9 }),
   a: new THREE.MeshPhysicalMaterial({ color: colors.seat, roughness: 0.42, clearcoat: 0.5 }),
   b: new THREE.MeshPhysicalMaterial({ color: colors.glow, roughness: 0.42, clearcoat: 0.5 }),
@@ -27,7 +27,7 @@ function bell(k, mat, at, size = 1, turn = 0) {
 function buildScenery(colors) {
   const k = kit({
     ...metals(colors),
-    frame: new THREE.MeshPhysicalMaterial({ color: "#27455A", roughness: 0.4, metalness: 0.4, clearcoat: 0.5 }),
+    frame: new THREE.MeshPhysicalMaterial({ color: colors.frame ?? "#27455A", roughness: 0.4, metalness: 0.4, clearcoat: 0.5 }),
     wood: new THREE.MeshPhysicalMaterial({ map: grain("#D9A870", "#7A4A22"), roughness: 0.45, clearcoat: 0.35 }),
     ball: new THREE.MeshPhysicalMaterial({
       color: colors.ball,
@@ -82,7 +82,7 @@ function buildScenery(colors) {
 function buildBench(colors) {
   const k = kit({
     ...metals(colors),
-    frame: new THREE.MeshPhysicalMaterial({ color: "#27455A", roughness: 0.4, metalness: 0.4, clearcoat: 0.5 }),
+    frame: new THREE.MeshPhysicalMaterial({ color: colors.frame ?? "#27455A", roughness: 0.4, metalness: 0.4, clearcoat: 0.5 }),
     pad: new THREE.MeshPhysicalMaterial({ color: colors.seat, roughness: 0.6, clearcoat: 0.25, sheen: 0.4, sheenRoughness: 0.6 }),
   });
   const [x, , z] = MOVES.gymrow.solve(0).wrists[1];

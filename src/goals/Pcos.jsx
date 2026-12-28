@@ -6,6 +6,13 @@ import loopStill from "../assets/goals/pcos-loop.webp";
 import thaliStill from "../assets/goals/pcos-thali.webp";
 import dayStill from "../assets/goals/pcos-day.webp";
 import moveStill from "../assets/goals/pcos-move.webp";
+import moveRow from "../assets/goals/pcos-move-row.webp";
+import moveHinge from "../assets/goals/pcos-move-hinge.webp";
+import movePress from "../assets/goals/pcos-move-press.webp";
+import liftStill from "../assets/goals/pcos-lift.webp";
+import liftRow from "../assets/goals/pcos-lift-row.webp";
+import liftHinge from "../assets/goals/pcos-lift-hinge.webp";
+import liftPress from "../assets/goals/pcos-lift-press.webp";
 import { tapHaptic } from "../lib/haptics.js";
 import { PageLink } from "../lib/router.jsx";
 import { useNearViewport } from "../lib/useNearViewport.js";
@@ -293,14 +300,34 @@ function TrainWeek() {
   );
 }
 
-/* ─── strength at home ─────────────────────────────────────────────────── */
-const ROSE = { glow: "#F0709B", work: "#FF7F45", top: "#FFC9DA", bottom: "#41204F", floor: "#FBE3EB", edge: "#EDB9CB", seat: "#E4578A", rim: "#FFD3E1", bag: "#E4578A" };
-const STRENGTH = [
-  { move: "homesquat", name: "Goblet squat", dose: "3 sets of 8 to 12", why: "Hug a full school bag. The biggest muscles in your body, so the biggest effect on blood sugar." },
-  { move: "homerow", name: "Bent-over row", dose: "3 sets of 10 each side", why: "One hand on a chair, the bag in the other. Good after a day at a desk." },
-  { move: "homehinge", name: "Romanian deadlift", dose: "3 sets of 8 to 12", why: "A filled bottle in each hand. Back flat, bottles close to your legs." },
-  { move: "homepress", name: "Overhead press", dose: "3 sets of 8 to 10", why: "The same two bottles. Sit down if your lower back arches." },
+/* ─── strength, with dumbbells or with what's at home ──────────────────── */
+const ROSE = { glow: "#F0709B", work: "#FF7F45", top: "#FFC9DA", bottom: "#41204F", floor: "#FBE3EB", edge: "#EDB9CB", seat: "#E4578A", rim: "#FFD3E1", bag: "#E4578A", ball: "#A98BE0", iron: "#2C1A3C", frame: "#54306B" };
+const LIFTS = [
+  { move: "gymsquat", still: liftStill, name: "Goblet squat", dose: "3 sets of 8 to 12", why: "Hold one dumbbell upright at your chest. The biggest muscles in your body, so the biggest effect on blood sugar." },
+  { move: "gymrow", still: liftRow, name: "One-arm row", dose: "3 sets of 10 each side", why: "One hand on a bench. Pull the weight to your hip, not your shoulder." },
+  { move: "gymhinge", still: liftHinge, name: "Romanian deadlift", dose: "3 sets of 8 to 12", why: "A dumbbell in each hand. Push your hips back, weights close to your legs." },
+  { move: "gympress", still: liftPress, name: "Overhead press", dose: "3 sets of 8 to 10", why: "Press both up without leaning back. Sit down if your lower back arches." },
 ];
+const HOME = [
+  { move: "homesquat", still: moveStill, name: "Goblet squat", dose: "3 sets of 8 to 12", why: "Hug a full school bag. The biggest muscles in your body, so the biggest effect on blood sugar." },
+  { move: "homerow", still: moveRow, name: "Bent-over row", dose: "3 sets of 10 each side", why: "One hand on a chair, the bag in the other. Good after a day at a desk." },
+  { move: "homehinge", still: moveHinge, name: "Romanian deadlift", dose: "3 sets of 8 to 12", why: "A filled bottle in each hand. Back flat, bottles close to your legs." },
+  { move: "homepress", still: movePress, name: "Overhead press", dose: "3 sets of 8 to 10", why: "The same two bottles. Sit down if your lower back arches." },
+];
+const WITH = {
+  weights: { items: LIFTS, set: "gym", label: "A 3D woman training with dumbbells in a small gym: goblet squat, one-arm row, Romanian deadlift and overhead press. The muscles that work light up." },
+  home: { items: HOME, set: "home", label: "A 3D woman training at home with a school bag and two water bottles: goblet squat, bent-over row, Romanian deadlift and overhead press. The muscles that work light up." },
+};
+
+function Strength() {
+  const [kit, setKit] = useState("weights");
+  const { items, set, label } = WITH[kit];
+  return (
+    <MoveStage items={items} set={set} colors={ROSE} poster={items[0].still} label={label} keep>
+      <Pick className="gp-stage__who" label="What you train with" options={[{ id: "weights", label: "With dumbbells" }, { id: "home", label: "With a school bag" }]} value={kit} onChange={setKit} />
+    </MoveStage>
+  );
+}
 
 /* ─── three steps to start with ────────────────────────────────────────── */
 const EATS = [
@@ -561,15 +588,9 @@ export default function Pcos() {
         />
       </Band>
 
-      <Band id="train" tone="field" title="Two strength days and a walk" lede="Muscle is where most of your blood sugar goes. These four moves train the biggest ones, at home, with a water bottle or a school bag.">
-        <MoveStage
-          items={STRENGTH}
-          set="home"
-          colors={ROSE}
-          poster={moveStill}
-          label="A 3D woman training at home with a school bag and two water bottles: goblet squat, bent-over row, Romanian deadlift and overhead press. The muscles that work light up."
-        />
-        <Nudge say="I have PCOS and I'd like a strength plan I can do at home.">Want these set to your weight, your knees and your week? A coach will write it for you.</Nudge>
+      <Band id="train" tone="field" title="Two strength days and a walk" lede="Muscle is where most of your blood sugar goes. These four moves train the biggest ones, with dumbbells or with what's already at home.">
+        <Strength />
+        <Nudge say="I have PCOS and I'd like a strength plan made for me.">Want these set to your weight, your knees and your week? A coach will write it for you.</Nudge>
         <TrainWeek />
       </Band>
 
