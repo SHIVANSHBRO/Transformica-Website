@@ -2,6 +2,7 @@
 // Back button, refresh and "open in a new tab" working as people expect.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import counts from "virtual:counts";
+import { warm } from "./pageLoaders.js";
 import { COLLECTIONS, PAGES, SITE, pathFor, routeFor } from "./routes.js";
 
 const RouterContext = createContext({ page: "home", slug: null, setPage: () => {} });
@@ -145,9 +146,14 @@ function land({ type, anchor, smooth }) {
   return undefined;
 }
 
-/** A real link to another page of the site. */
-export function PageLink({ to, anchor, slug = null, search = "", onClick, children, ...rest }) {
+/** A real link to another page of the site. Pointing at it, touching it or
+ *  tabbing to it already starts loading that page. */
+export function PageLink({ to, anchor, slug = null, search = "", onClick, onPointerEnter, onPointerDown, onFocus, children, ...rest }) {
   const here = useRouter();
+  const soon = (also) => (e) => {
+    also?.(e);
+    warm(to, slug);
+  };
   return (
     <a
       href={hrefFor(to, anchor, slug, search)}
@@ -159,6 +165,9 @@ export function PageLink({ to, anchor, slug = null, search = "", onClick, childr
         e.preventDefault();
         here.setPage(to, { anchor, slug, search });
       }}
+      onPointerEnter={soon(onPointerEnter)}
+      onPointerDown={soon(onPointerDown)}
+      onFocus={soon(onFocus)}
       {...rest}
     >
       {children}

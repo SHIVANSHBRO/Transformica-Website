@@ -4,7 +4,7 @@ import recipes from "virtual:recipes";
 import { Key } from "../components/Key.jsx";
 import { LiveDish } from "../components/LiveDish.jsx";
 import { DayDock, DayPanel, useMyDay } from "../components/MyDay.jsx";
-import { AddKey, DietMark, ProteinBar, Shelf } from "../components/RecipeCard.jsx";
+import { AddKey, DietMark, ProteinBar, Shelf, whenNear } from "../components/RecipeCard.jsx";
 import { TimerDial } from "../components/TimerDial.jsx";
 import { TimerPills } from "../components/Timers.jsx";
 import { EATS, GOOD_FOR, MADE_WITH, MEALS, SHELVES, TIME_MAX } from "../data/recipeFilters.js";
@@ -14,7 +14,9 @@ import { AskKey, GoalPage, useNote } from "../goals/parts.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { NO_FILTERS, SORTS, countFor, filtersFrom, filtersTo, find, spread } from "../lib/recipes.js";
+import { warm } from "../lib/pageLoaders.js";
 import { PageLink } from "../lib/router.jsx";
+import { useNearViewport } from "../lib/useNearViewport.js";
 import "../styles/recipes.css";
 
 const PAGE = 24;
@@ -60,6 +62,13 @@ function Opening({ f, set, mins, setMins, seeAll }) {
     setTurn(0);
     set(part);
   };
+  // the dish on the stove is the likeliest next page: have it ready
+  const slug = r?.slug;
+  useEffect(() => {
+    if (!slug) return undefined;
+    const id = window.setTimeout(() => warm("recipe", slug), 500);
+    return () => window.clearTimeout(id);
+  }, [slug]);
   return (
     <header className="rk-hero tx-on-ink">
       <div className="tx-wrap rk-hero__in">
@@ -137,14 +146,16 @@ function Opening({ f, set, mins, setMins, seeAll }) {
 
 /* ─── the shelves ───────────────────────────────────────────────────────── */
 function Pantry({ f, toggle }) {
+  const box = useRef(null);
+  const near = useNearViewport(box, "300px");
   return (
-    <div className="rk-pantry" role="group" aria-label="What's in the kitchen?">
+    <div className="rk-pantry" ref={box} role="group" aria-label="What's in the kitchen?">
       {MADE_WITH.map((m) => {
         const left = countFor(recipes, f, "made", m.id);
         const on = f.made === m.id;
         return (
           <button key={m.id} type="button" aria-pressed={on} disabled={!left && !on} onClick={() => toggle("made", m.id)}>
-            <img src={`/recipes/art/pantry-${m.id}.webp`} alt="" width="460" height="460" loading="lazy" decoding="async" draggable="false" />
+            <img {...whenNear(near, `/recipes/art/pantry-${m.id}.webp`)} alt="" width="460" height="460" loading="lazy" decoding="async" draggable="false" />
             <b>{m.label}</b>
             <span className="tx-num">
               {left} {left === 1 ? "dish" : "dishes"}

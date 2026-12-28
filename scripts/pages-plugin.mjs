@@ -66,6 +66,9 @@ function items() {
   const all = readContent({ drafts: !!process.env.SHOW_DRAFTS });
   return Object.keys(COLLECTIONS).flatMap((id) =>
     all[COLLECTIONS[id].list].map((x) => ({
+      id,
+      slug: x.slug,
+      picture: id === "recipe" ? (x.photo ?? `/recipes/art/${x.art}-big.webp`) : undefined,
       path: pathFor(id, x.slug),
       title: id === "recipe" ? `${x.title}: ${x.per.protein} g protein in ${x.minutes} minutes | Transformica` : `${x.title} | Transformica`,
       description: x.summary,
@@ -103,6 +106,13 @@ function head(p) {
     .join("\n");
 }
 
+/** The file each page's code comes from, read off the list the site itself uses. */
+function pageFiles(root) {
+  const list = path.join(root, "src/lib/pageLoaders.js");
+  const found = fs.readFileSync(list, "utf8").matchAll(/^\s*"?([\w-]+)"?: \(\) => import\("(\.[^"]+)"\)/gm);
+  return Object.fromEntries([...found].map(([, id, file]) => [id, path.resolve(path.dirname(list), file).replaceAll("\\", "/")]));
+}
+
 const SLOT = "<!--page-head-->";
 const devPage = (pathname) => {
   const { page, slug } = routeFor(pathname);
@@ -112,11 +122,38 @@ const devPage = (pathname) => {
 export function pages() {
   let outDir = "dist";
   let building = false;
+  let root = ".";
+  let early = () => ""; // tags that start loading a page's own code right away
   return {
     name: "transformica-pages",
     configResolved(c) {
       outDir = path.resolve(c.root, c.build.outDir);
+      root = c.root;
       building = c.command === "build";
+    },
+    generateBundle(_, bundle) {
+      const chunks = Object.values(bundle).filter((c) => c.type === "chunk");
+      const from = (id) => chunks.find((c) => c.facadeModuleId?.replaceAll("\\", "/") === id);
+      const collect = (c, seen) => {
+        if (!c || seen.has(c.fileName)) return seen;
+        seen.add(c.fileName);
+        c.imports.forEach((f) => collect(bundle[f], seen));
+        return seen;
+      };
+      const shipped = collect(chunks.find((c) => c.isEntry), new Set());
+      const files = pageFiles(root);
+      const missing = Object.entries(files).filter(([, f]) => !from(f));
+      if (missing.length) this.error(`No built file for these pages: ${missing.map(([id]) => id).join(", ")}`);
+      early = (id, slug) => {
+        const need = collect(from(files[id]), new Set());
+        if (slug) collect(from(`\0virtual:${COLLECTIONS[id].list}/${slug}`), need);
+        const js = [...need].filter((f) => !shipped.has(f));
+        const css = [...new Set(js.flatMap((f) => [...(bundle[f].viteMetadata?.importedCss ?? [])]))];
+        return [
+          ...css.map((f) => `    <link rel="preload" as="style" crossorigin href="/${f}" />`),
+          ...js.map((f) => `    <link rel="modulepreload" crossorigin href="/${f}" />`),
+        ].join("\n");
+      };
     },
     transformIndexHtml: {
       order: "pre",
@@ -150,12 +187,15 @@ export function pages() {
       const empty = (id) => Object.entries(COLLECTIONS).some(([, c]) => c.list === id && !all.some((p) => p.path.startsWith(`${PAGES[id].path}/`)));
       const list = Object.entries(PAGES).map(([id, p]) => ({ id, ...p, hidden: p.hidden || empty(id), ld: id === "app" ? APP_LD : undefined }));
       for (const p of list) {
-        if (p.id === "home") write("index.html", p, `\n${preload}`);
-        else write(`${p.path.slice(1)}.html`, p);
+        const extra = `\n${p.id === "home" ? preload : early(p.id)}`;
+        write(p.id === "home" ? "index.html" : `${p.path.slice(1)}.html`, p, extra);
         // /recipes is a page and a folder: a copy inside answers "/recipes/" too
-        if (Object.values(COLLECTIONS).some((c) => c.list === p.id)) write(`${p.path.slice(1)}/index.html`, p);
+        if (Object.values(COLLECTIONS).some((c) => c.list === p.id)) write(`${p.path.slice(1)}/index.html`, p, extra);
       }
-      for (const p of all) write(`${p.path.slice(1)}.html`, p);
+      for (const p of all) {
+        const picture = p.picture ? `\n    <link rel="preload" as="image" href="${p.picture}" fetchpriority="high" />` : "";
+        write(`${p.path.slice(1)}.html`, p, `${picture}\n${early(p.id, p.slug)}`);
+      }
       const urls = [...list, ...all].filter((p) => !p.hidden);
       fs.writeFileSync(
         path.join(outDir, "sitemap.xml"),

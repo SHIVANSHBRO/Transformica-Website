@@ -8,6 +8,7 @@ import { tapHaptic } from "../lib/haptics.js";
 import { toggleDish, useDay } from "../lib/myDay.js";
 import { mealWords, photoOf } from "../lib/recipes.js";
 import { PageLink } from "../lib/router.jsx";
+import { useNearViewport } from "../lib/useNearViewport.js";
 
 /** The square-and-dot mark from Indian food packets, with the diet in words. */
 export function DietMark({ diet, words = true }) {
@@ -38,8 +39,14 @@ export function TimeRing({ minutes }) {
   );
 }
 
-export function DishPicture({ r, big = false, eager = false, className = "" }) {
-  return <img className={`${r.photo ? "rk-photo" : "rk-art"} ${className}`} src={photoOf(r, big)} alt="" width={big ? 900 : 460} height={big ? 900 : 460} loading={eager ? "eager" : "lazy"} decoding="async" draggable="false" />;
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+/** What a picture loads: nothing until the visitor is near. Left to itself a
+ *  browser on a slow line fetches pictures from several screens further down,
+ *  ahead of the dish being looked at. */
+export const whenNear = (near, src) => ({ src: near ? src : BLANK, fetchPriority: "low" });
+
+export function DishPicture({ r, big = false, eager = false, near = true, className = "" }) {
+  return <img className={`${r.photo ? "rk-photo" : "rk-art"} ${className}`} {...(eager ? { src: photoOf(r, big), fetchPriority: "high" } : whenNear(near, photoOf(r, big)))} alt="" width={big ? 900 : 460} height={big ? 900 : 460} loading={eager ? "eager" : "lazy"} decoding="async" draggable="false" />;
 }
 
 /** The picture hops over to "My day" when a dish is added. */
@@ -111,13 +118,13 @@ export function ProteinBar({ r }) {
   );
 }
 
-export function ShelfDish({ r, level = 3 }) {
+export function ShelfDish({ r, level = 3, near = true }) {
   const Title = `h${level}`;
   return (
     <article className="rk-dish" data-dish>
       <div className="rk-dish__halo">
         <TimeRing minutes={r.minutes} />
-        <DishPicture r={r} />
+        <DishPicture r={r} near={near} />
         <span className="rk-min tx-num">
           <Flame size={14} strokeWidth={2.6} aria-hidden="true" />
           {r.minutes} min
@@ -145,6 +152,7 @@ export function ShelfDish({ r, level = 3 }) {
 /** Dishes standing on a shelf that slides sideways, or all of them at once. */
 export function Shelf({ list, level = 3, label, open = false, children }) {
   const row = useRef(null);
+  const near = useNearViewport(row, "500px");
   const [ends, setEnds] = useState([true, true]);
   useEffect(() => {
     const el = row.current;
@@ -181,7 +189,7 @@ export function Shelf({ list, level = 3, label, open = false, children }) {
         <ul ref={row} aria-label={label}>
           {list.map((r) => (
             <li key={r.slug}>
-              <ShelfDish r={r} level={level} />
+              <ShelfDish r={r} level={level} near={near} />
             </li>
           ))}
         </ul>
