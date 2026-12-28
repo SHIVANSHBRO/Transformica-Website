@@ -211,10 +211,11 @@
 .gp-myths__call[data-call="yes"] { background: #DDF6EC; color: #0B6B4C; }
 .gp-myths__a p { padding: 0 0 22px; max-width: 42rem; font-size: 17px; line-height: 1.65; color: var(--tx-slate-deep); }
 
-.gp-manas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 32px; padding: clamp(22px, 3vw, 32px); border-radius: 24px; background: #E8F4FF; max-width: 860px; }
-.gp-manas p { margin-top: 8px; max-width: 44rem; line-height: 1.65; }
-.gp-manas p a:not(.gp-ref) { font-weight: 700; color: var(--tx-blue); }
-@media (min-width: 700px) { .gp-manas { grid-template-columns: 36px minmax(0, 1fr); gap: 22px; } }
+.gp-low { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 32px; padding: clamp(22px, 3vw, 32px); border-radius: 24px; background: #E8F4FF; max-width: 860px; }
+.gp-low .tx-key { margin-top: 18px; }
+.gp-low p { margin-top: 8px; max-width: 44rem; line-height: 1.65; }
+.gp-low p a:not(.gp-ref) { font-weight: 700; color: var(--tx-blue); }
+@media (min-width: 700px) { .gp-low { grid-template-columns: 36px minmax(0, 1fr); gap: 22px; } }
 
 .gp-faq { max-width: 860px; }
 
@@ -499,7 +500,7 @@
 .gp-meals.gp-stage .gp-scene__frame { height: clamp(420px, 116vw, 540px); }
 .gp-stage__cap { position: absolute; left: 50%; bottom: 10px; width: max-content; max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 15px; background: var(--tx-ink); color: #D3D8EA; font-size: 15px; line-height: 1.35; text-align: center; transform: translateX(-50%); } .gp-stage__cap b { display: block; font: 600 17px/1.3 var(--tx-font-display); letter-spacing: -.012em; color: #fff; }
 .gp-stage__flat { display: none; } .gp-scene__frame[data-flat="true"] .gp-stage__flat { position: absolute; inset: 0 0 76px; display: grid; place-items: center; } .gp-stage__flat svg { max-width: 420px; } .gp-stage .gp-scene__frame[data-flat="true"] .gp-scene__still { display: none; }
-.gp-stage__head { margin-bottom: 20px; } .gp-stage__head p { margin-top: 8px; line-height: 1.6; color: var(--tx-slate-deep); }
+.gp-stage__head, .gp-stage__who { margin-bottom: 20px; } .gp-stage__head p { margin-top: 8px; line-height: 1.6; color: var(--tx-slate-deep); }
 .gp-menu.gp-menu--moves button { grid-template-columns: 42px minmax(0, 1fr); gap: 16px; } .gp-menu--moves .gp-menu__when { display: block; } .gp-menu button .gp-menu__n { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--tint); font: 600 18px/1 var(--tx-font-display); color: var(--a-text); } .gp-menu button[aria-pressed="true"] .gp-menu__n { background: var(--a-text); color: #fff; }
 @media (min-width: 960px) { .gp-meals.gp-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .gp-meals.gp-stage .gp-scene__frame { height: clamp(520px, 46vw, 640px); } }
 

@@ -48,7 +48,6 @@ export const SOURCES = {
   postpartum: { title: "Guideline for physical activity, sedentary behaviour and sleep throughout the first year postpartum", from: "Canadian Society for Exercise Physiology, 2025", url: "https://csepguidelines.ca/?p=3102" },
   gap: { title: "Diastasis recti abdominis during pregnancy and 12 months after childbirth", from: "British Journal of Sports Medicine, 2016. 300 first-time mothers", url: doi("10.1136/bjsports-2016-096065") },
   milk: { title: "The effect of weight loss in overweight, lactating women on the growth of their infants", from: "New England Journal of Medicine, 2000. 40 women", url: doi("10.1056/NEJM200002173420701") },
-  manas: { title: "Tele MANAS, the national mental health helpline", from: "Ministry of Health and Family Welfare", url: "https://telemanas.mohfw.gov.in/" },
   // busy weeks
   weekend: { title: "Association of weekend warrior and other activity patterns with obesity and adiposity", from: "Diabetes, Obesity and Metabolism, 2025. 9,863 adults in Hong Kong", url: doi("10.1111/dom.16017") },
   snacks: { title: "Exercise snacks for improving cardiometabolic health in adults: systematic review and meta-analysis", from: "Frontiers in Cardiovascular Medicine, 2025. 27 studies, 970 people", url: doi("10.3389/fcvm.2025.1643153") },

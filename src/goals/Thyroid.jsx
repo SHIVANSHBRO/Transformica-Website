@@ -15,8 +15,12 @@ import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./c
 import { MoveStage } from "./MoveStage.jsx";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
+import { startShape } from "../three/people.js";
 
-const ThroatScene = lazy(() => import("../three/goals/ThroatScene.jsx"));
+const ThroatScene = lazy(() => {
+  startShape("woman"); // she loads alongside the scene's code, not after it
+  return import("../three/goals/ThroatScene.jsx");
+});
 const JarScene = lazy(() => import("../three/goals/JarScene.jsx"));
 const SignalScene = lazy(() => import("../three/goals/SignalScene.jsx"));
 const MorningScene = lazy(() => import("../three/goals/MorningScene.jsx"));

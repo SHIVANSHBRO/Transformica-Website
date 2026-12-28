@@ -3,9 +3,11 @@ import { CalendarClock, Dumbbell, MessageCircle, Salad, TestTubeDiagonal } from 
 import { nutrition } from "../data/foods.js";
 import poster from "../assets/goals/busy.webp";
 import mealStill from "../assets/goals/busy-meals.webp";
+import moveStill from "../assets/goals/busy-move.webp";
+import moveManStill from "../assets/goals/busy-move-man.webp";
 import { ASKS } from "./asks.js";
 import { GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
-import { MoveCards } from "./Moves.jsx";
+import { MoveStage } from "./MoveStage.jsx";
 import { Band, GoalHero, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 
@@ -262,6 +264,31 @@ function SleepScale() {
   );
 }
 
+/* ─── twenty minutes, no gym ───────────────────────────────────────────── */
+const KIT = { glow: "#17C98F", work: "#FF7F45", top: "#CBD8FF", bottom: "#1B2350", floor: "#DDF3EB", edge: "#A9DFCB", seat: "#12A97A", rim: "#CDF3E6" };
+const MOVES = [
+  { move: "desk", name: "Desk push-up", dose: "8 to 15 each round", why: "Hands on a sturdy desk. A lower one is harder." },
+  { move: "sitbag", name: "Sit to stand", dose: "12 each round", why: "Hold the bag at your chest. Slow on the way down." },
+  { move: "bagrow", name: "Bag row", dose: "10 each side", why: "One hand on the desk. Undoes eight hours of leaning forward." },
+  { move: "hotel", name: "Standing march", dose: "45 seconds", why: "Knees high, core tight, no jumping. Quiet for hotel rooms." },
+];
+
+function Session() {
+  const [who, setWho] = useState("man");
+  return (
+    <MoveStage
+      items={MOVES}
+      who={who}
+      colors={KIT}
+      office
+      poster={who === "man" ? moveManStill : moveStill}
+      label={`A 3D ${who} showing the session: ${MOVES.map((m) => m.name.toLowerCase()).join(", ")}. The muscles that work light up.`}
+    >
+      <Pick className="gp-stage__who" label="Who shows the moves" options={[{ id: "man", label: "Man" }, { id: "woman", label: "Woman" }]} value={who} onChange={setWho} />
+    </MoveStage>
+  );
+}
+
 const STEPS = [
   { icon: MessageCircle, when: "Day 1", title: "You send us a normal week", text: "Your hours, commute, travel and what the canteen serves. A voice note between meetings is enough." },
   { icon: TestTubeDiagonal, when: "Week 1", title: "We read your blood work", text: "Long hours hide low vitamin D, B12 and iron, or sugar creeping up. We look at your reports before writing anything, so the plan starts from what they show." },
@@ -321,14 +348,7 @@ export default function Busy() {
       </Band>
 
       <Band id="moves" tone="field" title="Twenty minutes, no gym" lede="Four moves, three rounds, one minute of rest between rounds. A loaded laptop bag is a good weight.">
-        <MoveCards
-          items={[
-            { move: "incline", name: "Desk push-up", dose: "8 to 15 each round", why: "Hands on a sturdy desk. Lower is harder." },
-            { move: "sitstand", name: "Sit to stand", dose: "12 each round", why: "Hold the bag at your chest. Slow on the way down." },
-            { move: "row", name: "Bag row", dose: "10 each side", why: "Undoes eight hours of leaning forward." },
-            { move: "march", name: "Standing march", dose: "45 seconds", why: "Knees high, core tight, no jumping. Quiet for hotel rooms." },
-          ]}
-        />
+        <Session />
       </Band>
 
       <Band id="sleep" tone="ink" title="The cheapest calorie cut is bedtime">

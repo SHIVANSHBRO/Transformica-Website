@@ -22,10 +22,15 @@ export const WORKS = {
   press: "shoulders, back of the arms",
   row: "upper back, sides of the back",
   incline: "chest, back of the arms, core",
+  desk: "chest, back of the arms, core",
+  sitbag: "front of the thighs, hips",
+  bagrow: "upper back, sides of the back",
+  hotel: "front of the hips, core",
 };
+const FLAT = { walk: "march", hotel: "march", desk: "incline", sitbag: "sitstand", bagrow: "row" }; // the drawing to show where 3D can't run
 
 /** items: [{ move, name, dose, why }]. `children` sits above the list. */
-export function MoveStage({ items, who = "woman", colors, pace = 1, poster, label, children }) {
+export function MoveStage({ items, who = "woman", colors, pace = 1, office = false, poster, label, children }) {
   const box = useRef(null);
   const inView = useInView(box, "-20% 0px");
   const name = items.map((i) => i.move).join();
@@ -42,14 +47,14 @@ export function MoveStage({ items, who = "woman", colors, pace = 1, poster, labe
     <div className="gp-meals gp-stage" ref={box}>
       <SceneBox
         scene={MoveScene}
-        state={{ move: cur.move, who, colors, pace }}
+        state={{ move: cur.move, who, colors, pace, office }}
         poster={poster}
         label={label}
         className="gp-stage__box"
         overlay={
           <>
             <div className="gp-stage__flat">
-              <MoveFigure move={cur.move === "walk" ? "march" : cur.move} />
+              <MoveFigure move={FLAT[cur.move] ?? cur.move} />
             </div>
             <p className="gp-stage__cap" aria-hidden="true">
               <b>{cur.name}</b>

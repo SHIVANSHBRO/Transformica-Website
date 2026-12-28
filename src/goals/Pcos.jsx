@@ -12,8 +12,12 @@ import { calmAt } from "./loop.js";
 import { MoveCards } from "./Moves.jsx";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
+import { startShape } from "../three/people.js";
 
-const BodyScene = lazy(() => import("../three/goals/BodyScene.jsx"));
+const BodyScene = lazy(() => {
+  startShape("woman"); // she loads alongside the scene's code, not after it
+  return import("../three/goals/BodyScene.jsx");
+});
 const LoopScene = lazy(() => import("../three/goals/LoopScene.jsx"));
 const ThaliScene = lazy(() => import("../three/goals/CalmThaliScene.jsx"));
 const SOURCES = pick("pcosGuide", "pmos", "insulinPcos", "pcosTrain", "pcosProtein", "metGlp", "glpCombo", "glpAfter", "ccjm", "order", "walkBreaks", "lift", "ifct");

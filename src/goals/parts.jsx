@@ -11,7 +11,7 @@ import { mayRun3D } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { useMyTurn } from "../lib/oneAtATime.js";
-import { useInView, useWhileNear } from "../lib/useNearViewport.js";
+import { useInView, useNearViewport, useWhileNear } from "../lib/useNearViewport.js";
 import { tellKeys } from "./asks.js";
 import "../styles/goals.css";
 
@@ -98,6 +98,7 @@ export class SceneGuard extends Component {
 export function SceneBox({ scene: Scene, state, poster, label, className = "", overlay, children }) {
   const box = useRef(null);
   const near = useWhileNear(box, "800px", "1800px");
+  const close = useNearViewport(box, "200px"); // pictures further down wait, so the opening gets the connection
   const inView = useInView(box, "100px");
   const [ok, setOk] = useState(() => mayRun3D());
   const [idle, setIdle] = useState(false);
@@ -119,7 +120,7 @@ export function SceneBox({ scene: Scene, state, poster, label, className = "", o
     <div className={`gp-scene ${className}`} ref={box}>
       <div className="gp-scene__frame" data-live={ready} data-flat={!ok}>
         <div className="gp-scene__view" role="img" aria-label={label}>
-          {poster && (
+          {poster && close && (
             <picture>
               {Array.isArray(poster) && <source media="(max-width: 899px)" srcSet={poster[1]} />}
               <img className="gp-scene__still" src={Array.isArray(poster) ? poster[0] : poster} alt="" decoding="async" data-hidden={ready} />

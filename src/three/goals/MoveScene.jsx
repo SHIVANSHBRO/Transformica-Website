@@ -4,6 +4,7 @@
 // rep at a time. Choosing another exercise glides straight into it.
 //   state.move: a name from moves.js       state.who: "woman" | "man"
 //   state.load: 0 light … 2 heavy          state.pace: 1 is about 3 seconds a rep
+//   state.office: true brings the desk, the laptop bag and the hotel room
 //   state.colors: { glow, work, top, bottom, floor, edge, seat, wall }
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -111,6 +112,7 @@ function Figure({ person, state, live }) {
       L.trace = null;
     }
     R.mix = Math.min(1, R.mix + dt / 0.75);
+    L.mix = R.mix;
     // the count starts once they've settled into the new position
     if (R.mix > 0.9) R.t += dt * (state.pace ?? 1);
     let d;
@@ -164,6 +166,9 @@ const PATH = {
   hinge: (p) => add3(p.chest, 0, 0, 0.32),
   press: (p) => add3(p.wrists[0], 0, 0, 0.13),
   row: (p) => add3(p.wrists[0], 0, 0, 0.12),
+  desk: (p) => add3(p.chest, 0, 0, 0.36),
+  sitbag: (p) => add3(p.hip, 0, 0, 0.26),
+  bagrow: (p) => add3(p.wrists[0], 0, 0.02, 0.13),
   wall: (p) => add3(p.wrists[0], 0.04, 0.07, 0.09),
 };
 const BOTH = ["press", "wall"];
@@ -312,6 +317,72 @@ function Props({ state, colors }) {
   );
 }
 
+/** The desk, the hotel room and the laptop bag, which goes wherever the hands take it. */
+function Office({ make, state, live }) {
+  const { colors } = state;
+  const made = useMemo(() => ({ desk: make.buildDesk(colors), room: make.buildRoom(colors), bag: make.buildBag(colors) }), [make, colors]);
+  useEffect(() => () => Object.values(made).forEach((x) => x.dispose()), [made]);
+  const run = useRef({ desk: 0, room: 0, bag: 0, x: null, swing: 0, v: 0, was: null });
+  const q = useMemo(() => ({ to: new THREE.Vector3(), turn: new THREE.Quaternion(), from: new THREE.Vector3(), fromTurn: new THREE.Quaternion(), spin: new THREE.Quaternion(), axis: new THREE.Vector3(0, 0, 1), e: new THREE.Euler() }), []);
+  useFrame((_, raw) => {
+    const dt = Math.min(raw, 1 / 30);
+    const R = run.current;
+    const L = live.current;
+    const m = MOVES[state.move];
+    for (const id of ["desk", "room"]) {
+      R[id] = ease(R[id], m.prop === id ? 1 : 0, dt, 5.5);
+      const g = made[id].root;
+      g.visible = R[id] > 0.02;
+      g.scale.y = Math.max(0.001, R[id]);
+    }
+    if (m.desk) {
+      const x = m.desk();
+      const z = -(m.aside ?? 0);
+      const jump = R.x === null || R.desk < 0.1;
+      R.x = jump ? x : ease(R.x, x, dt, 6);
+      R.z = jump ? z : ease(R.z, z, dt, 6);
+      made.desk.root.position.set(R.x, 0, R.z);
+    }
+    const bag = made.bag.root;
+    if (R.move !== state.move) {
+      Object.assign(R, { move: state.move, keep: R.bag > 0.3 && !!m.bag });
+      q.from.copy(bag.position);
+      q.fromTurn.copy(bag.quaternion);
+    }
+    R.bag = ease(R.bag, m.bag && L.pose && (R.keep || L.mix > 0.4) ? 1 : 0, dt, 9);
+    bag.visible = R.bag > 0.02;
+    bag.scale.setScalar(Math.max(0.001, R.bag));
+    if (!m.bag || !L.pose) return;
+    if (m.bag === "chest") {
+      q.e.set(0, 0, (-L.pose.lean * Math.PI) / 180);
+      if (L.pose.hold) q.to.set(...L.pose.hold);
+      R.was = null;
+    } else {
+      // it hangs from the hand, and swings a little as the hand moves
+      q.to.setFromMatrixPosition(L.lifter.grips[0]);
+      const speed = R.was === null ? 0 : (q.to.x - R.was) / Math.max(dt, 1e-3);
+      R.was = q.to.x;
+      R.v += (-34 * R.swing - 5 * R.v - speed * 9) * dt;
+      R.swing = clamp(R.swing + R.v * dt, -0.3, 0.3);
+      q.e.set(0, -Math.PI / 2, 0);
+      q.to.x -= Math.sin(R.swing) * make.buildBag.grip;
+      q.to.y -= Math.cos(R.swing) * make.buildBag.grip;
+    }
+    q.turn.setFromEuler(q.e);
+    if (m.bag === "hand") q.turn.premultiply(q.spin.setFromAxisAngle(q.axis, -R.swing));
+    const k = R.keep ? smooth(L.mix) : 1;
+    bag.position.lerpVectors(q.from, q.to, k);
+    bag.quaternion.slerpQuaternions(q.fromTurn, q.turn, k);
+  });
+  return (
+    <>
+      <primitive object={made.desk.root} />
+      <primitive object={made.room.root} />
+      <primitive object={made.bag.root} />
+    </>
+  );
+}
+
 /** A clipped shrub, about one unit round: leaves all over a ball. */
 export function shrub() {
   const leaf = new THREE.PlaneGeometry(0.2, 0.42, 2, 4);
@@ -440,18 +511,23 @@ function Rig({ state, live }) {
 }
 
 export default function MoveScene({ state, onFallback, ...rest }) {
-  const { who = "woman", colors } = state;
+  const { who = "woman", colors, office = false } = state;
   const [person, setPerson] = useState(null);
+  const [make, setMake] = useState(null);
   const live = useRef({});
   useEffect(() => {
     let alive = true;
-    loadPerson(who)
-      .then((p) => alive && setPerson(p))
+    Promise.all([loadPerson(who), office ? import("./office.js") : null])
+      .then(([p, kit]) => {
+        if (!alive) return;
+        setMake(kit);
+        setPerson(p);
+      })
       .catch(() => alive && onFallback?.());
     return () => {
       alive = false;
     };
-  }, [who, onFallback]);
+  }, [who, office, onFallback]);
   if (!person) return null;
   return (
     <Shell {...rest} onFallback={onFallback} look={LOOK} fov={FOV} env={0.6} shadows>
@@ -476,6 +552,7 @@ export default function MoveScene({ state, onFallback, ...rest }) {
       <Props state={state} colors={colors} />
       <Path state={state} live={live} colors={colors} />
       <Figure key={person.who} person={person} state={state} live={live} />
+      {make && <Office make={make} state={state} live={live} />}
       <Weights live={live} />
       <Trace state={state} live={live} glow={colors.glow} />
       <Rig state={state} live={live} />

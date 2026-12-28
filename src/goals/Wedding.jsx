@@ -16,13 +16,17 @@ import womanStill from "../assets/goals/wedding-move.webp";
 import { mayRun3D } from "../lib/capabilities.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { useInView } from "../lib/useNearViewport.js";
+import { startPeople } from "../three/people.js";
 import { ASKS } from "./asks.js";
 import { GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { MoveStage } from "./MoveStage.jsx";
 import { AskKey, Band, GoalHero, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 
-const MandapScene = lazy(() => import("../three/goals/MandapScene.jsx"));
+const MandapScene = lazy(() => {
+  startPeople("woman", "man"); // the couple loads alongside the scene's code, not after it
+  return import("../three/goals/MandapScene.jsx");
+});
 const AisleScene = lazy(() => import("../three/goals/AisleScene.jsx"));
 const OutfitScene = lazy(() => import("../three/goals/OutfitScene.jsx"));
 const BalanceScene = lazy(() => import("../three/goals/BalanceScene.jsx"));
@@ -591,7 +595,7 @@ const FAQS = [
   { q: "Can my partner and I do this together?", a: "Yes, and it helps when the kitchen follows one plan. Portions, training and pace are still set for each of you." },
   { q: "I take medicine for diabetes, blood pressure or thyroid. Can I join?", a: "Yes. Tell us on day one. Doses can need changing as you lose weight, so your coach tells you when to have yours checked and plans around it." },
   { q: "Should I try a detox or juice cleanse in the last week?", a: "No. You'd lose water and some muscle, risk an upset stomach, and turn up tired. Keep to food you know." },
-  { q: "What if dieting starts to take over?", a: "Tell your coach that week. If you feel faint, your periods stop or food is on your mind all day, we raise your meals and slow down. If you're skipping meals in secret, bingeing or making yourself sick, Tele MANAS is free on 14416, day or night." },
+  { q: "What if dieting starts to take over?", a: "Talk to your Transformica coach that same week. If you feel faint, your periods stop or food is on your mind all day, they'll raise your meals, slow the plan down and help you in the best possible way." },
 ];
 
 const EVIDENCE = [

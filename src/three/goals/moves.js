@@ -4,6 +4,9 @@
 // Directions are [x forward, y up, z towards the camera], in metres.
 import { BODY, SIDES, add, arms, bend, liftById, mix, mul, smooth, standingLegs, trunk, up } from "../../app/formScan.js";
 
+/** How high an office desk is. */
+export const DESK = 0.74;
+const PALM = 0.05; // from a flat palm up to the wrist
 const DEG = Math.PI / 180;
 const clamp = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
@@ -211,6 +214,89 @@ export const MOVES = {
     },
   },
 };
+
+// for a working day: a desk, a chair and a loaded laptop bag. `desk` says where the desk's near edge goes, and `aside` how far to the left its middle is.
+Object.assign(MOVES, {
+  desk: {
+    name: "Desk push-up",
+    turn: 0.5,
+    pitch: 0.16,
+    frame: { w: 2.2, h: 1.5, y: 0.7, x: 0.36 },
+    prop: "desk",
+    hands: "pushup",
+    work: ["chest", "triceps", "core"],
+    desk: () => MOVES.desk.solve(0).grip[0] - 0.07,
+    solve(d) {
+      const ankle = [-0.5, 0.135, 0];
+      const long = BODY.shank + BODY.thigh + BODY.torso;
+      const arm = reach() * 0.985;
+      const at = (a) => add(ankle, [Math.cos(a) * long, Math.sin(a) * long, 0]);
+      // arms straight and square to the body at the top, with the hands on the desk
+      const high = Math.asin((DESK + PALM - ankle[1]) / Math.hypot(long, arm)) + Math.atan2(arm, long);
+      const s0 = at(high);
+      const grip = [s0[0] + Math.sin(high) * arm, DESK + PALM];
+      const a = mix(high, high - 9.5 * DEG, d);
+      const dir = [Math.cos(a), Math.sin(a), 0];
+      const lean = 90 - a / DEG;
+      const t = trunk(add(ankle, mul(dir, BODY.shank + BODY.thigh)), lean, lean - 10);
+      return {
+        ...t,
+        ankles: SIDES.map((s) => [ankle[0], ankle[1], s * 0.09]),
+        knees: SIDES.map((s) => add(ankle, add(mul(dir, BODY.shank), [0, 0, s * 0.095]))),
+        feet: [-46, -46],
+        ...arms(t, (s) => [grip[0], grip[1], s * 0.24], (s) => [-1, 0.1, s * 0.8]),
+        grip,
+      };
+    },
+  },
+  sitbag: {
+    name: "Sit to stand",
+    turn: 0.5,
+    frame: { w: 1.3, h: 1.86, y: 0.88, x: -0.1 },
+    prop: "chair",
+    hands: "hug",
+    bag: "chest",
+    work: ["quads", "glutes"],
+    solve(d) {
+      const p = MOVES.sitstand.solve(d);
+      const [u, f] = [up(p.lean), up(p.lean + 90)];
+      const hold = add(p.chest, add(mul(u, -0.2), mul(f, 0.205)));
+      return { ...p, ...arms(p, (s) => add(hold, add(add(mul(u, -0.05), mul(f, -0.075)), [0, 0, s * 0.232])), (s) => [-0.5, -1, s * 0.55]), hold };
+    },
+  },
+  bagrow: {
+    name: "Bag row",
+    turn: 0.34,
+    pitch: 0.17,
+    frame: { w: 1.85, h: 1.5, y: 0.7, x: 0.27 },
+    prop: "desk",
+    hands: "brace",
+    bag: "hand",
+    work: ["upper", "lats"],
+    desk: () => MOVES.bagrow.solve(0).wrists[1][0] - 0.07,
+    aside: 0.53, // the bag swings past its corner
+    solve(d) {
+      const hip = [-0.1, BODY.ankle + (BODY.shank + BODY.thigh) * 0.925, 0];
+      const t = trunk(hip, 53 - 2 * d, 34);
+      const sh = t.shoulders[0];
+      const u = up(t.lean);
+      const top = add(add(t.hip, mul(u, 0.2)), mul(up(t.lean + 90), 0.1));
+      const ankles = [[-0.27, BODY.ankle, 0.12], [0.1, BODY.ankle, -0.12]]; // one foot back, one under the desk's edge
+      return {
+        ...t,
+        ankles,
+        knees: ankles.map((a, i) => bend(t.hips[i], a, BODY.thigh, BODY.shank, [1, 0.1, 0]).mid),
+        feet: [0, 0],
+        ...arms(
+          t,
+          (s) => (s > 0 ? lerp([sh[0] + 0.02, sh[1] - reach() * 0.985, 0.235], [top[0], top[1], 0.255], smooth(clamp(d))) : [t.shoulders[1][0] + 0.2, DESK + PALM, -0.2]),
+          (s) => (s > 0 ? [-1, 0.7, 0.3] : [-0.6, -0.2, -1]),
+        ),
+      };
+    },
+  },
+  hotel: { ...MOVES.march, frame: { w: 1.66, h: 1.88, y: 0.88, x: 0 }, prop: "room" },
+});
 
 /** Halfway between two poses, for gliding from one exercise to the next. */
 export function blend(a, b, t) {

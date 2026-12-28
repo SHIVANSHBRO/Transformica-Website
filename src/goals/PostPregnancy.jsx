@@ -12,10 +12,14 @@ import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./c
 import { MoveCards } from "./Moves.jsx";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
+import { startShape } from "../three/people.js";
 
-const MotherScene = lazy(() => import("../three/goals/MotherScene.jsx"));
+const MotherScene = lazy(() => {
+  startShape("woman"); // she loads alongside the scene's code, not after it
+  return import("../three/goals/MotherScene.jsx");
+});
 const CoreScene = lazy(() => import("../three/goals/CoreScene.jsx"));
-const SOURCES = pick("postpartum", "gap", "milk", "ninRda", "manas", "ifct");
+const SOURCES = pick("postpartum", "gap", "milk", "ninRda", "ifct");
 const ASK = { message: ASKS["post-pregnancy"] };
 
 /* ─── what bothers you ─────────────────────────────────────────────────── */
@@ -368,14 +372,15 @@ export default function PostPregnancy() {
             { said: "Leaking when you sneeze is normal now", call: "no", truth: "It's common, and it can be helped. Daily pelvic floor training lowers the risk, and a physiotherapist can help if it continues.", source: "postpartum" },
           ]}
         />
-        <aside className="gp-manas">
+        <aside className="gp-low">
           <HeartHandshake size={30} strokeWidth={1.6} aria-hidden="true" />
           <div>
             <h3 className="tx-h3">Feeling low, numb or frightened?</h3>
             <p>
-              It happens to many mothers and it gets better with help. Tele MANAS is free on <a href="tel:14416">14416</a>, day or night, in many
-              Indian languages. <Ref s="manas" /> If you might hurt yourself or the baby, call <a href="tel:112">112</a>.
+              It happens to many mothers and it gets better with help. Talk to your Transformica coach. They'll help you in the best possible way.
+              If you might hurt yourself or the baby, call <a href="tel:112">112</a>.
             </p>
+            <AskKey extra="I'd like to talk about how I've been feeling.">Talk to a coach</AskKey>
           </div>
         </aside>
       </Band>

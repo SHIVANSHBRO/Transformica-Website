@@ -113,6 +113,9 @@ function pageFiles(root) {
   return Object.fromEntries([...found].map(([, id, file]) => [id, path.resolve(path.dirname(list), file).replaceAll("\\", "/")]));
 }
 
+// goal pages open with src/assets/goals/<page>.webp, except
+const OPENINGS = { "busy-professionals": "busy" };
+
 const SLOT = "<!--page-head-->";
 const devPage = (pathname) => {
   const { page, slug } = routeFor(pathname);
@@ -123,7 +126,7 @@ export function pages() {
   let outDir = "dist";
   let building = false;
   let root = ".";
-  let early = () => ""; // tags that start loading a page's own code right away
+  let early = () => ""; // tags that start loading a page's own code, and its opening picture, right away
   return {
     name: "transformica-pages",
     configResolved(c) {
@@ -144,12 +147,15 @@ export function pages() {
       const files = pageFiles(root);
       const missing = Object.entries(files).filter(([, f]) => !from(f));
       if (missing.length) this.error(`No built file for these pages: ${missing.map(([id]) => id).join(", ")}`);
+      const opening = (id) => Object.values(bundle).find((f) => f.type === "asset" && f.originalFileNames?.some((n) => n.replaceAll("\\", "/").endsWith(`src/assets/goals/${OPENINGS[id] ?? id}.webp`)));
       early = (id, slug) => {
         const need = collect(from(files[id]), new Set());
         if (slug) collect(from(`\0virtual:${COLLECTIONS[id].list}/${slug}`), need);
         const js = [...need].filter((f) => !shipped.has(f));
         const css = [...new Set(js.flatMap((f) => [...(bundle[f].viteMetadata?.importedCss ?? [])]))];
+        const picture = opening(id);
         return [
+          ...(picture ? [`    <link rel="preload" as="image" href="/${picture.fileName}" fetchpriority="high" />`] : []),
           ...css.map((f) => `    <link rel="preload" as="style" crossorigin href="/${f}" />`),
           ...js.map((f) => `    <link rel="modulepreload" crossorigin href="/${f}" />`),
         ].join("\n");

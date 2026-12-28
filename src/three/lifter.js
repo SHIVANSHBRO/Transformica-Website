@@ -4,24 +4,13 @@
 // Every bone gets a matrix straight from the joints it runs between, so hands
 // and feet land exactly where the lift puts them, whatever the person's build.
 import * as THREE from "three";
-import manBin from "../assets/lifter/man.bin?url";
-import manBrows from "../assets/lifter/man-brows.webp";
-import manHair from "../assets/lifter/man-hair.webp";
-import manShoes from "../assets/lifter/man-shoes.webp";
-import manSkin from "../assets/lifter/man-skin.webp";
-import manTop from "../assets/lifter/man-top-n.webp";
-import womanBin from "../assets/lifter/woman.bin?url";
 import womanBottom from "../assets/lifter/woman-bottom-n.webp";
-import womanBrows from "../assets/lifter/woman-brows.webp";
-import womanHair from "../assets/lifter/woman-hair.webp";
-import womanShoes from "../assets/lifter/woman-shoes.webp";
-import womanSkin from "../assets/lifter/woman-skin.webp";
-import womanTop from "../assets/lifter/woman-top-n.webp";
 import eyes from "../assets/lifter/eyes.webp";
+import { FILES, fetchShape } from "./people.js";
 
 const PEOPLE = {
-  woman: { bin: womanBin, skin: womanSkin, top: womanTop, bottom: womanBottom, shoes: womanShoes, hair: womanHair, brows: womanBrows },
-  man: { bin: manBin, skin: manSkin, top: manTop, bottom: manTop, shoes: manShoes, hair: manHair, brows: manBrows },
+  woman: { ...FILES.woman, bottom: womanBottom },
+  man: { ...FILES.man, bottom: FILES.man.top },
 };
 const KIT = {
   woman: { skin: "#E3CDBF", top: "#CDD4EA", bottom: "#20274B", hair: "#4E4040", shoes: "#D9DEEA" },
@@ -29,30 +18,95 @@ const KIT = {
 };
 
 /* ─── loading ─────────────────────────────────────────────────────────── */
-async function readBin(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`The figure didn't load (${res.status})`);
+const unzig = (v) => (v & 1 ? -(v + 1) >> 1 : v >> 1); // 0, 1, 2, 3, 4 … back to 0, -1, 1, -2, 2 …
+
+/**
+ * Unpacks a person's shape. To keep the download small, points are stored in the
+ * order the triangles use them, each as its step from where the triangle next to
+ * it suggests it should be, and a corner as how long ago it was last used.
+ */
+async function readBin(who) {
+  const res = new Response(await fetchShape(who));
   const buf = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   const len = new DataView(buf).getUint32(0, true);
   const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len)));
+  const { n, i: corners, far, mid, half, fine } = head;
   let at = 4 + len;
-  const take = (Type, count) => {
-    const a = new Type(buf, at, count);
-    at += a.byteLength;
-    return a;
+  const take = (count) => new Uint8Array(buf, (at += count) - count, count);
+  const [ago, farLow, farHigh] = [take(corners), take(far), take(far)];
+
+  const index = new Uint16Array(corners);
+  const from = new Int32Array(n * 3).fill(-1); // the points each one is guessed from
+  let seen = 0;
+  for (let c = 0, f = 0; c < corners; c++) {
+    const back = ago[c];
+    if (back === 0) index[c] = seen++;
+    else if (back < 255) index[c] = index[c - back];
+    else index[c] = seen - (farLow[f] + farHigh[f++] * 256);
+    if (c % 3 < 2) continue;
+    for (let k = 0; k < 3; k++) {
+      const v = index[c - 2 + k];
+      if (from[v * 3 + 1] !== -1) continue;
+      const a = index[c - 2 + ((k + 1) % 3)];
+      const b = index[c - 2 + ((k + 2) % 3)];
+      from[v * 3 + 1] = -2;
+      if (a > v || b > v) {
+        from[v * 3] = a < v ? a : b < v ? b : v - 1;
+        continue;
+      }
+      from[v * 3] = a;
+      from[v * 3 + 1] = b;
+      // the point across from the side they share, in either of the two triangles before
+      for (let u = c - 5; u >= 0 && u >= c - 8 && from[v * 3 + 2] < 0; u -= 3) {
+        const p = index[u];
+        const q = index[u + 1];
+        const r = index[u + 2];
+        if ((p === a || q === a || r === a) && (p === b || q === b || r === b)) from[v * 3 + 2] = p + q + r - a - b;
+      }
+    }
+  }
+  // one number per point: `step` turns what was stored into the step, `slope` guesses along the surface
+  const column = (step, slope) => {
+    const out = new Int32Array(n);
+    for (let v = 0; v < n; v++) {
+      const a = from[v * 3];
+      const b = from[v * 3 + 1];
+      const o = from[v * 3 + 2];
+      const guess = a < 0 ? (v ? out[v - 1] : 0) : b < 0 ? out[a] : slope && o >= 0 ? out[a] + out[b] - out[o] : (out[a] + out[b]) >> 1;
+      out[v] = slope ? guess + step[v] : ((guess + step[v]) << 24) >> 24;
+    }
+    return out;
   };
-  const { n, i, mid, half } = head;
+  const wide = () => {
+    const [low, high] = [take(n), take(n)];
+    const step = new Int32Array(n);
+    for (let v = 0; v < n; v++) step[v] = unzig(low[v] + high[v] * 256);
+    return column(step, true);
+  };
+  const spots = new Float32Array(n * 3);
+  for (let k = 0; k < 3; k++) {
+    const c = wide();
+    const size = (fine[0] / 32767) * half[k];
+    for (let v = 0; v < n; v++) spots[v * 3 + k] = mid[k] + c[v] * size;
+  }
+  const normals = new Int8Array(n * 4);
+  for (let k = 0; k < 3; k++) {
+    const c = column(take(n), false);
+    for (let v = 0; v < n; v++) normals[v * 4 + k] = c[v];
+  }
+  const uv = new Uint16Array(n * 2);
+  for (let k = 0; k < 2; k++) {
+    const c = wide();
+    for (let v = 0; v < n; v++) uv[v * 2 + k] = Math.min(65535, c[v] * fine[1]);
+  }
   const geo = new THREE.BufferGeometry();
-  const q = take(Int16Array, n * 4);
-  const pos = new Float32Array(n * 3);
-  for (let v = 0; v < n; v++) for (let k = 0; k < 3; k++) pos[v * 3 + k] = mid[k] + (q[v * 4 + k] / 32767) * half[k];
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute("normal", new THREE.BufferAttribute(take(Int8Array, n * 4), 4, true));
-  geo.setAttribute("uv", new THREE.BufferAttribute(take(Uint16Array, n * 2), 2, true));
+  geo.setAttribute("position", new THREE.BufferAttribute(spots, 3));
+  geo.setAttribute("normal", new THREE.BufferAttribute(normals, 4, true));
+  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2, true));
   // as floats: whole numbers would make the driver build every shader a second time
-  geo.setAttribute("skinIndex", new THREE.BufferAttribute(new Float32Array(take(Uint8Array, n * 4)), 4));
-  geo.setAttribute("skinWeight", new THREE.BufferAttribute(take(Uint8Array, n * 4), 4, true));
-  geo.setIndex(new THREE.BufferAttribute(take(Uint16Array, i), 1));
+  geo.setAttribute("skinIndex", new THREE.BufferAttribute(new Float32Array(take(n * 4)), 4));
+  geo.setAttribute("skinWeight", new THREE.BufferAttribute(take(n * 4), 4, true));
+  geo.setIndex(new THREE.BufferAttribute(index, 1));
   head.groups.forEach((g, k) => geo.addGroup(g.start, g.count, k));
   return { geo, head };
 }
@@ -89,7 +143,7 @@ export function addScan(mat, uScan) {
 const shapes = {};
 /** Only the shape and the hair picture, for scenes that light the figure their own way. */
 export function loadShape(who) {
-  return (shapes[who] ??= Promise.all([readBin(PEOPLE[who].bin), loadImage(PEOPLE[who].hair, true)])
+  return (shapes[who] ??= Promise.all([readBin(who), loadImage(PEOPLE[who].hair, true)])
     .then(([{ geo, head }, hair]) => ({ who, geo, head, hair }))
     .catch((e) => {
       delete shapes[who];
@@ -103,7 +157,7 @@ export function loadPerson(who) {
   return (kept[who] ??= (async () => {
     const p = PEOPLE[who];
     const [{ geo, head }, skin, top, bottom, shoes, hair, brows, eye] = await Promise.all([
-      readBin(p.bin),
+      readBin(who),
       loadImage(p.skin, true),
       loadImage(p.top),
       loadImage(p.bottom),
@@ -123,7 +177,8 @@ function materials({ who, head, tex }, uScan) {
   const kit = KIT[who];
   const make = {
     skin: () => new THREE.MeshPhysicalMaterial({ map: tex.skin, color: kit.skin, roughness: 0.52, clearcoat: 0.22, clearcoatRoughness: 0.45, sheen: 0.2, sheenColor: new THREE.Color("#FFC4AC"), sheenRoughness: 0.6 }),
-    top: () => new THREE.MeshPhysicalMaterial({ color: kit.top, normalMap: tex.top, normalScale: new THREE.Vector2(1.9, 1.9), roughness: 0.86, sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color("#8FA8FF"), side: THREE.DoubleSide }),
+    // brought forward by a hair, so the waistband never shows through the shirt
+    top: () => new THREE.MeshPhysicalMaterial({ polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -140, color: kit.top, normalMap: tex.top, normalScale: new THREE.Vector2(1.9, 1.9), roughness: 0.86, sheen: 0.4, sheenRoughness: 0.6, sheenColor: new THREE.Color("#8FA8FF"), side: THREE.DoubleSide }),
     bottom: () => new THREE.MeshPhysicalMaterial({ color: kit.bottom, normalMap: tex.bottom, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.62, sheen: 0.5, sheenRoughness: 0.5, sheenColor: new THREE.Color("#7C93E8") }),
     // set back a little in depth, so socks never show through the leggings
     shoes: () => new THREE.MeshStandardMaterial({ map: tex.shoes, color: kit.shoes, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: 6, polygonOffsetUnits: 400 }),
@@ -244,6 +299,23 @@ const HANDS = {
       fing.set(-0.04, 0.5, 0.86);
     }
     return { a: 0.3, b: 0.28, thumb: 0.1 };
+  },
+  // a bag held to the chest, a hand on either side of it
+  hug: (s, fore, palm, fing) => {
+    palm.set(-0.12, 0.2, -s);
+    fing.copy(fore).multiplyScalar(0.55).add(t1.set(0.75, 0.05, -s * 0.12));
+    return { a: 0.3, b: 0.34, thumb: 0.1 };
+  },
+  // the right hand round a handle, the left flat on a desk
+  brace: (s, fore, palm, fing) => {
+    if (s > 0) {
+      palm.set(0, 0, -1);
+      fing.copy(fore);
+      return GRIP;
+    }
+    palm.set(0, -1, 0);
+    fing.set(1, 0, 0.1);
+    return FLAT;
   },
   lunge: (s, fore, palm, fing) => {
     palm.set(0, 0, -s);
