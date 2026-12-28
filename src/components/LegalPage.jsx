@@ -20,6 +20,7 @@ export function LegalPage({ title, intro, updated, short, sections }) {
     let raf = 0;
     const update = () => {
       raf = 0;
+      if (!article.current) return; // the page has just been left
       const line = window.innerHeight * 0.3;
       let id = sections[0].id;
       article.current.querySelectorAll("section[id]").forEach((el) => {

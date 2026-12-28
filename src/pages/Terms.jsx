@@ -39,8 +39,12 @@ const SECTIONS = [
       <>
         <p>
           Transformica provides general fitness, nutrition and lifestyle guidance.{" "}
-          <strong>We do not provide medical advice, diagnosis or treatment.</strong> Our coaches are fitness and nutrition
-          professionals, not licensed medical doctors.
+          <strong>Our coaches and dietitians do not provide medical advice, diagnosis or treatment.</strong> They are fitness
+          and nutrition professionals, not licensed medical doctors.
+        </p>
+        <p>
+          In the <PageLink to="glp-1">GLP-1 programme</PageLink>, our in-house doctors make the medical decisions and write any
+          prescription after a consultation.
         </p>
         <p>
           You agree to consult a qualified healthcare professional before beginning any exercise or nutrition programme,
@@ -208,7 +212,7 @@ export default function Terms() {
     <LegalPage
       title="Terms and conditions"
       intro="The agreement between you and us when you use the website, the app or a coaching plan, or order supplements."
-      updated="26 December 2026"
+      updated="28 December 2026"
       short={SHORT}
       sections={SECTIONS}
     />

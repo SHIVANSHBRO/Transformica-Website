@@ -126,6 +126,10 @@ const SECTIONS = [
             <strong>Your coaching team</strong>, so they can plan for you.
           </li>
           <li>
+            <strong>Our in-house doctors</strong>, if you join the GLP-1 programme, so they can read your blood report and
+            health history and decide on treatment.
+          </li>
+          <li>
             <strong>Companies that run services for us</strong>: website hosting (GitHub), our database (Supabase), WhatsApp,
             email, payments and delivery. They may only use it to provide that service. Like any web host, ours logs visitors'
             IP addresses to keep the site running and secure.
@@ -236,7 +240,7 @@ export default function Privacy() {
     <LegalPage
       title="Your privacy"
       intro="What we collect, why we need it and how to have it deleted, in plain words."
-      updated="27 December 2026"
+      updated="28 December 2026"
       short={SHORT}
       sections={SECTIONS}
     />
