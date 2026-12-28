@@ -5,11 +5,12 @@ import poster from "../assets/goals/pcos.webp";
 import loopStill from "../assets/goals/pcos-loop.webp";
 import thaliStill from "../assets/goals/pcos-thali.webp";
 import dayStill from "../assets/goals/pcos-day.webp";
+import moveStill from "../assets/goals/pcos-move.webp";
 import { tapHaptic } from "../lib/haptics.js";
 import { ASKS } from "./asks.js";
 import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { calmAt } from "./loop.js";
-import { MoveCards } from "./Moves.jsx";
+import { MoveStage } from "./MoveStage.jsx";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 import { startShape } from "../three/people.js";
@@ -290,6 +291,15 @@ function TrainWeek() {
   );
 }
 
+/* ─── strength at home ─────────────────────────────────────────────────── */
+const ROSE = { glow: "#F0709B", work: "#FF7F45", top: "#FFC9DA", bottom: "#41204F", floor: "#FBE3EB", edge: "#EDB9CB", seat: "#E4578A", rim: "#FFD3E1", bag: "#E4578A" };
+const STRENGTH = [
+  { move: "homesquat", name: "Goblet squat", dose: "3 sets of 8 to 12", why: "Hug a full school bag. The biggest muscles in your body, so the biggest effect on blood sugar." },
+  { move: "homerow", name: "Bent-over row", dose: "3 sets of 10 each side", why: "One hand on a chair, the bag in the other. Good after a day at a desk." },
+  { move: "homehinge", name: "Romanian deadlift", dose: "3 sets of 8 to 12", why: "A filled bottle in each hand. Back flat, bottles close to your legs." },
+  { move: "homepress", name: "Overhead press", dose: "3 sets of 8 to 10", why: "The same two bottles. Sit down if your lower back arches." },
+];
+
 /* ─── three steps to start with ────────────────────────────────────────── */
 const EATS = [
   { id: "veg", label: "Vegetarian" },
@@ -472,14 +482,14 @@ export default function Pcos() {
       </Band>
 
       <Band id="train" tone="field" title="Two strength days and a walk" lede="Muscle is where most of your blood sugar goes. These four moves train the biggest ones, at home, with a water bottle or a school bag.">
-        <MoveCards
-          items={[
-            { move: "squat", name: "Goblet squat", dose: "3 sets of 8 to 12", why: "The biggest muscles in your body, so the biggest effect on blood sugar." },
-            { move: "row", name: "Bent-over row", dose: "3 sets of 10 each side", why: "Back strength and posture, good after a day at a desk." },
-            { move: "hinge", name: "Romanian deadlift", dose: "3 sets of 8 to 12", why: "Hips and hamstrings. Keep the back flat and the weight close." },
-            { move: "press", name: "Overhead press", dose: "3 sets of 8 to 10", why: "Shoulders and core together. Sit down if your lower back arches." },
-          ]}
+        <MoveStage
+          items={STRENGTH}
+          set="home"
+          colors={ROSE}
+          poster={moveStill}
+          label="A 3D woman training at home with a school bag and two water bottles: goblet squat, bent-over row, Romanian deadlift and overhead press. The muscles that work light up."
         />
+        <Nudge say="I have PCOS and I'd like a strength plan I can do at home.">Want these set to your weight, your knees and your week? A coach will write it for you.</Nudge>
         <TrainWeek />
       </Band>
 

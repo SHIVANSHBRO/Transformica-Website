@@ -1,84 +1,9 @@
 // What the working-day exercises are done with: an office desk with everything
-// on it, a laptop bag, and the corner of a hotel room. Everything that shares a
-// material is joined into one piece, so a full desk costs a handful of draws.
-// Directions as in moves.js: x forward, y up, z towards the camera; in metres.
+// on it, a laptop bag, and the corner of a hotel room.
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { TAU, V, box, cord, grain, kit, painted, plant, rod, turned } from "./kit.js";
 import { DESK } from "./moves.js";
 import { seeded } from "./shell.jsx";
-
-const TAU = Math.PI * 2;
-const V = (...a) => new THREE.Vector3(...a);
-const box = (w, h, d, r = 0.008, n = 3) => new RoundedBoxGeometry(w, h, d, n, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
-const rod = (a, b, n = 20) => new THREE.CylinderGeometry(a, b ?? a, 1, n);
-const turned = (points, n = 48) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), n);
-const cord = (points, r, n = 40, closed = false) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((p) => V(...p)), closed), n, r, 10, closed);
-
-/** Collects shapes by material, then joins them. */
-function kit(materials) {
-  const parts = {};
-  const root = new THREE.Group();
-  return {
-    put(mat, geo, at = [0, 0, 0], turn = [0, 0, 0], size = 1) {
-      const g = geo.index ? geo.toNonIndexed() : geo.clone();
-      for (const k of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(k)) g.deleteAttribute(k);
-      const s = typeof size === "number" ? [size, size, size] : size;
-      g.applyMatrix4(new THREE.Matrix4().compose(V(...at), new THREE.Quaternion().setFromEuler(new THREE.Euler(...turn)), V(...s)));
-      (parts[mat] ??= []).push(g);
-      geo.dispose();
-    },
-    done() {
-      const meshes = Object.entries(parts).map(([k, list]) => {
-        const m = new THREE.Mesh(mergeGeometries(list), materials[k]);
-        list.forEach((g) => g.dispose());
-        m.castShadow = !materials[k].isMeshBasicMaterial;
-        m.receiveShadow = true;
-        root.add(m);
-        return m;
-      });
-      return {
-        root,
-        dispose() {
-          meshes.forEach((m) => m.geometry.dispose());
-          for (const m of Object.values(materials)) {
-            m.map?.dispose();
-            m.bumpMap?.dispose();
-            m.dispose();
-          }
-        },
-      };
-    },
-  };
-}
-
-function painted(w, h, draw, color = true) {
-  const c = document.createElement("canvas");
-  [c.width, c.height] = [w, h];
-  draw(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c);
-  if (color) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
-/** Wood with a long grain. */
-const grain = (base, dark) =>
-  painted(512, 256, (g, w, h) => {
-    const r = seeded(11);
-    g.fillStyle = base;
-    g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 90; i++) {
-      const y = r() * h;
-      g.strokeStyle = dark;
-      g.globalAlpha = 0.05 + r() * 0.16;
-      g.lineWidth = 0.6 + r() * 2.2;
-      g.beginPath();
-      g.moveTo(0, y);
-      g.bezierCurveTo(w * 0.3, y + (r() - 0.5) * 16, w * 0.65, y + (r() - 0.5) * 16, w, y + (r() - 0.5) * 10);
-      g.stroke();
-    }
-  });
 
 /** A day's calendar on the laptop: meetings all day, and one slot that's yours. */
 const calendar = (green) =>
@@ -118,26 +43,8 @@ const calendar = (green) =>
     g.fillText("20 min", 14 + 2 * 98 + 45, 182, 86);
   });
 
-/** Leaves on arching stems, for a pot. */
-function plant(k, mats, at, size, seed) {
-  const r = seeded(seed);
-  for (let i = 0; i < 17; i++) {
-    const long = (0.13 + r() * 0.1) * size;
-    const leaf = new THREE.PlaneGeometry(0.052 * size, long, 4, 10);
-    const p = leaf.attributes.position;
-    for (let j = 0; j < p.count; j++) {
-      const t = p.getY(j) / long + 0.5;
-      const wide = Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.1)) ** 0.8;
-      const x = p.getX(j);
-      p.setXYZ(j, x * wide, t * long, -(t ** 2) * long * (0.35 + 0.5 * ((i * 7) % 5) / 5) + Math.abs(x) * 0.55);
-    }
-    leaf.computeVertexNormals();
-    k.put(mats[i % mats.length], leaf, at, [-0.12 - r() * 0.75, i * 2.39996, 0, "YXZ"]);
-  }
-}
-
 /** The desk. Its near edge is at x = 0 and its top at DESK. */
-export function buildDesk(colors) {
+function buildDesk(colors) {
   const k = kit({
     wood: new THREE.MeshPhysicalMaterial({ map: grain("#D9A870", "#7A4A22"), roughness: 0.42, clearcoat: 0.4, clearcoatRoughness: 0.35 }),
     steel: new THREE.MeshPhysicalMaterial({ color: "#2A3158", roughness: 0.38, metalness: 0.55, clearcoat: 0.4 }),
@@ -224,7 +131,7 @@ export function buildDesk(colors) {
 
 const BAG = { h: 0.285, w: 0.4, d: 0.082, grip: 0.215 };
 /** The laptop bag, about its middle: its front looks along x, its handle is `grip` above. */
-export function buildBag(colors) {
+function buildBag(colors) {
   const weave = painted(64, 64, (g, w, h) => {
     g.fillStyle = "#808080";
     g.fillRect(0, 0, w, h);
@@ -283,10 +190,9 @@ export function buildBag(colors) {
   k.put("tab", box(0.004, 0.02, 0.034, 0.0015), [d / 2 + 0.0235, -h * 0.33, w * 0.33]);
   return k.done();
 }
-buildBag.grip = BAG.grip;
 
 /** A hotel room's corner: a cabin bag, and a lamp on the bedside table. */
-export function buildRoom(colors) {
+function buildRoom(colors) {
   const k = kit({
     shell: new THREE.MeshPhysicalMaterial({ color: colors.seat, roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.25 }),
     dark: new THREE.MeshStandardMaterial({ color: "#1B2247", roughness: 0.6 }),
@@ -331,3 +237,5 @@ export function buildRoom(colors) {
   k.put("glass", turned([[0, 0.452], [0.022, 0.452], [0.027, 0.54], [0.0255, 0.54], [0.021, 0.457], [0, 0.457]], 32), [b[0] - 0.09, 0, b[2] + 0.09]);
   return k.done();
 }
+
+export const build = (colors) => ({ stands: { desk: buildDesk(colors), room: buildRoom(colors) }, bag: { ...buildBag(colors), grip: BAG.grip } });

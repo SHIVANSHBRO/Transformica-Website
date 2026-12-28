@@ -4,7 +4,8 @@
 // rep at a time. Choosing another exercise glides straight into it.
 //   state.move: a name from moves.js       state.who: "woman" | "man"
 //   state.load: 0 light … 2 heavy          state.pace: 1 is about 3 seconds a rep
-//   state.office: true brings the desk, the laptop bag and the hotel room
+//   state.set: "office" | "home" | "nap" brings what those exercises are done with
+//   state.cue: told "out" or "in" as each breath should begin
 //   state.colors: { glow, work, top, bottom, floor, edge, seat, wall }
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,6 +20,8 @@ import { makeGlowTexture } from "../materials.js";
 import { MOVES, blend } from "./moves.js";
 import { Shell, ease, seeded, useTurn } from "./shell.jsx";
 
+/** Each set is fetched only by the page that uses it. */
+const SETS = { office: () => import("./office.js"), home: () => import("./home.js"), nap: () => import("./nap.js") };
 const FOV = 26;
 const LOOK = { at: [0, 1, 5], to: [0, 0.8, 0] };
 const REPS = 10;
@@ -109,7 +112,8 @@ function Figure({ person, state, live }) {
     if (R.move !== state.move) {
       if (R.move && L.pose) Object.assign(R, { from: L.pose, mix: 0 });
       Object.assign(R, { last: R.move, move: state.move, t: 0, rep: 0 });
-      L.trace = null;
+      L.trace = L.way = null;
+      state.cue?.(null);
     }
     R.mix = Math.min(1, R.mix + dt / 0.75);
     L.mix = R.mix;
@@ -129,9 +133,15 @@ function Figure({ person, state, live }) {
       d = still ? 0.72 : depthAt(R.t, null, 0);
       L.fill = (R.rep + smooth(clamp(R.t / (REP_T * 0.86)))) / REPS;
     }
+    // with the breath: out on the effort, in on the way back
+    if (m.breathe && !still && L.rep === R.rep && L.d !== undefined && Math.abs(d - L.d) > 0.002) {
+      const way = (d > L.d ? 1 : -1) * m.breathe > 0 ? "out" : "in";
+      if (way !== L.way && R.mix === 1) state.cue?.((L.way = way));
+    }
     L.d = d;
+    L.rep = R.rep;
     L.work = m.cycle ? 0.72 : 0.22 + 0.78 * d;
-    const to = m.solve(d);
+    const to = m.solve(d, R.rep);
     L.pose = R.mix < 1 ? blend(R.from, to, smooth(R.mix)) : to;
     if (R.mix < 1) L.pose.grip = to.grip;
     const hands = R.mix < 0.5 && R.hands ? R.hands : m.hands;
@@ -170,8 +180,11 @@ const PATH = {
   sitbag: (p) => add3(p.hip, 0, 0, 0.26),
   bagrow: (p) => add3(p.wrists[0], 0, 0.02, 0.13),
   wall: (p) => add3(p.wrists[0], 0.04, 0.07, 0.09),
+  heelslide: (p) => add3(p.ankles[0], 0.02, 0.02, 0.13),
+  homerow: (p) => add3(p.wrists[0], 0, 0.02, 0.13),
 };
 const BOTH = ["press", "wall"];
+const kin = (move) => MOVES[move].like ?? move; // the exercise it's a version of
 const add3 = (a, x, y, z) => [a[0] + x, a[1] + y, a[2] + z];
 const DOTS = 15;
 
@@ -185,19 +198,20 @@ function Trace({ state, live, glow }) {
   const [c1, c2, c] = useMemo(() => [new THREE.Color(glow), new THREE.Color("#ffffff"), new THREE.Color()], [glow]);
   useFrame((_, raw) => {
     const L = live.current;
-    const path = PATH[state.move];
+    const path = PATH[kin(state.move)];
     if (path && L.trace?.move !== state.move && L.pose) L.trace = { move: state.move, at: Array.from({ length: DOTS }, (_, i) => path(MOVES[state.move].solve(i / (DOTS - 1)))) };
     show.current = ease(show.current, path && L.kit && L.trace ? 1 : 0, Math.min(raw, 1 / 30), 5);
     mesh.current.visible = show.current > 0.02 && !!L.trace;
     if (!mesh.current.visible) return;
     const here = (L.d ?? 0) * (DOTS - 1);
-    const two = BOTH.includes(state.move);
+    const two = BOTH.includes(kin(state.move));
+    const flip = MOVES[state.move].turns && L.rep % 2 ? -1 : 1;
     for (let k = 0; k < DOTS * 2; k++) {
       const [i, other] = [k % DOTS, k >= DOTS];
       const p = L.trace.at[i];
       const near = Math.max(0, 1 - Math.abs(here - i) / 1.1);
       const s = other && !two ? 0 : (0.0062 + near * 0.0145) * show.current;
-      mesh.current.setMatrixAt(k, m4.makeScale(s, s, s).setPosition(p[0], p[1], other ? -p[2] : p[2]));
+      mesh.current.setMatrixAt(k, m4.makeScale(s, s, s).setPosition(p[0], p[1], (other ? -p[2] : p[2]) * flip));
       mesh.current.setColorAt(k, c.copy(c1).lerp(c2, near * 0.85));
     }
     mesh.current.instanceMatrix.needsUpdate = true;
@@ -238,13 +252,15 @@ function Floor({ colors, live, state }) {
   const size = useRef(0);
   const long = useRef(0);
   const x = useRef(0);
+  const z = useRef(0);
   useFrame((_, raw) => {
     const dt = Math.min(raw, 1 / 30);
     const f = MOVES[state.move];
     const want = Math.max(0.8, f.frame.w * 0.56);
     size.current = size.current ? ease(size.current, want, dt, 5) : want;
     x.current = ease(x.current, f.frame.x ?? 0, dt, 5);
-    all.current.position.x = x.current;
+    z.current = ease(z.current, f.frame.z ?? 0, dt, 5);
+    all.current.position.set(x.current, 0, z.current);
     all.current.scale.set(size.current, 1, size.current);
     long.current = ease(long.current, f.mat ?? 0, dt, 6);
     mat.current.visible = long.current > 0.05;
@@ -289,6 +305,12 @@ function Props({ state, colors }) {
       g.visible = k.current[id] > 0.02;
       g.scale.y = Math.max(0.001, k.current[id]);
     }
+    const m = MOVES[state.move];
+    if (m.prop === "chair") {
+      const [x, z] = m.chair?.() ?? [-0.375, 0];
+      refs.chair.current.position.set(x, 0, z);
+    }
+    if (m.prop === "wall") refs.wall.current.position.z = m.frame.z ?? 0;
   });
   const Part = (p) => <mesh castShadow receiveShadow {...p} />;
   return (
@@ -317,31 +339,54 @@ function Props({ state, colors }) {
   );
 }
 
-/** The desk, the hotel room and the laptop bag, which goes wherever the hands take it. */
-function Office({ make, state, live }) {
+/** What a set is made of: things that rise when an exercise needs them, scenery that stays, and a bag and bottles that go wherever the hands take them. */
+function Kit({ make, state, live }) {
   const { colors } = state;
-  const made = useMemo(() => ({ desk: make.buildDesk(colors), room: make.buildRoom(colors), bag: make.buildBag(colors) }), [make, colors]);
-  useEffect(() => () => Object.values(made).forEach((x) => x.dispose()), [made]);
-  const run = useRef({ desk: 0, room: 0, bag: 0, x: null, swing: 0, v: 0, was: null });
+  const made = useMemo(() => ({ stands: {}, held: [], ...make.build(colors) }), [make, colors]);
+  useEffect(() => () => [...Object.values(made.stands), ...made.held, made.scenery, made.bag].forEach((x) => x?.dispose()), [made]);
+  const run = useRef({ up: {}, bag: 0, held: 0, x: null, swing: 0, v: 0, was: null });
+  const still = useMemo(() => prefersReducedMotion(), []);
   const q = useMemo(() => ({ to: new THREE.Vector3(), turn: new THREE.Quaternion(), from: new THREE.Vector3(), fromTurn: new THREE.Quaternion(), spin: new THREE.Quaternion(), axis: new THREE.Vector3(0, 0, 1), e: new THREE.Euler() }), []);
-  useFrame((_, raw) => {
+  useFrame((st, raw) => {
     const dt = Math.min(raw, 1 / 30);
     const R = run.current;
     const L = live.current;
     const m = MOVES[state.move];
-    for (const id of ["desk", "room"]) {
-      R[id] = ease(R[id], m.prop === id ? 1 : 0, dt, 5.5);
-      const g = made[id].root;
-      g.visible = R[id] > 0.02;
-      g.scale.y = Math.max(0.001, R[id]);
+    for (const id in made.stands) {
+      R.up[id] = ease(R.up[id] ?? 0, m.prop === id ? 1 : 0, dt, 5.5);
+      const g = made.stands[id].root;
+      g.visible = R.up[id] > 0.02;
+      g.scale.y = Math.max(0.001, R.up[id]);
     }
+    if (made.scenery && m.by) {
+      // it keeps its place in the picture, so it glides round as the view turns
+      const g = made.scenery.root;
+      const [side, back] = m.by;
+      const [c, s] = [Math.cos(m.turn), Math.sin(m.turn)];
+      q.to.set((m.frame.x ?? 0) + side * c - back * s, 0, (m.frame.z ?? 0) - side * s - back * c);
+      if (R.by) g.position.lerp(q.to, 1 - Math.exp(-3.2 * dt));
+      else g.position.copy(q.to);
+      g.rotation.y = R.by ? ease(g.rotation.y, m.turn, dt, 3.2) : m.turn;
+      R.by = true;
+      if (!still) made.scenery.tick?.(st.clock.elapsedTime);
+    }
+    if (made.held.length) {
+      R.held = ease(R.held, m.held && L.kit?.held ? 1 : 0, dt, 9);
+      made.held.forEach(({ root }, i) => {
+        root.visible = R.held > 0.02;
+        if (!root.visible) return;
+        L.lifter.grips[i].decompose(root.position, root.quaternion, root.scale);
+        root.scale.setScalar(R.held * 1.16);
+      });
+    }
+    if (!made.bag) return;
     if (m.desk) {
       const x = m.desk();
       const z = -(m.aside ?? 0);
-      const jump = R.x === null || R.desk < 0.1;
+      const jump = R.x === null || R.up.desk < 0.1;
       R.x = jump ? x : ease(R.x, x, dt, 6);
       R.z = jump ? z : ease(R.z, z, dt, 6);
-      made.desk.root.position.set(R.x, 0, R.z);
+      made.stands.desk.root.position.set(R.x, 0, R.z);
     }
     const bag = made.bag.root;
     if (R.move !== state.move) {
@@ -365,8 +410,8 @@ function Office({ make, state, live }) {
       R.v += (-34 * R.swing - 5 * R.v - speed * 9) * dt;
       R.swing = clamp(R.swing + R.v * dt, -0.3, 0.3);
       q.e.set(0, -Math.PI / 2, 0);
-      q.to.x -= Math.sin(R.swing) * make.buildBag.grip;
-      q.to.y -= Math.cos(R.swing) * make.buildBag.grip;
+      q.to.x -= Math.sin(R.swing) * made.bag.grip;
+      q.to.y -= Math.cos(R.swing) * made.bag.grip;
     }
     q.turn.setFromEuler(q.e);
     if (m.bag === "hand") q.turn.premultiply(q.spin.setFromAxisAngle(q.axis, -R.swing));
@@ -376,9 +421,9 @@ function Office({ make, state, live }) {
   });
   return (
     <>
-      <primitive object={made.desk.root} />
-      <primitive object={made.room.root} />
-      <primitive object={made.bag.root} />
+      {[...Object.values(made.stands), ...made.held, made.scenery, made.bag].filter(Boolean).map((x) => (
+        <primitive key={x.root.uuid} object={x.root} />
+      ))}
     </>
   );
 }
@@ -496,28 +541,28 @@ function Rig({ state, live }) {
   useFrame((st, raw) => {
     const dt = Math.min(raw, 1 / 30);
     const m = MOVES[state.move];
-    const to = { ...m.frame, x: m.frame.x ?? 0, turn: m.turn, pitch: m.pitch ?? 0.13 };
+    const to = { ...m.frame, x: m.frame.x ?? 0, z: m.frame.z ?? 0, turn: m.turn, pitch: m.pitch ?? 0.13 };
     const n = (now.current ??= { ...to });
     for (const k in to) n[k] = ease(n[k], to[k], dt, 3.2);
     const yaw = n.turn + drag.current * -1 + st.pointer.x * 0.12 + Math.sin(st.clock.elapsedTime * 0.4) * 0.05;
     const half = Math.tan((FOV * Math.PI) / 360);
     const low = n.y - n.h * 0.075; // leaves room under the floor for the name
     const far = Math.max((n.h * 1.27) / (2 * half), (n.w * 1.24) / (2 * half * (size.width / size.height)));
-    camera.position.set(n.x + Math.sin(yaw) * Math.cos(n.pitch) * far, low + Math.sin(n.pitch) * far, Math.cos(yaw) * Math.cos(n.pitch) * far);
-    camera.lookAt(n.x, low, 0);
+    camera.position.set(n.x + Math.sin(yaw) * Math.cos(n.pitch) * far, low + Math.sin(n.pitch) * far, n.z + Math.cos(yaw) * Math.cos(n.pitch) * far);
+    camera.lookAt(n.x, low, n.z);
     live.current.yaw = yaw;
   });
   return null;
 }
 
 export default function MoveScene({ state, onFallback, ...rest }) {
-  const { who = "woman", colors, office = false } = state;
+  const { who = "woman", colors, set } = state;
   const [person, setPerson] = useState(null);
   const [make, setMake] = useState(null);
   const live = useRef({});
   useEffect(() => {
     let alive = true;
-    Promise.all([loadPerson(who), office ? import("./office.js") : null])
+    Promise.all([loadPerson(who), SETS[set]?.()])
       .then(([p, kit]) => {
         if (!alive) return;
         setMake(kit);
@@ -527,7 +572,7 @@ export default function MoveScene({ state, onFallback, ...rest }) {
     return () => {
       alive = false;
     };
-  }, [who, office, onFallback]);
+  }, [who, set, onFallback]);
   if (!person) return null;
   return (
     <Shell {...rest} onFallback={onFallback} look={LOOK} fov={FOV} env={0.6} shadows>
@@ -552,7 +597,7 @@ export default function MoveScene({ state, onFallback, ...rest }) {
       <Props state={state} colors={colors} />
       <Path state={state} live={live} colors={colors} />
       <Figure key={person.who} person={person} state={state} live={live} />
-      {make && <Office make={make} state={state} live={live} />}
+      {make && <Kit make={make} state={state} live={live} />}
       <Weights live={live} />
       <Trace state={state} live={live} glow={colors.glow} />
       <Rig state={state} live={live} />

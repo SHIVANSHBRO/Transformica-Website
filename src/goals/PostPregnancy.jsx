@@ -4,12 +4,13 @@ import { nutrition } from "../data/foods.js";
 import poster from "../assets/goals/post-pregnancy.webp";
 import coreStill from "../assets/goals/baby-core.webp";
 import dayStill from "../assets/goals/baby-day.webp";
+import moveStill from "../assets/goals/baby-move.webp";
 import { Key } from "../components/Key.jsx";
 import { tapHaptic } from "../lib/haptics.js";
 import { useInView } from "../lib/useNearViewport.js";
 import { ASKS } from "./asks.js";
 import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
-import { MoveCards } from "./Moves.jsx";
+import { MoveStage } from "./MoveStage.jsx";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 import { startShape } from "../three/people.js";
@@ -317,6 +318,14 @@ const EVIDENCE = [
   { sure: 2, source: "gap", claim: "The gap closes by itself for many", detail: "It was there in 60% of women at six weeks and 33% at a year.", so: "we check it, choose moves around it and don't panic about it." },
 ];
 
+const CORAL = { glow: "#F2856D", work: "#FF6A3D", top: "#FFD6C2", bottom: "#4A2136", floor: "#FBE7DC", edge: "#EFC4B0", mat: "#E59A83", seat: "#E8765C", wall: "#FFF6EF", rim: "#FFDCC9" };
+const NAP = [
+  { move: "heelslide", name: "Heel slide", dose: "2 sets of 8 each side", why: "Slide the heel out as you breathe out. The lower belly stays flat." },
+  { move: "napbridge", name: "Glute bridge", dose: "2 sets of 12", why: "Breathe out as you lift. Good for hips tired from feeding." },
+  { move: "napsit", name: "Sit to stand", dose: "2 sets of 10", why: "Add the baby in a carrier once it's easy and you feel steady." },
+  { move: "napwall", name: "Wall slide", dose: "2 sets of 10", why: "Opens the chest and shoulders after hours of holding and feeding." },
+];
+
 export default function PostPregnancy() {
   return (
     <GoalPage theme="baby" sources={SOURCES} ask={ASK}>
@@ -353,14 +362,16 @@ export default function PostPregnancy() {
       </Band>
 
       <Band id="moves" tone="white" title="Nap-time strength" lede="About twelve minutes, on the bedroom floor, and fine to do in pieces. Start once walking feels easy.">
-        <MoveCards
-          items={[
-            { move: "heelslide", name: "Heel slide", dose: "2 sets of 8 each side", why: "Slide the heel out as you breathe out. The lower belly stays flat." },
-            { move: "bridge", name: "Glute bridge", dose: "2 sets of 12", why: "Breathe out as you lift. Good for hips tired from feeding." },
-            { move: "sitstand", name: "Sit to stand", dose: "2 sets of 10", why: "Add the baby in a carrier once it's easy and you feel steady." },
-            { move: "wall", name: "Wall slide", dose: "2 sets of 10", why: "Opens the chest and shoulders after hours of holding and feeding." },
-          ]}
+        <MoveStage
+          items={NAP}
+          set="nap"
+          breathing
+          pace={0.8}
+          colors={CORAL}
+          poster={moveStill}
+          label="A 3D mother exercising beside a wooden cradle where her baby sleeps: heel slide, glute bridge, sit to stand and wall slide. The muscles that work light up."
         />
+        <Nudge say="I had a baby recently. Which of these exercises should I start with?">Had a C-section, or still sore? Tell a coach, and they'll pick your first move.</Nudge>
       </Band>
 
       <Band id="myths" tone="field" title="Things people will tell you">

@@ -317,6 +317,27 @@ const HANDS = {
     fing.set(1, 0, 0.1);
     return FLAT;
   },
+  // the right hand round a handle, the left over the back of a chair
+  chairback: (s, fore, palm, fing) => {
+    if (s > 0) {
+      palm.set(0, 0, -1);
+      fing.copy(fore);
+      return GRIP;
+    }
+    palm.set(-0.12, -1, 0);
+    fing.set(1, -0.12, 0.1);
+    return { a: 0.62, b: 0.8, thumb: 0.35 };
+  },
+  // lying down: the right hand on the floor, the left on the lower belly
+  belly: (s, fore, palm, fing) => {
+    palm.set(0, -1, 0);
+    if (s > 0) {
+      fing.copy(fore);
+      return FLAT;
+    }
+    fing.set(0.62, -0.06, 0.78);
+    return { a: 0.2, b: 0.2, thumb: 0.1 };
+  },
   lunge: (s, fore, palm, fing) => {
     palm.set(0, 0, -s);
     fing.copy(fore);

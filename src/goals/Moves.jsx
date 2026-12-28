@@ -104,18 +104,3 @@ export function MoveFigure({ move }) {
     </svg>
   );
 }
-
-export function MoveCards({ items }) {
-  return (
-    <ul className="gp-moves">
-      {items.map((m) => (
-        <li key={m.name}>
-          <MoveFigure move={m.move} />
-          <h3>{m.name}</h3>
-          <p className="gp-moves__dose tx-num">{m.dose}</p>
-          <p>{m.why}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}

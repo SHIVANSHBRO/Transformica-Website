@@ -258,10 +258,7 @@ Object.assign(MOVES, {
     bag: "chest",
     work: ["quads", "glutes"],
     solve(d) {
-      const p = MOVES.sitstand.solve(d);
-      const [u, f] = [up(p.lean), up(p.lean + 90)];
-      const hold = add(p.chest, add(mul(u, -0.2), mul(f, 0.205)));
-      return { ...p, ...arms(p, (s) => add(hold, add(add(mul(u, -0.05), mul(f, -0.075)), [0, 0, s * 0.232])), (s) => [-0.5, -1, s * 0.55]), hold };
+      return hugging(MOVES.sitstand.solve(d), 0.2, 0.205, 0.232);
     },
   },
   bagrow: {
@@ -296,6 +293,97 @@ Object.assign(MOVES, {
     },
   },
   hotel: { ...MOVES.march, frame: { w: 1.66, h: 1.88, y: 0.88, x: 0 }, prop: "room" },
+});
+
+/** A bag held against the chest: `down` and `out` from the collar to its middle, and half its width to each hand. */
+function hugging(p, down, out, wide) {
+  const [u, f] = [up(p.lean), up(p.lean + 90)];
+  const hold = add(p.chest, add(mul(u, -down), mul(f, out)));
+  return { ...p, ...arms(p, (s) => add(hold, add(add(mul(u, -0.05), mul(f, -0.075)), [0, 0, s * wide])), (s) => [-0.5, -1, s * 0.55]), hold };
+}
+
+// at home, with a school bag and two filled bottles. `by` says where the scenery
+// stands: how far to the right and how far behind, as the camera sees it.
+Object.assign(MOVES, {
+  homesquat: {
+    ...MOVES.squat,
+    like: "squat",
+    turn: 0.62,
+    frame: { w: 1.62, h: 1.84, y: 0.86, x: 0.02 },
+    hands: "hug",
+    dumbbells: null,
+    bag: "chest",
+    by: [0.06, 0.5],
+    solve: (d) => hugging(MOVES.squat.solve(d), 0.155, 0.232, 0.17),
+  },
+  homerow: {
+    name: "Bent-over row",
+    turn: 0.32,
+    pitch: 0.15,
+    frame: { w: 1.85, h: 1.62, y: 0.76, x: 0.2 },
+    prop: "chair",
+    hands: "chairback",
+    bag: "hand",
+    work: ["upper", "lats"],
+    by: [0.02, 0.62],
+    chair: () => [MOVES.homerow.solve(0).wrists[1][0] + 0.31, -0.2], // she stands behind it, a hand on its back
+    solve(d) {
+      const hip = [-0.12, BODY.ankle + (BODY.shank + BODY.thigh) * 0.935, 0];
+      const t = trunk(hip, 47 - 2 * d, 30);
+      const sh = t.shoulders[0];
+      const u = up(t.lean);
+      const top = add(add(t.hip, mul(u, 0.2)), mul(up(t.lean + 90), 0.1));
+      const ankles = [[-0.29, BODY.ankle, 0.12], [0.06, BODY.ankle, -0.12]];
+      return {
+        ...t,
+        ankles,
+        knees: ankles.map((a, i) => bend(t.hips[i], a, BODY.thigh, BODY.shank, [1, 0.1, 0]).mid),
+        feet: [0, 0],
+        ...arms(
+          t,
+          (s) => (s > 0 ? lerp([sh[0] + 0.02, sh[1] - reach() * 0.985, 0.235], [top[0], top[1], 0.255], smooth(clamp(d))) : [t.shoulders[1][0] + 0.27, 0.925, -0.2]),
+          (s) => (s > 0 ? [-1, 0.7, 0.3] : [-0.6, -0.4, -1]),
+        ),
+      };
+    },
+  },
+  homehinge: { ...MOVES.hinge, like: "hinge", turn: 0.5, frame: { w: 1.62, h: 1.84, y: 0.86, x: 0.04 }, dumbbells: null, held: true, by: [0.02, 0.55] },
+  homepress: { ...MOVES.press, like: "press", turn: 0.9, frame: { w: 1.62, h: 2.14, y: 1.0, x: 0 }, dumbbells: null, held: true, by: [0, 0.52] },
+});
+
+// after a birth, beside a sleeping baby. `breathe` is 1 when the out-breath
+// goes with the first half of the rep, -1 when it goes with the way back.
+Object.assign(MOVES, {
+  heelslide: {
+    name: "Heel slide",
+    turn: 0.34,
+    pitch: 0.27,
+    frame: { w: 2.05, h: 1.24, y: 0.42, x: 0.36 },
+    mat: 2.08,
+    hands: "belly",
+    work: ["core", "hipflex"],
+    by: [-0.12, 0.62],
+    breathe: 1,
+    turns: true, // one heel, then the other
+    solve(d, rep = 0) {
+      const p = MOVES.bridge.solve(0);
+      const i = rep % 2;
+      const s = SIDES[i];
+      const long = p.hip[0] + (BODY.shank + BODY.thigh) * 0.985;
+      const heel = [mix(p.ankles[i][0], long, d), mix(BODY.ankle, BODY.ankle - 0.008, d), s * mix(0.13, 0.115, d)];
+      const ankles = p.ankles.map((a, j) => (j === i ? heel : a));
+      return {
+        ...p,
+        ankles,
+        knees: p.knees.map((k, j) => (j === i ? bend(p.hips[i], heel, BODY.thigh, BODY.shank, [0.2, 1, 0]).mid : k)),
+        feet: p.feet.map((f, j) => (j === i ? 58 * smooth(clamp(d * 1.15)) : f)),
+        ...arms(p, (side) => (side > 0 ? [0.43, 0.045, 0.27] : [0.325, 0.262, -0.1]), (side) => (side > 0 ? [0, 0.12, 1] : [-0.1, -0.35, -1])),
+      };
+    },
+  },
+  napbridge: { ...MOVES.bridge, like: "bridge", turn: 0.34, pitch: 0.24, frame: { w: 1.95, h: 1.3, y: 0.43, x: 0.32 }, mat: 1.95, by: [-0.18, 0.62], breathe: 1 },
+  napsit: { ...MOVES.sitstand, like: "sitstand", turn: 0.4, frame: { w: 2.06, h: 1.76, y: 0.82, x: 0.26 }, by: [0.51, 0.46], breathe: -1 },
+  napwall: { ...MOVES.wall, like: "wall", turn: 1.12, frame: { w: 1.95, h: 2.06, y: 0.98, x: 0.12, z: -0.32 }, by: [0.42, 0.0], breathe: 1 },
 });
 
 /** Halfway between two poses, for gliding from one exercise to the next. */

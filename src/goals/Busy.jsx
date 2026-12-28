@@ -280,7 +280,7 @@ function Session() {
       items={MOVES}
       who={who}
       colors={KIT}
-      office
+      set="office"
       poster={who === "man" ? moveManStill : moveStill}
       label={`A 3D ${who} showing the session: ${MOVES.map((m) => m.name.toLowerCase()).join(", ")}. The muscles that work light up.`}
     >

@@ -1,6 +1,6 @@
 // A training session you can watch: the 3D figure does each exercise in turn,
 // with the list beside it. It moves on by itself until someone taps one.
-import { lazy, useEffect, useRef, useState } from "react";
+import { lazy, useCallback, useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { useInView } from "../lib/useNearViewport.js";
@@ -26,12 +26,26 @@ export const WORKS = {
   sitbag: "front of the thighs, hips",
   bagrow: "upper back, sides of the back",
   hotel: "front of the hips, core",
+  homesquat: "front of the thighs, hips",
+  homerow: "upper back, sides of the back",
+  homehinge: "back of the thighs, hips, lower back",
+  homepress: "shoulders, back of the arms",
+  heelslide: "deep tummy, front of the hips",
+  napbridge: "hips, back of the thighs",
+  napsit: "front of the thighs, hips",
+  napwall: "shoulders, upper back",
 };
-const FLAT = { walk: "march", hotel: "march", desk: "incline", sitbag: "sitstand", bagrow: "row" }; // the drawing to show where 3D can't run
+const FLAT = { walk: "march", hotel: "march", desk: "incline", sitbag: "sitstand", bagrow: "row", homesquat: "squat", homerow: "row", homehinge: "hinge", homepress: "press", napbridge: "bridge", napsit: "sitstand", napwall: "wall" }; // the drawing to show where 3D can't run
 
-/** items: [{ move, name, dose, why }]. `children` sits above the list. */
-export function MoveStage({ items, who = "woman", colors, pace = 1, office = false, poster, label, children }) {
+/** items: [{ move, name, dose, why }]. `set` is what they train with (see MoveScene.jsx); `breathing` says when to breathe out and in. `children` sits above the list. */
+export function MoveStage({ items, who = "woman", colors, pace = 1, set, breathing = false, poster, label, children }) {
   const box = useRef(null);
+  const breath = useRef(null);
+  const cue = useCallback((way) => {
+    if (!breath.current) return;
+    breath.current.dataset.way = way ?? "";
+    if (way) breath.current.lastChild.textContent = way === "out" ? "Breathe out" : "Breathe in";
+  }, []);
   const inView = useInView(box, "-20% 0px");
   const name = items.map((i) => i.move).join();
   const [at, setAt] = useState({ name, i: 0, held: false });
@@ -47,7 +61,7 @@ export function MoveStage({ items, who = "woman", colors, pace = 1, office = fal
     <div className="gp-meals gp-stage" ref={box}>
       <SceneBox
         scene={MoveScene}
-        state={{ move: cur.move, who, colors, pace, office }}
+        state={{ move: cur.move, who, colors, pace, set, cue: breathing ? cue : undefined }}
         poster={poster}
         label={label}
         className="gp-stage__box"
@@ -56,6 +70,12 @@ export function MoveStage({ items, who = "woman", colors, pace = 1, office = fal
             <div className="gp-stage__flat">
               <MoveFigure move={FLAT[cur.move] ?? cur.move} />
             </div>
+            {breathing && (
+              <p className="gp-stage__breath" data-way="" ref={breath} aria-hidden="true">
+                <i />
+                <span>Breathe out</span>
+              </p>
+            )}
             <p className="gp-stage__cap" aria-hidden="true">
               <b>{cur.name}</b>
               <span>Works the {WORKS[cur.move]}</span>
