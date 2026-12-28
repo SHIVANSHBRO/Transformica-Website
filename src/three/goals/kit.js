@@ -53,7 +53,8 @@ export function kit(materials) {
 export function painted(w, h, draw, color = true) {
   const c = document.createElement("canvas");
   [c.width, c.height] = [w, h];
-  draw(c.getContext("2d"), w, h);
+  // drawn by the processor: a long queue of strokes would hold up the graphics card just when the scene needs it
+  draw(c.getContext("2d", { willReadFrequently: true }), w, h);
   const t = new THREE.CanvasTexture(c);
   if (color) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;

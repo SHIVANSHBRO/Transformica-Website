@@ -613,7 +613,8 @@
 
 /* the roller coaster */
 .gp-ride .gp-scene__frame { height: clamp(380px, 104vw, 480px); }
-.gp-ride .gp-scene__view { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 5%, #000 95%, transparent 100%); }
+.gp-ride .gp-scene__view { --side: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); --ends: linear-gradient(transparent 0, #000 13%, #000 88%, transparent 100%); -webkit-mask-image: var(--side), var(--ends); mask-image: var(--side), var(--ends); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.gp-ride .gp-scene__frame[data-flat="true"] .gp-scene__view { --ends: linear-gradient(transparent 0, #000 13%, #000 calc(88% - 60px), transparent calc(100% - 60px)); }
 .gp-ride .gp-scene__still { object-fit: cover; object-position: 60% 50%; } .gp-scene__frame[data-flat="true"] .gp-tags--ride :is([data-k="gate"], [data-k="line"]) { display: none; } .gp-ride .gp-scene__frame[data-flat="true"]:has(.gp-tags) .gp-scene__still { height: calc(100% - 60px); }
 .gp-tags--ride span { position: absolute; left: 0; top: 0; padding: 7px 12px; border-radius: 11px; font-weight: 700; font-size: 15px; line-height: 1.15; white-space: nowrap; }
 .gp-tags--ride [data-k="med"] { background: #FF8A7B; color: #3A0A05; } .gp-tags--ride [data-k="both"] { background: #3FE0D0; color: #04302C; }

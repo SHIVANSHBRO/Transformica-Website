@@ -162,14 +162,16 @@ function Ride() {
   const [on, setOn] = useState(false);
   const seen = useRef(false);
   const inView = useInView(box, "-30% 0px");
-  const low = useRef(0); // where the lower train's label is: the other stays clear of it
-  for (const id of ["both", "med", "gate", "start"])
-    state.current.marks[id] = (x, up) => {
+  for (const id of ["med", "both", "gate", "start"])
+    state.current.marks[id] = (x, up, inView) => {
       const el = tags.current[id];
       if (!el) return;
-      if (id === "both") low.current = up;
-      const y = id === "med" ? Math.min(up, low.current - 38) : up;
-      el.style.transform = `translate(${within(el, x)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+      // the lower train's label hangs under its track, the others stand over their place
+      const under = id === "both";
+      const tall = el.offsetHeight + 8;
+      const y = under ? Math.min(up + 6, el.offsetParent.offsetHeight - tall) : Math.max(up, tall);
+      el.style.transform = `translate(${within(el, x)}px, ${y.toFixed(1)}px) translate(-50%, ${under ? 0 : -100}%)`;
+      el.style.opacity = inView ? 1 : 0;
     };
   // it runs by itself the first time it's seen
   useEffect(() => {
