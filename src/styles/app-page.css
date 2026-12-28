@@ -356,7 +356,6 @@
   border-radius: 14px; background: #141A33; border: 1px solid #2A335A; font: 600 13px var(--tx-font-body); color: #FFFFFF;
 }
 .ap-input--tall { align-items: flex-start; min-height: 58px; box-sizing: border-box; }
-.ap-input__mic { margin-left: auto; color: #5EE6B8; flex-shrink: 0; }
 .ap-caret { display: inline-block; width: 1.5px; height: 1em; margin-left: 1px; vertical-align: -2px; background: #5EE6B8; }
 .ap-hint { margin: 2px 2px 0; font: 700 10px var(--tx-font-body); color: #8C96B8; }
 .ap-yday { display: flex; flex-direction: column; gap: 4px; }

@@ -1,0 +1,25 @@
+{
+  "title": "Banana whey smoothie",
+  "summary": "Milk, banana, oats and a scoop of whey. A breakfast you can drink at the door.",
+  "made": "curd",
+  "meals": ["drink", "breakfast", "snack"],
+  "diet": "veg",
+  "jain": true,
+  "minutes": 3,
+  "serves": 1,
+  "per": { "protein": 34, "kcal": 400 },
+  "goodFor": ["high-protein", "wedding", "busy"],
+  "ingredients": [
+    { "amount": "200 ml", "text": "cold toned milk" },
+    { "amount": "1", "text": "ripe banana (120 g)" },
+    { "amount": "1", "text": "scoop whey protein (30 g)" },
+    { "amount": "1½ tbsp", "text": "rolled oats (15 g)" }
+  ],
+  "steps": [
+    "Pour the milk into the blender first so the powder doesn't stick to the bottom.",
+    "Add banana, oats and the whey scoop on top.",
+    "Blend 45 to 60 seconds. If too thick, add 50 ml milk or water and blend 15 seconds more."
+  ],
+  "tip": "Soak the oats in the milk for 5 minutes before blending for a smoother texture.",
+  "uses": ["oats", "banana", "whey", "milk"]
+}

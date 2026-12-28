@@ -1,0 +1,224 @@
+// The exercises on the goal pages, as joints for the 3D figure: where every
+// joint is at each point of a rep. `d` runs from 0 (the start) to 1 (full
+// range); walking and marching get `p`, how far through a stride they are.
+// Directions are [x forward, y up, z towards the camera], in metres.
+import { BODY, SIDES, add, arms, bend, liftById, mix, mul, smooth, standingLegs, trunk, up } from "../../app/formScan.js";
+
+const DEG = Math.PI / 180;
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const lerp = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
+const lift = (id) => (d) => liftById(id).solve(d, 0);
+const reach = () => BODY.upper + BODY.fore;
+
+/** A bent arm that swings from the shoulder: `a` is the upper arm's angle forward, `e` the bend at the elbow. */
+function swing(t, angle, bendBy, out = 0.04) {
+  const at = SIDES.map((s, i) => {
+    const a = angle(s) * DEG;
+    const b = a + bendBy(s) * DEG;
+    const elbow = add(t.shoulders[i], [Math.sin(a) * BODY.upper, -Math.cos(a) * BODY.upper, s * out]);
+    return { elbow, wrist: add(elbow, [Math.sin(b) * BODY.fore, -Math.cos(b) * BODY.fore, s * -0.01]) };
+  });
+  return { elbows: at.map((x) => x.elbow), wrists: at.map((x) => x.wrist) };
+}
+
+export const MOVES = {
+  // no kit
+  sitstand: {
+    name: "Sit to stand",
+    turn: 0.42,
+    frame: { w: 1.25, h: 1.72, y: 0.8, x: -0.1 },
+    prop: "chair",
+    hands: "easy",
+    work: ["quads", "glutes"],
+    solve(d) {
+      const legs = standingLegs(4 + 12 * d, 4 + 81 * d, 0.15);
+      // nose over toes on the way down and up, upright at both ends
+      const lean = 3 + 31 * Math.sin(Math.PI * clamp(d)) + 6 * d;
+      const t = trunk(legs.hip, lean, lean * 0.25);
+      const k = smooth(clamp(d * 1.5));
+      return {
+        ...legs,
+        ...t,
+        ...arms(
+          t,
+          (s) => {
+            const sh = t.shoulders[0];
+            return lerp([sh[0] + 0.03, sh[1] - reach() * 0.97, s * 0.2], [sh[0] + 0.38, sh[1] - 0.1, s * 0.12], k);
+          },
+          (s) => [-0.4 + 0.4 * k, -1, s * 0.55],
+        ),
+      };
+    },
+  },
+  bridge: {
+    name: "Glute bridge",
+    turn: 0.36,
+    pitch: 0.26,
+    frame: { w: 1.75, h: 1.0, y: 0.26, x: 0.32 },
+    mat: 1.9,
+    hands: "floor",
+    work: ["glutes", "hams"],
+    solve(d) {
+      const shoulders = [0, 0.125, 0];
+      const rise = mix(-3, 23.5, d) * DEG;
+      const hip = add(shoulders, [Math.cos(rise) * BODY.torso, Math.sin(rise) * BODY.torso, 0]);
+      const top = 23.5 * DEG;
+      const foot = [Math.cos(top) * (BODY.torso + BODY.thigh) - 0.03, BODY.ankle, 0];
+      const lean = -90 - rise / DEG;
+      const t = trunk(hip, lean, -86);
+      const knees = SIDES.map((s, i) => bend(t.hips[i], [foot[0], foot[1], s * 0.13], BODY.thigh, BODY.shank, [0.2, 1, 0]).mid);
+      return {
+        ...t,
+        ankles: SIDES.map((s) => [foot[0], foot[1], s * 0.13]),
+        knees,
+        feet: [0, 0],
+        ...arms(t, (s) => [0.43, 0.045, s * 0.27], (s) => [0, 0.12, s]),
+      };
+    },
+  },
+  wall: {
+    name: "Wall slide",
+    turn: 1.14,
+    frame: { w: 1.3, h: 2.05, y: 0.98, x: 0 },
+    prop: "wall",
+    hands: "wall",
+    work: ["shoulders", "upper"],
+    solve(d) {
+      const legs = standingLegs(3, 4, 0.13);
+      const t = trunk(legs.hip, 0, 0);
+      const a = mix(-8, 58, d) * DEG;
+      const b = mix(4, 11, d) * DEG;
+      const elbows = SIDES.map((s, i) => add(t.shoulders[i], [-0.035, Math.sin(a) * BODY.upper, s * Math.cos(a) * BODY.upper]));
+      return { ...legs, ...t, elbows, wrists: elbows.map((e, i) => add(e, [-0.005, Math.cos(b) * BODY.fore, SIDES[i] * Math.sin(b) * BODY.fore])) };
+    },
+  },
+  march: {
+    name: "Standing march",
+    turn: 0.62,
+    frame: { w: 1.1, h: 1.8, y: 0.86, x: 0.06 },
+    hands: "easy",
+    work: ["core", "hipflex"],
+    cycle: 2.6,
+    solve(p) {
+      const high = SIDES.map((_, i) => Math.max(0, Math.sin(2 * Math.PI * p + i * Math.PI)) ** 0.75);
+      const hip = [0, BODY.ankle + (BODY.shank + BODY.thigh) * 0.985, 0];
+      const t = trunk(hip, 1, 0);
+      const legs = SIDES.map((s, i) => {
+        const a = high[i] * 88 * DEG;
+        const back = -10 * high[i] * DEG;
+        const foot = [0.0, BODY.ankle, s * 0.105];
+        const knee = add(t.hips[i], [Math.sin(a) * BODY.thigh, -Math.cos(a) * BODY.thigh, 0]);
+        const up2 = add(knee, [Math.sin(back) * BODY.shank, -Math.cos(back) * BODY.shank, 0]);
+        const ankle = lerp(foot, up2, clamp(high[i] * 6));
+        return { ankle, knee: bend(t.hips[i], ankle, BODY.thigh, BODY.shank, [1, 0.1, 0]).mid };
+      });
+      return {
+        ...t,
+        ankles: legs.map((l) => l.ankle),
+        knees: legs.map((l) => l.knee),
+        feet: high.map((h) => -16 * h),
+        ...swing(t, (s) => (high[s > 0 ? 1 : 0] - high[s > 0 ? 0 : 1]) * 38, () => 84),
+      };
+    },
+  },
+  walk: {
+    name: "Easy walk",
+    turn: 0.5,
+    frame: { w: 1.5, h: 1.82, y: 0.86, x: 0 },
+    prop: "path",
+    hands: "easy",
+    work: ["quads", "calves"],
+    cycle: 1.24,
+    solve(p) {
+      const ground = 0.62; // the part of a stride each foot spends on the floor
+      const half = 0.25;
+      const legs = SIDES.map((s, i) => {
+        const f = (p + i * 0.5) % 1;
+        if (f < ground) {
+          const u = f / ground;
+          const heel = smooth(clamp((u - 0.62) / 0.38));
+          const strike = 1 - smooth(clamp(u / 0.16));
+          return { at: [mix(half, -half, u) + heel * 0.03, BODY.ankle + heel * 0.075 + strike * 0.012, s * 0.075], foot: strike * 16 - heel * 38 };
+        }
+        const u = (f - ground) / (1 - ground);
+        const k = smooth(u);
+        return { at: [mix(-half + 0.03, half, k), BODY.ankle + mix(0.075, 0.012, k) + Math.sin(Math.PI * u) * 0.055, s * 0.075], foot: mix(-38, 16, smooth(clamp(u * 1.25))) };
+      });
+      const bob = 0.5 - 0.5 * Math.cos(4 * Math.PI * (p + 0.06));
+      const hip = [0, BODY.ankle + (BODY.shank + BODY.thigh) * (0.948 + bob * 0.03), 0];
+      const t = trunk(hip, 3, 1);
+      return {
+        ...t,
+        ankles: legs.map((l) => l.at),
+        feet: legs.map((l) => l.foot),
+        knees: legs.map((l, i) => bend(t.hips[i], l.at, BODY.thigh, BODY.shank, [1, 0.1, 0]).mid),
+        ...swing(t, (s) => -Math.cos(2 * Math.PI * (p + (s > 0 ? 0 : 0.5))) * 24 - 2, (s) => 24 - Math.cos(2 * Math.PI * (p + (s > 0 ? 0 : 0.5))) * 13),
+      };
+    },
+  },
+  // with dumbbells
+  squat: { name: "Goblet squat", turn: 0.55, frame: { w: 1.2, h: 1.78, y: 0.84, x: 0 }, hands: "squat", dumbbells: "goblet", work: ["quads", "glutes"], solve: lift("squat") },
+  hinge: { name: "Romanian deadlift", turn: 0.16, frame: { w: 1.4, h: 1.78, y: 0.84, x: 0.02 }, hands: "hinge", dumbbells: "pair", work: ["hams", "glutes", "low"], solve: lift("hinge") },
+  press: { name: "Overhead press", turn: 0.95, frame: { w: 1.15, h: 2.12, y: 1.0, x: 0 }, hands: "press", dumbbells: "pair", work: ["shoulders", "triceps"], solve: lift("press") },
+  row: {
+    name: "Bent-over row",
+    turn: -0.3,
+    pitch: 0.24,
+    frame: { w: 1.4, h: 1.5, y: 0.7, x: 0.1 },
+    hands: "lunge",
+    dumbbells: "pair",
+    work: ["upper", "lats"],
+    solve(d) {
+      const legs = standingLegs(11, 40, 0.14);
+      const t = trunk(legs.hip, 56 - 2 * d, 36);
+      const sh = t.shoulders[0];
+      const u = up(t.lean);
+      const top = add(add(t.hip, mul(u, 0.17)), mul(up(t.lean + 90), 0.13));
+      return {
+        ...legs,
+        ...t,
+        ...arms(t, (s) => lerp([sh[0] + 0.01, sh[1] - reach() * 0.985, s * 0.17], [top[0] + 0.05, top[1] + 0.02, s * 0.2], smooth(clamp(d))), (s) => [-1, 0.7, s * 0.42]),
+      };
+    },
+  },
+  incline: {
+    name: "Incline push-up",
+    turn: 0.36,
+    frame: { w: 1.85, h: 1.4, y: 0.56, x: 0.36 },
+    prop: "bench",
+    hands: "pushup",
+    work: ["chest", "triceps"],
+    solve(d) {
+      const ankle = [-0.5, 0.135, 0];
+      const long = BODY.shank + BODY.thigh + BODY.torso;
+      const tilt = (a) => [ankle[0] + Math.cos(a) * long, ankle[1] + Math.sin(a) * long, 0];
+      const high = 34.5 * DEG;
+      const s0 = tilt(high);
+      const grip = [s0[0] + Math.sin(high) * reach() * 0.985, s0[1] - Math.cos(high) * reach() * 0.985];
+      const a = mix(high, 22.5 * DEG, d);
+      const dir = [Math.cos(a), Math.sin(a), 0];
+      const hip = add(ankle, mul(dir, BODY.shank + BODY.thigh));
+      const lean = 90 - a / DEG;
+      const t = trunk(hip, lean, lean - 14);
+      return {
+        ...t,
+        ankles: SIDES.map((s) => [ankle[0], ankle[1], s * 0.09]),
+        knees: SIDES.map((s) => add(ankle, add(mul(dir, BODY.shank), [0, 0, s * 0.095]))),
+        feet: [-52, -52],
+        ...arms(t, (s) => [grip[0], grip[1], s * 0.24], (s) => [-1, 0.1, s * 0.8]),
+        grip,
+      };
+    },
+  },
+};
+
+/** Halfway between two poses, for gliding from one exercise to the next. */
+export function blend(a, b, t) {
+  const out = {};
+  for (const k of ["hip", "chest", "head", "lean", "neck", "hips", "shoulders", "elbows", "wrists", "knees", "ankles", "feet"]) {
+    const [x, y] = [a[k], b[k]];
+    out[k] = typeof x === "number" ? mix(x, y, t) : x.map((v, i) => (typeof v === "number" ? mix(v, y[i], t) : lerp(v, y[i], t)));
+  }
+  out.hold = b.hold;
+  return out;
+}

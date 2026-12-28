@@ -1,0 +1,43 @@
+{
+  "title": "Low-fat chicken curry with spinach",
+  "summary": "A big pot for the week: a kilo of chicken, half a kilo of spinach, eight boxes.",
+  "made": "chicken",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 40,
+  "serves": 8,
+  "per": { "protein": 31, "kcal": 225 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "post-pregnancy", "tiffin", "wedding"],
+  "ingredients": [
+    { "amount": "1 kg", "text": "boneless chicken breast, chopped" },
+    { "amount": "2 tbsp", "text": "oil (30 g), divided" },
+    { "amount": "2", "text": "dry red chillies" },
+    { "amount": "4", "text": "cloves" },
+    { "amount": "3", "text": "black cardamom" },
+    { "amount": "2", "text": "cinnamon sticks" },
+    { "amount": "2", "text": "bay leaves" },
+    { "amount": "400 g", "text": "onions (4 medium), finely chopped" },
+    { "amount": "20 g", "text": "garlic, chopped" },
+    { "amount": "20 g", "text": "ginger, chopped" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "salt" },
+    { "amount": "20 g", "text": "coriander" },
+    { "amount": "200 g", "text": "chopped tomatoes" },
+    { "amount": "1 tbsp", "text": "lemon juice" },
+    { "amount": "100 ml", "text": "water" },
+    { "amount": "500 g", "text": "spinach, plus 10 g garlic for frying it" }
+  ],
+  "steps": [
+    "Heat 4 tsp oil in a wide, heavy pan on medium. Add the whole spices and let them sizzle 30 seconds.",
+    "Add onions and cook 8 to 10 minutes, stirring, until soft and light brown.",
+    "Add ginger and garlic for 1 minute, then the chicken. Cook 4 to 5 minutes until the pieces turn white on all sides.",
+    "Add chilli powder, haldi, salt and half the coriander, cook 2 minutes, then add tomatoes for 1 minute.",
+    "Add water and lemon juice. Bring to a boil, cover and simmer 15 minutes until the chicken is cooked.",
+    "In another pan, heat 2 tsp oil, fry garlic until golden, add spinach and cook until wilted (3 minutes).",
+    "Stir the spinach into the curry, simmer 3 minutes and garnish with coriander."
+  ],
+  "tip": "Portion it into 8 boxes and freeze what you won't eat within 3 days.",
+  "side": true,
+  "uses": ["onion", "tomato", "spinach", "chicken"]
+}

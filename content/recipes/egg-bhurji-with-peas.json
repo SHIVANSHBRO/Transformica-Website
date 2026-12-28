@@ -1,24 +1,27 @@
 {
   "title": "Egg bhurji with peas",
-  "summary": "Ten minutes, one pan. A late dinner that beats waiting for delivery.",
+  "summary": "Twelve minutes and one pan. A late dinner that beats waiting for delivery.",
+  "made": "egg",
   "meals": ["breakfast", "dinner"],
   "diet": "egg",
   "minutes": 12,
   "serves": 1,
-  "goodFor": ["high-protein", "busy", "wedding"],
+  "goodFor": ["high-protein", "thyroid", "post-pregnancy", "busy"],
   "ingredients": [
-    { "amount": "3", "text": "eggs", "food": "egg", "grams": 150 },
-    { "amount": "40 g", "text": "green peas, boiled", "food": "peas", "grams": 40 },
-    { "amount": "1", "text": "small onion, chopped", "food": "onion", "grams": 50 },
-    { "amount": "1", "text": "small tomato, chopped", "food": "tomato", "grams": 60 },
-    { "amount": "1 teaspoon", "text": "oil", "food": "oil", "grams": 5 },
-    { "amount": "a pinch", "text": "of haldi and chilli powder, and salt to taste" }
+    { "amount": "3", "text": "eggs (150 g)", "food": "egg", "grams": 150 },
+    { "amount": "40 g", "text": "green peas (⅓ cup), boiled", "food": "peas", "grams": 40 },
+    { "amount": "1", "text": "small onion (50 g), chopped", "food": "onion", "grams": 50 },
+    { "amount": "1", "text": "small tomato (60 g), chopped", "food": "tomato", "grams": 60 },
+    { "amount": "1 tsp", "text": "oil (5 g)", "food": "oil", "grams": 5 },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "¼ tsp", "text": "chilli powder" },
+    { "text": "salt" }
   ],
   "steps": [
-    "Heat the oil and cook the onion for 2 minutes. Add the tomato, spices and salt, and cook until soft.",
+    "Heat the oil on medium and cook the onion for 2 minutes. Add the tomato, spices and salt and cook 2 minutes until soft.",
     "Add the peas, then break in the eggs. Wait 10 seconds before you stir.",
-    "Stir slowly on low heat and take it off while the eggs still look slightly wet."
+    "Stir slowly on low heat for 2 to 3 minutes and take it off while the eggs still look slightly wet."
   ],
-  "art": { "kind": "egg" },
-  "draft": true
+  "tip": "Frozen peas can go in straight from the packet. Give them 2 minutes with the tomato.",
+  "side": true
 }

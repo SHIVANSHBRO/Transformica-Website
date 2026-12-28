@@ -1,0 +1,35 @@
+{
+  "title": "Chicken curry with rice",
+  "summary": "Home-style chicken curry and rice for one, with the oil kept to a teaspoon.",
+  "made": "chicken",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 30,
+  "serves": 1,
+  "per": { "protein": 39, "kcal": 440 },
+  "goodFor": ["high-protein", "thyroid", "post-pregnancy", "tiffin", "wedding"],
+  "ingredients": [
+    { "amount": "150 g", "text": "boneless chicken breast, in bite-size pieces" },
+    { "amount": "1", "text": "small onion (60 g), chopped" },
+    { "amount": "1", "text": "tomato (80 g), chopped" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "amount": "50 g", "text": "rice (¼ cup raw)" }
+  ],
+  "steps": [
+    "Rinse the rice and boil in plenty of water 12 to 15 minutes, then drain.",
+    "Heat oil in a kadai on medium. Add jeera, then onion; cook 4 minutes until golden brown.",
+    "Add ginger-garlic paste and cook 1 minute.",
+    "Add tomato and powdered spices with salt. Cook 4 minutes until it turns into a thick masala with oil at the edges.",
+    "Add chicken and stir 3 minutes to coat and seal.",
+    "Add ¾ cup water, cover and simmer 12 to 15 minutes until the chicken is cooked through. Add garam masala and serve with rice."
+  ],
+  "tip": "Brown the onion well; that is where a light curry gets its depth without extra oil or cream.",
+  "uses": ["onion", "tomato", "rice", "chicken"]
+}

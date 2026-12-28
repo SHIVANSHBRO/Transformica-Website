@@ -1,0 +1,28 @@
+{
+  "title": "Overnight oats with curd and chia",
+  "summary": "Mix it before bed and breakfast is waiting in the fridge.",
+  "made": "curd",
+  "meals": ["breakfast"],
+  "diet": "veg",
+  "minutes": 2,
+  "wait": "overnight in the fridge",
+  "serves": 1,
+  "per": { "protein": 17, "kcal": 465 },
+  "goodFor": ["post-pregnancy", "tiffin", "busy"],
+  "ingredients": [
+    { "amount": "50 g", "text": "rolled oats (½ cup)" },
+    { "amount": "200 g", "text": "curd (about ¾ cup)" },
+    { "amount": "1 tbsp", "text": "chia seeds (10 g)" },
+    { "amount": "1", "text": "ripe banana (120 g)" },
+    { "amount": "a pinch", "text": "of cinnamon (optional)" },
+    { "amount": "2 to 3 tbsp", "text": "milk (optional)" }
+  ],
+  "steps": [
+    "In a jar or steel box, mix oats, chia seeds and curd. Add 2 to 3 tbsp milk if the curd is very thick.",
+    "Mash half the banana and stir it in for sweetness.",
+    "Close the lid and refrigerate at least 6 hours or overnight. The oats and chia soak up the curd.",
+    "In the morning, stir well, slice the other half of the banana on top and eat cold."
+  ],
+  "tip": "Use hung curd instead of regular curd to push protein to about 26 g with no extra cooking.",
+  "uses": ["curd", "oats", "banana", "chia", "milk"]
+}

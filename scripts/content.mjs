@@ -9,9 +9,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { FOODS, nutrition } from "../src/data/foods.js";
-import { ART_KINDS, ARTICLE_TOPICS, DIETS, GOOD_FOR, MEALS } from "../src/data/recipeFilters.js";
+import { ARTICLE_TOPICS, DIETS, GOOD_FOR, MADE_WITH, MEALS, STAND_IN } from "../src/data/recipeFilters.js";
 
 const DIR = path.resolve("content");
+const PHOTOS = path.resolve("public/recipes");
 const ids = (list) => list.map((x) => x.id);
 
 function list(sub, ext) {
@@ -34,6 +35,18 @@ const goodSlug = (file, slug) => {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw problem(file, "use only small letters, numbers and dashes in the file name");
 };
 
+/** The picture for a recipe: a photo in public/recipes/ named after it, or its 3D dish in public/recipes/art/. */
+function picture(file, slug, made) {
+  for (const ext of ["webp", "jpg", "jpeg", "png"]) {
+    const photo = path.join("public/recipes", `${slug}.${ext}`);
+    if (!fs.existsSync(photo)) continue;
+    const kb = Math.round(fs.statSync(photo).size / 1024);
+    if (kb > 500) throw problem(file, `the photo ${slug}.${ext} is ${kb} KB. Make it 1200 px wide and save it under 500 KB, or phones on mobile data will wait for it`);
+    return { photo: `/recipes/${slug}.${ext}` };
+  }
+  return { art: fs.existsSync(path.join("public/recipes/art", `${slug}.webp`)) ? slug : STAND_IN[made] };
+}
+
 function recipe({ slug, file, text }) {
   goodSlug(file, slug);
   let r;
@@ -42,25 +55,26 @@ function recipe({ slug, file, text }) {
   } catch (e) {
     throw problem(file, `isn't valid JSON (${e.message})`);
   }
-  need(file, r, ["title", "summary", "meals", "diet", "minutes", "serves", "ingredients", "steps"]);
+  need(file, r, ["title", "summary", "made", "meals", "diet", "minutes", "serves", "ingredients", "steps"]);
   oneOf(file, "meals", r.meals, ids(MEALS));
   oneOf(file, "diet", [r.diet], ids(DIETS));
   oneOf(file, "goodFor", r.goodFor ?? [], ids(GOOD_FOR));
-  if (r.art) oneOf(file, "art kind", [r.art.kind], ART_KINDS);
+  oneOf(file, "made", [r.made], ids(MADE_WITH));
   if (!(r.minutes > 0) || !(r.serves > 0)) throw problem(file, '"minutes" and "serves" must be numbers, without quotes');
-  if (r.photo && !fs.existsSync(path.join("public", r.photo))) throw problem(file, `the photo public${r.photo} doesn't exist`);
   for (const i of r.ingredients) if (!i.text) throw problem(file, 'every ingredient needs a "text"');
-  let per;
-  try {
-    const n = nutrition(r.ingredients.filter((i) => i.food).map((i) => [i.food, i.grams]));
-    per = { protein: Math.round(n.protein / r.serves), kcal: Math.round(n.kcal / r.serves / 10) * 10 };
-  } catch (e) {
-    throw problem(file, e.message);
+  let per = r.per;
+  if (!per) {
+    try {
+      const n = nutrition(r.ingredients.filter((i) => i.food).map((i) => [i.food, i.grams]));
+      per = { protein: Math.round(n.protein / r.serves), kcal: Math.round(n.kcal / r.serves / 10) * 10 };
+    } catch (e) {
+      throw problem(file, e.message);
+    }
   }
-  if (!Number.isFinite(per.protein)) throw problem(file, 'every ingredient with a "food" also needs "grams"');
+  if (!(per.protein > 0) || !(per.kcal > 0)) throw problem(file, 'needs its protein and calories: give "per", or a "food" and "grams" for the main ingredients');
   const steps = r.steps.map((s) => (typeof s === "string" ? { text: s } : s));
-  const uses = [...new Set(r.ingredients.filter((i) => i.food).map((i) => FOODS[i.food].name.toLowerCase()))];
-  return { ...r, slug, per, steps, uses, goodFor: r.goodFor ?? [], draft: !!r.draft };
+  const uses = [...new Set([...(r.uses ?? []), ...r.ingredients.filter((i) => i.food).map((i) => FOODS[i.food].name.toLowerCase())])];
+  return { ...r, slug, per, steps, uses, ...picture(file, slug, r.made), goodFor: r.goodFor ?? [], draft: !!r.draft };
 }
 
 /* ─── articles: a small, safe subset of Markdown ──────────────────────────── */
@@ -127,7 +141,7 @@ export function readContent({ drafts = false } = {}) {
 }
 
 /** What a card in the list needs. The rest loads with the recipe itself. */
-const recipeCard = ({ slug, title, summary, meals, diet, minutes, goodFor, per, art, photo, draft, region, uses }) => ({ slug, title, summary, meals, diet, minutes, goodFor, per, art, photo, draft, region, uses });
+const recipeCard = ({ slug, title, summary, made, meals, diet, jain, minutes, wait, goodFor, per, art, photo, draft, region, uses }) => ({ slug, title, summary, made, meals, diet, jain, minutes, wait, goodFor, per, art, photo, draft, region, uses });
 const articleCard = ({ slug, title, summary, topic, date, minutes, draft }) => ({ slug, title, summary, topic, date, minutes, draft });
 
 /** Vite plugin: `import cards from "virtual:recipes"`, and each item on demand. */
@@ -160,11 +174,11 @@ export function content() {
     },
     configureServer(server) {
       const again = (f) => {
-        if (!path.resolve(f).startsWith(DIR)) return;
+        if (![DIR, PHOTOS].some((d) => path.resolve(f).startsWith(d))) return;
         for (const m of server.moduleGraph.idToModuleMap.values()) if (m.id?.startsWith("\0virtual:")) server.moduleGraph.invalidateModule(m);
         server.ws.send({ type: "full-reload" });
       };
-      server.watcher.add(DIR);
+      server.watcher.add([DIR, PHOTOS]);
       for (const e of ["add", "change", "unlink"]) server.watcher.on(e, again);
     },
   };

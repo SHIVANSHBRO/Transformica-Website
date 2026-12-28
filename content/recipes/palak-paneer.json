@@ -1,0 +1,34 @@
+{
+  "title": "Palak paneer",
+  "summary": "A whole bunch of spinach and 75 g of paneer each. No cream, and you won't look for it.",
+  "made": "paneer",
+  "meals": ["lunch", "dinner"],
+  "diet": "veg",
+  "minutes": 25,
+  "serves": 2,
+  "goodFor": ["pcos", "thyroid", "post-pregnancy"],
+  "ingredients": [
+    { "amount": "150 g", "text": "paneer, cubed", "food": "paneer", "grams": 150 },
+    { "amount": "300 g", "text": "spinach (1 big bunch), washed", "food": "spinach", "grams": 300 },
+    { "amount": "1", "text": "small onion (60 g), chopped", "food": "onion", "grams": 60 },
+    { "amount": "1", "text": "tomato (80 g), chopped", "food": "tomato", "grams": 80 },
+    { "amount": "4", "text": "garlic cloves, chopped", "food": "garlic", "grams": 12 },
+    { "amount": "1 inch", "text": "ginger" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "2 tsp", "text": "oil (10 g)", "food": "oil", "grams": 10 },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "amount": "2 tbsp", "text": "curd (30 g), whisked", "food": "curd", "grams": 30 }
+  ],
+  "steps": [
+    "Drop the spinach into boiling water for 1 minute, then straight into cold water so it stays green. Squeeze and grind with the ginger and chilli.",
+    "Heat the oil on medium. Add the jeera and garlic; when the garlic turns golden, add the onion and cook 4 minutes.",
+    "Add the tomato and salt and cook 4 minutes until soft.",
+    "Pour in the spinach and ¼ cup water. Simmer 4 minutes, uncovered.",
+    "Take the pan off the flame, stir in the curd and garam masala, then the paneer. Rest 2 minutes before serving."
+  ],
+  "tip": "Soak the paneer cubes in warm salted water while you cook. They'll stay soft without frying.",
+  "side": true,
+  "region": "Punjab"
+}

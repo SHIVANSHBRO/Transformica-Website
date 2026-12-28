@@ -1,0 +1,41 @@
+{
+  "title": "Soya Manchurian",
+  "summary": "The street-stall favourite with soya chunks in place of fried balls. The most protein of any vegetarian dish here.",
+  "made": "soya",
+  "meals": ["dinner", "snack"],
+  "diet": "veg",
+  "minutes": 30,
+  "serves": 3,
+  "per": { "protein": 44, "kcal": 420 },
+  "goodFor": ["high-protein", "wedding"],
+  "ingredients": [
+    { "amount": "250 g", "text": "soya chunks (about 2½ cups)" },
+    { "amount": "1½ tbsp", "text": "cornflour for coating" },
+    { "amount": "1 tbsp", "text": "cornflour in 2 tbsp water (slurry)" },
+    { "amount": "1½ tbsp", "text": "oil (22 g), divided" },
+    { "amount": "1 tbsp", "text": "chopped garlic" },
+    { "amount": "1 tsp", "text": "chopped ginger" },
+    { "amount": "1 to 2", "text": "green chillies" },
+    { "amount": "1", "text": "medium onion (100 g), cut into squares" },
+    { "amount": "1", "text": "capsicum (100 g), cut into squares" },
+    { "amount": "½ cup", "text": "tomato puree (120 g)" },
+    { "amount": "1 tbsp", "text": "soy sauce" },
+    { "amount": "1 tsp", "text": "vinegar" },
+    { "amount": "1 tsp", "text": "honey" },
+    { "text": "salt" },
+    { "text": "pepper" },
+    { "text": "chilli powder" },
+    { "text": "spring onion to garnish" }
+  ],
+  "steps": [
+    "Boil soya chunks in 6 cups salted water for 5 to 7 minutes until soft and doubled in size.",
+    "Drain, rinse under cold water and squeeze each handful hard to remove all water (they soak up flavour better when dry).",
+    "Toss the soya in 1½ tbsp cornflour and a pinch of salt. Heat 2 tsp oil in a non-stick pan on medium and pan-fry 5 to 6 minutes, turning, until golden and crisp. Set aside.",
+    "In the same pan, heat the remaining oil. Sauté garlic, ginger and chilli 30 seconds, then onion for 1 minute.",
+    "Add tomato puree and cook 2 to 3 minutes until it thickens. Add soy sauce, vinegar, honey, chilli powder, pepper and salt.",
+    "Add capsicum and cook 1 minute so it stays crunchy. Stir the slurry and pour it in; stir until the sauce turns glossy and thick, about 1 minute.",
+    "Add the crisp soya, toss to coat, garnish with spring onion and serve hot."
+  ],
+  "tip": "Squeezing the soya dry is the step that matters most. Wet soya stays chewy and bland.",
+  "uses": ["onion", "tomato", "capsicum", "soya", "cornflour", "honey"]
+}

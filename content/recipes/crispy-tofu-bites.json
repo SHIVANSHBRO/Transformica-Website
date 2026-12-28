@@ -1,0 +1,28 @@
+{
+  "title": "Crispy tofu bites",
+  "summary": "Golden cubes with a thin, crisp coat. Air fryer or pan.",
+  "made": "soya",
+  "meals": ["snack"],
+  "diet": "vegan",
+  "minutes": 30,
+  "serves": 1,
+  "per": { "protein": 21, "kcal": 280 },
+  "goodFor": ["high-protein", "pcos", "tiffin"],
+  "ingredients": [
+    { "amount": "150 g", "text": "firm tofu" },
+    { "amount": "1 tbsp", "text": "cornflour (10 g)" },
+    { "amount": "1 tsp", "text": "soy sauce" },
+    { "amount": "½ tsp", "text": "garlic powder or 1 grated clove" },
+    { "amount": "a pinch", "text": "of pepper and chilli powder" },
+    { "amount": "1 tsp", "text": "oil (5 g)" }
+  ],
+  "steps": [
+    "Press the tofu in a towel under a weight for 15 minutes. Cut into 1-inch cubes.",
+    "Toss the cubes with soy sauce and garlic and leave 5 minutes.",
+    "Sprinkle cornflour, pepper and chilli powder over and toss until each cube has a thin dry coat.",
+    "Air fryer: 200°C for 12 to 15 minutes, shaking halfway. Pan: heat 1 tsp oil on medium-high and fry 6 to 8 minutes, turning, until golden on all sides.",
+    "Serve hot with green chutney or a curd dip."
+  ],
+  "tip": "Pressing out the water is what makes them crisp. Skip it and they steam instead of crisping.",
+  "uses": ["tofu", "cornflour"]
+}

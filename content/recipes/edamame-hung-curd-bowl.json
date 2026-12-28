@@ -1,0 +1,27 @@
+{
+  "title": "Edamame and hung curd bowl",
+  "summary": "Lemony soybeans with a thick curd dip. A fifth of a kilo of food for 210 kcal.",
+  "made": "curd",
+  "meals": ["snack"],
+  "diet": "veg",
+  "minutes": 5,
+  "serves": 1,
+  "per": { "protein": 20, "kcal": 210 },
+  "goodFor": ["high-protein", "pcos", "wedding", "busy"],
+  "ingredients": [
+    { "amount": "100 g", "text": "frozen shelled edamame (about ¾ cup)" },
+    { "amount": "100 g", "text": "hung curd" },
+    { "amount": "½", "text": "lemon, juiced" },
+    { "amount": "¼ tsp", "text": "black salt" },
+    { "amount": "¼ tsp", "text": "roasted jeera powder" },
+    { "amount": "a pinch", "text": "of chilli flakes" }
+  ],
+  "steps": [
+    "Put the edamame in a microwave-safe bowl with 2 tbsp water. Cover and microwave 3 minutes on high (or boil 4 minutes on the stove).",
+    "Drain and let cool for a minute.",
+    "Squeeze lemon over, add black salt, jeera powder and chilli flakes and toss.",
+    "Serve with the hung curd as a dip on the side."
+  ],
+  "tip": "Frozen edamame is sold in larger supermarkets and online. If you can't find it, swap in 150 g boiled kala chana (about 13 g protein).",
+  "uses": ["curd", "edamame"]
+}

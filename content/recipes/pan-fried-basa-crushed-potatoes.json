@@ -1,0 +1,36 @@
+{
+  "title": "Pan-fried basa with crushed potatoes",
+  "summary": "Crisp fish, garlicky potatoes and a green chilli salsa.",
+  "made": "fish",
+  "meals": ["dinner"],
+  "diet": "nonveg",
+  "minutes": 25,
+  "serves": 2,
+  "per": { "protein": 30, "kcal": 470 },
+  "goodFor": ["high-protein"],
+  "ingredients": [
+    { "amount": "2", "text": "basa fillets (300 g)" },
+    { "amount": "350 g", "text": "baby potatoes, quartered" },
+    { "amount": "3 tbsp", "text": "plain flour (20 g)" },
+    { "text": "salt" },
+    { "text": "pepper" },
+    { "amount": "2½ tbsp", "text": "olive or other oil (35 g), divided" },
+    { "amount": "1 tbsp", "text": "oil", "part": "Salsa" },
+    { "amount": "½ tbsp", "text": "vinegar", "part": "Salsa" },
+    { "amount": "½", "text": "lime, juiced and zested", "part": "Salsa" },
+    { "amount": "1", "text": "chilli, chopped", "part": "Salsa" },
+    { "amount": "1", "text": "garlic clove, crushed", "part": "Salsa" },
+    { "amount": "3 tbsp", "text": "coriander", "part": "Salsa" },
+    { "amount": "1", "text": "garlic clove, crushed, for the potatoes" }
+  ],
+  "steps": [
+    "Boil the potatoes in salted water 12 minutes until a knife slides in easily. Drain.",
+    "Mix all the salsa ingredients; taste and add more lime or salt.",
+    "Season the flour with salt and pepper and press the fillets into it on both sides. Shake off extra.",
+    "Heat 1 tbsp oil in a non-stick pan on high. Add the fillets, cook 30 seconds, then lower to medium-high and cook 2 minutes per side until golden.",
+    "In the potato pot, add the remaining oil and garlic and lightly crush the potatoes with a fork.",
+    "Plate the potatoes, lay the fish on top and spoon the salsa over."
+  ],
+  "tip": "Pat the fillets very dry before flouring, or the coating turns gluey.",
+  "uses": ["basa", "potato"]
+}

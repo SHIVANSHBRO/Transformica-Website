@@ -1,0 +1,32 @@
+{
+  "title": "Tandoori fish",
+  "summary": "White fish in a tandoori marinade. On the plate fifteen minutes after it goes on the heat.",
+  "made": "fish",
+  "meals": ["dinner", "snack"],
+  "diet": "nonveg",
+  "minutes": 30,
+  "serves": 2,
+  "per": { "protein": 27, "kcal": 210 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "wedding"],
+  "ingredients": [
+    { "amount": "300 g", "text": "basa or any firm white fish, cubed" },
+    { "amount": "⅓ cup", "text": "thick curd (80 g)" },
+    { "amount": "1 tbsp", "text": "ginger-garlic paste" },
+    { "amount": "1 tbsp", "text": "lemon juice" },
+    { "amount": "1 tsp", "text": "tandoori masala" },
+    { "amount": "1 tsp", "text": "Kashmiri chilli powder" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "½ tsp", "text": "salt" },
+    { "amount": "½ tsp", "text": "ajwain" },
+    { "amount": "2 tsp", "text": "oil (10 g)" }
+  ],
+  "steps": [
+    "Pat the fish dry with a towel; wet fish makes the marinade slide off.",
+    "Mix curd, ginger-garlic, lemon, spices and salt. Coat the fish gently and rest 20 to 30 minutes.",
+    "Oven or air fryer: preheat to 200°C (air fryer 180°C). Place on a lined tray, brush with oil and cook 12 to 15 minutes.",
+    "Tawa: heat oil on medium, place the pieces and cook 3 to 4 minutes per side, turning gently once.",
+    "The fish is done when it turns opaque white and flakes easily with a fork. Squeeze lemon and serve."
+  ],
+  "tip": "Fish cooks fast; check 2 minutes early so it doesn't dry out.",
+  "uses": ["curd", "basa", "fish"]
+}

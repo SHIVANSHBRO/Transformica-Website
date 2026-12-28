@@ -1,0 +1,30 @@
+{
+  "title": "Anda paratha",
+  "summary": "A paratha with the omelette cooked inside it.",
+  "made": "egg",
+  "meals": ["breakfast", "lunch"],
+  "diet": "egg",
+  "minutes": 15,
+  "serves": 1,
+  "per": { "protein": 19, "kcal": 370 },
+  "goodFor": ["tiffin", "busy"],
+  "ingredients": [
+    { "amount": "50 g", "text": "atta (scant ½ cup)" },
+    { "amount": "2", "text": "eggs (100 g)" },
+    { "amount": "30 g", "text": "chopped onion and green chilli" },
+    { "amount": "1 tbsp", "text": "coriander" },
+    { "text": "salt" },
+    { "amount": "¼ tsp", "text": "chilli powder" },
+    { "amount": "1 tsp", "text": "oil (5 g)" }
+  ],
+  "steps": [
+    "Knead atta with salt and water into a soft dough; rest 10 minutes.",
+    "Beat the eggs with onion, chilli, coriander, chilli powder and salt.",
+    "Roll the dough into an 8-inch roti. Cook on a hot tawa 30 seconds per side until it puffs a little.",
+    "Take it off and cut a 2-inch slit along one edge with a knife to open a pocket.",
+    "Pour the egg into the pocket with a spoon and press the edge shut.",
+    "Put it back on the tawa on medium, drizzle oil and cook 2 minutes per side until the egg inside is set and both sides are golden."
+  ],
+  "tip": "If the pocket is hard to open, simply cook the roti, pour the egg on the tawa and lay the roti on top so it sticks as it sets.",
+  "uses": ["onion", "atta", "egg"]
+}

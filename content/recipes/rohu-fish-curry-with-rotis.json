@@ -1,0 +1,36 @@
+{
+  "title": "Rohu fish curry with 2 rotis",
+  "summary": "Mustard oil, a light onion gravy and rohu, with two rotis to finish it.",
+  "made": "fish",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 30,
+  "serves": 1,
+  "per": { "protein": 33, "kcal": 445 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "post-pregnancy"],
+  "ingredients": [
+    { "amount": "150 g", "text": "rohu fish (2 to 3 pieces)" },
+    { "amount": "½ tsp", "text": "haldi" },
+    { "amount": "½ tsp", "text": "salt for rubbing" },
+    { "amount": "1½ tsp", "text": "mustard oil (7 g)" },
+    { "amount": "1", "text": "small onion (60 g), chopped" },
+    { "amount": "1", "text": "small tomato (60 g), chopped" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "text": "salt" },
+    { "amount": "60 g", "text": "atta for 2 rotis" }
+  ],
+  "steps": [
+    "Rub the fish with haldi and salt and keep 10 minutes.",
+    "Heat mustard oil in a kadai until it smokes lightly, then lower to medium. Sear the fish 2 minutes per side and set aside.",
+    "In the same oil, add jeera, onion and chilli. Cook 3 minutes until golden, then ginger-garlic for 1 minute.",
+    "Add tomato, chilli powder, coriander powder and salt and cook 3 to 4 minutes until mushy.",
+    "Add 1 cup water and bring to a boil. Slide in the fish, cover and simmer 8 minutes.",
+    "Serve with 2 hot rotis."
+  ],
+  "tip": "Heating mustard oil till it smokes removes its sharp raw taste.",
+  "uses": ["onion", "tomato", "atta", "rohu", "fish"]
+}

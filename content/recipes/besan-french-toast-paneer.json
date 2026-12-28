@@ -1,0 +1,38 @@
+{
+  "title": "Savoury besan French toast with paneer",
+  "summary": "French toast without the egg: besan and yogurt batter, paneer and a little cheese on top.",
+  "made": "paneer",
+  "meals": ["breakfast"],
+  "diet": "veg",
+  "minutes": 12,
+  "serves": 1,
+  "per": { "protein": 35, "kcal": 460 },
+  "goodFor": ["high-protein", "post-pregnancy", "busy"],
+  "ingredients": [
+    { "amount": "2", "text": "slices high-protein bread (60 g)" },
+    { "amount": "30 g", "text": "low-fat paneer, crumbled" },
+    { "amount": "80 g", "text": "Greek yogurt" },
+    { "amount": "¼ cup", "text": "besan (30 g)" },
+    { "amount": "1", "text": "small onion (50 g), thinly sliced" },
+    { "amount": "a handful", "text": "of spinach (30 g), finely chopped" },
+    { "amount": "10 g", "text": "cheese, grated (half a cube)" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "text": "chilli flakes" },
+    { "text": "mixed herbs" },
+    { "text": "salt" },
+    { "text": "pepper" },
+    { "amount": "¼ cup", "text": "water" },
+    { "text": "oil spray or ½ tsp oil" },
+    { "amount": "1 tsp", "text": "Schezwan chutney to finish" }
+  ],
+  "steps": [
+    "Whisk besan, yogurt, onion, spinach, haldi, spices and water into a thick batter.",
+    "Heat a non-stick pan on medium and spray or brush with oil.",
+    "Dip each slice in the batter, coat well, and place on the pan. Spoon any leftover batter on top.",
+    "Cook 2 to 3 minutes per side until golden and crisp.",
+    "Turn the flame to low. Scatter paneer on top and then the cheese. Cover with a lid for 2 minutes until the cheese melts.",
+    "Drizzle Schezwan chutney, cut and serve hot."
+  ],
+  "tip": "Regular whole wheat bread works too; protein drops by about 6 g.",
+  "uses": ["paneer", "greek yogurt", "besan", "onion", "spinach", "bread", "cheese"]
+}

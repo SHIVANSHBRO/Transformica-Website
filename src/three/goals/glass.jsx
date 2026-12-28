@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { Lifter, loadShape } from "../lifter.js";
+import { places } from "./shapes.js";
 
 /* ─── frosted glass ───────────────────────────────────────────────────── */
 const GLASS_V = `
@@ -22,7 +23,7 @@ void main(){
 }`;
 const GLASS_F = `
 varying vec3 vN; varying vec3 vE; varying vec3 vP; varying vec2 vT;
-uniform vec3 uDeep; uniform vec3 uRim; uniform float uBase; uniform float uGain; uniform float uHair;
+uniform vec3 uDeep; uniform vec3 uRim; uniform float uBase; uniform float uGain; uniform float uHair; uniform float uShine;
 uniform sampler2D uMap; uniform vec4 uSpot[2]; uniform vec3 uGlow[2]; uniform vec4 uWindow; uniform float uOpen;
 void main(){
   if (uHair > 0.5 && texture2D(uMap, vT).a < 0.4) discard;
@@ -31,7 +32,7 @@ void main(){
   float f = pow(1.0 - clamp(dot(n, e), 0.0, 1.0), 1.9);
   float key = clamp(dot(n, normalize(vec3(-0.45, 0.62, 0.64))), 0.0, 1.0);
   float back = clamp(dot(n, normalize(vec3(0.85, 0.1, -0.25))), 0.0, 1.0);
-  float shine = pow(clamp(dot(n, normalize(normalize(vec3(-0.45, 0.62, 0.64)) + e)), 0.0, 1.0), 38.0);
+  float shine = pow(clamp(dot(n, normalize(normalize(vec3(-0.45, 0.62, 0.64)) + e)), 0.0, 1.0), 38.0) * uShine;
   vec3 c = uDeep * (0.32 + 0.75 * key) + uRim * f * 1.15 + vec3(1.0, 0.86, 0.9) * shine * 0.34 + vec3(0.45, 0.55, 1.0) * back * 0.3;
   float a = uBase + f * 0.8 + shine * 0.3 + back * 0.12;
   for (int i = 0; i < 2; i++) {
@@ -48,9 +49,9 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-/** `looks`: { part: { deep, rim, base } } for skin, top, bottom, shoes, hair, brows and eyes. */
+/** `looks`: { part: { deep, rim, base } } for skin, top, bottom, shoes, hair, brows and eyes; `looks.shine` softens the highlights. */
 function glass(shape, looks) {
-  const spots = { uWindow: { value: new THREE.Vector4(0, 1, 0, 0.1) }, uOpen: { value: 0 }, uSpot: { value: [new THREE.Vector4(0, 0, 0, 1), new THREE.Vector4(0, 0, 0, 1)] }, uGlow: { value: [new THREE.Color(0, 0, 0), new THREE.Color(0, 0, 0)] } };
+  const spots = { uShine: { value: looks.shine ?? 1 }, uWindow: { value: new THREE.Vector4(0, 1, 0, 0.1) }, uOpen: { value: 0 }, uSpot: { value: [new THREE.Vector4(0, 0, 0, 1), new THREE.Vector4(0, 0, 0, 1)] }, uGlow: { value: [new THREE.Color(0, 0, 0), new THREE.Color(0, 0, 0)] } };
   const mats = shape.head.groups.map((g) => {
     const k = looks[g.mat];
     const m = new THREE.ShaderMaterial({
@@ -68,7 +69,7 @@ function glass(shape, looks) {
 }
 
 /** Hair wound into a bun, about 1 across. */
-function bunGeometry() {
+export function bunGeometry() {
   const g = new THREE.SphereGeometry(1, 72, 48);
   const at = g.attributes.position;
   for (let i = 0; i < at.count; i++) {
@@ -82,14 +83,49 @@ function bunGeometry() {
   return g;
 }
 
-/** The bun sits high at the back of the head, wherever this shape's hair is. */
-function bunFor(shape, looks, spots) {
+const TIE = -0.04; // the ponytail hangs entirely behind this
+const BUN = [-0.054, 1.668, 0]; // on the crown, sunk a little into the tied hair
+
+/** Takes off the figure's ponytail, so her hair is only in the bun. */
+export function pinUp(shape) {
   const { geo, head } = shape;
-  const part = head.groups.find((g) => g.mat === "hair");
+  const part = geo.groups[head.groups.findIndex((g) => g.mat === "hair")];
   const [ix, at] = [geo.index, geo.attributes.position];
-  const box = new THREE.Box3();
-  const v = new THREE.Vector3();
-  for (let i = part.start; i < part.start + part.count; i++) box.expandByPoint(v.fromBufferAttribute(at, ix.getX(i)));
+  // follow which corners join up, to tell one lock of hair from the next
+  const place = places();
+  const up = [];
+  const front = [];
+  const root = (n) => {
+    while (up[n] !== n) n = up[n];
+    return n;
+  };
+  const corners = [];
+  for (let i = part.start; i < part.start + part.count; i++) {
+    const v = ix.getX(i);
+    const id = place(at.getX(v), at.getY(v), at.getZ(v));
+    if (id === up.length) {
+      up.push(id);
+      front.push(at.getX(v));
+    }
+    corners.push([v, id]);
+  }
+  const join = (a, b) => {
+    const [ra, rb] = [root(a), root(b)];
+    up[rb] = ra;
+    front[ra] = Math.max(front[ra], front[rb]);
+  };
+  for (let i = 0; i < corners.length; i += 3) {
+    join(corners[i][1], corners[i + 1][1]);
+    join(corners[i][1], corners[i + 2][1]);
+  }
+  const kept = corners.filter(([, id]) => front[root(id)] > TIE);
+  kept.forEach(([v], i) => ix.setX(part.start + i, v));
+  part.count = kept.length;
+  ix.needsUpdate = true;
+  return shape;
+}
+
+function bunFor(shape, looks, spots) {
   const k = looks.hair;
   const mat = new THREE.ShaderMaterial({
     vertexShader: GLASS_V,
@@ -99,9 +135,9 @@ function bunFor(shape, looks, spots) {
     uniforms: { uDeep: { value: new THREE.Color(k.deep) }, uRim: { value: new THREE.Color(k.rim) }, uBase: { value: Math.min(1, k.base + 0.14) }, uGain: { value: 1 }, uHair: { value: 0 }, uMap: { value: shape.hair }, ...spots },
   });
   const place = new THREE.Matrix4().compose(
-    new THREE.Vector3(THREE.MathUtils.lerp(box.min.x, box.max.x, 0.27), box.max.y + 0.008, 0),
-    new THREE.Quaternion().setFromEuler(new THREE.Euler(0.1, 0, 0.5)),
-    new THREE.Vector3(0.045, 0.045, 0.045),
+    new THREE.Vector3(...BUN),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0.1, 0, 0.6)),
+    new THREE.Vector3(0.05, 0.05, 0.05),
   );
   const shell = bunGeometry();
   const bun = new THREE.Mesh(shell, mat);
@@ -163,7 +199,7 @@ export function useWoman(onFallback) {
   useEffect(() => {
     let alive = true;
     loadShape("woman")
-      .then((s) => alive && setShape(s))
+      .then((s) => alive && setShape(pinUp(s)))
       .catch(() => alive && onFallback?.());
     return () => {
       alive = false;

@@ -8,6 +8,8 @@ export const ASKS = {
   wedding: "Hi Transformica, there's a wedding coming up and I'd like a coach to plan my weeks.",
   "busy-professionals": "Hi Transformica, I work long hours and I'd like a coach to plan fat loss around my week.",
   "protein-calculator": "Hi Transformica, I used the protein calculator and I'd like a coach to plan my meals.",
+  recipes: "Hi Transformica, I found your recipes and I'd like a coach to plan my meals.",
+  recipe: "Hi Transformica, I'm cooking from your recipes and I'd like a coach to plan my meals.",
 };
 
 // The pinned keys sit outside the page, so the page tells them what the

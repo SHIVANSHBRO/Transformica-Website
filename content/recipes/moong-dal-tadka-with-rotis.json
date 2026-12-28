@@ -1,0 +1,33 @@
+{
+  "title": "Moong dal tadka with 2 rotis",
+  "summary": "Light yellow dal with a garlic tadka and two hot rotis. A full plate for one.",
+  "made": "dal",
+  "meals": ["lunch", "dinner"],
+  "diet": "veg",
+  "minutes": 25,
+  "serves": 1,
+  "per": { "protein": 22, "kcal": 460 },
+  "goodFor": ["high-protein", "thyroid", "post-pregnancy"],
+  "ingredients": [
+    { "amount": "60 g", "text": "yellow moong dal (⅓ cup), rinsed" },
+    { "amount": "1½ cups", "text": "water" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "text": "salt" },
+    { "amount": "1 tsp", "text": "ghee (5 g)", "part": "Tadka" },
+    { "amount": "½ tsp", "text": "jeera", "part": "Tadka" },
+    { "amount": "3", "text": "garlic cloves, sliced", "part": "Tadka" },
+    { "amount": "a pinch", "text": "of hing", "part": "Tadka" },
+    { "amount": "1", "text": "dry red chilli", "part": "Tadka" },
+    { "amount": "½ tsp", "text": "chilli powder", "part": "Tadka" },
+    { "amount": "60 g", "text": "atta for 2 rotis" }
+  ],
+  "steps": [
+    "Pressure-cook dal with water, haldi and salt for 2 whistles on medium. Let the pressure drop by itself.",
+    "Whisk the dal smooth and simmer 2 minutes; add water if too thick.",
+    "Tadka: heat ghee in a small pan. Add jeera and red chilli; when the jeera crackles, add garlic and fry until light golden (about 30 seconds).",
+    "Turn off the flame, add hing and chilli powder, and pour straight into the dal. Cover for 1 minute to trap the aroma.",
+    "Serve with 2 hot rotis."
+  ],
+  "tip": "Garlic burns fast. Take the tadka off the flame as soon as it turns golden.",
+  "uses": ["atta", "moong"]
+}

@@ -1,0 +1,33 @@
+{
+  "title": "Upma with eggs",
+  "summary": "Your usual upma, with two eggs scrambled through it.",
+  "made": "egg",
+  "meals": ["breakfast"],
+  "diet": "egg",
+  "minutes": 12,
+  "serves": 1,
+  "per": { "protein": 19, "kcal": 375 },
+  "goodFor": ["post-pregnancy", "tiffin", "busy"],
+  "ingredients": [
+    { "amount": "40 g", "text": "suji (¼ cup)" },
+    { "amount": "2", "text": "eggs (100 g), beaten with salt" },
+    { "amount": "½", "text": "onion (40 g), chopped" },
+    { "amount": "40 g", "text": "peas and carrot" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "rai" },
+    { "amount": "6", "text": "curry leaves" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "¾ cup", "text": "hot water" },
+    { "text": "salt" }
+  ],
+  "steps": [
+    "Dry-roast suji in a pan on medium-low for 3 to 4 minutes until it smells toasty. Move it to a plate.",
+    "In the same pan, heat oil. Add rai; when it splutters, add curry leaves, chilli and onion. Cook 2 minutes.",
+    "Add peas and carrot and cook 2 minutes.",
+    "Push the vegetables to one side, pour in the eggs and scramble them for 1 minute until just set.",
+    "Add the hot water and salt and bring to a boil. Lower the flame and add suji slowly while stirring so no lumps form.",
+    "Cover and cook 2 minutes on low until the water is absorbed. Fluff and serve."
+  ],
+  "tip": "Roasting suji well stops the upma from turning sticky.",
+  "uses": ["onion", "peas", "egg", "suji", "carrot", "curry leaves"]
+}

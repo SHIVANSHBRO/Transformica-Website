@@ -3,6 +3,7 @@ import { MessageCircle } from "lucide-react";
 import { Key } from "./Key.jsx";
 import { ASKS, usePageAsk } from "../goals/asks.js";
 import { whatsappLink } from "../lib/contact.js";
+import { useRouter } from "../lib/router.jsx";
 
 const NO_BAR_PAGES = new Set(["fitness-test", "admin-supplements"]);
 // pages whose opening section has its own two main buttons (id="hero-ctas")
@@ -13,6 +14,7 @@ const OWN_KEYS = ".gp-offer, .gp-nudge, .pc-take, #talk";
 /** True while one of the page's own keys to a coach is on screen: the pinned
  *  ones would repeat it, or cover it. */
 function useOwnKeysVisible(page) {
+  const { slug } = useRouter(); // another recipe is the same page with new keys
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     setSeen(false);
@@ -35,13 +37,14 @@ function useOwnKeysVisible(page) {
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [page]);
+  }, [page, slug]);
   return seen;
 }
 
 /** True while the page's own opening buttons are on screen, so the pinned
  *  shortcuts don't repeat them. */
 function useHeroActionsVisible(page, enabled) {
+  const { slug } = useRouter();
   const [visible, setVisible] = useState(HERO_PAGES.has(page));
   useEffect(() => {
     if (!enabled) return undefined;
@@ -65,7 +68,7 @@ function useHeroActionsVisible(page, enabled) {
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [page, enabled]);
+  }, [page, slug, enabled]);
   return visible;
 }
 

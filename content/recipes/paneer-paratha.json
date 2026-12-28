@@ -1,0 +1,34 @@
+{
+  "title": "Paneer paratha",
+  "summary": "A proper stuffed paratha with 80 g of paneer inside and a single teaspoon of ghee.",
+  "made": "paneer",
+  "meals": ["breakfast", "lunch"],
+  "diet": "veg",
+  "minutes": 20,
+  "serves": 1,
+  "per": { "protein": 22, "kcal": 460 },
+  "goodFor": ["high-protein", "post-pregnancy", "tiffin"],
+  "ingredients": [
+    { "amount": "60 g", "text": "atta (½ cup) plus extra for dusting" },
+    { "amount": "80 g", "text": "paneer, finely grated" },
+    { "amount": "2 tbsp", "text": "finely chopped onion" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "1 tbsp", "text": "coriander" },
+    { "amount": "¼ tsp", "text": "ajwain" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "amount": "¼ tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "amount": "1 tsp", "text": "ghee (5 g)" }
+  ],
+  "steps": [
+    "Knead atta with a pinch of salt and about 3 tbsp water into a soft dough. Cover and rest 10 minutes.",
+    "Mix paneer, onion, chilli, coriander, ajwain, spices and salt. Squeeze out any water so the filling is dry.",
+    "Roll the dough into a 4-inch circle. Put the filling in the centre, bring the edges together like a pouch and pinch shut.",
+    "Flatten, dust with flour and roll gently into a 7-inch paratha. Press lightly so the filling doesn't burst.",
+    "Cook on a hot tawa on medium: 1 minute on the first side, flip, 1 minute on the second.",
+    "Spread ½ tsp ghee on each side and press with a spatula until both sides are golden brown with crisp spots."
+  ],
+  "tip": "Add the salt to the filling just before stuffing. Salt pulls water out of paneer and makes the paratha tear.",
+  "region": "Punjab",
+  "uses": ["paneer", "onion", "atta"]
+}

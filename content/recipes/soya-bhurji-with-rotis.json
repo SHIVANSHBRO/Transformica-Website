@@ -1,0 +1,35 @@
+{
+  "title": "Soya bhurji with 2 rotis",
+  "summary": "Soya granules cooked like keema with peas. Most of a dinner from the pantry shelf.",
+  "made": "soya",
+  "meals": ["lunch", "dinner"],
+  "diet": "vegan",
+  "minutes": 20,
+  "serves": 1,
+  "per": { "protein": 31, "kcal": 440 },
+  "goodFor": ["high-protein", "tiffin"],
+  "ingredients": [
+    { "amount": "40 g", "text": "soya granules (about ⅓ cup)" },
+    { "amount": "½", "text": "onion (50 g), chopped" },
+    { "amount": "½", "text": "tomato (50 g), chopped" },
+    { "amount": "3 tbsp", "text": "green peas (30 g)" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "amount": "60 g", "text": "atta (½ cup) for 2 rotis" }
+  ],
+  "steps": [
+    "Soak the granules in 1 cup hot water for 5 minutes. Drain and squeeze dry.",
+    "Knead the atta into a soft dough and rest while you cook.",
+    "Heat oil on medium. Add jeera, then onion and chilli; cook 2 minutes until soft.",
+    "Add tomato, peas and spices. Cook 3 minutes until the tomato is mushy.",
+    "Add the soya and 2 tbsp water. Mix and cook 4 to 5 minutes on low, stirring, until dry and well coated.",
+    "Roll and cook 2 rotis on a hot tawa. Serve the bhurji with the rotis."
+  ],
+  "tip": "Squeeze the granules hard after soaking; leftover water makes the bhurji taste of raw soya.",
+  "uses": ["onion", "tomato", "soya", "peas", "atta"]
+}

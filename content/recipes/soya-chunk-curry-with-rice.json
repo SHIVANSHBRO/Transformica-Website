@@ -1,0 +1,35 @@
+{
+  "title": "Soya chunk curry with rice",
+  "summary": "Soya chunks simmered until they soak up the gravy, with a plate of rice.",
+  "made": "soya",
+  "meals": ["lunch", "dinner"],
+  "diet": "vegan",
+  "minutes": 25,
+  "serves": 1,
+  "per": { "protein": 31, "kcal": 430 },
+  "goodFor": ["high-protein", "tiffin"],
+  "ingredients": [
+    { "amount": "50 g", "text": "soya chunks (½ cup)" },
+    { "amount": "1", "text": "small onion (60 g)" },
+    { "amount": "1", "text": "tomato (80 g)" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "amount": "50 g", "text": "rice (¼ cup raw)" }
+  ],
+  "steps": [
+    "Rice: rinse and boil in 3 times its volume of water for 12 to 15 minutes, then drain.",
+    "Boil soya chunks 5 minutes in salted water. Rinse in cold water and squeeze dry.",
+    "Grind onion and tomato together into a paste (or chop finely).",
+    "Heat oil on medium. Add jeera, then the onion-tomato paste and ginger-garlic. Cook 6 to 8 minutes, stirring, until it darkens and oil shows at the edges.",
+    "Add the powdered spices and salt, cook 30 seconds, then add soya and 1 cup water.",
+    "Simmer 8 to 10 minutes on low until the gravy thickens and the chunks are soft. Add garam masala and serve with rice."
+  ],
+  "tip": "Cut big chunks in half after boiling; they take in more gravy.",
+  "uses": ["onion", "tomato", "rice", "soya"]
+}

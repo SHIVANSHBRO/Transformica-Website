@@ -1,0 +1,34 @@
+{
+  "title": "Besan chilla with hung curd",
+  "summary": "Two savoury besan pancakes with a scoop of thick curd on the side.",
+  "made": "dal",
+  "meals": ["breakfast", "snack"],
+  "diet": "veg",
+  "minutes": 15,
+  "serves": 1,
+  "per": { "protein": 23, "kcal": 390 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "post-pregnancy", "busy"],
+  "ingredients": [
+    { "amount": "60 g", "text": "besan (½ cup)" },
+    { "amount": "¼", "text": "onion (40 g), finely chopped" },
+    { "amount": "¼", "text": "tomato (40 g), finely chopped" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "1 tbsp", "text": "coriander" },
+    { "amount": "¼ tsp", "text": "ajwain" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "text": "salt" },
+    { "amount": "about ⅓ cup", "text": "water" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "100 g", "text": "hung curd to serve" }
+  ],
+  "steps": [
+    "Whisk besan with water little by little into a smooth batter, slightly thicker than dosa batter. Rest 5 minutes.",
+    "Stir in onion, tomato, chilli, coriander, ajwain, haldi and salt.",
+    "Heat a non-stick tawa on medium and brush with ½ tsp oil.",
+    "Pour half the batter and spread it gently into a 6-inch round with the back of a ladle.",
+    "Cook 2 minutes until the edges lift and the top looks dry. Drizzle a few drops of oil, flip and cook 1 to 2 minutes more.",
+    "Make the second chilla the same way. Serve with hung curd and green chutney."
+  ],
+  "tip": "If the chilla breaks while flipping, the batter is too thin; add 1 tbsp besan.",
+  "uses": ["curd", "besan", "onion", "tomato"]
+}

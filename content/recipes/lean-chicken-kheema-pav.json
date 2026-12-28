@@ -1,0 +1,39 @@
+{
+  "title": "Lean chicken kheema pav",
+  "summary": "The Mumbai plate with lean mince and one whole wheat pav.",
+  "made": "chicken",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 30,
+  "serves": 4,
+  "per": { "protein": 20, "kcal": 290 },
+  "goodFor": ["high-protein"],
+  "ingredients": [
+    { "amount": "300 g", "text": "lean chicken mince" },
+    { "amount": "2 tbsp", "text": "oil (28 g)" },
+    { "amount": "1", "text": "onion (100 g), finely chopped" },
+    { "amount": "2", "text": "tomatoes (150 g), finely chopped" },
+    { "amount": "2", "text": "garlic cloves" },
+    { "amount": "1 tbsp", "text": "grated ginger" },
+    { "amount": "2", "text": "green chillies" },
+    { "amount": "1 tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "jeera powder" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "1 tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "amount": "4", "text": "whole wheat pav (160 g)" },
+    { "text": "coriander" },
+    { "text": "lemon" }
+  ],
+  "steps": [
+    "Heat oil on medium. Cook onion 3 to 4 minutes until see-through.",
+    "Add garlic, ginger and chillies and cook 1 minute.",
+    "Add the mince and cook 5 minutes, breaking it up, until browned.",
+    "Add tomatoes and cook 3 minutes until soft, then all the spices and salt.",
+    "Add ¼ cup water, cover and simmer 10 to 15 minutes until the flavours blend and it's fairly dry.",
+    "Slit the pav, toast on a tawa 1 minute per side and serve with the kheema, lemon and onion."
+  ],
+  "tip": "Cut the oil to 1 tbsp in a non-stick pan to save about 30 kcal per serving.",
+  "region": "Mumbai",
+  "uses": ["onion", "tomato", "chicken", "mince", "pav"]
+}

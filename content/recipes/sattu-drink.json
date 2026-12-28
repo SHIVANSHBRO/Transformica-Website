@@ -1,0 +1,27 @@
+{
+  "title": "Namkeen sattu drink",
+  "summary": "Bihar's own protein drink: roasted chana flour, lemon and black salt in cold water.",
+  "made": "dal",
+  "meals": ["drink", "breakfast"],
+  "diet": "vegan",
+  "jain": true,
+  "minutes": 5,
+  "serves": 1,
+  "goodFor": ["pcos", "thyroid", "busy"],
+  "ingredients": [
+    { "amount": "40 g", "text": "sattu (4 tbsp)", "food": "sattu", "grams": 40 },
+    { "amount": "300 ml", "text": "cold water" },
+    { "amount": "½", "text": "lemon, juiced", "food": "lemon", "grams": 15 },
+    { "amount": "½ tsp", "text": "roasted jeera powder" },
+    { "amount": "¼ tsp", "text": "black salt" },
+    { "amount": "1", "text": "small green chilli, finely chopped (optional)" },
+    { "amount": "6 to 8", "text": "mint leaves, torn" }
+  ],
+  "steps": [
+    "Whisk the sattu with 3 tbsp of the water into a smooth paste, so no lumps form.",
+    "Pour in the rest of the water while stirring.",
+    "Add the lemon, jeera, black salt, chilli and mint. Stir again and drink it straight away."
+  ],
+  "tip": "It settles at the bottom, so keep a spoon in the glass.",
+  "region": "Bihar"
+}

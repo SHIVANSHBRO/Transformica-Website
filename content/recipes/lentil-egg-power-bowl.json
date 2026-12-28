@@ -1,0 +1,29 @@
+{
+  "title": "Lentil and egg power bowl",
+  "summary": "Masoor dal, stir-fried vegetables and two jammy eggs with lemon.",
+  "made": "egg",
+  "meals": ["lunch", "dinner"],
+  "diet": "egg",
+  "minutes": 25,
+  "serves": 1,
+  "per": { "protein": 26, "kcal": 385 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "post-pregnancy"],
+  "ingredients": [
+    { "amount": "50 g", "text": "masoor dal (¼ cup), rinsed" },
+    { "amount": "2", "text": "eggs (100 g)" },
+    { "amount": "100 g", "text": "mixed vegetables (capsicum, carrot, beans), chopped" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "text": "salt" },
+    { "text": "pepper" },
+    { "text": "lemon" }
+  ],
+  "steps": [
+    "Cook the dal in 1 cup salted water for 12 to 15 minutes in a pan (or 2 whistles) until soft but holding shape. Drain any extra water.",
+    "Soft-boil the eggs: lower into boiling water and cook 7 minutes, then cool in cold water and peel.",
+    "Heat oil on medium, add jeera, then the vegetables. Stir-fry 3 to 4 minutes with salt and pepper.",
+    "Put dal in a bowl, add vegetables, halve the eggs on top and squeeze lemon over."
+  ],
+  "tip": "7 minutes gives a jammy yolk; 10 minutes gives a firm one.",
+  "uses": ["capsicum", "masoor", "egg", "carrot"]
+}

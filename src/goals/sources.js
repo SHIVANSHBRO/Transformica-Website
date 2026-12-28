@@ -37,6 +37,12 @@ export const SOURCES = {
   btf: { title: "Diets and supplements for thyroid disorders", from: "British Thyroid Foundation", url: "https://www.btf-thyroid.org/diets-and-supplements-for-thyroid-disorders" },
   thyroidIndia: { title: "Prevalence of hypothyroidism in adults: a study in eight cities of India", from: "Indian J. of Endocrinology and Metabolism, 2013. 5,360 adults", url: doi("10.4103/2230-8210.113755") },
   thyroidMove: { title: "Effect of physical exercise in people with hypothyroidism: systematic review and meta-analysis", from: "Scandinavian J. of Clinical and Laboratory Investigation, 2023. 10 studies", url: doi("10.1080/00365513.2023.2286651") },
+  thySymptoms: { title: "Hypothyroidism", from: "MedlinePlus, US National Library of Medicine, 2026", url: "https://medlineplus.gov/ency/article/000353.htm" },
+  thyNhs: { title: "Underactive thyroid (hypothyroidism): symptoms", from: "NHS, 2025", url: "https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/symptoms/" },
+  thyHair: { title: "Hair loss and thyroid disorders", from: "British Thyroid Foundation, 2026", url: "https://www.btf-thyroid.org/hair-loss-and-thyroid-disorders" },
+  ataTests: { title: "Thyroid function tests", from: "American Thyroid Association", url: "https://www.thyroid.org/thyroid-function-tests/" },
+  tshTest: { title: "TSH test", from: "MedlinePlus, US National Library of Medicine, 2026", url: "https://medlineplus.gov/ency/article/003684.htm" },
+  t4Test: { title: "Free T4 test", from: "MedlinePlus, US National Library of Medicine, 2026", url: "https://medlineplus.gov/ency/article/003517.htm" },
   selenium: { title: "Selenium supplementation in patients with Hashimoto thyroiditis", from: "Thyroid, 2024. 35 studies", url: doi("10.1089/thy.2023.0556") },
   // after pregnancy
   postpartum: { title: "Guideline for physical activity, sedentary behaviour and sleep throughout the first year postpartum", from: "Canadian Society for Exercise Physiology, 2025", url: "https://csepguidelines.ca/?p=3102" },

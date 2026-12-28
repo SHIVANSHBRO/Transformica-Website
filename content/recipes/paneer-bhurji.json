@@ -1,0 +1,34 @@
+{
+  "title": "Paneer bhurji",
+  "summary": "Soft crumbled paneer in a quick onion and tomato masala. One pan, ten minutes.",
+  "made": "paneer",
+  "meals": ["breakfast", "dinner"],
+  "diet": "veg",
+  "minutes": 10,
+  "serves": 1,
+  "per": { "protein": 19, "kcal": 345 },
+  "goodFor": ["pcos", "thyroid", "post-pregnancy", "busy"],
+  "ingredients": [
+    { "amount": "100 g", "text": "paneer, crumbled by hand (about 1 cup loosely packed)" },
+    { "amount": "1", "text": "small onion (60 g), finely chopped" },
+    { "amount": "1", "text": "small tomato (60 g), finely chopped" },
+    { "amount": "1", "text": "green chilli, finely chopped" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "½ tsp", "text": "red chilli powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt to taste" },
+    { "amount": "1 tbsp", "text": "chopped coriander" }
+  ],
+  "steps": [
+    "Heat 1 tsp oil in a kadai or non-stick pan on medium flame for about 30 seconds.",
+    "Add ½ tsp jeera. When it crackles (about 10 seconds), add the onion and green chilli. Cook 2 to 3 minutes, stirring, until the onion turns soft and light pink.",
+    "Add the tomato, haldi, red chilli powder and salt. Cook 2 to 3 minutes, mashing with the spatula, until the tomato turns pulpy and oil shows at the edges.",
+    "Lower the flame. Add the crumbled paneer and garam masala and mix gently.",
+    "Cook only 2 minutes more, stirring, just until the paneer is hot. Turn off the flame and add coriander."
+  ],
+  "tip": "Don't cook paneer longer than 2 to 3 minutes or it turns rubbery. A splash of milk (2 tbsp) at the end keeps it soft without many calories.",
+  "side": true,
+  "uses": ["paneer", "onion", "tomato"]
+}

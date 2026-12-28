@@ -1,0 +1,31 @@
+{
+  "title": "Egg white omelette with vegetables",
+  "summary": "23 g of protein for 190 kcal, with mushroom, spinach and tomato so it still tastes of something.",
+  "made": "egg",
+  "meals": ["breakfast"],
+  "diet": "egg",
+  "minutes": 8,
+  "serves": 1,
+  "per": { "protein": 23, "kcal": 190 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "wedding", "busy"],
+  "ingredients": [
+    { "amount": "4", "text": "egg whites (132 g)" },
+    { "amount": "1", "text": "whole egg (50 g)" },
+    { "amount": "a handful", "text": "of spinach (30 g), chopped" },
+    { "amount": "½", "text": "tomato (40 g), chopped" },
+    { "amount": "3 to 4", "text": "mushrooms (40 g), sliced" },
+    { "amount": "½ tsp", "text": "oil (3 g)" },
+    { "text": "salt" },
+    { "text": "pepper" },
+    { "text": "chilli flakes" }
+  ],
+  "steps": [
+    "To separate whites: crack each egg, pass the yolk between the two shell halves over a bowl and let the white drip down.",
+    "Whisk the whites and the whole egg with salt and pepper.",
+    "Heat oil in a non-stick pan on medium. Sauté mushrooms 2 minutes, then spinach and tomato for 1 minute.",
+    "Spread the vegetables evenly and pour the eggs over them.",
+    "Cover and cook 2 to 3 minutes on low until the top is set. Fold and serve."
+  ],
+  "tip": "Keep the spare yolks for a family member who isn't cutting calories, or add one to tomorrow's bhurji.",
+  "uses": ["tomato", "spinach", "egg white", "egg", "mushroom"]
+}

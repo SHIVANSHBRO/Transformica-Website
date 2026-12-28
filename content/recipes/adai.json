@@ -1,0 +1,32 @@
+{
+  "title": "Adai (mixed dal dosa)",
+  "summary": "Three dals and a little rice, ground coarse and cooked thick. No fermenting, unlike a dosa.",
+  "made": "dal",
+  "meals": ["breakfast", "dinner"],
+  "diet": "vegan",
+  "jain": true,
+  "minutes": 20,
+  "wait": "4 hours to soak",
+  "serves": 2,
+  "goodFor": ["pcos", "post-pregnancy", "tiffin"],
+  "ingredients": [
+    { "amount": "60 g", "text": "rice (⅓ cup)", "food": "rice", "grams": 60 },
+    { "amount": "60 g", "text": "chana dal (⅓ cup)", "food": "chana-dal", "grams": 60 },
+    { "amount": "60 g", "text": "toor dal (⅓ cup)", "food": "toor-dal", "grams": 60 },
+    { "amount": "30 g", "text": "urad dal (2 tbsp)", "food": "urad-dal", "grams": 30 },
+    { "amount": "4", "text": "dry red chillies" },
+    { "amount": "a pinch", "text": "of hing" },
+    { "amount": "10", "text": "curry leaves, torn" },
+    { "amount": "1 tsp", "text": "salt" },
+    { "amount": "2 tsp", "text": "oil (10 g)", "food": "oil", "grams": 10 }
+  ],
+  "steps": [
+    "Soak the rice, dals and red chillies together for 4 hours. Drain.",
+    "Grind with the hing, salt and about ¾ cup water into a thick, coarse batter. It should feel like fine sooji. Stir in the curry leaves.",
+    "Heat a tawa on medium. Spread a ladle of batter into a thick round and make a small hole in the middle.",
+    "Drizzle ½ tsp oil around the edge and into the hole. Cook 3 minutes until deep golden, flip and cook 2 minutes more.",
+    "Make 4 in all. Serve with coconut chutney or a little jaggery."
+  ],
+  "tip": "Keep the batter coarse. Ground smooth, adai turns heavy instead of crisp.",
+  "region": "Tamil Nadu"
+}

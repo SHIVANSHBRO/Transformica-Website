@@ -1,0 +1,31 @@
+{
+  "title": "Masala omelette",
+  "summary": "The classic, with onion, green chilli and coriander whisked in.",
+  "made": "egg",
+  "meals": ["breakfast"],
+  "diet": "egg",
+  "minutes": 7,
+  "serves": 1,
+  "per": { "protein": 19, "kcal": 255 },
+  "goodFor": ["thyroid", "busy"],
+  "ingredients": [
+    { "amount": "3", "text": "eggs (150 g)" },
+    { "amount": "2 tbsp", "text": "finely chopped onion (30 g)" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "1 tbsp", "text": "coriander, chopped" },
+    { "amount": "a pinch", "text": "of haldi" },
+    { "amount": "¼ tsp", "text": "chilli powder" },
+    { "text": "salt" },
+    { "text": "pepper" },
+    { "amount": "½ tsp", "text": "oil (3 g)" }
+  ],
+  "steps": [
+    "Whisk eggs with all the other ingredients for 30 seconds until slightly frothy.",
+    "Heat a non-stick pan on medium and spread ½ tsp oil.",
+    "Pour in the eggs and tilt the pan so they cover the base evenly.",
+    "Cook 1 to 2 minutes without touching until the edges set and the top is almost firm.",
+    "Fold in half (or flip whole for 20 seconds) and slide onto a plate."
+  ],
+  "tip": "Add 1 tbsp milk to the eggs for a fluffier omelette.",
+  "uses": ["onion", "egg"]
+}

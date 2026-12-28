@@ -1,0 +1,37 @@
+{
+  "title": "Tawa paneer tikka",
+  "summary": "Charred edges and a thick curd marinade, without a tandoor or an oven.",
+  "made": "paneer",
+  "meals": ["snack", "dinner"],
+  "diet": "veg",
+  "minutes": 25,
+  "serves": 2,
+  "per": { "protein": 25, "kcal": 400 },
+  "goodFor": ["high-protein", "pcos"],
+  "ingredients": [
+    { "amount": "200 g", "text": "paneer, cut into 1½-inch cubes" },
+    { "amount": "1 cup", "text": "thick curd (245 g), hung for 30 minutes if watery" },
+    { "amount": "1 tbsp", "text": "besan (15 g)" },
+    { "amount": "1", "text": "medium onion (100 g), cut into squares, layers separated" },
+    { "amount": "1", "text": "medium capsicum (100 g), cut into squares" },
+    { "amount": "1 tbsp", "text": "ginger-garlic paste" },
+    { "amount": "1½ tsp", "text": "Kashmiri chilli powder" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "1 tsp", "text": "roasted jeera powder" },
+    { "amount": "1 tsp", "text": "garam masala" },
+    { "amount": "1 tsp", "text": "kasuri methi" },
+    { "amount": "½ tsp", "text": "salt" },
+    { "amount": "½", "text": "lemon, juiced" },
+    { "text": "chaat masala to finish" }
+  ],
+  "steps": [
+    "Dry-roast the besan in a pan on low flame for 1 minute until it smells nutty. This removes the raw taste.",
+    "In a bowl, whisk curd, besan, ginger-garlic paste, all the spices, crushed kasuri methi and salt into a smooth, thick marinade.",
+    "Add paneer, onion and capsicum and fold gently so the paneer doesn't break. Cover and rest at least 15 minutes (up to 2 hours in the fridge).",
+    "Heat a tawa or non-stick pan on medium-high. Brush with ½ tsp oil if it sticks.",
+    "Place the pieces in one layer (or on soaked skewers). Cook 2 minutes, turn, and repeat until all sides have dark spots, about 6 to 8 minutes total.",
+    "Squeeze lemon on top, sprinkle chaat masala and serve with mint chutney."
+  ],
+  "tip": "Watery curd makes the marinade slide off. Hang it in a cloth for 30 minutes first.",
+  "uses": ["paneer", "curd", "besan", "onion", "capsicum"]
+}

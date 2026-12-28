@@ -10,7 +10,7 @@ import { paintTexture, seeded as rand } from "../ThaliScene.jsx";
 import { Core } from "./core.jsx";
 import { GlassFigure, useWoman } from "./glass.jsx";
 import { muscleGeometry } from "./organs.js";
-import { Shell, ease, seeded, useTurn } from "./shell.jsx";
+import { Shell, ease, seeded, useModels, useTurn } from "./shell.jsx";
 
 const VIEWS = {
   all: { y: 1.22, span: 1.2, turn: -0.2 },
@@ -165,10 +165,10 @@ function Baby({ glow }) {
 }
 
 /* ─── what's inside her ────────────────────────────────────────────────── */
-function Inside({ spot, glow }) {
-  const geo = useMemo(() => {
-    return { cord: muscleGeometry(), mote: new THREE.SphereGeometry(1, 14, 10) };
-  }, []);
+const MODELS = { cord: muscleGeometry };
+
+function Inside({ spot, glow, models }) {
+  const geo = useMemo(() => ({ ...models, mote: new THREE.SphereGeometry(1, 14, 10) }), [models]);
   const mats = useMemo(
     () => ({
       cord: new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.5, emissive: "#FF7A4A", emissiveIntensity: 0 }),
@@ -279,16 +279,17 @@ function Rig({ spot, body, pins }) {
 
 export default function MotherScene({ state, onReady, onFallback, ...rest }) {
   const shape = useWoman(onFallback);
+  const models = useModels(MODELS);
   const body = useRef();
   const glow = useRef({});
-  if (!shape) return null;
+  if (!shape || !models) return null;
   return (
     <Shell {...rest} onReady={onReady} onFallback={onFallback} look={LOOK} fov={FOV} env={0.55}>
       <directionalLight position={[-2, 3, 4]} intensity={2.2} color="#FFE9D6" />
       <directionalLight position={[3, 1.4, -2]} intensity={2.4} color="#FFAE7A" />
       <group ref={body}>
         <group rotation={[0, -Math.PI / 2, 0]}>
-          <Inside spot={state.spot} glow={glow} />
+          <Inside spot={state.spot} glow={glow} models={models} />
           <Baby glow={glow} />
           <Mother shape={shape} spot={state.spot} glow={glow} />
         </group>

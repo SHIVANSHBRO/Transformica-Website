@@ -1,0 +1,34 @@
+{
+  "title": "Moong sprouts usli",
+  "summary": "South Indian sprouts tossed with coconut, curry leaves and mustard seeds.",
+  "made": "dal",
+  "meals": ["breakfast", "snack"],
+  "diet": "vegan",
+  "minutes": 15,
+  "wait": "a day to sprout",
+  "serves": 1,
+  "per": { "protein": 15, "kcal": 285 },
+  "goodFor": ["pcos", "post-pregnancy", "tiffin"],
+  "ingredients": [
+    { "amount": "60 g", "text": "dry whole moong, sprouted (about 1½ cups sprouts)" },
+    { "amount": "1 tsp", "text": "coconut oil (5 g)" },
+    { "amount": "1 tsp", "text": "rai" },
+    { "amount": "1 tsp", "text": "urad dal" },
+    { "amount": "1 sprig", "text": "curry leaves" },
+    { "amount": "1", "text": "dry red chilli" },
+    { "amount": "2", "text": "green chillies, slit" },
+    { "amount": "a pinch", "text": "of hing" },
+    { "text": "salt" },
+    { "amount": "1 tbsp", "text": "grated coconut (5 g)" }
+  ],
+  "steps": [
+    "To sprout: soak moong 8 hours, drain, tie in a damp cloth or keep in a covered box, and leave 12 to 24 hours until small tails appear.",
+    "Heat coconut oil in a pan on medium. Add rai; when it splutters, add urad dal, curry leaves and red chilli. Fry until the dal turns golden.",
+    "Add sprouts, green chillies, salt and 3 tbsp water. Cover and cook 5 minutes.",
+    "Stir, cover and cook 3 to 5 minutes more until the sprouts are tender but still have a bite.",
+    "Add hing and coconut, mix and serve warm."
+  ],
+  "tip": "Ready sprouts are sold at most sabzi carts; rinse them well before cooking.",
+  "region": "Karnataka",
+  "uses": ["moong", "sprouts", "coconut", "curry leaves"]
+}

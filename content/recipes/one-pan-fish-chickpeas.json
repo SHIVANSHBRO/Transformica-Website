@@ -1,0 +1,39 @@
+{
+  "title": "One-pan Indian fish and chickpeas",
+  "summary": "Fish steamed in a coconut, spinach and chickpea curry. One pan to wash.",
+  "made": "fish",
+  "meals": ["dinner", "lunch"],
+  "diet": "nonveg",
+  "minutes": 35,
+  "serves": 4,
+  "per": { "protein": 30, "kcal": 375 },
+  "goodFor": ["high-protein", "pcos", "post-pregnancy", "wedding"],
+  "ingredients": [
+    { "amount": "480 g", "text": "white fish fillet (cod, basa or rohu boneless), in large pieces" },
+    { "amount": "1", "text": "tin chickpeas (240 g drained) or 240 g home-boiled chana" },
+    { "amount": "400 ml", "text": "light coconut milk" },
+    { "amount": "200 g", "text": "spinach" },
+    { "amount": "200 g", "text": "onion, finely chopped" },
+    { "amount": "20 g", "text": "ginger grated" },
+    { "amount": "4", "text": "garlic cloves" },
+    { "amount": "1 tbsp", "text": "curry powder" },
+    { "amount": "1 tsp", "text": "haldi" },
+    { "amount": "2 tsp", "text": "jeera powder" },
+    { "amount": "200 g", "text": "small tomatoes, halved" },
+    { "amount": "1 tbsp", "text": "tahini or peanut butter" },
+    { "amount": "1 tbsp", "text": "oil (14 g)" },
+    { "text": "coriander and lime to serve" }
+  ],
+  "steps": [
+    "Heat oil in a large pan on medium-high. Cook onion, ginger and garlic with a pinch of salt 3 to 4 minutes until soft.",
+    "Stir in curry powder, haldi and jeera powder for 30 seconds.",
+    "Add tomatoes and cook 3 to 4 minutes until they start to soften.",
+    "Add chickpeas and coconut milk, bring to a simmer and cook 3 to 4 minutes until slightly thick.",
+    "Stir in spinach for 2 to 3 minutes until wilted, then the tahini.",
+    "Nestle the fish into the sauce, spoon sauce over it, cover and cook 7 to 8 minutes until the fish is firm and white.",
+    "Serve with coriander and lime."
+  ],
+  "tip": "Peanut butter is an easy swap for tahini in Indian kitchens.",
+  "side": true,
+  "uses": ["onion", "tomato", "spinach", "peanut", "chana", "chickpea", "coconut milk", "coconut", "milk", "basa", "rohu", "fish"]
+}

@@ -1,0 +1,37 @@
+{
+  "title": "Rajma protein bowl",
+  "summary": "Rajma, rice and curd in one bowl, with the rajma in charge.",
+  "made": "dal",
+  "meals": ["lunch", "dinner"],
+  "diet": "veg",
+  "minutes": 40,
+  "wait": "8 hours to soak",
+  "serves": 1,
+  "per": { "protein": 26, "kcal": 565 },
+  "goodFor": ["high-protein", "pcos", "post-pregnancy", "tiffin"],
+  "ingredients": [
+    { "amount": "75 g", "text": "rajma (⅓ cup heaped), soaked 8 hours" },
+    { "amount": "50 g", "text": "rice (¼ cup raw)" },
+    { "amount": "100 g", "text": "curd" },
+    { "amount": "½", "text": "onion (50 g), chopped" },
+    { "amount": "1", "text": "tomato (80 g), chopped" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" }
+  ],
+  "steps": [
+    "Drain the rajma, add 2 cups fresh water and salt and pressure-cook 5 to 6 whistles on medium, then 10 minutes on low. They should mash easily between fingers.",
+    "Boil the rice separately.",
+    "Heat oil, add jeera, then onion; cook 3 minutes until golden. Add ginger-garlic for 1 minute.",
+    "Add tomato and powdered spices and cook 4 minutes until oil separates.",
+    "Add the rajma with its water. Mash a few beans to thicken. Simmer 8 to 10 minutes.",
+    "Serve in a bowl with rice on one side, rajma on the other and curd on top."
+  ],
+  "tip": "Undercooked rajma can upset your stomach, so always cook it until fully soft.",
+  "uses": ["curd", "onion", "tomato", "rice", "rajma"]
+}

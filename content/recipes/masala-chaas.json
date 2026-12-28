@@ -1,19 +1,23 @@
 {
   "title": "Masala chaas",
-  "summary": "Cold, salty and done in three minutes. A better 4 pm drink than another sweet chai.",
+  "summary": "Cold, salty and done in five minutes. A better 4 pm drink than another sweet chai.",
+  "made": "curd",
   "meals": ["drink", "snack"],
-  "diet": "jain",
+  "diet": "veg",
+  "jain": true,
   "minutes": 5,
   "serves": 2,
-  "goodFor": ["busy", "post-pregnancy"],
+  "goodFor": ["pcos", "post-pregnancy", "busy"],
   "ingredients": [
     { "amount": "200 g", "text": "curd", "food": "curd", "grams": 200 },
     { "amount": "2 cups", "text": "cold water" },
-    { "amount": "½ teaspoon", "text": "roasted jeera powder" },
+    { "amount": "½ tsp", "text": "roasted jeera powder" },
     { "amount": "8 to 10", "text": "mint leaves, torn" },
-    { "amount": "a pinch", "text": "of kala namak" }
+    { "amount": "¼ tsp", "text": "black salt" }
   ],
-  "steps": ["Whisk the curd until smooth.", "Add the water, jeera, mint and kala namak. Whisk again until it froths and pour over ice."],
-  "art": { "kind": "glass", "color": "#F4F8EC" },
-  "draft": true
+  "steps": [
+    "Whisk the curd until smooth.",
+    "Add the water, jeera, mint and black salt. Whisk again until it froths and pour over ice."
+  ],
+  "tip": "Use yesterday's curd. The slight sourness is what makes it chaas."
 }

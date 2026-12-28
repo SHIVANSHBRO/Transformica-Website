@@ -1,0 +1,38 @@
+{
+  "title": "Macher tikka (fish tikka)",
+  "summary": "Bengali-style fish skewers with capsicum and onion, off a hot tawa.",
+  "made": "fish",
+  "meals": ["snack", "dinner"],
+  "diet": "nonveg",
+  "minutes": 50,
+  "serves": 2,
+  "per": { "protein": 22, "kcal": 190 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "wedding"],
+  "ingredients": [
+    { "amount": "250 g", "text": "boneless fish (rohu, basa or surmai), in cubes" },
+    { "amount": "8 tsp", "text": "curd (40 g)" },
+    { "amount": "1 tbsp", "text": "lemon juice" },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "½", "text": "capsicum (50 g), cut into squares" },
+    { "amount": "½", "text": "onion (50 g), cut into squares" },
+    { "amount": "2 tsp", "text": "oil (10 g)" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "coriander powder" },
+    { "amount": "½ tsp", "text": "jeera powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "amount": "½ tsp", "text": "pepper" },
+    { "amount": "½ tsp", "text": "salt" },
+    { "text": "chaat masala" }
+  ],
+  "steps": [
+    "Mix curd, lemon, ginger-garlic paste, all the spices and salt into a smooth marinade.",
+    "Add fish, capsicum, onion and the oil. Toss gently, cover and refrigerate 30 minutes.",
+    "Thread fish, capsicum and onion alternately on soaked skewers (or just spread them out).",
+    "Heat a tawa on medium-high and cook 2 to 3 minutes per side until lightly charred and the fish flakes.",
+    "Sprinkle chaat masala and serve hot with mint chutney."
+  ],
+  "tip": "Turn the skewers gently with tongs; fish breaks more easily than chicken.",
+  "region": "Bengal",
+  "uses": ["curd", "onion", "capsicum", "basa", "rohu", "fish"]
+}

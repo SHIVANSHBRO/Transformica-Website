@@ -1,0 +1,26 @@
+{
+  "title": "Greek yogurt bowl",
+  "summary": "Thick curd, fruit, almonds and pumpkin seeds. No cooking at all.",
+  "made": "curd",
+  "meals": ["breakfast", "snack"],
+  "diet": "veg",
+  "minutes": 5,
+  "serves": 1,
+  "per": { "protein": 24, "kcal": 360 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "post-pregnancy", "busy"],
+  "ingredients": [
+    { "amount": "200 g", "text": "hung curd or Greek yogurt (from about 450 g regular curd)" },
+    { "amount": "10 g", "text": "almonds (7 to 8), chopped" },
+    { "amount": "10 g", "text": "pumpkin seeds (1 tbsp)" },
+    { "amount": "1 tsp", "text": "honey (7 g)" },
+    { "amount": "80 g", "text": "fruit: banana slices, pomegranate or apple" }
+  ],
+  "steps": [
+    "No Greek yogurt at home? Make hung curd: line a sieve with a clean muslin cloth or thin cotton handkerchief and set it over a bowl.",
+    "Pour in about 450 g fresh curd, cover and leave in the fridge 4 to 6 hours or overnight. About half the weight drips out as whey.",
+    "Scoop 200 g of the thick curd into a bowl and stir until smooth.",
+    "Top with fruit, almonds and pumpkin seeds, then drizzle the honey."
+  ],
+  "tip": "Use the drained whey in atta dough or dal instead of water; it adds a little protein.",
+  "uses": ["curd", "greek yogurt", "banana", "almond", "pumpkin seeds", "honey", "pomegranate"]
+}

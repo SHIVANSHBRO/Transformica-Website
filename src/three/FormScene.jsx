@@ -69,7 +69,7 @@ function plateTexture() {
   return t;
 }
 
-function Dumbbells({ set, body }) {
+export function Dumbbells({ set, body }) {
   const geo = useMemo(() => {
     // a handle that swells in the middle, and hexagonal heads with soft edges
     const bar = new THREE.LatheGeometry(

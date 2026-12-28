@@ -1,0 +1,30 @@
+{
+  "title": "Chickpea yogurt sandwich",
+  "summary": "Mashed chickpeas bound with thick yogurt in place of mayonnaise, toasted until crisp.",
+  "made": "dal",
+  "meals": ["breakfast", "lunch"],
+  "diet": "veg",
+  "minutes": 10,
+  "serves": 1,
+  "per": { "protein": 26, "kcal": 380 },
+  "goodFor": ["high-protein", "tiffin", "busy"],
+  "ingredients": [
+    { "amount": "100 g", "text": "boiled chickpeas (⅔ cup)" },
+    { "amount": "50 g", "text": "Greek yogurt" },
+    { "amount": "2", "text": "slices high-protein bread (60 g)" },
+    { "amount": "60 g", "text": "mixed chopped onion, cucumber and grated carrot" },
+    { "amount": "1 tbsp", "text": "coriander" },
+    { "amount": "¼ tsp", "text": "chilli powder" },
+    { "text": "salt" },
+    { "text": "chilli oil (optional)" }
+  ],
+  "steps": [
+    "Mash the chickpeas roughly with a fork, leaving some whole.",
+    "Add the vegetables, yogurt, coriander, chilli powder and salt and mix into a thick spread.",
+    "Spread it evenly on one slice and cover with the other.",
+    "Toast in a sandwich maker or on a tawa on medium, 2 to 3 minutes per side, pressing with a spatula, until golden and crisp.",
+    "Cut diagonally and serve with ketchup or green chutney."
+  ],
+  "tip": "The spread keeps 2 days in the fridge, so sandwiches take 5 minutes on busy mornings.",
+  "uses": ["greek yogurt", "onion", "bread", "chickpea", "cucumber", "carrot"]
+}

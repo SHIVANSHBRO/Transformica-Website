@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { GlassFigure, useWoman } from "./glass.jsx";
 import { FOLLICLES, OVARY, brainGeometry, muscleGeometry, ovaryGeometry, pancreasGeometry, tapeGeometry, tapeTexture, wombGeometry } from "./organs.js";
-import { Shell, ease, seeded, useTurn } from "./shell.jsx";
+import { Shell, ease, seeded, useModels, useTurn } from "./shell.jsx";
 
 // where the camera looks for each choice (metres, she faces the camera) and how much it takes in
 export const VIEWS = {
@@ -92,8 +92,10 @@ function Figure({ shape, spot }) {
 const flesh = (over) =>
   new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.3, emissive: "#FF6E93", emissiveIntensity: 0, ...over });
 
-function Inside({ spot }) {
-  const geo = useMemo(() => ({ brain: brainGeometry(30), muscle: muscleGeometry(), pancreas: pancreasGeometry(), womb: wombGeometry(), ovary: ovaryGeometry(), pearl: new THREE.SphereGeometry(1, 20, 14), tape: tapeGeometry(0.03), cube: new THREE.BoxGeometry(1, 1, 1) }), []);
+const MODELS = { brain: () => brainGeometry(30), muscle: muscleGeometry, pancreas: pancreasGeometry, womb: wombGeometry, ovary: ovaryGeometry };
+
+function Inside({ spot, models }) {
+  const geo = useMemo(() => ({ ...models, pearl: new THREE.SphereGeometry(1, 20, 14), tape: tapeGeometry(0.03), cube: new THREE.BoxGeometry(1, 1, 1) }), [models]);
   const tape = useMemo(() => tapeTexture(), []);
   const mats = useMemo(
     () => ({
@@ -248,15 +250,16 @@ function Rig({ spot, body, pins }) {
 
 export default function BodyScene({ state, onReady, onFallback, ...rest }) {
   const shape = useWoman(onFallback);
+  const models = useModels(MODELS);
   const body = useRef();
-  if (!shape) return null;
+  if (!shape || !models) return null;
   return (
     <Shell {...rest} onReady={onReady} onFallback={onFallback} look={LOOK} fov={FOV} env={0.6}>
       <directionalLight position={[-2, 3, 4]} intensity={2.2} />
       <directionalLight position={[3, 1, -2]} intensity={2} color="#8AA6FF" />
       <group ref={body}>
         <group rotation={[0, -Math.PI / 2, 0]}>
-          <Inside spot={state.spot} />
+          <Inside spot={state.spot} models={models} />
           <Figure shape={shape} spot={state.spot} />
         </group>
       </group>

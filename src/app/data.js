@@ -45,8 +45,8 @@ export const FOOD_METHODS = [
   },
   {
     id: "type",
-    label: "Type or say it",
-    body: "Write it the way you'd say it, in English, Hindi or Hinglish, or tap your keyboard's mic and speak.",
+    label: "Type it",
+    body: "Write it the way you'd say it, in English, Hindi or Hinglish. The app works out the dishes and the amounts.",
     meal: "Dinner",
     typed: "2 roti, dal aur ek katori dahi",
     items: [

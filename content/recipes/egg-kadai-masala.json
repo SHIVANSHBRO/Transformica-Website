@@ -1,0 +1,37 @@
+{
+  "title": "Egg kadai masala",
+  "summary": "Halved boiled eggs under a thick onion and tomato masala.",
+  "made": "egg",
+  "meals": ["lunch", "dinner"],
+  "diet": "egg",
+  "minutes": 30,
+  "serves": 2,
+  "per": { "protein": 21, "kcal": 340 },
+  "goodFor": ["high-protein", "thyroid"],
+  "ingredients": [
+    { "amount": "6", "text": "eggs (300 g), hard-boiled" },
+    { "amount": "2", "text": "medium onions (200 g), finely chopped" },
+    { "amount": "2", "text": "tomatoes (200 g), sliced" },
+    { "amount": "1 tbsp", "text": "oil (15 g)" },
+    { "amount": "3", "text": "garlic cloves" },
+    { "amount": "1 inch", "text": "ginger" },
+    { "amount": "3", "text": "green chillies, slit" },
+    { "amount": "½ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "1 tsp", "text": "garam masala" },
+    { "amount": "¾ tsp", "text": "salt" },
+    { "amount": "2 tbsp", "text": "coriander" },
+    { "amount": "¼ cup", "text": "water" }
+  ],
+  "steps": [
+    "Boil the eggs: cover with water, bring to a boil, then simmer 10 minutes. Cool in cold water, peel and halve.",
+    "Heat oil in a kadai on medium. Sauté onion and garlic 4 to 5 minutes until golden.",
+    "Add ginger and green chillies and cook 2 minutes.",
+    "Add haldi, chilli powder, garam masala and tomatoes. Cover and cook 4 to 5 minutes until the tomatoes break down.",
+    "Add salt and coriander, cover and cook 4 minutes more, then add ¼ cup water and bring to a simmer.",
+    "Place the egg halves yolk side up, spoon masala over them, cover and cook 4 to 5 minutes."
+  ],
+  "tip": "Make light cuts on whole eggs instead of halving if you want the yolks to stay in place.",
+  "side": true,
+  "uses": ["onion", "tomato", "egg"]
+}

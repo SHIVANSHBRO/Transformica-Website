@@ -1,0 +1,35 @@
+{
+  "title": "Masala shakshuka",
+  "summary": "Three eggs poached right in a spicy tomato and capsicum sauce.",
+  "made": "egg",
+  "meals": ["breakfast", "dinner"],
+  "diet": "egg",
+  "minutes": 20,
+  "serves": 1,
+  "per": { "protein": 22, "kcal": 330 },
+  "goodFor": ["high-protein", "pcos", "thyroid"],
+  "ingredients": [
+    { "amount": "3", "text": "eggs (150 g)" },
+    { "amount": "2", "text": "tomatoes (200 g), finely chopped" },
+    { "amount": "1", "text": "small onion (60 g), chopped" },
+    { "amount": "½", "text": "capsicum (50 g), chopped" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "2", "text": "garlic cloves" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "text": "coriander" }
+  ],
+  "steps": [
+    "Heat oil in a small pan (that has a lid) on medium. Add jeera and garlic for 30 seconds.",
+    "Add onion and capsicum and cook 3 minutes until soft.",
+    "Add tomatoes, spices and salt. Cook 6 to 8 minutes, mashing, into a thick sauce. Add 2 tbsp water if it sticks.",
+    "Make 3 hollows in the sauce with a spoon and crack an egg into each.",
+    "Cover and cook on low 5 to 7 minutes until the whites are set and yolks are as firm as you like.",
+    "Sprinkle coriander and serve in the pan with roti or toast."
+  ],
+  "tip": "Crack each egg into a cup first, then slide it in, so a broken yolk doesn't spoil the dish.",
+  "side": true,
+  "uses": ["onion", "tomato", "capsicum", "egg"]
+}

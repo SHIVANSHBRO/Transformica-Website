@@ -1,0 +1,31 @@
+{
+  "title": "Paneer dosa",
+  "summary": "Ready dosa batter and a spiced paneer filling. Breakfast in ten minutes.",
+  "made": "paneer",
+  "meals": ["breakfast", "dinner"],
+  "diet": "veg",
+  "minutes": 10,
+  "serves": 1,
+  "per": { "protein": 20, "kcal": 430 },
+  "goodFor": ["high-protein", "busy"],
+  "ingredients": [
+    { "amount": "150 g", "text": "ready dosa batter (about ⅔ cup)" },
+    { "amount": "80 g", "text": "paneer, crumbled" },
+    { "amount": "2 tbsp", "text": "finely chopped onion (30 g)" },
+    { "amount": "1", "text": "green chilli, chopped" },
+    { "amount": "1 tbsp", "text": "coriander" },
+    { "amount": "¼ tsp", "text": "chilli powder" },
+    { "amount": "¼ tsp", "text": "chaat masala" },
+    { "amount": "a pinch", "text": "of salt" },
+    { "amount": "½ tsp", "text": "oil (3 g)" }
+  ],
+  "steps": [
+    "Mix paneer, onion, chilli, coriander, chilli powder, chaat masala and salt in a bowl.",
+    "Heat a tawa on medium-high. Sprinkle a few drops of water: they should sizzle and vanish. Wipe with a cloth dipped in oil.",
+    "Pour a ladle of batter in the centre and spread it outwards in circles with the back of the ladle into a thin dosa.",
+    "Drizzle ½ tsp oil around the edges. Cook 1 to 2 minutes until the bottom is golden and the edges lift.",
+    "Spread the paneer mix over one half. Cook 30 seconds more, fold the other half over and serve with chutney or sambar."
+  ],
+  "tip": "If the dosa sticks, the tawa is not hot enough. Wait 1 more minute before the next one.",
+  "uses": ["paneer", "onion", "dosa batter"]
+}

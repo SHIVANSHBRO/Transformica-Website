@@ -1,0 +1,32 @@
+{
+  "title": "Prawns fry",
+  "summary": "Curry leaves, chilli and four minutes in the pan. The most protein for the fewest calories here.",
+  "made": "fish",
+  "meals": ["snack", "dinner"],
+  "diet": "nonveg",
+  "minutes": 30,
+  "serves": 4,
+  "per": { "protein": 25, "kcal": 165 },
+  "goodFor": ["high-protein", "thyroid", "wedding"],
+  "ingredients": [
+    { "amount": "500 g", "text": "large prawns, cleaned and deveined" },
+    { "amount": "2 tbsp", "text": "plain flour (16 g)" },
+    { "amount": "1 tsp", "text": "lemon juice" },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "1 tsp", "text": "haldi" },
+    { "amount": "1½ tsp", "text": "chilli powder" },
+    { "amount": "1 tsp", "text": "garam masala" },
+    { "amount": "1 tsp", "text": "salt" },
+    { "amount": "a handful", "text": "of curry leaves and coriander" },
+    { "text": "oil for shallow frying (about 20 g absorbed)" }
+  ],
+  "steps": [
+    "Wash the prawns and drain completely; pat dry.",
+    "Mix the prawns with flour, lemon, ginger-garlic, all the spices, salt, curry leaves and coriander. Marinate 15 minutes.",
+    "Heat 2 tbsp oil in a non-stick pan on medium-high.",
+    "Add the prawns in one layer and fry 2 minutes per side until they curl into a C shape and turn pink and golden.",
+    "Drain on paper and serve hot with onion and lemon."
+  ],
+  "tip": "Prawns are done when they form a C; an O shape means overcooked and rubbery.",
+  "uses": ["prawn", "curry leaves"]
+}

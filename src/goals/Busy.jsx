@@ -264,12 +264,12 @@ function SleepScale() {
 
 const STEPS = [
   { icon: MessageCircle, when: "Day 1", title: "You send us a normal week", text: "Your hours, commute, travel and what the canteen serves. A voice note between meetings is enough." },
-  { icon: TestTubeDiagonal, when: "Week 1", title: "We read your blood work", text: "Long hours hide low vitamin D, B12 and iron, or sugar creeping up. We look at your reports before writing anything, and consult a doctor if one needs a closer look." },
+  { icon: TestTubeDiagonal, when: "Week 1", title: "We read your blood work", text: "Long hours hide low vitamin D, B12 and iron, or sugar creeping up. We look at your reports before writing anything, so the plan starts from what they show." },
   { icon: Salad, when: "Week 1", title: "A dietitian fixes two meals", text: "One breakfast and one weekday lunch, each with 20 to 30 g of protein. You repeat them, so there's nothing to decide at 9 am." },
   { icon: CalendarClock, when: "Weeks 2 to 11", title: "Your coach moves it with your calendar", text: "Flight on Thursday? The session moves to Friday. A 1-on-1 check-in every week, and a hold-steady version for launch weeks." },
   { icon: Dumbbell, when: "Week 12", title: "You've got a week that runs itself", text: "Two or three sessions that survived real life, and measurements that show what they did." },
 ];
-const GET = ["Complete blood work analysis", "Diet plan, with home and hotel workouts", "Weekly 1-on-1 check-in with your coach", "Doctors consulted when your case needs one", "The Transformica app, to log meals by voice"];
+const GET = ["Complete blood work analysis", "Diet plan, with home and hotel workouts", "Weekly 1-on-1 check-in with your coach", "Up to 2 full changes to your plan", "The Transformica app, with a form check for hotel-room workouts"];
 
 const FAQS = [
   { q: "Can I lose fat with only 2 workouts a week?", a: "Yes. Food creates most of the calorie gap, and two full-body strength sessions are enough to protect your muscle while you lose. Add walking wherever it fits." },
@@ -277,7 +277,7 @@ const FAQS = [
   { q: "I work night shifts. When should I eat and train?", a: "Treat your wake-up as morning. Eat a proper meal then, train before the shift, take a protein-rich meal to work, and keep the last meal before bed light. A coach will plan it around your roster." },
   { q: "What if I travel every week?", a: "Your plan comes in two versions, home and hotel. The hotel one needs a room and a bag. On WhatsApp you can send a menu photo and ask what to order." },
   { q: "Are 10-minute workouts worth it?", a: "For fitness, blood sugar and blood pressure, yes. In pooled studies, short bursts through the day didn't change body weight by themselves, so pair them with changes to food." },
-  { q: "I'm over 40 and my reports aren't great. Can I join?", a: "Yes. Send us the reports first. Your coach starts you at a level that suits them, and we consult a doctor from our panel before harder training if your blood pressure, sugar, cholesterol or heart history calls for it. If you get chest pain or feel breathless on the stairs, have that seen to straight away." },
+  { q: "I'm over 40 and my reports aren't great. Can I join?", a: "Yes. Send us the reports first. Your coach starts you at a level that suits them and builds up from there. If you're being treated for blood pressure, sugar, cholesterol or your heart, the plan is built around what you've been told. If you get chest pain or feel breathless on the stairs, have that seen to straight away." },
 ];
 
 const EVIDENCE = [
@@ -293,7 +293,7 @@ export default function Busy() {
       <GoalHero
         title="Three hours out of 168."
         lede="That's all the training a good fat loss plan needs. The rest is what you order, how you sleep and how much you move between meetings. Your coach fits it round the job you already have."
-        facts={["Plans for office, night shift and travel weeks", "Dietitians and doctors behind your coach", "7-day money-back on Pro and Pro Max"]}
+        facts={["Plans for office, night shift and travel weeks", "Certified dietitians behind your coach", "7-day money-back on Pro and Pro Max"]}
         stage={<WeekStage />}
       />
 

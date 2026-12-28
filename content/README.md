@@ -26,17 +26,22 @@ Copy any file in `recipes/` and change it.
 |---|---|
 | `title` | Name of the dish |
 | `summary` | One or two sentences. Also shown on Google |
-| `meals` | Any of `breakfast`, `lunch`, `dinner`, `snack`, `drink` |
-| `diet` | One of `veg`, `vegan`, `jain`, `egg`, `nonveg`. Choose the strictest that fits: a Jain dish shows up under vegetarian too |
-| `minutes` | Cooking and preparation, as a number |
+| `made` | The main thing on the plate: one of `paneer`, `curd`, `dal`, `soya`, `egg`, `chicken`, `fish`, `mutton` |
+| `meals` | Any of `breakfast`, `lunch`, `dinner`, `snack`, `drink`. The first one is shown first |
+| `diet` | One of `veg`, `vegan`, `egg`, `nonveg` |
+| `jain` | Optional. `true` when there's no onion, garlic, potato, ginger or other root |
+| `minutes` | Time at the counter and the stove, as a number. This decides the shelf |
+| `wait` | Optional, for time when nobody has to be there: `"overnight to soak"` |
 | `serves` | How many people, as a number |
-| `goodFor` | Any of `high-protein`, `pcos`, `thyroid`, `post-pregnancy`, `wedding`, `busy`, `tiffin`. The goal pages show recipes with their tag |
+| `goodFor` | Any of `high-protein`, `pcos`, `thyroid`, `post-pregnancy`, `wedding`, `busy`, `tiffin`. The goal pages show dishes with their tag |
 | `ingredients` | A list, see below |
-| `steps` | A list of sentences, one step each |
+| `steps` | A list of sentences, one step each. Write times as `8 minutes` or `8 to 10 minutes` and they turn into timers |
+| `per` | Optional. `{ "protein": 32, "kcal": 410 }` for one serving, if you already know it. Otherwise it's worked out from the ingredients |
+| `side` | Optional. `true` adds a line saying the roti or rice beside it isn't counted |
+| `note` | Optional. A short line of small print |
 | `tip` | Optional. One useful extra |
 | `region` | Optional, for example `Gujarat`. People can search for it |
-| `photo` | Optional, for example `/recipes/moong-dal-chilla.webp`. Put the picture in `public/recipes/`, 1200 px wide, 4:3 |
-| `art` | How it's drawn when there's no photo: `{ "kind": "bowl", "color": "#A8452F" }`. Kinds: bowl, plate, roti, chilla, dosa, idli, bread, glass, cubes, egg, leg, fish, nuts, scoop |
+| `uses` | Optional. Extra words people might search for |
 
 Each ingredient:
 
@@ -46,6 +51,17 @@ Each ingredient:
 - `food` and `grams` are for the sums: the food's name in `src/data/foods.js`
   and its **raw weight for the whole recipe**. Leave both out for spices and
   water. Always include oil and ghee, they're most of the hidden calories.
+- `"part": "Marinade"` puts an ingredient under its own small heading.
+
+### Pictures
+
+Save a photo as `public/recipes/<file name of the recipe>.webp` and it's used
+everywhere by itself: `public/recipes/palak-paneer.webp` for `palak-paneer.json`.
+Square, 1200 × 1200 px, under 500 KB (the build stops if it's bigger). It's shown
+as a circle, so keep the dish in the middle. `.jpg` and `.png` work too.
+
+Without a photo a recipe shows its 3D dish, from `public/recipes/art/`. A new
+recipe with neither borrows the dish of a similar one, by what it's made with.
 
 ## An article
 

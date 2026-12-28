@@ -1,0 +1,35 @@
+{
+  "title": "Grilled chicken breast salad",
+  "summary": "One chicken breast, flattened so it stays juicy, on a lemony kachumber.",
+  "made": "chicken",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 20,
+  "serves": 1,
+  "per": { "protein": 43, "kcal": 305 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "tiffin", "wedding"],
+  "ingredients": [
+    { "amount": "180 g", "text": "chicken breast (1 medium breast)" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "salt" },
+    { "amount": "½ tsp", "text": "pepper" },
+    { "amount": "½ tsp", "text": "chilli flakes" },
+    { "amount": "½ tsp", "text": "garlic powder" },
+    { "amount": "1", "text": "cucumber (100 g)" },
+    { "amount": "1", "text": "tomato (80 g)" },
+    { "amount": "½", "text": "onion (40 g), chopped" },
+    { "amount": "1", "text": "lemon, juiced" },
+    { "text": "salt" },
+    { "text": "pepper" }
+  ],
+  "steps": [
+    "Place the breast between two sheets of plastic or butter paper and flatten it with a rolling pin to an even ½-inch thickness so it cooks evenly.",
+    "Rub with oil, salt, pepper, chilli flakes and garlic powder.",
+    "Heat a tawa or grill pan on medium-high until very hot. Place the chicken and don't move it for 4 to 5 minutes.",
+    "Flip and cook 4 to 5 minutes more. Press the centre: it should feel firm, and cut open it should be white with no pink.",
+    "Rest 3 minutes, then slice.",
+    "Toss the vegetables with lemon, salt and pepper and lay the chicken slices on top."
+  ],
+  "tip": "Flattening the breast is what keeps it juicy; uneven pieces dry out at the thin end.",
+  "uses": ["onion", "tomato", "cucumber", "chicken"]
+}

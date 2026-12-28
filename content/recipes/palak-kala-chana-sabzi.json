@@ -1,0 +1,35 @@
+{
+  "title": "Palak kala chana sukhi sabzi",
+  "summary": "A dry sabzi of black chana and spinach with a sour kick of amchur.",
+  "made": "dal",
+  "meals": ["lunch", "dinner"],
+  "diet": "vegan",
+  "minutes": 30,
+  "wait": "overnight to soak",
+  "serves": 1,
+  "per": { "protein": 19, "kcal": 350 },
+  "goodFor": ["pcos", "post-pregnancy", "tiffin"],
+  "ingredients": [
+    { "amount": "70 g", "text": "kala chana (⅓ cup), soaked overnight" },
+    { "amount": "150 g", "text": "spinach (3 cups packed), chopped" },
+    { "amount": "1", "text": "small onion (50 g), chopped" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "3", "text": "garlic cloves" },
+    { "amount": "½ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "amchur" },
+    { "text": "salt" }
+  ],
+  "steps": [
+    "Pressure-cook chana with 1½ cups water and salt for 6 to 7 whistles. Drain (keep the water for soup or dal).",
+    "Heat oil on medium. Add jeera and garlic; when golden, add onion and cook 3 minutes.",
+    "Add spinach and cook 3 to 4 minutes until it wilts and the water dries.",
+    "Add chana and all the spices except amchur. Stir-fry 3 to 4 minutes on medium until dry and well coated.",
+    "Sprinkle amchur, mix and serve with roti."
+  ],
+  "tip": "Kala chana needs longer cooking than kabuli; if it's still hard, give it 2 more whistles.",
+  "side": true,
+  "uses": ["onion", "spinach", "kala chana", "chana"]
+}

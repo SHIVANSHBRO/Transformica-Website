@@ -10,22 +10,30 @@ let cached = null;
 
 export function canRun3D() {
   if (cached !== null) return cached;
-  cached = detect();
+  cached = mayRun3D() && (forced() || hasWebGL());
   return cached;
 }
 
-function detect() {
+const forced = () => new URLSearchParams(window.location.search).has("force3d");
+
+/**
+ * The same, without trying WebGL. Trying it holds up the first paint by about a
+ * tenth of a second, so this is for scenes that fall back to a still by themselves.
+ */
+export function mayRun3D() {
   if (typeof window === "undefined") return false;
-  const params = new URLSearchParams(window.location.search);
-  if (params.has("no3d")) return false;
-  if (params.has("force3d")) return true;
+  if (new URLSearchParams(window.location.search).has("no3d")) return false;
+  if (forced()) return true;
   if (prefersReducedMotion()) return false;
 
   const conn = navigator.connection;
   if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ""))) return false;
   if (typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 2) return false;
   if (typeof navigator.hardwareConcurrency === "number" && navigator.hardwareConcurrency <= 2) return false;
+  return true;
+}
 
+function hasWebGL() {
   try {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");

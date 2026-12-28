@@ -1,0 +1,28 @@
+{
+  "title": "Protein oatmeal with egg whites",
+  "summary": "Egg whites whisked into hot oats turn them fluffy. You won't taste them.",
+  "made": "egg",
+  "meals": ["breakfast"],
+  "diet": "egg",
+  "minutes": 8,
+  "serves": 1,
+  "per": { "protein": 26, "kcal": 385 },
+  "goodFor": ["high-protein", "post-pregnancy", "busy"],
+  "ingredients": [
+    { "amount": "50 g", "text": "rolled oats (½ cup)" },
+    { "amount": "250 ml", "text": "toned milk" },
+    { "amount": "3", "text": "egg whites (99 g)" },
+    { "amount": "a pinch", "text": "of salt" },
+    { "amount": "½ tsp", "text": "cinnamon" },
+    { "amount": "1 tsp", "text": "honey or half a banana (optional)" }
+  ],
+  "steps": [
+    "Heat the milk in a pan on medium until it starts to bubble.",
+    "Add oats and salt. Cook 3 to 4 minutes, stirring, until thick.",
+    "Whisk the egg whites in a cup. Lower the flame to the lowest setting.",
+    "Pour the whites in slowly while stirring fast so they mix in instead of forming lumps.",
+    "Keep stirring 1 to 2 minutes until the oatmeal turns creamy and fluffy. Add cinnamon and honey or banana."
+  ],
+  "tip": "Stir constantly while adding the whites; if you stop, you get scrambled egg bits in the oats.",
+  "uses": ["oats", "banana", "egg white", "egg", "milk", "honey"]
+}

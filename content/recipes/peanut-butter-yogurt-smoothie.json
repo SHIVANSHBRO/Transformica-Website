@@ -1,0 +1,26 @@
+{
+  "title": "Peanut butter yogurt smoothie",
+  "summary": "Tastes like a milkshake, with more protein than three eggs.",
+  "made": "curd",
+  "meals": ["drink", "breakfast"],
+  "diet": "veg",
+  "jain": true,
+  "minutes": 3,
+  "serves": 1,
+  "per": { "protein": 23, "kcal": 375 },
+  "goodFor": ["high-protein", "busy"],
+  "ingredients": [
+    { "amount": "200 g", "text": "Greek yogurt or hung curd" },
+    { "amount": "1", "text": "ripe banana (120 g), sliced" },
+    { "amount": "1 tbsp", "text": "peanut butter (15 g)" },
+    { "amount": "3 to 4", "text": "ice cubes (optional)" },
+    { "amount": "½ tsp", "text": "cinnamon (optional)" }
+  ],
+  "steps": [
+    "Put the banana slices in the blender jar first, then the yogurt and peanut butter.",
+    "Add ice cubes or 2 to 3 tbsp cold water if you like it thinner.",
+    "Blend 45 to 60 seconds until completely smooth. Drink straight away."
+  ],
+  "tip": "Freeze sliced banana the night before for a thick, milkshake-like drink without ice.",
+  "uses": ["curd", "greek yogurt", "banana", "peanut"]
+}

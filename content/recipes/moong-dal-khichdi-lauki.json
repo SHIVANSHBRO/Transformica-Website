@@ -1,0 +1,31 @@
+{
+  "title": "Moong dal khichdi with lauki",
+  "summary": "More dal than rice, with soft lauki cooked into it. The easiest dinner after a long day.",
+  "made": "dal",
+  "meals": ["lunch", "dinner"],
+  "diet": "veg",
+  "jain": true,
+  "minutes": 25,
+  "serves": 1,
+  "goodFor": ["high-protein", "thyroid", "post-pregnancy"],
+  "ingredients": [
+    { "amount": "60 g", "text": "yellow moong dal (⅓ cup), rinsed", "food": "moong-dal", "grams": 60 },
+    { "amount": "30 g", "text": "rice (2 tbsp), rinsed", "food": "rice", "grams": 30 },
+    { "amount": "100 g", "text": "lauki, peeled and cubed", "food": "lauki", "grams": 100 },
+    { "amount": "1 tsp", "text": "ghee (5 g)", "food": "ghee", "grams": 5 },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "a pinch", "text": "of hing" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "4", "text": "peppercorns, crushed" },
+    { "text": "salt" },
+    { "amount": "2½ cups", "text": "water" },
+    { "amount": "100 g", "text": "curd to serve", "food": "curd", "grams": 100 }
+  ],
+  "steps": [
+    "Heat the ghee in a small pressure cooker on medium. Add the jeera, hing and pepper for 10 seconds.",
+    "Add the lauki, dal, rice, haldi and salt and stir for 1 minute.",
+    "Pour in the water and cook 3 whistles on medium. Let the pressure drop by itself.",
+    "Whisk for a few seconds until creamy and add hot water if it is too thick. Serve with the curd."
+  ],
+  "tip": "It thickens as it cools. Keep half a cup of hot water ready."
+}

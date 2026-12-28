@@ -1,0 +1,36 @@
+{
+  "title": "Chicken tikka salad bowl",
+  "summary": "Hot chicken tikka straight from the tawa over cold, crunchy salad.",
+  "made": "chicken",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 25,
+  "serves": 1,
+  "per": { "protein": 41, "kcal": 320 },
+  "goodFor": ["high-protein", "pcos", "tiffin", "wedding"],
+  "ingredients": [
+    { "amount": "150 g", "text": "chicken breast, cut into 1-inch cubes" },
+    { "amount": "50 g", "text": "hung curd" },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "1 tsp", "text": "tikka or tandoori masala" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "text": "salt" },
+    { "text": "lemon" },
+    { "amount": "1 cup", "text": "shredded cabbage or lettuce (100 g)" },
+    { "amount": "½", "text": "cucumber (80 g), sliced" },
+    { "amount": "2 tbsp", "text": "onion rings (30 g)" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "text": "lemon juice", "part": "Dressing" },
+    { "text": "chaat masala", "part": "Dressing" },
+    { "text": "black salt", "part": "Dressing" }
+  ],
+  "steps": [
+    "Mix hung curd, ginger-garlic, masalas, salt and a squeeze of lemon. Coat the chicken and rest 20 minutes.",
+    "Heat oil on a tawa on medium-high. Add the chicken in one layer.",
+    "Cook 3 minutes, turn, and cook 3 to 4 minutes more until charred outside and white inside.",
+    "Toss cabbage, cucumber and onion with lemon, chaat masala and black salt.",
+    "Put the salad in a bowl and top with hot chicken tikka."
+  ],
+  "tip": "Marinate the chicken at night; in the morning it cooks in 7 minutes for a lunch box.",
+  "uses": ["curd", "onion", "cucumber", "chicken", "cabbage"]
+}

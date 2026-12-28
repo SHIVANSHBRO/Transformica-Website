@@ -7,6 +7,7 @@ import { FOODS } from "../data/foods.js";
 import { EATS, GROUPS, PORTION, PORTIONS, fits } from "../data/portions.js";
 import { ASKS } from "../goals/asks.js";
 import { GoalClosing } from "../goals/coach.jsx";
+import { PageLink } from "../lib/router.jsx";
 import { AskKey, Band, GoalPage, Pick, Questions, Ref, Slide, Sources, Toggles, useNote } from "../goals/parts.jsx";
 import { pick } from "../goals/sources.js";
 import { whatsappLink } from "../lib/contact.js";
@@ -142,7 +143,7 @@ function Answer({ s, t, kcal, onUse }) {
         <p className="pc-answer__n pc-answer__n--words">We'll set this one with you.</p>
         <p>
           Too much protein can strain sick kidneys, and too little costs you muscle. Our dietitians work out your number from your latest
-          report, with a doctor's input. Send it to us, and use the tray below to show what you eat now.
+          report and what your kidney doctor has told you. Send it to us, and use the tray below to show what you eat now.
         </p>
         <AskKey size="lg" block className="pc-answer__ask" extra="I have kidney disease. Can your dietitian work out my protein from my report?">
           Send my report to a dietitian
@@ -621,8 +622,8 @@ function Mix() {
 const FAQS = [
   { q: "Do I weigh food raw or cooked?", a: "Raw, if you weigh it. 30 g of dry dal becomes about a katori once it soaks up water, and the protein stays the same. That's why packet and cooked numbers look so different. This calculator does the conversion for you." },
   { q: "Can I get enough protein as a vegetarian?", a: "Yes. Dal with every main meal, plus curd, paneer, soya, tofu or roasted chana, gets most people to their target. Set the calculator to your diet and look at the example day." },
-  { q: "Is a lot of protein bad for the kidneys?", a: "Not in healthy adults. When 28 trials with 1,358 people were pooled, higher protein didn't harm kidney function. It's different if you already have kidney disease. Send us your report, and our dietitians will set your number with a doctor's input." },
-  { q: "I have gout, liver trouble or a special diet. Can I use this?", a: "Use it to count what you eat now, and send us the result with your report. Our dietitians adjust the number for your condition, and consult a doctor from our panel when it's needed." },
+  { q: "Is a lot of protein bad for the kidneys?", a: "Not in healthy adults. When 28 trials with 1,358 people were pooled, higher protein didn't harm kidney function. It's different if you already have kidney disease. Send us your report, and our dietitians will set your number around what your kidney doctor has told you." },
+  { q: "I have gout, liver trouble or a special diet. Can I use this?", a: "Use it to count what you eat now, and send us the result with your report. Our dietitians adjust the number for your condition." },
   { q: "Do I need whey?", a: "No. It's milk protein in a scoop, handy when you're short on time or appetite. If your meals already reach the target, it adds nothing." },
   { q: "How much protein can I use in one meal?", a: "There's no hard limit where the rest is wasted. Sharing it over three or four meals is simply easier to eat and keeps you full for longer. About 20 to 35 g at each main meal works for most people." },
   { q: "Why don't your numbers match my app?", a: "Portions and recipes differ. We list what we count as one roti or one katori further up this page, and take protein from India's national food tables. If your katori is bigger, count one and a half as two." },
@@ -791,6 +792,13 @@ export default function ProteinCalculator() {
 
       <Band id="per-calorie" tone="field" title="Which foods give the most for the calories?" lede="Dal brings carbs along with its protein, and paneer brings fat. Both are good food. If you're losing fat, build the meal from the top of this list.">
         <PerCalorie />
+        <p className="pc-cook">
+          <img src="/recipes/art/palak-paneer.webp" alt="" width="460" height="460" loading="lazy" decoding="async" />
+          <span>
+            <b>Need a dish, not a list?</b>
+            <PageLink to="recipes">Turn the timer and get a recipe that fits</PageLink>
+          </span>
+        </p>
       </Band>
 
       <Band id="mix" tone="white" title="Why dal with roti beats either one alone">

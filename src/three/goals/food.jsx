@@ -24,15 +24,15 @@ export function KitchenFor({ children }) {
   useEffect(() => () => kit.empty(), [kit]);
   return <Kitchen.Provider value={kit}>{children}</Kitchen.Provider>;
 }
-const useKit = () => useContext(Kitchen);
-const std = (color, roughness = 0.6, more) => new THREE.MeshStandardMaterial({ color, roughness, ...more });
-const gloss = (color, roughness = 0.35, more) => new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat: 0.6, clearcoatRoughness: 0.3, ...more });
-const Part = (p) => <mesh castShadow receiveShadow {...p} />;
+export const useKit = () => useContext(Kitchen);
+export const std = (color, roughness = 0.6, more) => new THREE.MeshStandardMaterial({ color, roughness, ...more });
+export const gloss = (color, roughness = 0.35, more) => new THREE.MeshPhysicalMaterial({ color, roughness, clearcoat: 0.6, clearcoatRoughness: 0.3, ...more });
+export const Part = (p) => <mesh castShadow receiveShadow {...p} />;
 
 /* ─── shaping ──────────────────────────────────────────────────────────── */
 const wave = (p, f, s) => Math.sin(p.x * f + s) * Math.sin(p.y * f * 1.3 + s * 2.1) + Math.sin(p.z * f * 1.1 + s * 0.7) * Math.sin(p.x * f * 0.8 - p.y * f * 0.6 + s);
 /** Pushes a smooth shape in and out a little, so food never looks machined. */
-function lumpy(geo, amount, freq, seed = 1) {
+export function lumpy(geo, amount, freq, seed = 1) {
   const at = geo.attributes.position;
   const n = geo.attributes.normal;
   const p = new THREE.Vector3();
@@ -44,9 +44,9 @@ function lumpy(geo, amount, freq, seed = 1) {
   geo.computeVertexNormals();
   return geo;
 }
-const lathe = (pts, seg = 72) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+export const lathe = (pts, seg = 72) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 /** Like a lathe, but round the edge of a soft rectangle: trays, boards and boxes. */
-function tray(pts, w, d, soft = 0.3, seg = 96) {
+export function tray(pts, w, d, soft = 0.3, seg = 96) {
   const pos = [];
   const uv = [];
   const index = [];
@@ -71,7 +71,7 @@ function tray(pts, w, d, soft = 0.3, seg = 96) {
   return g;
 }
 /** A tube whose thickness changes along the way. */
-function taper(points, radius, seg = 60, around = 20) {
+export function taper(points, radius, seg = 60, around = 20) {
   const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
   const g = new THREE.TubeGeometry(curve, seg, 1, around);
   const at = g.attributes.position;
@@ -90,7 +90,7 @@ function taper(points, radius, seg = 60, around = 20) {
   return g;
 }
 /** Folds a flat round over itself along its middle. */
-function folded(geo, r) {
+export function folded(geo, r) {
   const at = geo.attributes.position;
   for (let i = 0; i < at.count; i++) {
     const [x, y, z] = [at.getX(i), at.getY(i), at.getZ(i)];
@@ -104,11 +104,11 @@ function folded(geo, r) {
 }
 
 /* ─── pictures ─────────────────────────────────────────────────────────── */
-const fill = (g, s, c) => {
+export const fill = (g, s, c) => {
   g.fillStyle = c;
   g.fillRect(0, 0, s, s);
 };
-const PAINT = {
+export const PAINT = {
   gravy: (g, s) => {
     const [r, c] = [seeded(3), s / 2];
     fill(g, s, "#B8461C");
@@ -323,7 +323,7 @@ const PAINT = {
     }
   },
 };
-function usePicture(name, size = 512) {
+export function usePicture(name, size = 512) {
   return useKit().get(`pic-${name}`, () => paintTexture(size, PAINT[name]));
 }
 const useThaliPictures = () => useKit().get("thali", makeTextures);
@@ -334,12 +334,12 @@ export function SteelPlate({ scale = 1 }) {
   const tex = useThaliPictures();
   return <Part geometry={k.get("steel-plate", plateGeometry)} material={k.get("steel", () => new THREE.MeshPhysicalMaterial({ ...steelProps, roughnessMap: tex.brushed }))} scale={scale} />;
 }
-function Plate({ r = 1.6, color = "#F6F5F2", name = "white" }) {
+export function Plate({ r = 1.6, color = "#F6F5F2", name = "white" }) {
   const k = useKit();
   const geo = k.get("plate", () => lathe([[0, 0], [0.55, 0], [0.6, 0.02], [0.82, 0.055], [1, 0.105], [1.005, 0.12], [0.99, 0.125], [0.8, 0.08], [0.62, 0.05], [0, 0.045]], 96));
   return <Part geometry={geo} material={k.get(`glaze-${name}`, () => gloss(color, 0.22, { clearcoat: 1, clearcoatRoughness: 0.12 }))} scale={[r, 1.25, r]} />;
 }
-function Bowl({ picture, r = 1, dome = 0.05, color = "#F6F5F2", name = "white", rough = 0.4, children }) {
+export function Bowl({ picture, r = 1, dome = 0.05, color = "#F6F5F2", name = "white", rough = 0.4, children }) {
   const k = useKit();
   const geo = k.get("bowl", () => lathe([[0, 0], [0.42, 0], [0.46, 0.05], [0.7, 0.16], [0.9, 0.38], [0.99, 0.62], [1, 0.65], [0.965, 0.65], [0.86, 0.4], [0.66, 0.2], [0.42, 0.1], [0, 0.09]], 88));
   const top = k.get("bowl-top", () => {
@@ -358,7 +358,7 @@ function Bowl({ picture, r = 1, dome = 0.05, color = "#F6F5F2", name = "white", 
     </group>
   );
 }
-function Cup({ picture, dome = 0, ...p }) {
+export function Cup({ picture, dome = 0, ...p }) {
   const map = usePicture(picture);
   return (
     <group {...p}>
@@ -366,18 +366,18 @@ function Cup({ picture, dome = 0, ...p }) {
     </group>
   );
 }
-function Box({ w = 1.5, d = 1.15 }) {
+export function Box({ w = 1.5, d = 1.15 }) {
   const k = useKit();
   const geo = k.get("box", () => tray([[0, 0], [0.86, 0], [0.9, 0.03], [0.96, 0.42], [1.02, 0.46], [1.02, 0.49], [0.97, 0.49], [0.93, 0.43], [0.87, 0.06], [0, 0.05]], 1, 1, 0.42));
   return <Part geometry={geo} material={k.get("plastic", () => gloss("#1E2028", 0.42, { side: THREE.DoubleSide }))} scale={[w, 1, d]} />;
 }
-function Board({ w = 1.7, d = 1.05 }) {
+export function Board({ w = 1.7, d = 1.05 }) {
   const k = useKit();
   const map = usePicture("wood");
   const geo = k.get("board", () => tray([[0, 0], [0.97, 0], [1, 0.03], [1, 0.12], [0.975, 0.15], [0, 0.15]], 1, 1, 0.45));
   return <Part geometry={geo} material={k.get("board-wood", () => std("#FFFFFF", 0.6, { map }))} scale={[w, 1, d]} />;
 }
-function Leaf() {
+export function Leaf() {
   const k = useKit();
   const map = usePicture("leaf");
   const geo = k.get("leaf", () => {
@@ -394,7 +394,7 @@ function Leaf() {
   });
   return <Part geometry={geo} material={k.get("leaf-green", () => std("#FFFFFF", 0.5, { map, side: THREE.DoubleSide }))} />;
 }
-function Glass({ picture = "chaas", color = "#FBFAF4", name = "milk", ...p }) {
+export function Glass({ picture = "chaas", color = "#FBFAF4", name = "milk", ...p }) {
   const k = useKit();
   const map = usePicture(picture);
   const shell = k.get("glass", () => lathe([[0, 0], [0.25, 0], [0.27, 0.03], [0.345, 1.08], [0.335, 1.09], [0.322, 1.08], [0.252, 0.08], [0, 0.07]], 56));
@@ -411,9 +411,12 @@ function Glass({ picture = "chaas", color = "#FBFAF4", name = "milk", ...p }) {
 
 /* ─── food ─────────────────────────────────────────────────────────────── */
 /** Many small pieces in a heap: chana, beans, scrambled egg, poha, seeds. */
-function Heap({ name, geo, mat, count = 80, r = 0.5, h = 0.2, size = [0.05, 0.08], colors, flat = 1, seed = 4, base = 0.02, ...p }) {
+export function Heap({ name, geo, mat, count = 80, r = 0.5, h = 0.2, size = [0.05, 0.08], colors, flat = 1, seed = 4, base = 0.02, ...p }) {
   const k = useKit();
   const mesh = useRef();
+  const shape = k.get(`heap-${name}`, geo);
+  const skin = k.get(`heap-${name}-m`, mat ?? (() => std("#FFFFFF", 0.5)));
+  // a new shape or skin means a new mesh, which needs its pieces laid out again
   useLayoutEffect(() => {
     const rand = seeded(seed);
     const m = new THREE.Matrix4();
@@ -434,20 +437,20 @@ function Heap({ name, geo, mat, count = 80, r = 0.5, h = 0.2, size = [0.05, 0.08
     }
     mesh.current.instanceMatrix.needsUpdate = true;
     mesh.current.instanceColor.needsUpdate = true;
-  }, [count, r, h, size, colors, flat, seed, base]);
+  }, [count, r, h, size, colors, flat, seed, base, shape, skin]);
   return (
     <group {...p}>
-      <instancedMesh ref={mesh} args={[k.get(`heap-${name}`, geo), k.get(`heap-${name}-m`, mat ?? (() => std("#FFFFFF", 0.5))), count]} castShadow receiveShadow frustumCulled={false} />
+      <instancedMesh ref={mesh} args={[shape, skin, count]} castShadow receiveShadow frustumCulled={false} />
     </group>
   );
 }
-const crumb = () => lumpy(new THREE.IcosahedronGeometry(1, 3), 0.24, 2.6, 2);
+export const crumb = () => lumpy(new THREE.IcosahedronGeometry(1, 3), 0.24, 2.6, 2);
 const LEAF = ["#3E8A32", "#57A544"];
-const herbGeo = () => new THREE.SphereGeometry(1, 8, 6);
-const Herbs = (p) => <Heap name="herb" geo={herbGeo} mat={() => std("#FFFFFF", 0.6)} count={16} r={0.4} h={0.03} size={HERB} flat={0.3} colors={LEAF} {...p} />;
+export const herbGeo = () => new THREE.SphereGeometry(1, 8, 6);
+export const Herbs = (p) => <Heap name="herb" geo={herbGeo} mat={() => std("#FFFFFF", 0.6)} count={16} r={0.4} h={0.03} size={HERB} flat={0.3} colors={LEAF} {...p} />;
 const HERB = [0.03, 0.05];
 
-const Rotis = ({ n = 2, ...p }) => {
+export const Rotis = ({ n = 2, ...p }) => {
   const { roti } = useThaliPictures();
   return (
     <group {...p}>
@@ -459,13 +462,13 @@ const Rotis = ({ n = 2, ...p }) => {
     </group>
   );
 };
-function TandoorRoti(p) {
+export function TandoorRoti(p) {
   const k = useKit();
   const map = usePicture("tandoorRoti");
   const geo = k.get("tandoor-roti", () => lumpy(new THREE.CylinderGeometry(0.72, 0.72, 0.05, 64, 1).toNonIndexed(), 0, 1) && lumpy(tray([[0, 0], [0.98, 0], [1, 0.025], [0.97, 0.05], [0.8, 0.06], [0.55, 0.075], [0.3, 0.065], [0, 0.07]], 0.78, 0.7, 0.9), 0.02, 8, 4));
   return <Part geometry={geo} material={k.get("tandoor-roti-m", () => std("#FFFFFF", 0.75, { map, side: THREE.DoubleSide }))} {...p} />;
 }
-function SaladHeap(p) {
+export function SaladHeap(p) {
   const { cucumber, tomato } = useThaliPictures();
   return (
     <group {...p}>
@@ -474,7 +477,7 @@ function SaladHeap(p) {
   );
 }
 /** Rounds of cucumber and tomato, fanned out. */
-function Slices({ n = 5, ...p }) {
+export function Slices({ n = 5, ...p }) {
   const k = useKit();
   const pics = useThaliPictures();
   const geo = k.get("slice", () => new THREE.CylinderGeometry(0.2, 0.2, 0.045, 40));
@@ -488,7 +491,7 @@ function Slices({ n = 5, ...p }) {
     </group>
   );
 }
-function Onion(p) {
+export function Onion(p) {
   const k = useKit();
   return (
     <group {...p}>
@@ -498,7 +501,7 @@ function Onion(p) {
     </group>
   );
 }
-function Lemon(p) {
+export function Lemon(p) {
   const k = useKit();
   const map = usePicture("lemon", 256);
   return (
@@ -518,11 +521,11 @@ const eggShape = (g) => {
   g.computeVertexNormals();
   return g;
 };
-function Egg(p) {
+export function Egg(p) {
   const k = useKit();
   return <Part geometry={k.get("egg", () => eggShape(new THREE.SphereGeometry(1, 40, 28)))} material={k.get("egg-white", () => gloss("#FDFBF5", 0.28))} {...p} />;
 }
-function HalfEgg(p) {
+export function HalfEgg(p) {
   const k = useKit();
   return (
     <group {...p}>
@@ -532,7 +535,7 @@ function HalfEgg(p) {
     </group>
   );
 }
-function Banana(p) {
+export function Banana(p) {
   const k = useKit();
   const geo = k.get("banana", () =>
     taper([[-0.86, 0.36, 0.1], [-0.72, 0.16, 0.06], [-0.4, 0.02, 0], [0, -0.03, -0.02], [0.4, 0.04, 0], [0.72, 0.24, 0.06], [0.84, 0.42, 0.1], [0.87, 0.52, 0.11]], (t) => (t > 0.9 ? 0.05 : t < 0.02 ? 0.045 : 0.17 * Math.min(1, Math.sin(Math.PI * Math.min(1, t * 1.06)) ** 0.42)), 90, 18),
@@ -568,7 +571,7 @@ const useTandoori = () => {
   return useKit().get("tandoori-m", () => gloss("#FFFFFF", 0.46, { map, clearcoat: 0.45 }));
 };
 /** Half a tandoori chicken: a leg, a thigh and a scored breast. */
-function TandooriChicken(p) {
+export function TandooriChicken(p) {
   const k = useKit();
   const m = useTandoori();
   const bone = k.get("bone", () => gloss("#F3E6CC", 0.45));
@@ -603,7 +606,7 @@ function TandooriChicken(p) {
   );
 }
 /** Tikka on a skewer with capsicum and onion between the pieces. */
-function Skewer({ kind, n = 4, ...p }) {
+export function Skewer({ kind, n = 4, ...p }) {
   const k = useKit();
   const tandoori = useTandoori();
   const map = usePicture("paneer", 256);
@@ -628,7 +631,7 @@ function Skewer({ kind, n = 4, ...p }) {
     </group>
   );
 }
-function Fish(p) {
+export function Fish(p) {
   const k = useKit();
   const map = usePicture("fish");
   const geo = k.get("fish", () => {
@@ -689,7 +692,7 @@ function Greens(p) {
   );
 }
 /** A paneer roll, half unwrapped, filling to the front. */
-function Roll(p) {
+export function Roll(p) {
   const k = useKit();
   const { roti } = useThaliPictures();
   const news = usePicture("news");
@@ -709,7 +712,7 @@ function Roll(p) {
 const BITS = [0.035, 0.06];
 const BIT_COLORS = ["#4C9A32", "#E9B4CC", "#D6452C", "#7DBB4A"];
 
-const chanaGeo = () => {
+export const chanaGeo = () => {
   const g = new THREE.SphereGeometry(1, 16, 12);
   const at = g.attributes.position;
   for (let i = 0; i < at.count; i++) {
@@ -722,9 +725,9 @@ const chanaGeo = () => {
 };
 const CHANA = [0.062, 0.078];
 const CHANA_COLORS = ["#C08A45", "#A97433", "#D3A058", "#8E5D28"];
-const Chana = (p) => <Heap name="chana" geo={chanaGeo} mat={() => std("#FFFFFF", 0.72)} size={CHANA} colors={CHANA_COLORS} {...p} />;
+export const Chana = (p) => <Heap name="chana" geo={chanaGeo} mat={() => std("#FFFFFF", 0.72)} size={CHANA} colors={CHANA_COLORS} {...p} />;
 /** Roasted chana in a twist of newspaper. */
-function ChanaCone(p) {
+export function ChanaCone(p) {
   const k = useKit();
   const news = usePicture("news");
   return (
@@ -757,7 +760,7 @@ function Chilla({ fold = false, ...p }) {
   const geo = fold ? k.get("chilla-fold", () => folded(flat(), 0.045)) : k.get("chilla", flat);
   return <Part geometry={geo} material={k.get("chilla-m", () => gloss("#FFFFFF", 0.6, { map, side: THREE.DoubleSide, clearcoat: 0.2 }))} {...p} />;
 }
-function Toast(p) {
+export function Toast(p) {
   const k = useKit();
   const map = usePicture("toast");
   const geo = k.get("toast", () => {
@@ -785,14 +788,29 @@ const EGGY = ["#F7D35B", "#FBE28A", "#F2BF3C", "#FFF0B8"];
 const EGG_BITS = [0.05, 0.085];
 const FLECKS = ["#D6452C", "#4C9A32", "#3E8A32", "#E9B4CC"];
 const FLECK = [0.024, 0.04];
-const Bhurji = ({ colors = EGGY, count = 90, r = 0.44, h = 0.2, ...p }) => (
+export const Bhurji = ({ colors = EGGY, count = 90, r = 0.44, h = 0.2, ...p }) => (
   <group {...p}>
     <Heap name="crumb" geo={crumb} count={count} r={r} h={h} size={EGG_BITS} colors={colors} seed={8} />
     <Heap name="bits" geo={crumb} count={34} r={r * 0.95} h={h * 1.12} base={0.05} size={FLECK} colors={FLECKS} seed={19} />
   </group>
 );
 const SOYA = ["#A9763E", "#8E5E2C", "#BE8C50", "#7C4F22"];
-const beanGeo = () => {
+const NUGGETS = ["#D9B27A", "#C79A5E", "#E6C692", "#B98A50"];
+const NUGGET = [0.1, 0.135];
+/** A block of tofu with two slices cut off it. */
+export function Tofu(p) {
+  const k = useKit();
+  const slab = (w) => k.get(`tofu-${w}`, () => lumpy(new RoundedBoxGeometry(w, 0.34, 0.5, 5, 0.03), 0.006, 9, 4));
+  const mat = k.get("tofu-m", () => std("#FBF4E4", 0.5));
+  return (
+    <group {...p}>
+      <Part geometry={slab(0.5)} material={mat} position={[0.2, 0.17, 0]} />
+      <Part geometry={slab(0.1)} material={mat} position={[-0.2, 0.15, 0.02]} rotation={[0, 0.06, 0.34]} />
+      <Part geometry={slab(0.1)} material={mat} position={[-0.45, 0.07, 0.06]} rotation={[0, 0.12, 1.24]} />
+    </group>
+  );
+}
+export const beanGeo = () => {
   const g = new THREE.SphereGeometry(1, 20, 14);
   const at = g.attributes.position;
   for (let i = 0; i < at.count; i++) {
@@ -804,7 +822,7 @@ const beanGeo = () => {
 };
 const BEAN = [0.062, 0.076];
 const BEANS = ["#6E1F16", "#7F2A1C", "#5A1710"];
-const Beans = (p) => <Heap name="rajma" geo={beanGeo} mat={() => gloss("#FFFFFF", 0.3)} count={46} r={0.44} h={0.05} size={BEAN} colors={BEANS} {...p} />;
+export const Beans = (p) => <Heap name="rajma" geo={beanGeo} mat={() => gloss("#FFFFFF", 0.3)} count={46} r={0.44} h={0.05} size={BEAN} colors={BEANS} {...p} />;
 function RajmaCup(p) {
   return (
     <group {...p}>
@@ -824,7 +842,7 @@ function Paneer({ n = 6, ...p }) {
     </group>
   );
 }
-const almondGeo = () => {
+export const almondGeo = () => {
   const g = new THREE.SphereGeometry(1, 18, 14);
   const at = g.attributes.position;
   for (let i = 0; i < at.count; i++) {
@@ -837,7 +855,7 @@ const almondGeo = () => {
 };
 const ALMOND = [0.066, 0.078];
 const ALMONDS = ["#A4672F", "#8F5626", "#B5773C"];
-const Almonds = (p) => <Heap name="almond" geo={almondGeo} mat={() => std("#FFFFFF", 0.7)} count={7} r={0.24} h={0.06} base={0.05} size={ALMOND} colors={ALMONDS} {...p} />;
+export const Almonds = (p) => <Heap name="almond" geo={almondGeo} mat={() => std("#FFFFFF", 0.7)} count={7} r={0.24} h={0.06} base={0.05} size={ALMOND} colors={ALMONDS} {...p} />;
 const RUBY = ["#B3122E", "#D22645", "#8E0B22"];
 const SEED = [0.042, 0.052];
 /** Curd with banana, papaya, pomegranate and almonds on top. */
@@ -861,7 +879,7 @@ function FruitBowl(p) {
     </group>
   );
 }
-function Laddoo(p) {
+export function Laddoo(p) {
   const k = useKit();
   return (
     <group {...p}>
@@ -884,14 +902,14 @@ const Poha = (p) => (
 const FLECK_BIG = [0.045, 0.055];
 
 /** A piece of chicken in gravy. */
-function Chunk(p) {
+export function Chunk(p) {
   const k = useKit();
   return <Part geometry={k.get("chunk", () => lumpy(new THREE.IcosahedronGeometry(1, 5).scale(1.25, 0.72, 0.95), 0.2, 1.7, 6))} material={k.get("chunk-m", () => gloss("#B4632A", 0.32, { clearcoat: 0.8 }))} {...p} />;
 }
 
 /* ─── meals ────────────────────────────────────────────────────────────── */
 const ring = (deg, r = 1.32) => [Math.cos((deg * Math.PI) / 180) * r, 0.03, Math.sin((deg * Math.PI) / 180) * r];
-function Dal(p) {
+export function Dal(p) {
   const { dal } = useThaliPictures();
   return (
     <group {...p}>
@@ -899,7 +917,7 @@ function Dal(p) {
     </group>
   );
 }
-function Curd(p) {
+export function Curd(p) {
   const { raita } = useThaliPictures();
   return (
     <group {...p}>
@@ -915,7 +933,7 @@ function Palak(p) {
     </group>
   );
 }
-const Mound = (p) => (
+export const Mound = (p) => (
   <group {...p}>
     <Rice />
   </group>
@@ -954,6 +972,7 @@ const MEALS = {
   "eggs-chana": [0.66, () => (<><Plate r={1.52} color="#6FA3D8" name="sky" /><HalfEgg position={[-0.72, 0.27, -0.22]} rotation={[0, 0.4, 0]} scale={1.15} /><HalfEgg position={[-0.6, 0.27, 0.42]} rotation={[0, -0.3, 0]} scale={1.15} /><Egg position={[-0.05, 0.27, 0.78]} rotation={[0, 0.9, 0]} scale={1.12} /><group position={[0.5, 0.06, -0.18]}><Bowl picture="chanaBase" r={0.62} name="white"><Chana count={86} r={0.78} h={0.18} position={[0, 0.5, 0]} seed={9} /></Bowl></group></>)],
   "bhurji-roti": [0.6, () => (<><Plate r={1.62} color="#F6F5F2" /><Bhurji position={[-0.48, 0.08, 0.02]} count={150} r={0.72} h={0.28} /><Rotis n={1} position={[0.62, 0.08, 0.42]} scale={0.98} /><Slices n={4} position={[0.12, 0.08, -0.92]} /></>)],
   "chicken-rice": [0.52, () => (<><SteelPlate scale={[0.9, 1, 0.9]} /><Mound position={[-0.72, 0.03, 0.62]} scale={1.05} /><group position={[0.12, 0.03, -0.62]}><Bowl picture="gravy" r={0.86} name="copper" color="#B8683A"><group position={[0, 0.44, 0]}>{[[-0.4, 0.05, 0.4], [0.32, -0.32, 1.4], [0.1, 0.42, 2.4], [0.52, 0.2, 0.9], [-0.18, -0.46, 0.2]].map(([x, z, r], i) => (<Chunk key={i} position={[x, 0.1, z]} rotation={[0.2, r, 0.1]} scale={0.24} />))}</group><Herbs position={[0, 0.56, 0]} r={0.6} count={18} /></Bowl></group><SaladHeap position={[1.05, 0.03, 0.62]} scale={1.05} /></>)],
+  "soya-tofu": [0.62, () => (<><Board w={1.5} d={1.06} /><group position={[-0.56, 0.15, -0.1]}><Bowl picture="chanaBase" r={0.74} name="blue" color="#2F5F86"><Heap name="nugget" geo={crumb} mat={() => std("#FFFFFF", 0.85)} count={74} r={0.74} h={0.34} size={NUGGET} flat={0.8} colors={NUGGETS} seed={5} position={[0, 0.48, 0]} /></Bowl></group><Tofu position={[0.8, 0.15, 0.2]} rotation={[0, -0.3, 0]} scale={1.15} /></>)],
   khichdi: [0.56, () => (<><SteelPlate scale={[0.82, 1, 0.82]} /><group position={[-0.5, 0.03, 0.2]}><Bowl picture="khichdi" r={0.98} name="white" dome={0.1} rough={0.55} /></group><Curd position={[0.98, 0.03, -0.5]} scale={0.96} /><Cup picture="methi" dome={0.06} position={[0.88, 0.03, 0.78]} scale={0.96} /></>)],
 };
 PAINT.dalMakhani = (g, s) => {

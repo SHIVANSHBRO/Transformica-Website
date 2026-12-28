@@ -1,0 +1,30 @@
+{
+  "title": "Masala egg French toast",
+  "summary": "Bread soaked in a masala omelette mix and browned on the tawa.",
+  "made": "egg",
+  "meals": ["breakfast"],
+  "diet": "egg",
+  "minutes": 10,
+  "serves": 1,
+  "per": { "protein": 20, "kcal": 370 },
+  "goodFor": ["high-protein", "busy"],
+  "ingredients": [
+    { "amount": "2", "text": "slices whole wheat bread (60 g)" },
+    { "amount": "2", "text": "eggs (100 g)" },
+    { "amount": "2 tbsp", "text": "milk (30 ml)" },
+    { "amount": "40 g", "text": "finely chopped onion, tomato, green chilli and coriander" },
+    { "amount": "a pinch", "text": "of haldi" },
+    { "amount": "¼ tsp", "text": "chilli powder" },
+    { "text": "salt" },
+    { "amount": "1 tsp", "text": "oil (5 g)" }
+  ],
+  "steps": [
+    "In a flat dish, whisk eggs, milk, chopped vegetables, spices and salt.",
+    "Heat ½ tsp oil on a tawa on medium.",
+    "Dip one slice in the egg mix for 5 seconds per side so it soaks up some egg, then place on the tawa. Spoon some of the vegetables on top.",
+    "Cook 2 minutes per side until golden and the egg is set.",
+    "Repeat with the second slice. Pour any leftover egg on the tawa as a mini omelette."
+  ],
+  "tip": "Don't soak the bread too long or it falls apart.",
+  "uses": ["onion", "tomato", "bread", "egg", "milk"]
+}

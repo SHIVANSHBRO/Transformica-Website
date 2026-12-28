@@ -49,7 +49,8 @@ async function readBin(url) {
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   geo.setAttribute("normal", new THREE.BufferAttribute(take(Int8Array, n * 4), 4, true));
   geo.setAttribute("uv", new THREE.BufferAttribute(take(Uint16Array, n * 2), 2, true));
-  geo.setAttribute("skinIndex", new THREE.BufferAttribute(take(Uint8Array, n * 4), 4));
+  // as floats: whole numbers would make the driver build every shader a second time
+  geo.setAttribute("skinIndex", new THREE.BufferAttribute(new Float32Array(take(Uint8Array, n * 4)), 4));
   geo.setAttribute("skinWeight", new THREE.BufferAttribute(take(Uint8Array, n * 4), 4, true));
   geo.setIndex(new THREE.BufferAttribute(take(Uint16Array, i), 1));
   head.groups.forEach((g, k) => geo.addGroup(g.start, g.count, k));
@@ -199,12 +200,39 @@ const HANDS = {
     fing.copy(fore);
     return GRIP;
   },
+  // both arms loose
+  easy: (s, fore, palm, fing) => {
+    palm.set(0, -0.15, -s);
+    fing.copy(fore);
+    return { a: 0.32, b: 0.4, thumb: 0.2 };
+  },
+  // the backs of the hands on a wall behind
+  wall: (s, fore, palm, fing) => {
+    palm.set(1, 0, 0);
+    fing.copy(fore);
+    return FLAT;
+  },
+  // palms on the floor, lying down
+  floor: (s, fore, palm, fing) => {
+    palm.set(0, -1, 0);
+    fing.copy(fore);
+    return FLAT;
+  },
   // standing easy: the right hand rests on the hip, the left hangs
   stand: (s, fore, palm, fing) => {
     palm.set(0, 0, -s);
     if (s > 0) fing.set(0.78, -0.5, -0.3);
     else fing.copy(fore);
     return { a: 0.34, b: 0.42, thumb: 0.2 };
+  },
+  // the pose says which way each palm faces
+  free: (s, fore, palm, fing, p) => {
+    const i = s > 0 ? 0 : 1;
+    palm.fromArray(p.palms[i]);
+    if (p.fingers) fing.set(p.fingers[0], p.fingers[1], p.fingers[2] * s);
+    else fing.copy(fore).addScaledVector(palm, 0.12);
+    const c = p.curl ?? 0; // 0: open, 1: closed round something
+    return { a: 0.26 + c * 0.75, b: 0.34 + c * 0.95, thumb: 0.12 + c * 0.4 };
   },
   // a baby on the left shoulder: the right hand under it, the left on its back
   hold: (s, fore, palm, fing) => {
@@ -333,7 +361,7 @@ export class Lifter {
       // hands: turn the wrist, and let half of the turn run up the forearm
       const palm = new THREE.Vector3();
       const fing = new THREE.Vector3();
-      const grip = HANDS[lift.id](r, fore, palm, fing);
+      const grip = HANDS[lift.id](r, fore, palm, fing, p);
       fing.normalize();
       const hand = place(M[`hand${s}`], w, basis(mB, fing.clone(), palm), b.handInv, J[`hand${s}`]);
       const knuckles = b.knuckles.clone().transformDirection(hand);

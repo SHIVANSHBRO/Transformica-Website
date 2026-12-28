@@ -1,0 +1,38 @@
+{
+  "title": "Grilled Amritsari fish tikka",
+  "summary": "The Amritsari crust of besan and ajwain, on a grill pan instead of in a kadai of oil.",
+  "made": "fish",
+  "meals": ["snack", "dinner"],
+  "diet": "nonveg",
+  "minutes": 30,
+  "serves": 4,
+  "per": { "protein": 23, "kcal": 195 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "tiffin", "wedding"],
+  "ingredients": [
+    { "amount": "500 g", "text": "fish fillet, in finger-size strips" },
+    { "text": "salt", "part": "First marinade" },
+    { "amount": "1 tbsp", "text": "ginger-garlic paste", "part": "First marinade" },
+    { "amount": "½", "text": "lime, juiced", "part": "First marinade" },
+    { "amount": "1 tbsp", "text": "mustard oil", "part": "First marinade" },
+    { "amount": "1 tsp", "text": "crushed kasuri methi", "part": "First marinade" },
+    { "amount": "¼ tsp", "text": "hing", "part": "First marinade" },
+    { "amount": "1 tsp", "text": "degi mirch or Kashmiri chilli", "part": "Second marinade" },
+    { "amount": "2 tbsp", "text": "curd (30 g)", "part": "Second marinade" },
+    { "amount": "1 tbsp", "text": "rice flour (8 g)", "part": "Second marinade" },
+    { "amount": "2 tbsp", "text": "besan (16 g)", "part": "Second marinade" },
+    { "amount": "½ tsp", "text": "ajwain", "part": "Second marinade" },
+    { "amount": "½ tbsp", "text": "mustard oil", "part": "Second marinade" },
+    { "text": "onion rings" },
+    { "text": "lemon and coriander to serve" }
+  ],
+  "steps": [
+    "Mix the fish with the first marinade ingredients and rest 10 minutes.",
+    "Add all the second marinade ingredients to the same bowl and mix gently until the fish is coated in a thick paste.",
+    "Heat a grill pan or non-stick tawa on medium-high and brush lightly with oil.",
+    "Lay the fish strips in one layer and cook 3 minutes per side until crisp and golden.",
+    "Drain on paper and serve with onion rings, lemon and coriander."
+  ],
+  "tip": "Grilling instead of deep frying saves about 100 kcal per serving while keeping the crust.",
+  "region": "Punjab",
+  "uses": ["curd", "besan", "onion", "rice", "fish"]
+}

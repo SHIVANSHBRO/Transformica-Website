@@ -1,0 +1,39 @@
+{
+  "title": "Prawn curry with coconut and tomato",
+  "summary": "A quick coastal curry with mustard seeds, tomato and fresh coconut.",
+  "made": "fish",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 30,
+  "serves": 6,
+  "per": { "protein": 32, "kcal": 270 },
+  "goodFor": ["high-protein", "thyroid", "wedding"],
+  "ingredients": [
+    { "amount": "900 g", "text": "large prawns, peeled and deveined" },
+    { "amount": "2 tbsp", "text": "oil (28 g)" },
+    { "amount": "6", "text": "green chillies, slit" },
+    { "amount": "20", "text": "curry leaves" },
+    { "amount": "5", "text": "garlic cloves" },
+    { "amount": "1 tbsp", "text": "ginger, chopped" },
+    { "amount": "1 tsp", "text": "rai" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "½ tsp", "text": "jeera powder" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "salt" },
+    { "amount": "½ tsp", "text": "pepper" },
+    { "amount": "1", "text": "medium onion (120 g), chopped" },
+    { "amount": "450 g", "text": "tomatoes, chopped" },
+    { "amount": "70 g", "text": "grated coconut (fresh or desiccated)" }
+  ],
+  "steps": [
+    "Heat oil in a large pan on medium-high. Add chillies, curry leaves, garlic and ginger; cook 1 to 2 minutes until fragrant.",
+    "Lower to medium. Add rai, the powdered spices, salt and pepper. Cook until the mustard seeds start to pop.",
+    "Add onion and cook 4 minutes until soft.",
+    "Add tomatoes and coconut, cover and cook 4 to 6 minutes until the tomatoes break down.",
+    "Add the prawns and cook uncovered 3 to 4 minutes, stirring, until pink and curled.",
+    "Taste, adjust salt and serve with rice."
+  ],
+  "tip": "Frozen prawns work; thaw them in a bowl of cold water for 15 minutes and drain well.",
+  "side": true,
+  "uses": ["onion", "tomato", "coconut", "prawn", "curry leaves"]
+}

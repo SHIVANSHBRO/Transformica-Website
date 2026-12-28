@@ -1,0 +1,39 @@
+{
+  "title": "Dahi tadka chana rice bowl",
+  "summary": "Kala chana in cool curd with a hot garlic tadka, over brown rice.",
+  "made": "dal",
+  "meals": ["lunch", "dinner"],
+  "diet": "veg",
+  "minutes": 25,
+  "serves": 2,
+  "per": { "protein": 26, "kcal": 465 },
+  "goodFor": ["high-protein", "pcos", "post-pregnancy", "tiffin"],
+  "ingredients": [
+    { "amount": "100 g", "text": "brown rice (½ cup raw), rinsed" },
+    { "amount": "165 g", "text": "boiled kala chana (1 cup, from about 70 g dry)" },
+    { "amount": "250 g", "text": "skyr, Greek yogurt or hung curd" },
+    { "amount": "1 cup", "text": "capsicum (150 g), chopped" },
+    { "amount": "½", "text": "onion (60 g), sliced" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "1 tsp", "text": "ghee", "part": "Tadka" },
+    { "amount": "1 tsp", "text": "jeera", "part": "Tadka" },
+    { "amount": "1 tsp", "text": "rai", "part": "Tadka" },
+    { "amount": "1", "text": "dry red chilli", "part": "Tadka" },
+    { "amount": "3", "text": "garlic cloves, chopped", "part": "Tadka" },
+    { "amount": "8", "text": "curry leaves", "part": "Tadka" },
+    { "amount": "½ tsp", "text": "haldi", "part": "Tadka" },
+    { "amount": "½ tsp", "text": "chilli powder", "part": "Tadka" },
+    { "amount": "½ tsp", "text": "garam masala", "part": "Tadka" },
+    { "text": "salt and pepper" }
+  ],
+  "steps": [
+    "Rice: boil the rinsed brown rice in 1¼ cups water. When it boils, cover and simmer on low 20 to 25 minutes until soft (or 3 whistles in a cooker).",
+    "In a pan, heat 1 tsp oil on medium. Sauté onion, capsicum and chana with salt and pepper for 3 to 4 minutes until the vegetables soften slightly.",
+    "In a bowl, whisk the yogurt with 3 to 4 tbsp water until smooth and pourable. Stir in the chana mix off the flame.",
+    "Tadka: heat ghee in a small pan, add jeera, rai and red chilli. When they crackle, add garlic and curry leaves for 20 seconds, then turn off the flame and add haldi, chilli powder and garam masala.",
+    "Pour the hot tadka over the yogurt mix and stir.",
+    "Serve over the rice."
+  ],
+  "tip": "Add the yogurt only off the flame, or it splits. It tastes good cold too, for a packed lunch.",
+  "uses": ["curd", "greek yogurt", "skyr", "onion", "capsicum", "brown rice", "rice", "kala chana", "chana", "curry leaves"]
+}

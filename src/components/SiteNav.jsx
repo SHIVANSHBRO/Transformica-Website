@@ -10,7 +10,7 @@ import { PageLink } from "../lib/router.jsx";
 // Recipes and articles join the menu once there's something in them.
 const LEARN = [
   { page: "protein-calculator", label: "Protein calculator", note: "Your daily target, in rotis and katoris" },
-  counts.recipes > 0 && { page: "recipes", label: "Recipes", note: "Indian food with the numbers worked out" },
+  counts.recipes > 0 && { page: "recipes", label: "Recipes", note: "Turn the timer, get a dish that fits" },
   counts.articles > 0 && { page: "articles", label: "Articles", note: "Clear answers, with sources" },
 ].filter(Boolean);
 
@@ -26,7 +26,7 @@ export const NAV_LINKS = [
 ];
 
 // pages whose opening runs its own colours up behind a clear bar
-const CLEAR_OVER = new Set(["post-pregnancy", "home", "pcos", "thyroid", "wedding", "busy-professionals", "protein-calculator"]);
+const CLEAR_OVER = new Set(["post-pregnancy", "home", "pcos", "thyroid", "wedding", "busy-professionals", "protein-calculator", "recipes", "recipe"]);
 
 /** A header item that opens a short list: click or tap, or rest a mouse on it. */
 function NavMenu({ label, items, page }) {

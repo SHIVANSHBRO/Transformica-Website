@@ -1,0 +1,40 @@
+{
+  "title": "One-pot chicken pulao",
+  "summary": "Chicken, basmati and whole spices in a single pot. Sunday lunch without the ghee.",
+  "made": "chicken",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 40,
+  "serves": 4,
+  "per": { "protein": 24, "kcal": 390 },
+  "goodFor": ["high-protein", "post-pregnancy", "tiffin"],
+  "ingredients": [
+    { "amount": "400 g", "text": "chicken thigh pieces" },
+    { "amount": "200 g", "text": "basmati rice (1 cup), soaked 20 minutes" },
+    { "amount": "1", "text": "large onion (150 g), thinly sliced" },
+    { "amount": "100 g", "text": "curd" },
+    { "amount": "4 tsp", "text": "oil (20 g)" },
+    { "amount": "1", "text": "bay leaf" },
+    { "amount": "4", "text": "cloves" },
+    { "amount": "3", "text": "cardamom" },
+    { "amount": "1", "text": "cinnamon stick" },
+    { "amount": "1 tsp", "text": "jeera" },
+    { "amount": "1 tbsp", "text": "ginger-garlic paste" },
+    { "amount": "2", "text": "green chillies" },
+    { "amount": "1 tsp", "text": "garam masala" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "1½ tsp", "text": "salt" },
+    { "amount": "1¾ cups", "text": "water" },
+    { "text": "mint and coriander" }
+  ],
+  "steps": [
+    "Heat oil in a pressure cooker or heavy pot on medium. Add the whole spices and jeera for 30 seconds.",
+    "Add onion and cook 6 to 8 minutes until golden brown.",
+    "Add ginger-garlic and chillies for 1 minute, then the chicken. Cook 5 minutes until it turns white.",
+    "Add curd, garam masala, chilli powder and salt. Cook 5 minutes until the curd dries a little.",
+    "Drain the rice and add it with mint and coriander. Stir gently for 1 minute, then add 1¾ cups water and check salt.",
+    "Pressure cooker: 2 whistles on medium, then let it rest 10 minutes. Pot: cover tightly and cook on low 15 to 18 minutes. Fluff with a fork."
+  ],
+  "tip": "Serve with a big bowl of raita to push protein up by 3 to 5 g.",
+  "uses": ["curd", "onion", "rice", "chicken"]
+}

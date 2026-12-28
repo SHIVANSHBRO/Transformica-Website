@@ -1,0 +1,35 @@
+{
+  "title": "Tofu bhurji",
+  "summary": "Black salt gives tofu the taste of eggs. Good on toast or with a roti.",
+  "made": "soya",
+  "meals": ["breakfast", "dinner"],
+  "diet": "vegan",
+  "minutes": 20,
+  "serves": 1,
+  "per": { "protein": 22, "kcal": 270 },
+  "goodFor": ["high-protein", "pcos", "tiffin", "wedding"],
+  "ingredients": [
+    { "amount": "150 g", "text": "firm tofu" },
+    { "amount": "½", "text": "onion (50 g), chopped" },
+    { "amount": "½", "text": "tomato (50 g), chopped" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "amount": "¼ tsp", "text": "black salt" },
+    { "amount": "a pinch", "text": "of garam masala" },
+    { "text": "salt" },
+    { "text": "coriander" }
+  ],
+  "steps": [
+    "Press the tofu: wrap in a kitchen towel and put something heavy on it for 10 minutes to squeeze out water. Crumble it with your fingers.",
+    "Heat oil on medium. Add jeera, then onion and chilli; cook 2 minutes.",
+    "Add tomato, haldi, chilli powder and salt; cook 2 minutes until soft.",
+    "Add tofu and cook 4 to 5 minutes, stirring, until it's hot and slightly dry.",
+    "Add black salt and garam masala, garnish with coriander and serve with roti or toast."
+  ],
+  "tip": "Black salt gives tofu an egg-like taste, so try this if you miss egg bhurji.",
+  "side": true,
+  "uses": ["onion", "tomato", "tofu"]
+}

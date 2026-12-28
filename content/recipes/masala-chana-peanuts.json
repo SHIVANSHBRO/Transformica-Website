@@ -1,0 +1,25 @@
+{
+  "title": "Masala chana and peanuts",
+  "summary": "Two minutes to mix, and it beats the biscuit tin at 5 pm. Keeps in a dabba all week.",
+  "made": "dal",
+  "meals": ["snack"],
+  "diet": "vegan",
+  "jain": true,
+  "minutes": 3,
+  "serves": 1,
+  "goodFor": ["pcos", "thyroid", "tiffin", "busy"],
+  "ingredients": [
+    { "amount": "35 g", "text": "roasted chana", "food": "roasted-chana", "grams": 35 },
+    { "amount": "10 g", "text": "roasted peanuts (1 tbsp)", "food": "peanuts", "grams": 10 },
+    { "amount": "½ tsp", "text": "lemon juice" },
+    { "amount": "¼ tsp", "text": "chaat masala" },
+    { "amount": "a pinch", "text": "of red chilli powder" },
+    { "amount": "a pinch", "text": "of black salt" }
+  ],
+  "steps": [
+    "Tip the chana and peanuts into a bowl.",
+    "Add the lemon juice and toss, so the masala has something to stick to.",
+    "Add the chaat masala, chilli and black salt, toss again and eat."
+  ],
+  "tip": "For the tiffin, leave the lemon out and squeeze it on just before eating, or the chana goes soft."
+}

@@ -124,7 +124,7 @@ const TIPS = {
   build: ["Train each muscle twice a week. Without that, extra protein does little.", "Add a little weight or one more repetition every week.", "Eat within a couple of hours of training, whichever meal that is.", "Sleep seven hours or more. Muscle is built then.", "If your weight hasn't moved in two weeks, add one roti and a glass of milk a day."],
   healthy: ["Have dal, curd, eggs or paneer at every main meal.", "Fill half the plate with sabzi or salad. We haven't counted it, so eat plenty.", "Mix grain, dal and milk over the day. Together their protein is complete.", "Walk most days, and do two short strength sessions a week.", "Weigh dry dal, rice and atta for one week. After that your eye knows."],
   mother: ["Eat every three to four hours, even if it's small.", "Keep milk, curd, fruit or roasted chana within arm's reach.", "This isn't the time for a big calorie cut. Your body is doing extra work.", "Drink a glass of water with every meal and every feed.", "Send your coach your latest reports, so iron and vitamin D are looked at too."],
-  kidney: ["Send us your latest kidney report before you change how much protein you eat.", "Our dietitians set your number from it, with a doctor's input.", "Use this page to show them what an ordinary day looks like for you."],
+  kidney: ["Send us your latest kidney report before you change how much protein you eat.", "Our dietitians set your number from it and from what your kidney doctor has told you.", "Use this page to show them what an ordinary day looks like for you."],
 };
 
 /* ─── the plan ─────────────────────────────────────────────────────────── */

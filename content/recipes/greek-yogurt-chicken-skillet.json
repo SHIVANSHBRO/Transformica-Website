@@ -1,0 +1,33 @@
+{
+  "title": "Greek yogurt chicken skillet",
+  "summary": "53 g of protein a serving, the most of any recipe here, from one pan.",
+  "made": "chicken",
+  "meals": ["dinner", "lunch"],
+  "diet": "nonveg",
+  "minutes": 30,
+  "wait": "30 minutes to marinate",
+  "serves": 2,
+  "per": { "protein": 53, "kcal": 350 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "tiffin", "wedding"],
+  "ingredients": [
+    { "amount": "400 g", "text": "chicken breast, in strips or cubes" },
+    { "amount": "150 g", "text": "Greek yogurt or hung curd" },
+    { "amount": "1", "text": "lemon, juiced" },
+    { "amount": "3", "text": "garlic cloves, grated" },
+    { "amount": "1 tsp", "text": "garam masala" },
+    { "amount": "1 tsp", "text": "paprika or Kashmiri chilli" },
+    { "amount": "½ tsp", "text": "jeera powder" },
+    { "amount": "¾ tsp", "text": "salt" },
+    { "amount": "2 tsp", "text": "oil (10 g)" },
+    { "text": "coriander" }
+  ],
+  "steps": [
+    "Mix 100 g of the yogurt with lemon, garlic, spices and salt. Coat the chicken and marinate 30 minutes.",
+    "Heat oil in a large pan on medium-high. Add the chicken with the marinade, spread out.",
+    "Cook 4 minutes without stirring so the bottom browns, then stir and cook 4 to 5 minutes more.",
+    "Lower the flame, stir in the remaining 50 g yogurt and 2 to 3 tbsp water to make a light sauce. Simmer 2 minutes until the chicken is cooked through.",
+    "Garnish with coriander and serve with rice or roti."
+  ],
+  "tip": "Let the chicken brown before stirring; that browning gives the dish most of its flavour.",
+  "uses": ["curd", "greek yogurt", "chicken"]
+}

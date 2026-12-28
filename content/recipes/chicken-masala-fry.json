@@ -1,0 +1,39 @@
+{
+  "title": "Chicken masala fry",
+  "summary": "Chicken on the bone, cooked down until the onion masala clings to it.",
+  "made": "chicken",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 45,
+  "wait": "30 minutes to marinate",
+  "serves": 8,
+  "per": { "protein": 25, "kcal": 245 },
+  "goodFor": ["high-protein", "wedding"],
+  "ingredients": [
+    { "amount": "1 kg", "text": "chicken thighs (bone-in), in pieces" },
+    { "amount": "1", "text": "lemon, juiced" },
+    { "amount": "½ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "salt" },
+    { "amount": "2 to 3 tbsp", "text": "oil (35 g)" },
+    { "amount": "5 to 6", "text": "curry leaves" },
+    { "amount": "3", "text": "large onions (450 g), finely chopped" },
+    { "amount": "4", "text": "tomatoes (400 g), finely chopped" },
+    { "amount": "2 to 3 tbsp", "text": "ginger-garlic paste" },
+    { "amount": "4", "text": "green chillies" },
+    { "amount": "½ cup", "text": "chopped coriander" },
+    { "amount": "2 tbsp", "text": "coriander powder" },
+    { "amount": "1 tbsp", "text": "kitchen king or garam masala" },
+    { "amount": "2 tsp", "text": "chilli powder" }
+  ],
+  "steps": [
+    "Rub the chicken with lemon juice, haldi and salt. Marinate 30 minutes.",
+    "Heat oil in a heavy kadai on medium. Add curry leaves and onions and cook 8 to 10 minutes until golden.",
+    "Add ginger-garlic paste, tomatoes and green chillies. Cover and cook 10 to 12 minutes until the tomatoes are completely soft.",
+    "Add the chicken, coriander leaves and all the spice powders. Mix well.",
+    "Cover and cook 15 minutes, stirring every 5 minutes so nothing sticks.",
+    "Uncover and cook 5 to 10 minutes more on medium until the gravy dries and coats the chicken."
+  ],
+  "tip": "No water is needed; the onions, tomatoes and chicken release enough juice.",
+  "note": "Counted with the bone in, so the real protein is a little lower.",
+  "uses": ["onion", "tomato", "chicken", "curry leaves"]
+}

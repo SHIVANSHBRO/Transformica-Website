@@ -31,7 +31,10 @@ export const FOODS = {
   soya: F("Soya chunks", 52, 345, "typical pack label"),
   tofu: F("Tofu, firm", 12, 120, "typical pack label"),
   "soy-milk": F("Soy milk, unsweetened", 3, 40, "typical pack label"),
+  sattu: F("Sattu", 22, 390, "typical pack label"),
+  "roasted-chana": F("Roasted chana", 21, 370, "typical pack label"),
   // dairy and eggs
+  "milk-toned": F("Toned milk", 3.1, 58, "typical pack label"),
   "milk-cow": F("Cow's milk", 3.26, 73, "L002"),
   "milk-buffalo": F("Buffalo milk", 3.68, 107, "L001"),
   curd: F("Curd", 3.3, 73, "same as the cow's milk it's set from, L002"),

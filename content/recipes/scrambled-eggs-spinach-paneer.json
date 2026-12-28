@@ -1,0 +1,29 @@
+{
+  "title": "Scrambled eggs with spinach and paneer",
+  "summary": "Eggs and paneer together, soft and creamy, with a handful of spinach.",
+  "made": "egg",
+  "meals": ["breakfast", "dinner"],
+  "diet": "egg",
+  "minutes": 10,
+  "serves": 1,
+  "per": { "protein": 29, "kcal": 385 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "post-pregnancy", "busy"],
+  "ingredients": [
+    { "amount": "3", "text": "eggs (150 g)" },
+    { "amount": "50 g", "text": "paneer, crumbled" },
+    { "amount": "a handful", "text": "of spinach (50 g), chopped" },
+    { "amount": "½ tsp", "text": "oil (3 g)" },
+    { "text": "salt" },
+    { "text": "pepper" },
+    { "text": "chilli flakes" }
+  ],
+  "steps": [
+    "Beat the eggs with salt and pepper.",
+    "Heat oil in a pan on medium. Add spinach and stir 1 minute until it wilts.",
+    "Lower the flame, pour in the eggs and stir slowly.",
+    "When the eggs are half set (about 1 minute), add the paneer.",
+    "Stir 1 more minute until the eggs are soft and just set. Add chilli flakes and serve."
+  ],
+  "tip": "Paneer goes in late so it stays soft. Good with one slice of toast.",
+  "uses": ["paneer", "spinach", "egg"]
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Crispy soya salad with paneer dressing",
+  "summary": "Crunchy spiced soya over fresh vegetables, with a creamy dressing made from paneer.",
+  "made": "soya",
+  "meals": ["lunch", "snack"],
+  "diet": "veg",
+  "minutes": 20,
+  "serves": 4,
+  "per": { "protein": 18, "kcal": 260 },
+  "goodFor": ["pcos"],
+  "ingredients": [
+    { "amount": "1 cup", "text": "soya granules (85 g)" },
+    { "amount": "2 tbsp", "text": "oil (28 g)" },
+    { "amount": "1 tsp", "text": "jeera" },
+    { "amount": "6", "text": "curry leaves" },
+    { "amount": "½ tsp", "text": "salt" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "1 tsp", "text": "garam masala" },
+    { "amount": "100 g", "text": "paneer", "part": "Dressing" },
+    { "amount": "2 tbsp", "text": "cashews (18 g)", "part": "Dressing" },
+    { "amount": "6", "text": "garlic cloves", "part": "Dressing" },
+    { "amount": "4", "text": "dry red chillies", "part": "Dressing" },
+    { "amount": "4 tbsp", "text": "lemon juice", "part": "Dressing" },
+    { "amount": "1 tsp", "text": "garam masala", "part": "Dressing" },
+    { "amount": "1 tsp", "text": "salt", "part": "Dressing" },
+    { "amount": "⅓ to ½ cup", "text": "water", "part": "Dressing" },
+    { "amount": "1½ cups", "text": "cucumber, diced" },
+    { "amount": "1½ cups", "text": "tomato, diced" },
+    { "amount": "1½ cups", "text": "carrot, grated" }
+  ],
+  "steps": [
+    "Soak granules in hot water 5 minutes, then squeeze out all the water.",
+    "Heat oil in a pan on medium. Add jeera and curry leaves for 1 minute.",
+    "Add granules, salt, chilli powder and garam masala. Fry 8 to 10 minutes, stirring often, until dry, brown and crisp. Spread on a plate to cool.",
+    "Blend all the dressing ingredients until smooth and creamy, like thick buttermilk.",
+    "In a big bowl, mix cucumber, tomato, carrot, coriander and half the crisp soya. Pour the dressing over and toss.",
+    "Top with the rest of the soya just before serving so it stays crunchy."
+  ],
+  "tip": "Store the crisp soya and dressing separately; the salad goes soggy within an hour once mixed.",
+  "uses": ["paneer", "tomato", "cashew", "soya", "cucumber", "carrot", "curry leaves"]
+}

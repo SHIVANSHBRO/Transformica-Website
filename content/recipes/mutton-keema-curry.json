@@ -1,0 +1,41 @@
+{
+  "title": "Mutton keema curry",
+  "summary": "Lean mutton mince cooked slowly with whole spices.",
+  "made": "mutton",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 50,
+  "serves": 4,
+  "per": { "protein": 24, "kcal": 315 },
+  "goodFor": ["high-protein", "post-pregnancy"],
+  "ingredients": [
+    { "amount": "500 g", "text": "lean mutton mince" },
+    { "amount": "2 tbsp", "text": "oil (28 g)" },
+    { "amount": "1 tsp", "text": "jeera" },
+    { "amount": "2", "text": "bay leaves" },
+    { "amount": "1", "text": "small cinnamon stick" },
+    { "amount": "5", "text": "peppercorns" },
+    { "amount": "1", "text": "onion (100 g), chopped" },
+    { "amount": "1", "text": "tomato (100 g), chopped" },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "2", "text": "green chillies" },
+    { "amount": "1 tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "1 tsp", "text": "salt" },
+    { "amount": "1 tsp", "text": "garam masala" },
+    { "amount": "1 cup", "text": "water" },
+    { "text": "coriander" }
+  ],
+  "steps": [
+    "Heat oil in a pressure cooker or kadai on medium. Add jeera and whole spices for 20 seconds.",
+    "Add onion and cook 5 minutes until brown.",
+    "Add ginger-garlic and chillies for 1 minute, then tomato. Cook 5 minutes, then add haldi, coriander, chilli powder and salt. Cook on low 5 minutes.",
+    "Add the mince and cook 3 minutes on medium, breaking it up, until it changes colour.",
+    "Add water. Pressure cooker: 3 whistles, then let the pressure drop. Kadai: cover and cook 25 to 30 minutes on low, stirring now and then.",
+    "Uncover and cook until dry, then add garam masala and coriander."
+  ],
+  "tip": "Ask the butcher for mince from lean cuts (leg) and to skip the fat; it cuts calories a lot.",
+  "side": true,
+  "uses": ["onion", "tomato", "mince", "mutton"]
+}

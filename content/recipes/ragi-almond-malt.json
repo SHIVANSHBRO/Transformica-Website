@@ -1,0 +1,27 @@
+{
+  "title": "Warm ragi and almond malt",
+  "summary": "A thick, warm glass of ragi, milk and almonds. A favourite after a baby in many homes.",
+  "made": "curd",
+  "meals": ["drink", "breakfast"],
+  "diet": "veg",
+  "jain": true,
+  "minutes": 10,
+  "serves": 1,
+  "goodFor": ["post-pregnancy", "busy"],
+  "ingredients": [
+    { "amount": "2 tbsp", "text": "ragi flour (20 g)", "food": "ragi", "grams": 20 },
+    { "amount": "250 ml", "text": "toned milk", "food": "milk-toned", "grams": 250 },
+    { "amount": "10", "text": "almonds (12 g), powdered", "food": "almonds", "grams": 12 },
+    { "amount": "1½ tsp", "text": "grated jaggery (8 g)", "food": "jaggery", "grams": 8 },
+    { "amount": "a pinch", "text": "of cardamom" },
+    { "amount": "½ cup", "text": "water" }
+  ],
+  "steps": [
+    "Whisk the ragi into the cold water until smooth.",
+    "Pour it into a pan on medium-low and stir for 3 to 4 minutes until it thickens and turns glossy.",
+    "Add the milk and almond powder. Keep stirring for 3 minutes until it just starts to bubble.",
+    "Take it off the flame, stir in the jaggery and cardamom and drink it warm."
+  ],
+  "tip": "Add the jaggery off the flame, or the milk can split.",
+  "region": "Karnataka"
+}

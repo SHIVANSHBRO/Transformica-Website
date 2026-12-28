@@ -42,11 +42,10 @@ function recipeLd(r) {
     name: r.title,
     description: r.summary,
     ...(r.photo ? { image: [`${SITE}${r.photo}`] } : {}),
-    author: { "@type": "Organization", name: "Transformica" },
     totalTime: `PT${r.minutes}M`,
     recipeYield: `${r.serves} servings`,
     recipeCategory: r.meals.join(", "),
-    recipeCuisine: "Indian",
+    ...(r.region ? { recipeCuisine: "Indian" } : {}),
     recipeIngredient: r.ingredients.map((i) => [i.amount, i.text].filter(Boolean).join(" ")),
     recipeInstructions: r.steps.map((s) => ({ "@type": "HowToStep", text: s.text })),
     nutrition: { "@type": "NutritionInformation", calories: `${r.per.kcal} calories`, proteinContent: `${r.per.protein} g` },
@@ -68,7 +67,7 @@ function items() {
   return Object.keys(COLLECTIONS).flatMap((id) =>
     all[COLLECTIONS[id].list].map((x) => ({
       path: pathFor(id, x.slug),
-      title: `${x.title} | Transformica`,
+      title: id === "recipe" ? `${x.title}: ${x.per.protein} g protein in ${x.minutes} minutes | Transformica` : `${x.title} | Transformica`,
       description: x.summary,
       hidden: x.draft,
       ld: id === "recipe" ? recipeLd(x) : articleLd(x),

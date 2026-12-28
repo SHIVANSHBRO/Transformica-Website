@@ -1,0 +1,30 @@
+{
+  "title": "Methi besan chilla with paneer",
+  "summary": "A thick green chilla with a whole handful of fresh methi and paneer in the batter.",
+  "made": "dal",
+  "meals": ["breakfast", "snack"],
+  "diet": "veg",
+  "jain": true,
+  "minutes": 15,
+  "serves": 1,
+  "goodFor": ["high-protein", "pcos", "thyroid", "post-pregnancy", "tiffin", "busy"],
+  "ingredients": [
+    { "amount": "60 g", "text": "besan (½ cup)", "food": "chana-dal", "grams": 60 },
+    { "amount": "40 g", "text": "methi leaves (1 cup), chopped", "food": "methi", "grams": 40 },
+    { "amount": "40 g", "text": "paneer, grated", "food": "paneer", "grams": 40 },
+    { "amount": "2 tbsp", "text": "curd (30 g)", "food": "curd", "grams": 30 },
+    { "amount": "1", "text": "green chilli, chopped" },
+    { "amount": "¼ tsp", "text": "ajwain" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "text": "salt" },
+    { "amount": "about ¼ cup", "text": "water" },
+    { "amount": "1 tsp", "text": "oil (5 g)", "food": "oil", "grams": 5 }
+  ],
+  "steps": [
+    "Whisk the besan, curd and water into a smooth batter, a little thicker than dosa batter.",
+    "Stir in the methi, paneer, chilli, ajwain, haldi and salt.",
+    "Heat a non-stick tawa on medium and brush it with ½ tsp oil. Spread half the batter into a thick 6-inch round.",
+    "Cook 3 minutes, until the edges lift. Drizzle a little oil, flip and cook 2 minutes more. Repeat with the rest."
+  ],
+  "tip": "If your methi is bitter, rub the chopped leaves with a pinch of salt, wait 5 minutes and squeeze out the juice."
+}

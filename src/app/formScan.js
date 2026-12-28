@@ -13,14 +13,14 @@
 
 const DEG = Math.PI / 180;
 export const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
-const mix = (a, b, t) => a + (b - a) * t;
-const smooth = (t) => t * t * (3 - 2 * t);
+export const mix = (a, b, t) => a + (b - a) * t;
+export const smooth = (t) => t * t * (3 - 2 * t);
 const smoothstep = (a, b, v) => smooth(clamp((v - a) / (b - a)));
 
 /* ─── vectors: [x forward, y up, z towards the camera] ── */
-const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+export const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const len = (a) => Math.hypot(a[0], a[1], a[2]);
 const unit = (a) => mul(a, 1 / (len(a) || 1));
@@ -31,7 +31,7 @@ export function angleAt(a, o, b) {
 }
 
 /** Bends a two-part limb from `a` towards `c`; the middle joint goes to `pole`. */
-function bend(a, c, l1, l2, pole) {
+export function bend(a, c, l1, l2, pole) {
   const ac = sub(c, a);
   const d = clamp(len(ac), Math.abs(l1 - l2) + 0.001, l1 + l2 - 0.0015);
   const dir = unit(ac);
@@ -47,13 +47,15 @@ const BUILDS = {
   man: { shank: 0.442, thigh: 0.427, torso: 0.499, upper: 0.257, fore: 0.262, ankle: 0.09, hipZ: 0.11, shoulderZ: 0.19 },
   woman: { shank: 0.401, thigh: 0.392, torso: 0.504, upper: 0.246, fore: 0.24, ankle: 0.084, hipZ: 0.1, shoulderZ: 0.164 },
 };
-const BODY = { ...BUILDS.man };
-const SIDES = [1, -1]; // 1 = near the camera
+export const BODY = { ...BUILDS.man };
+export const SIDES = [1, -1]; // 1 = near the camera
+/** The joints that follow are worked out for this person's build. */
+export const beLike = (who) => Object.assign(BODY, BUILDS[who]);
 
-const up = (lean) => [Math.sin(lean * DEG), Math.cos(lean * DEG), 0];
+export const up = (lean) => [Math.sin(lean * DEG), Math.cos(lean * DEG), 0];
 
 /** Puts a head, shoulders and hips on a torso that leans `lean`° forward. */
-function trunk(hip, lean, neck = lean * 0.45) {
+export function trunk(hip, lean, neck = lean * 0.45) {
   const u = up(lean);
   const chest = add(hip, mul(u, BODY.torso));
   const head = add(add(chest, mul(u, 0.09)), mul(up(neck), 0.145));
@@ -69,12 +71,12 @@ function trunk(hip, lean, neck = lean * 0.45) {
 }
 
 /** Both arms, reaching for `hands` with the elbows pointing to `pole`. */
-function arms(t, hands, pole) {
+export function arms(t, hands, pole) {
   const both = SIDES.map((s, i) => bend(t.shoulders[i], hands(s), BODY.upper, BODY.fore, pole(s)));
   return { elbows: both.map((b) => b.mid), wrists: both.map((b) => b.end) };
 }
 
-function standingLegs(shin, thigh, stance = 0.13) {
+export function standingLegs(shin, thigh, stance = 0.13) {
   const ankles = SIDES.map((s) => [0, BODY.ankle, s * stance]);
   const knee = [Math.sin(shin * DEG) * BODY.shank, BODY.ankle + Math.cos(shin * DEG) * BODY.shank];
   const hip = [knee[0] - Math.sin(thigh * DEG) * BODY.thigh, knee[1] + Math.cos(thigh * DEG) * BODY.thigh, 0];
@@ -319,7 +321,7 @@ export class FormSet {
 
   /** Where every joint is right now, for this person's build. */
   pose() {
-    Object.assign(BODY, BUILDS[this.who]);
+    beLike(this.who);
     return this.lift.solve(this.d, this.f);
   }
 

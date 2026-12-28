@@ -1,0 +1,31 @@
+{
+  "title": "Chana chaat",
+  "summary": "Boiled chana, onion, cucumber and lemon. The evening snack that keeps you full till dinner.",
+  "made": "dal",
+  "meals": ["snack"],
+  "diet": "vegan",
+  "minutes": 5,
+  "serves": 1,
+  "per": { "protein": 16, "kcal": 295 },
+  "goodFor": ["pcos", "tiffin", "busy"],
+  "ingredients": [
+    { "amount": "165 g", "text": "boiled kabuli chana (1 cup)" },
+    { "amount": "2 tbsp", "text": "chopped onion (30 g)" },
+    { "amount": "¼", "text": "tomato (40 g)" },
+    { "amount": "¼", "text": "cucumber (50 g), chopped" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "1 tbsp", "text": "coriander" },
+    { "amount": "½", "text": "lemon, juiced" },
+    { "amount": "½ tsp", "text": "chaat masala" },
+    { "amount": "¼ tsp", "text": "roasted jeera powder" },
+    { "text": "black salt to taste" }
+  ],
+  "steps": [
+    "Use chana you boiled earlier (or pressure-cook soaked chana 5 to 6 whistles) and cool them.",
+    "In a bowl, add chana, onion, tomato, cucumber, chilli and coriander.",
+    "Add lemon juice, chaat masala, jeera powder and black salt.",
+    "Toss well, taste and adjust lemon and salt. Eat straight away."
+  ],
+  "tip": "Boil a big batch of chana on Sunday and keep in the fridge for 3 to 4 days of quick snacks.",
+  "uses": ["onion", "tomato", "chana", "cucumber"]
+}

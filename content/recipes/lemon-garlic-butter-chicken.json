@@ -1,0 +1,31 @@
+{
+  "title": "Lemon garlic butter chicken",
+  "summary": "Pan-seared chicken breast with garlic, a little butter and a lot of lemon.",
+  "made": "chicken",
+  "meals": ["dinner"],
+  "diet": "nonveg",
+  "minutes": 20,
+  "serves": 2,
+  "per": { "protein": 46, "kcal": 310 },
+  "goodFor": ["high-protein", "wedding"],
+  "ingredients": [
+    { "amount": "400 g", "text": "chicken breast (2 breasts), flattened to ½ inch" },
+    { "text": "salt" },
+    { "text": "pepper" },
+    { "amount": "½ tsp", "text": "chilli flakes" },
+    { "amount": "½ tsp", "text": "mixed herbs" },
+    { "amount": "20 g", "text": "butter (1½ tbsp)" },
+    { "amount": "5", "text": "garlic cloves, finely chopped" },
+    { "amount": "1", "text": "lemon, juiced" },
+    { "text": "coriander or parsley" }
+  ],
+  "steps": [
+    "Season the chicken on both sides with salt, pepper, chilli flakes and herbs.",
+    "Heat a non-stick pan on medium-high with 1 tsp of the butter. Place the chicken and cook 5 minutes without moving until golden.",
+    "Flip and cook 4 minutes. Lower the flame to medium-low.",
+    "Add the rest of the butter and the garlic. Tilt the pan and spoon the melted butter over the chicken for 1 to 2 minutes as the garlic turns golden.",
+    "Check the centre is white, squeeze lemon into the pan, swirl, and pour the pan juices over the chicken."
+  ],
+  "tip": "Add garlic only after lowering the flame; burnt garlic turns bitter.",
+  "uses": ["chicken"]
+}

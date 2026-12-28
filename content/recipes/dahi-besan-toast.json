@@ -1,0 +1,37 @@
+{
+  "title": "Dahi besan toast",
+  "summary": "Bread dipped in besan batter, crisped over curry leaves and filled with pink beetroot curd.",
+  "made": "curd",
+  "meals": ["breakfast", "snack"],
+  "diet": "veg",
+  "minutes": 12,
+  "serves": 1,
+  "per": { "protein": 18, "kcal": 355 },
+  "goodFor": ["thyroid", "busy"],
+  "ingredients": [
+    { "amount": "2", "text": "slices whole wheat bread (60 g)" },
+    { "amount": "2 tbsp", "text": "roasted besan (16 g)" },
+    { "amount": "2 tbsp", "text": "curd (30 g)" },
+    { "amount": "2 to 3 tbsp", "text": "water" },
+    { "text": "salt" },
+    { "amount": "¼ tsp", "text": "red chilli powder" },
+    { "amount": "a pinch", "text": "of garam masala" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "½ tsp", "text": "rai" },
+    { "amount": "6 to 8", "text": "curry leaves" },
+    { "amount": "70 g", "text": "Greek yogurt", "part": "Filling" },
+    { "amount": "3 tbsp", "text": "grated beetroot (40 g)", "part": "Filling" },
+    { "text": "salt", "part": "Filling" },
+    { "amount": "¼ tsp", "text": "chaat masala", "part": "Filling" }
+  ],
+  "steps": [
+    "In a flat bowl, whisk besan, curd, spices and water into a thick, lump-free batter, like pancake batter.",
+    "Mix the yogurt, beetroot, salt and chaat masala for the filling and keep aside.",
+    "Heat 1 tsp oil in a non-stick pan on medium. Add rai and curry leaves and let them crackle for 10 seconds.",
+    "Dip each bread slice in the batter so both sides are coated, then place it on the pan over the tempering.",
+    "Cook 2 minutes per side until golden and crisp, pressing gently with a spatula.",
+    "Spread the beetroot filling on one toast, cover with the other, cut in half and serve warm."
+  ],
+  "tip": "To roast besan, dry-roast it on low flame 3 to 4 minutes till it smells nutty; store extra in a jar.",
+  "uses": ["curd", "greek yogurt", "besan", "beetroot", "bread", "curry leaves"]
+}

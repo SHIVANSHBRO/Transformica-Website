@@ -1,0 +1,24 @@
+{
+  "title": "Protein cold coffee",
+  "summary": "The café drink without the ice cream: milk, coffee and a scoop of whey, sweetened with two dates.",
+  "made": "curd",
+  "meals": ["drink", "breakfast", "snack"],
+  "diet": "veg",
+  "jain": true,
+  "minutes": 5,
+  "serves": 1,
+  "goodFor": ["high-protein", "wedding", "busy"],
+  "ingredients": [
+    { "amount": "250 ml", "text": "cold toned milk", "food": "milk-toned", "grams": 250 },
+    { "amount": "1", "text": "scoop whey protein (30 g), chocolate or unflavoured", "food": "whey", "grams": 30 },
+    { "amount": "1½ tsp", "text": "instant coffee" },
+    { "amount": "2", "text": "soft dates (15 g), stoned", "food": "dates", "grams": 15 },
+    { "amount": "5 to 6", "text": "ice cubes" }
+  ],
+  "steps": [
+    "Stir the coffee into 2 tbsp hot water until it dissolves.",
+    "Blend the milk, dates and coffee for 30 seconds until the dates are gone.",
+    "Add the whey and ice and blend 15 seconds more. Pour into a tall glass."
+  ],
+  "tip": "Whey goes in last. Blended too long, it turns to foam."
+}

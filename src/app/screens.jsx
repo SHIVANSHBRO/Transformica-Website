@@ -16,7 +16,6 @@ import {
   House,
   Keyboard,
   MessageCircle,
-  Mic,
   Play,
   Plus,
   Radio,
@@ -353,7 +352,6 @@ function MethodPanel({ method }) {
               {typed}
               <i className="ap-caret" />
             </span>
-            <Mic size={14} className="ap-input__mic" />
           </div>
           <p className="ap-hint">Understood as</p>
           <ul className="ap-found ap-found--late">

@@ -90,12 +90,12 @@ function WhereNow() {
 
 const STEPS = [
   { icon: MessageCircle, when: "Day 1", title: "You tell us about the birth", text: "How it went, how feeding is going, how you sleep and how you feel. Voice notes are fine, at any hour." },
-  { icon: TestTubeDiagonal, when: "Week 1", title: "We read your reports", text: "Haemoglobin, thyroid, B12 and vitamin D are often low after a baby. If something needs a doctor's eye, we consult one from our panel." },
+  { icon: TestTubeDiagonal, when: "Week 1", title: "We read your reports", text: "Haemoglobin, thyroid, B12 and vitamin D are often low after a baby. We explain each number in plain words and build your food around them." },
   { icon: Salad, when: "Week 1", title: "A dietitian plans the food", text: "Enough for you and for the milk, from what your family already cooks. Laddoos included, in the right number." },
   { icon: Baby, when: "Weeks 2 to 11", title: "Sessions that fit into a nap", text: "Ten to fifteen minutes, at home. Your coach checks in 1-on-1 every week and changes the plan when the baby's routine changes." },
   { icon: Ruler, when: "Week 12", title: "We look at what came back", text: "Strength, waist, energy, the leaks and the gap. Then you decide what's next." },
 ];
-const GET = ["Complete blood work analysis", "Diet and home workout plan written for you", "Weekly 1-on-1 check-in with your coach", "Doctors consulted when your case needs one", "The Transformica app, to log meals by voice"];
+const GET = ["Complete blood work analysis", "Diet and home workout plan written for you", "Weekly 1-on-1 check-in with your coach", "Up to 2 full changes to your plan", "The Transformica app, with measurements and photos side by side"];
 
 /* ─── the core that breathes ───────────────────────────────────────────── */
 const PARTS = {
@@ -319,7 +319,7 @@ export default function PostPregnancy() {
       <FigureHero
         title="You made a person. Now let's get you strong again."
         lede="A coach who plans around feeds, broken sleep and healing. Your deep muscles first, then strength, then fat loss, at home and in short sessions."
-        facts={["Normal and C-section births, six weeks to two years on", "Dietitians and doctors behind your coach", "7-day money-back on Pro and Pro Max"]}
+        facts={["Normal and C-section births, six weeks to two years on", "Certified dietitians behind your coach", "7-day money-back on Pro and Pro Max"]}
         scene={MotherScene}
         poster={poster}
         label="A mother in frosted glass holding her sleeping baby on her shoulder, with the muscles of her core lit inside."

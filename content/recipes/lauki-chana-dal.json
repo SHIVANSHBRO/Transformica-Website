@@ -1,0 +1,36 @@
+{
+  "title": "Lauki chana dal",
+  "summary": "Soft lauki and chana dal that still has a bite. No onion, no garlic, nothing missing.",
+  "made": "dal",
+  "meals": ["lunch", "dinner"],
+  "diet": "vegan",
+  "jain": true,
+  "minutes": 35,
+  "wait": "30 minutes to soak",
+  "serves": 3,
+  "goodFor": ["pcos", "thyroid", "tiffin"],
+  "ingredients": [
+    { "amount": "150 g", "text": "chana dal (¾ cup), soaked 30 minutes", "food": "chana-dal", "grams": 150 },
+    { "amount": "300 g", "text": "lauki, peeled and cubed", "food": "lauki", "grams": 300 },
+    { "amount": "2", "text": "tomatoes (150 g), chopped", "food": "tomato", "grams": 150 },
+    { "amount": "2 tsp", "text": "oil (10 g)", "food": "oil", "grams": 10 },
+    { "amount": "1 tsp", "text": "jeera" },
+    { "amount": "2", "text": "dry red chillies" },
+    { "amount": "a pinch", "text": "of hing" },
+    { "amount": "½ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "amount": "2½ cups", "text": "water" },
+    { "amount": "2 tbsp", "text": "chopped coriander" }
+  ],
+  "steps": [
+    "Drain the dal. Pressure-cook it with the lauki, haldi, salt and water for 4 whistles on medium.",
+    "While the pressure drops, heat the oil in a pan. Add the jeera, red chillies and hing and let them crackle.",
+    "Add the tomatoes and coriander powder. Cook 5 minutes until the oil shows at the edges.",
+    "Tip the dal in, simmer 5 minutes, stir in the garam masala and finish with the coriander."
+  ],
+  "tip": "Don't skip the soak. It saves a whistle and keeps the dal whole instead of mushy.",
+  "side": true,
+  "region": "North India"
+}

@@ -4,52 +4,21 @@
 // but where things sit and how they join is right.
 import * as THREE from "three";
 import { SimplexNoise } from "three/examples/jsm/math/SimplexNoise.js";
-import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { ball, join, paint, reshape, weld } from "./shapes.js";
 import { seeded } from "./shell.jsx";
 
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
 const noiseFrom = (seed) => new SimplexNoise({ random: seeded(seed) });
 const smooth = THREE.MathUtils.smoothstep;
 
-/** Paints every point of a shape from a function of where it is. */
-export function paint(geo, colorAt) {
-  const pos = geo.attributes.position;
-  const col = new Float32Array(pos.count * 3);
-  const p = new THREE.Vector3();
-  const c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    colorAt(c, p.fromBufferAttribute(pos, i), i);
-    col.set([c.r, c.g, c.b], i * 3);
-  }
-  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  return geo;
-}
-
-function reshape(geo, f) {
-  const pos = geo.attributes.position;
-  const p = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    f(p.fromBufferAttribute(pos, i));
-    pos.setXYZ(i, p.x, p.y, p.z);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-/** A ball without a seam, so bumps run right round it. */
-const ball = (detail) => {
-  const g = new THREE.IcosahedronGeometry(1, detail);
-  g.deleteAttribute("uv");
-  g.deleteAttribute("normal");
-  return mergeVertices(g, 1e-4);
-};
-
 /* ─── brain: about 1 unit long, facing +x ─────────────────────────────── */
-export function brainGeometry(detail = 38) {
+export function* brainGeometry(detail = 38) {
   const n = noiseFrom(11);
   const deep = new THREE.Color("#8E2F52");
   const top = new THREE.Color("#F7A3B5");
   const folds = [];
-  const g = reshape(ball(detail), (p) => {
+  const g = yield* reshape(yield* ball(detail), (p) => {
     const w = v(n.noise3d(p.x * 1.5, p.y * 1.5, p.z * 1.5), n.noise3d(p.y * 1.5 + 9, p.z * 1.5, p.x * 1.5), n.noise3d(p.z * 1.5 + 4, p.x * 1.5, p.y * 1.5 + 7)).multiplyScalar(0.34);
     const f = 1 - Math.min(1, Math.abs(n.noise3d(p.x * 2.1 + w.x * 1.9, p.y * 2.1 + w.y * 1.9, p.z * 2.1 + w.z * 1.9)) * 3.6); // 1 in a groove
     const split = Math.exp(-((p.z / 0.075) ** 2)) * smooth(p.y, -0.35, 0.15);
@@ -61,36 +30,34 @@ export function brainGeometry(detail = 38) {
     p.z *= 0.8;
     p.x *= 1.06;
   });
-  paint(g, (c, p, i) => c.copy(top).lerp(deep, Math.min(1, folds[i] * 1.1)));
+  yield* paint(g, (c, p, i) => c.copy(top).lerp(deep, Math.min(1, folds[i] * 1.1)));
   // the cerebellum and the stem, tucked under the back
-  const small = reshape(ball(12), (p) => {
+  const small = yield* reshape(yield* ball(12), (p) => {
     const r = 1 - 0.05 * Math.abs(Math.sin(p.y * 17));
     p.multiplyScalar(r);
     p.set(p.x * 0.38 - 0.56, p.y * 0.27 - 0.56, p.z * 0.5);
   });
-  paint(small, (c, p) => c.set("#E88FA6").multiplyScalar(0.8 + 0.2 * Math.abs(Math.sin(p.y * 60))));
+  yield* paint(small, (c, p) => c.set("#E88FA6").multiplyScalar(0.8 + 0.2 * Math.abs(Math.sin(p.y * 60))));
   const stem = new THREE.CylinderGeometry(0.13, 0.1, 0.7, 20, 1);
   stem.deleteAttribute("uv");
   stem.rotateZ(-0.25).translate(-0.24, -0.78, 0);
-  paint(stem, (c) => c.set("#F2B3C0"));
-  return mergeGeometries([g, small, mergeVertices(stem)]);
+  yield* paint(stem, (c) => c.set("#F2B3C0"));
+  return yield* join([g, small, stem]);
 }
 
 /* ─── muscle: a belly of fibres between two tendons, along x, 2 units long ─ */
-export function muscleGeometry() {
+export function* muscleGeometry() {
   const parts = [];
   const red = new THREE.Color("#C8323F");
   const dark = new THREE.Color("#8E1D2C");
   const cream = new THREE.Color("#FFE9DC");
   const rand = seeded(5);
-  const strand = (a0, ring, r0) => {
-    const SEG = 72;
-    const RAD = 12;
-    const g = new THREE.CylinderGeometry(1, 1, 1, RAD, SEG, true);
-    g.deleteAttribute("uv");
+  const tube = weld(new THREE.CylinderGeometry(1, 1, 1, 12, 72, true).deleteAttribute("uv"));
+  const strand = function* (a0, ring, r0) {
+    const g = tube.clone();
     const phase = rand() * 6.28;
     const wob = 0.02 + rand() * 0.02;
-    reshape(g, (p) => {
+    yield* reshape(g, (p) => {
       const t = p.y + 0.5; // 0 … 1 along the muscle
       const belly = Math.sin(Math.PI * smooth(t, 0.06, 0.94)) ** 0.8;
       const a = a0 + (t - 0.5) * 0.5;
@@ -100,21 +67,20 @@ export function muscleGeometry() {
       p.set(x, Math.cos(a) * out + p.x * thick, Math.sin(a) * out + p.z * thick);
       p.y += 0.1 * belly + wob * Math.sin(t * 9 + phase) * belly;
     });
-    paint(g, (c, p) => {
+    yield* paint(g, (c, p) => {
       const t = p.x / 2.1 + 0.5;
       const tendon = 1 - smooth(Math.min(t, 1 - t), 0.075, 0.2);
       c.copy(dark).lerp(red, 0.45 + 0.55 * Math.abs(Math.sin(t * 105 + phase))).lerp(cream, tendon);
     });
-    parts.push(mergeVertices(g, 1e-5));
+    parts.push(g);
   };
-  for (let i = 0; i < 13; i++) strand((i / 13) * Math.PI * 2, 0.31, 0.105);
-  for (let i = 0; i < 6; i++) strand((i / 6) * Math.PI * 2 + 0.3, 0.13, 0.12);
-  parts.forEach((g) => g.computeVertexNormals());
-  return mergeGeometries(parts);
+  for (let i = 0; i < 13; i++) yield* strand((i / 13) * Math.PI * 2, 0.31, 0.105);
+  for (let i = 0; i < 6; i++) yield* strand((i / 6) * Math.PI * 2 + 0.3, 0.13, 0.12);
+  return yield* join(parts);
 }
 
 /* ─── pancreas: a lobed gland, thick at one end, 2 units long ──────────── */
-export function pancreasGeometry() {
+export function* pancreasGeometry() {
   const path = new THREE.CatmullRomCurve3([v(-0.95, -0.24, 0), v(-0.62, -0.02, 0.08), v(-0.2, 0.05, 0.12), v(0.25, 0.1, 0.05), v(0.66, 0.24, -0.06), v(0.98, 0.42, -0.12)]);
   const rand = seeded(23);
   const n = noiseFrom(4);
@@ -122,7 +88,7 @@ export function pancreasGeometry() {
   const light = new THREE.Color("#FFC98A");
   const deep = new THREE.Color("#C2632F");
   const at = v(0, 0, 0);
-  const lobe = ball(5);
+  const lobe = yield* ball(5);
   const N = 190;
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1);
@@ -134,25 +100,25 @@ export function pancreasGeometry() {
     const cx = at.x + (rand() - 0.5) * 0.05;
     const cy = at.y + Math.cos(a) * r * 0.8;
     const cz = at.z + Math.sin(a) * r * 0.72;
-    reshape(g, (p) => p.multiplyScalar(s * (1 + 0.12 * n.noise3d(p.x * 2 + i, p.y * 2, p.z * 2))).add(v(cx, cy, cz)));
+    yield* reshape(g, (p) => p.multiplyScalar(s * (1 + 0.12 * n.noise3d(p.x * 2 + i, p.y * 2, p.z * 2))).add(v(cx, cy, cz)));
     const tone = 0.55 + rand() * 0.45;
-    paint(g, (c, p) => c.copy(deep).lerp(light, tone * smooth(Math.hypot(p.y - at.y, p.z - at.z), r * 0.45, r * 0.95 + s * 0.8)));
+    yield* paint(g, (c, p) => c.copy(deep).lerp(light, tone * smooth(Math.hypot(p.y - at.y, p.z - at.z), r * 0.45, r * 0.95 + s * 0.8)));
     parts.push(g);
   }
   // the gland under the lobes, and the duct that runs out of its head
   const core = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path.getPoints(20).slice(1, 17)), 60, 0.1, 14);
   core.deleteAttribute("uv");
-  parts.push(paint(core, (c) => c.copy(deep)));
+  parts.push(yield* paint(core, (c) => c.copy(deep)));
   const duct = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([v(-0.85, -0.2, 0.1), v(-1.08, -0.34, 0.14), v(-1.2, -0.58, 0.1)]), 20, 0.045, 10);
   duct.deleteAttribute("uv");
-  parts.push(paint(duct, (c) => c.set("#8FCB9B")));
-  return mergeGeometries(parts.map((g) => (g.index ? g : mergeVertices(g))));
+  parts.push(yield* paint(duct, (c) => c.set("#8FCB9B")));
+  return yield* join(parts);
 }
 
 /* ─── the womb, its tubes and the ovaries: about 2.5 units across ──────── */
 export const OVARY = { x: 1.03, y: -0.02, z: 0.12, rx: 0.33, ry: 0.23, rz: 0.2 };
 
-export function wombGeometry() {
+export function* wombGeometry() {
   const parts = [];
   const n = noiseFrom(8);
   // the body: a pear, flattened front to back, with its neck below
@@ -163,8 +129,8 @@ export function wombGeometry() {
   const curve = new THREE.SplineCurve(profile);
   const body = new THREE.LatheGeometry(curve.getPoints(64), 64);
   body.deleteAttribute("uv");
-  const pear = mergeVertices(body, 1e-4);
-  reshape(pear, (p) => {
+  const pear = weld(body);
+  yield* reshape(pear, (p) => {
     const horn = smooth(p.y, 0.15, 0.42) * 0.2; // the corners where the tubes join
     p.x *= 1.06 + horn;
     p.z *= 0.74;
@@ -172,7 +138,7 @@ export function wombGeometry() {
   });
   const pale = new THREE.Color("#FF9DB3");
   const deep = new THREE.Color("#BE3560");
-  parts.push(paint(pear, (c, p) => c.copy(deep).lerp(pale, 0.35 + 0.5 * smooth(p.y, -0.7, 0.45) + 0.12 * n.noise3d(p.x * 5, p.y * 5, p.z * 5))));
+  parts.push(yield* paint(pear, (c, p) => c.copy(deep).lerp(pale, 0.35 + 0.5 * smooth(p.y, -0.7, 0.45) + 0.12 * n.noise3d(p.x * 5, p.y * 5, p.z * 5))));
 
   for (const s of [-1, 1]) {
     // the tube arches out over the ovary and opens like a flower beside it
@@ -189,7 +155,8 @@ export function wombGeometry() {
       pos.setXYZ(i, P.x + (pos.getX(i) - P.x) * r, P.y + (pos.getY(i) - P.y) * r, P.z + (pos.getZ(i) - P.z) * r);
     }
     tube.computeVertexNormals();
-    parts.push(paint(tube, (c, p) => c.copy(deep).lerp(pale, 0.3 + 0.6 * smooth(Math.abs(p.x), 0.4, 1.4))));
+    yield;
+    parts.push(yield* paint(tube, (c, p) => c.copy(deep).lerp(pale, 0.3 + 0.6 * smooth(Math.abs(p.x), 0.4, 1.4))));
     // its fingers
     for (let i = 0; i < 11; i++) {
       const a = (i / 11) * Math.PI * 2;
@@ -197,25 +164,25 @@ export function wombGeometry() {
       const len = 0.2 + 0.05 * Math.sin(i * 2.1);
       const f = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([at, at.clone().add(v(Math.cos(a) * 0.05, -len * 0.5, Math.sin(a) * 0.05)), at.clone().add(v(Math.cos(a) * 0.015 - s * 0.05, -len, Math.sin(a) * 0.02))]), 12, 0.034, 8);
       f.deleteAttribute("uv");
-      parts.push(paint(f, (c, p) => c.set("#FF9FB4").lerp(new THREE.Color("#FFD6DE"), smooth(0.05 - p.y, 0, 0.2))));
+      parts.push(yield* paint(f, (c, p) => c.set("#FF9FB4").lerp(new THREE.Color("#FFD6DE"), smooth(0.05 - p.y, 0, 0.2))));
     }
     // the cord that holds the ovary to the womb
     const cord = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([v(s * 0.36, 0.18, 0.02), v(s * 0.55, 0.1, 0.05), v(s * 0.75, 0.0, 0.1)]), 20, 0.035, 10);
     cord.deleteAttribute("uv");
-    parts.push(paint(cord, (c) => c.set("#F4C3C6")));
+    parts.push(yield* paint(cord, (c) => c.set("#F4C3C6")));
   }
-  return mergeGeometries(parts);
+  return yield* join(parts);
 }
 
-export function ovaryGeometry() {
+export function* ovaryGeometry() {
   const n = noiseFrom(31);
-  const g = reshape(ball(14), (p) => {
+  const g = yield* reshape(yield* ball(14), (p) => {
     p.multiplyScalar(1 + 0.045 * n.noise3d(p.x * 2.4, p.y * 2.4, p.z * 2.4));
     p.set(p.x * OVARY.rx, p.y * OVARY.ry, p.z * OVARY.rz);
   });
   const a = new THREE.Color("#FFE3DC");
   const b = new THREE.Color("#E88B9C");
-  return paint(g, (c, p) => c.copy(b).lerp(a, 0.5 + 0.5 * n.noise3d(p.x * 7, p.y * 7, p.z * 7)));
+  return yield* paint(g, (c, p) => c.copy(b).lerp(a, 0.5 + 0.5 * n.noise3d(p.x * 7, p.y * 7, p.z * 7)));
 }
 /** Where the follicles sit on an ovary: a string of pearls round its face. */
 export const FOLLICLES = Array.from({ length: 12 }, (_, i) => {

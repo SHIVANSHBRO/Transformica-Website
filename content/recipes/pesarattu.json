@@ -1,0 +1,31 @@
+{
+  "title": "Pesarattu (green moong dosa)",
+  "summary": "Andhra breakfast dosa made from whole green moong. Nothing to ferment.",
+  "made": "dal",
+  "meals": ["breakfast"],
+  "diet": "vegan",
+  "minutes": 15,
+  "wait": "overnight to soak",
+  "serves": 1,
+  "per": { "protein": 18, "kcal": 305 },
+  "goodFor": ["pcos", "thyroid", "post-pregnancy"],
+  "ingredients": [
+    { "amount": "75 g", "text": "whole green moong (⅓ cup heaped), soaked 6 to 8 hours or overnight" },
+    { "amount": "1 inch", "text": "ginger" },
+    { "amount": "2", "text": "green chillies" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "text": "salt" },
+    { "amount": "2 tbsp", "text": "chopped onion (optional)" },
+    { "amount": "1 tsp", "text": "oil (5 g)" }
+  ],
+  "steps": [
+    "Drain the moong. Grind with ginger, chillies, jeera, salt and about ¼ cup water into a smooth batter, like dosa batter.",
+    "Heat a tawa on medium-high until a sprinkle of water sizzles. Wipe with an oiled cloth.",
+    "Pour a ladle in the centre and spread outwards in a thin circle.",
+    "Scatter onion on top, drizzle oil around the edge and cook 2 minutes until crisp and golden underneath.",
+    "Flip for 30 seconds if you like it softer, or fold and serve with coconut or tomato chutney."
+  ],
+  "tip": "No fermentation needed, so you can make it the same morning if you soak at night.",
+  "region": "Andhra Pradesh",
+  "uses": ["onion", "moong"]
+}

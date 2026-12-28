@@ -1,28 +1,33 @@
 {
   "title": "Moong dal chilla with paneer",
-  "summary": "Soft lentil pancakes with a paneer filling. Soak the dal at night and breakfast takes 20 minutes.",
+  "summary": "Thin lentil pancakes folded over spiced paneer. Soak at night, eat by eight.",
+  "made": "dal",
   "meals": ["breakfast", "snack"],
   "diet": "veg",
-  "minutes": 20,
-  "serves": 2,
-  "goodFor": ["high-protein", "pcos", "thyroid", "busy", "tiffin"],
+  "minutes": 15,
+  "wait": "4 to 6 hours to soak",
+  "serves": 1,
+  "per": { "protein": 24, "kcal": 400 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "post-pregnancy", "tiffin"],
   "ingredients": [
-    { "amount": "120 g", "text": "yellow moong dal, soaked overnight", "food": "moong-dal", "grams": 120 },
-    { "amount": "100 g", "text": "paneer, crumbled", "food": "paneer", "grams": 100 },
-    { "amount": "1", "text": "small onion, finely chopped", "food": "onion", "grams": 50 },
-    { "amount": "1", "text": "green chilli and a small piece of ginger" },
-    { "amount": "2 tablespoons", "text": "chopped coriander" },
-    { "amount": "½ teaspoon", "text": "roasted jeera powder, and salt to taste" },
-    { "amount": "2 teaspoons", "text": "oil", "food": "oil", "grams": 10 }
+    { "amount": "60 g", "text": "yellow moong dal (⅓ cup), soaked 4 to 6 hours" },
+    { "amount": "½ inch", "text": "ginger" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "½ tsp", "text": "jeera" },
+    { "text": "salt" },
+    { "amount": "50 g", "text": "paneer, crumbled, mixed with a pinch of chaat masala and coriander" },
+    { "amount": "2 tbsp", "text": "finely chopped onion (30 g)" },
+    { "amount": "1 tsp", "text": "oil (5 g)" }
   ],
   "steps": [
-    "Drain the dal. Blend it with the chilli, ginger, salt and about 4 tablespoons of water until smooth. The batter should pour slowly.",
-    "Mix the paneer with the onion, coriander, jeera powder and a pinch of salt.",
-    "Heat a non-stick tawa on medium. Spread a ladle of batter into a thin circle and drizzle a few drops of oil around it.",
-    "When the edges lift, about 2 minutes, flip it and cook the other side for 1 minute.",
-    "Spoon some paneer on one half, fold and press lightly. Repeat with the rest. Makes 4."
+    "Drain the soaked dal. Grind with ginger, chilli, jeera, salt and 3 to 4 tbsp water into a smooth, pourable batter.",
+    "Stir in the chopped onion.",
+    "Heat a non-stick tawa on medium and grease lightly with oil.",
+    "Pour a ladle of batter and spread into a thin round. Cook 2 to 3 minutes until the bottom is golden.",
+    "Drizzle oil on the edges, flip and cook 1 minute.",
+    "Spread the paneer mix on half, fold and serve. Makes 2 chillas."
   ],
-  "tip": "The batter keeps in the fridge for 2 days, so you can soak and blend once for two breakfasts.",
-  "art": { "kind": "chilla", "color": "#E3B23C" },
-  "draft": true
+  "tip": "Soak the dal at night and grind in the morning; the batter keeps 2 days in the fridge.",
+  "region": "North India",
+  "uses": ["paneer", "onion", "moong"]
 }

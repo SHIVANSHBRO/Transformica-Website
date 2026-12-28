@@ -1,0 +1,34 @@
+{
+  "title": "Thick dal with soya chunks",
+  "summary": "Your everyday toor dal with soya chunks cooked into it. Same taste, three times the protein.",
+  "made": "soya",
+  "meals": ["lunch", "dinner"],
+  "diet": "veg",
+  "minutes": 25,
+  "serves": 1,
+  "per": { "protein": 28, "kcal": 330 },
+  "goodFor": ["high-protein", "pcos", "post-pregnancy", "wedding"],
+  "ingredients": [
+    { "amount": "40 g", "text": "toor dal (¼ cup), rinsed" },
+    { "amount": "35 g", "text": "soya chunks (⅓ cup)" },
+    { "amount": "1½ cups", "text": "water" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "text": "salt" },
+    { "amount": "1 tsp", "text": "ghee (5 g)", "part": "Tadka" },
+    { "amount": "½ tsp", "text": "jeera", "part": "Tadka" },
+    { "amount": "2", "text": "garlic cloves, chopped", "part": "Tadka" },
+    { "amount": "½", "text": "small onion (40 g)", "part": "Tadka" },
+    { "amount": "½", "text": "tomato (50 g)", "part": "Tadka" },
+    { "amount": "½ tsp", "text": "chilli powder", "part": "Tadka" }
+  ],
+  "steps": [
+    "Soak the soya chunks in hot water 5 minutes, squeeze and cut each in half.",
+    "Put dal, soya, haldi, salt and 1½ cups water in a pressure cooker. Cook 3 whistles on medium, then let the pressure drop by itself.",
+    "Open and whisk the dal so it's smooth with soya pieces in it. Add a little water if too thick.",
+    "Tadka: heat ghee in a small pan. Add jeera and garlic; when the garlic turns golden, add onion for 2 minutes, then tomato and chilli powder for 2 minutes.",
+    "Pour the tadka into the dal, simmer 2 minutes and serve."
+  ],
+  "tip": "The easiest upgrade if you already eat dal every day.",
+  "side": true,
+  "uses": ["onion", "tomato", "soya", "toor dal"]
+}

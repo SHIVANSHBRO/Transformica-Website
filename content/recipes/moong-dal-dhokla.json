@@ -1,0 +1,35 @@
+{
+  "title": "Moong dal dhokla",
+  "summary": "Soft, spongy and steamed, made from dal instead of besan, with no sugar syrup.",
+  "made": "dal",
+  "meals": ["snack", "breakfast"],
+  "diet": "veg",
+  "jain": true,
+  "minutes": 30,
+  "wait": "4 hours to soak",
+  "serves": 4,
+  "goodFor": ["pcos", "thyroid", "post-pregnancy", "tiffin"],
+  "ingredients": [
+    { "amount": "200 g", "text": "yellow moong dal (1 cup), soaked 4 hours", "food": "moong-dal", "grams": 200 },
+    { "amount": "100 g", "text": "curd", "food": "curd", "grams": 100 },
+    { "amount": "2", "text": "green chillies" },
+    { "amount": "a pinch", "text": "of hing" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "salt" },
+    { "amount": "1½ tsp", "text": "fruit salt" },
+    { "amount": "1 tbsp", "text": "oil (14 g)", "food": "oil", "grams": 14, "part": "Tadka" },
+    { "amount": "1 tsp", "text": "rai", "part": "Tadka" },
+    { "amount": "1 tbsp", "text": "sesame seeds (9 g)", "food": "til", "grams": 9, "part": "Tadka" },
+    { "amount": "10", "text": "curry leaves", "part": "Tadka" },
+    { "amount": "2 tbsp", "text": "grated coconut (10 g)", "food": "coconut", "grams": 10 }
+  ],
+  "steps": [
+    "Drain the dal. Grind it with the curd, chillies, hing, haldi and salt into a thick, slightly grainy batter.",
+    "Bring 2 inches of water to a boil in a steamer or a big pot with a lid. Grease a 7-inch thali.",
+    "Stir the fruit salt into the batter: it will froth up. Pour it into the thali at once.",
+    "Steam 15 minutes on medium-high. A knife pushed in the middle should come out clean. Rest 5 minutes and cut into squares.",
+    "Heat the oil, add the rai, then the sesame and curry leaves for 10 seconds. Pour over the dhokla and scatter the coconut."
+  ],
+  "tip": "Have the water already boiling before the fruit salt goes in. A batter that waits goes flat.",
+  "region": "Gujarat"
+}

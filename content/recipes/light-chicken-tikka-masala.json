@@ -1,0 +1,38 @@
+{
+  "title": "Light chicken tikka masala",
+  "summary": "All the sauce, with Greek yogurt in place of the cream.",
+  "made": "chicken",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 30,
+  "serves": 3,
+  "per": { "protein": 42, "kcal": 330 },
+  "goodFor": ["high-protein", "wedding"],
+  "ingredients": [
+    { "amount": "500 g", "text": "chicken breast, diced" },
+    { "amount": "1 tbsp", "text": "coconut oil or any oil (14 g)" },
+    { "amount": "1", "text": "onion (100 g), finely chopped" },
+    { "amount": "4", "text": "garlic cloves, grated" },
+    { "amount": "1 tbsp", "text": "grated ginger" },
+    { "amount": "2 tbsp", "text": "tomato puree" },
+    { "amount": "1 tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "garam masala" },
+    { "amount": "¼ tsp", "text": "chilli powder" },
+    { "text": "salt" },
+    { "text": "pepper" },
+    { "amount": "400 g", "text": "tinned or fresh chopped tomatoes" },
+    { "amount": "1½ cups", "text": "chicken stock or water" },
+    { "amount": "3 tbsp", "text": "Greek yogurt (45 g)" },
+    { "amount": "20 g", "text": "chopped cashews to garnish" }
+  ],
+  "steps": [
+    "Heat oil in a pan on medium. Add chicken, onion, salt and pepper and cook 6 to 8 minutes until the chicken is no longer pink.",
+    "Lower the flame. Add garlic, ginger, tomato puree and spices with a splash of water. Cook 1 to 2 minutes so the spices release their aroma.",
+    "Add the tomatoes and stock. Simmer about 10 minutes, stirring now and then, until the sauce reduces by half and thickens.",
+    "Turn off the flame and wait 1 minute, then stir in the yogurt (adding it on the flame can split it).",
+    "Top with cashews and eat with rice or roti."
+  ],
+  "tip": "Whisk the yogurt smooth before adding so it blends into the sauce.",
+  "side": true,
+  "uses": ["greek yogurt", "onion", "tomato", "cashew", "coconut", "chicken"]
+}

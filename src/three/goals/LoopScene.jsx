@@ -13,7 +13,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { makeGlowTexture } from "../materials.js";
 import { FOLLICLES, OVARY, fatCells, keyGeometry, muscleGeometry, ovaryGeometry, pancreasGeometry, tapeGeometry, tapeTexture, wombGeometry } from "./organs.js";
 import { PUSH, STATIONS } from "../../goals/loop.js";
-import { Shell, ease, seeded, useTurn } from "./shell.jsx";
+import { Shell, ease, seeded, useModels, useTurn } from "./shell.jsx";
 
 const FOV = 26;
 const LOOK = { at: [0, 6, 9], to: [0, 0, 0] };
@@ -33,7 +33,7 @@ function layout(aspect) {
 }
 
 /* ─── glass pipe: clear in the middle, bright at the edge ─────────────── */
-const pipeMaterial = () =>
+export const pipeMaterial = () =>
   new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -52,7 +52,9 @@ const pipeMaterial = () =>
       }`,
   });
 
-function Machine({ state }) {
+const MODELS = { muscle: muscleGeometry, pancreas: pancreasGeometry, womb: wombGeometry, ovary: ovaryGeometry, key: keyGeometry };
+
+function Machine({ state, models }) {
   const { size, camera } = useThree();
   const aspect = size.width / size.height;
   const L = useMemo(() => layout(aspect), [aspect]);
@@ -68,12 +70,12 @@ function Machine({ state }) {
 
   const geo = useMemo(
     () => ({
-      muscle: muscleGeometry(), pancreas: pancreasGeometry(), womb: wombGeometry(), ovary: ovaryGeometry(), key: keyGeometry(), tape: tapeGeometry(0.2),
+      ...models, tape: tapeGeometry(0.2),
       ball: new THREE.SphereGeometry(1, 28, 20), cube: new RoundedBoxGeometry(1, 1, 1, 3, 0.14), pad: new THREE.CylinderGeometry(1, 1.04, 0.14, 72), ring: new THREE.TorusGeometry(1, 0.022, 10, 96),
       collar: new THREE.TorusGeometry(0.2, 0.045, 14, 40), lock: new THREE.CylinderGeometry(0.2, 0.2, 0.07, 48), hole: new THREE.CircleGeometry(0.042, 24), slot: new THREE.PlaneGeometry(0.034, 0.1), plane: new THREE.PlaneGeometry(1, 1),
       arc: new THREE.TorusGeometry(0.62, 0.075, 18, 48, Math.PI / 2 - 0.3), post: new THREE.CylinderGeometry(0.03, 0.05, 1, 16),
     }),
-    [],
+    [models],
   );
   const tape = useMemo(() => tapeTexture(), []);
   const blob = useMemo(() => makeGlowTexture(), []);
@@ -381,12 +383,14 @@ function Machine({ state }) {
 }
 
 export default function LoopScene({ state, ...rest }) {
+  const models = useModels(MODELS);
+  if (!models) return null;
   return (
     <Shell {...rest} look={LOOK} fov={FOV} env={0.42}>
       <directionalLight position={[-3, 7, 5]} intensity={2.6} />
       <directionalLight position={[6, 3, -5]} intensity={2.4} color="#8AA6FF" />
       <directionalLight position={[-6, 2, -4]} intensity={1.8} color="#FF7FA8" />
-      <Machine state={state} />
+      <Machine state={state} models={models} />
     </Shell>
   );
 }

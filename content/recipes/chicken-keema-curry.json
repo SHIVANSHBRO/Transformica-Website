@@ -1,0 +1,41 @@
+{
+  "title": "Chicken keema curry",
+  "summary": "Lean chicken mince with whole spices. Dry enough to stuff in a paratha tomorrow.",
+  "made": "chicken",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 35,
+  "serves": 3,
+  "per": { "protein": 39, "kcal": 305 },
+  "goodFor": ["high-protein", "pcos", "tiffin", "wedding"],
+  "ingredients": [
+    { "amount": "500 g", "text": "chicken breast mince (ask the butcher to mince skinless breast)" },
+    { "amount": "1", "text": "onion (100 g), finely chopped" },
+    { "amount": "1", "text": "tomato (100 g), pureed" },
+    { "amount": "2 tbsp", "text": "oil (28 g)" },
+    { "amount": "2", "text": "bay leaves" },
+    { "amount": "5", "text": "peppercorns" },
+    { "amount": "2", "text": "green cardamom" },
+    { "amount": "1", "text": "small cinnamon stick" },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "1 tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "1 tsp", "text": "garam masala" },
+    { "amount": "1 tsp", "text": "salt" },
+    { "amount": "½ cup", "text": "water" },
+    { "text": "coriander" }
+  ],
+  "steps": [
+    "Heat oil in a kadai on medium. Add the whole spices and let them sizzle 20 seconds.",
+    "Add onion and cook 5 minutes until brown.",
+    "Add ginger-garlic paste and chilli for 1 minute, then the tomato puree. Cook 5 minutes until thick.",
+    "Add haldi, coriander powder, chilli powder and salt and cook 30 seconds.",
+    "Add the mince and break it up with the spatula. Cook 3 minutes until it turns white all over.",
+    "Add water, cover and cook 10 to 12 minutes, then uncover and cook until dry. Add garam masala and coriander."
+  ],
+  "tip": "Add a cup of peas in the last 5 minutes for keema matar, adding 3 to 4 g protein per serving.",
+  "side": true,
+  "uses": ["onion", "tomato", "chicken", "mince"]
+}

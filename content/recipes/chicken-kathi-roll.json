@@ -1,0 +1,35 @@
+{
+  "title": "Chicken kathi roll",
+  "summary": "The Kolkata street roll with 120 g of chicken inside and a teaspoon and a half of oil in all.",
+  "made": "chicken",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 25,
+  "wait": "15 minutes to marinate",
+  "serves": 1,
+  "goodFor": ["high-protein", "tiffin"],
+  "ingredients": [
+    { "amount": "120 g", "text": "boneless chicken breast, in thin strips", "food": "chicken-breast", "grams": 120 },
+    { "amount": "2 tbsp", "text": "thick curd (30 g)", "food": "curd", "grams": 30 },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "amount": "50 g", "text": "atta (scant ½ cup)", "food": "atta", "grams": 50 },
+    { "amount": "1½ tsp", "text": "oil (7 g)", "food": "oil", "grams": 7 },
+    { "amount": "½", "text": "onion (40 g), sliced", "food": "onion", "grams": 40 },
+    { "amount": "½", "text": "capsicum (40 g), in strips", "food": "capsicum", "grams": 40 },
+    { "amount": "½", "text": "lemon, juiced" },
+    { "amount": "1 tbsp", "text": "green chutney" }
+  ],
+  "steps": [
+    "Mix the chicken with the curd, ginger-garlic paste, chilli powder, garam masala and salt. Leave it for 15 minutes.",
+    "Knead the atta with a pinch of salt and water into a soft dough. Roll it into one large, thin roti.",
+    "Heat 1 tsp oil in a pan on high. Cook the chicken 5 to 6 minutes, turning, until browned and no pink is left.",
+    "Add the onion and capsicum and toss for 1 minute, so they stay crunchy.",
+    "Cook the roti on a hot tawa, 40 seconds a side, with the last ½ tsp oil.",
+    "Spread the chutney, lay the chicken down the middle, squeeze the lemon over and roll it up tight in paper."
+  ],
+  "tip": "Slice the onion paper-thin and leave it in the lemon juice while you cook.",
+  "region": "Kolkata"
+}

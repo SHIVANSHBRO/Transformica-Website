@@ -1,0 +1,40 @@
+{
+  "title": "Firecracker chicken popcorn",
+  "summary": "Crisp bites of chicken in a sticky chilli, butter and honey glaze.",
+  "made": "chicken",
+  "meals": ["snack"],
+  "diet": "nonveg",
+  "minutes": 30,
+  "serves": 2,
+  "per": { "protein": 40, "kcal": 380 },
+  "goodFor": ["high-protein", "wedding"],
+  "ingredients": [
+    { "amount": "400 g", "text": "boneless chicken thigh, in small cubes" },
+    { "amount": "1 tsp", "text": "garlic powder" },
+    { "amount": "1 tsp", "text": "garlic paste" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "pepper" },
+    { "amount": "¾ tsp", "text": "salt" },
+    { "amount": "1", "text": "egg white (33 g)" },
+    { "amount": "2 tbsp", "text": "cornflour (16 g)" },
+    { "text": "oil spray" },
+    { "amount": "1 tbsp", "text": "butter (14 g)", "part": "Sauce" },
+    { "amount": "1 tsp", "text": "garlic paste", "part": "Sauce" },
+    { "amount": "½ to 1 tsp", "text": "chilli flakes", "part": "Sauce" },
+    { "amount": "½ tsp", "text": "chilli powder", "part": "Sauce" },
+    { "amount": "1 tsp", "text": "honey (7 g)", "part": "Sauce" },
+    { "amount": "1 to 2 tsp", "text": "mustard sauce", "part": "Sauce" },
+    { "amount": "3 to 4 tbsp", "text": "hot water", "part": "Sauce" },
+    { "text": "spring onion to garnish" }
+  ],
+  "steps": [
+    "Mix the chicken with the spices, egg white and cornflour until every piece is coated. Rest 15 to 20 minutes.",
+    "Air fryer: spray the basket, add the chicken in one layer and cook at 200°C for 12 to 15 minutes, shaking halfway. Oven: 220°C for 18 to 22 minutes, flipping once. Pan: shallow-fry in 1 tbsp oil on medium, 6 to 8 minutes.",
+    "Sauce: melt butter in a pan on low, add garlic for 30 seconds, then chilli flakes, chilli powder, honey, mustard sauce and hot water.",
+    "Simmer 1 to 2 minutes until slightly thick.",
+    "Add the crispy chicken, toss to coat, garnish with spring onion and serve straight away."
+  ],
+  "tip": "Toss in the sauce only just before eating or the coating goes soft.",
+  "note": "In an air fryer or oven. Shallow frying adds about 60 kcal a serving.",
+  "uses": ["onion", "egg white", "egg", "chicken", "cornflour", "honey"]
+}

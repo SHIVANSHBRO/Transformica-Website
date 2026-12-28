@@ -1,0 +1,28 @@
+{
+  "title": "Anda chaat",
+  "summary": "Boiled eggs, but nobody will call them boring: chutney, onion, tomato and a lot of lemon.",
+  "made": "egg",
+  "meals": ["snack"],
+  "diet": "egg",
+  "minutes": 15,
+  "serves": 1,
+  "goodFor": ["pcos", "thyroid", "busy"],
+  "ingredients": [
+    { "amount": "2", "text": "eggs (100 g)", "food": "egg", "grams": 100 },
+    { "amount": "2 tbsp", "text": "chopped onion (30 g)", "food": "onion", "grams": 30 },
+    { "amount": "2 tbsp", "text": "chopped tomato (30 g)", "food": "tomato", "grams": 30 },
+    { "amount": "1 tbsp", "text": "green chutney" },
+    { "amount": "2 tsp", "text": "tamarind chutney (10 g)", "food": "jaggery", "grams": 5 },
+    { "amount": "½ tsp", "text": "chaat masala" },
+    { "amount": "a pinch", "text": "of red chilli powder" },
+    { "amount": "½", "text": "lemon, juiced" },
+    { "amount": "1 tbsp", "text": "chopped coriander" }
+  ],
+  "steps": [
+    "Lower the eggs into boiling water and cook 10 minutes. Cool them in cold water, peel and halve.",
+    "Lay the halves on a plate, yolk up. Sprinkle with chaat masala and chilli powder.",
+    "Spoon both chutneys over the top.",
+    "Scatter the onion, tomato and coriander, squeeze the lemon over and eat straight away."
+  ],
+  "tip": "Boil four eggs in the morning, and the evening plate takes three minutes."
+}

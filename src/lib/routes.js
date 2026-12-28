@@ -57,8 +57,8 @@ export const PAGES = {
   },
   recipes: {
     path: "/recipes",
-    title: "Healthy Indian recipes with protein and calories worked out | Transformica",
-    description: "Indian recipes you can filter by meal, diet, time and goal, each with protein and calories per serving.",
+    title: "High-protein Indian recipes by cooking time | Transformica",
+    description: "How long have you got? Turn the timer and get a high-protein dish that fits, from 5 minutes up, with protein and calories for every serving.",
   },
   articles: {
     path: "/articles",

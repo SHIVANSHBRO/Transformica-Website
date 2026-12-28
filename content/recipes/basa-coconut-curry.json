@@ -1,0 +1,38 @@
+{
+  "title": "Basa curry in coconut milk",
+  "summary": "Boneless fish in a smooth coconut gravy with curry leaves.",
+  "made": "fish",
+  "meals": ["lunch", "dinner"],
+  "diet": "nonveg",
+  "minutes": 25,
+  "serves": 2,
+  "per": { "protein": 24, "kcal": 325 },
+  "goodFor": ["high-protein", "thyroid", "post-pregnancy"],
+  "ingredients": [
+    { "amount": "250 g", "text": "basa fillet, in 2-inch pieces" },
+    { "amount": "2 tsp", "text": "oil (10 g), divided" },
+    { "amount": "1", "text": "large onion (150 g), chopped" },
+    { "amount": "1", "text": "large tomato (150 g), chopped" },
+    { "amount": "2 tsp", "text": "ginger-garlic paste" },
+    { "amount": "2 sprigs", "text": "curry leaves" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "chilli powder" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "amount": "½ cup", "text": "thick coconut milk (120 ml)" },
+    { "amount": "1½ cups", "text": "water" }
+  ],
+  "steps": [
+    "Heat 1 tsp oil on medium. Cook onion 4 minutes until see-through, add ginger-garlic for 1 minute, then tomato until soft (3 minutes).",
+    "Cool slightly and blend into a smooth paste with a little water.",
+    "Heat the remaining oil, add curry leaves, then the paste. Fry 2 minutes.",
+    "Add haldi, chilli and coriander powders and cook 2 to 3 minutes until the raw smell goes.",
+    "Add ½ cup water and salt and simmer 5 minutes on medium.",
+    "Stir in the coconut milk and 1 cup water, then slide in the fish. Cook on low 5 minutes without stirring hard, until the fish turns white and flaky.",
+    "Add garam masala, simmer 1 minute and serve with rice."
+  ],
+  "tip": "Shake the pan instead of stirring once the fish is in, so the pieces stay whole.",
+  "side": true,
+  "uses": ["onion", "tomato", "coconut milk", "coconut", "milk", "basa", "curry leaves"]
+}

@@ -3,7 +3,7 @@
 // message each visitor builds up as they tap. What they pick stays in the page
 // and goes only into the WhatsApp message they choose to send.
 import { lazy, useEffect, useRef, useState } from "react";
-import { Check, MessageCircle, Phone, Star } from "lucide-react";
+import { Camera, Check, Copy, Keyboard, MessageCircle, Phone, ScanBarcode, Search, Star } from "lucide-react";
 import { Key } from "../components/Key.jsx";
 import { PLANS, rupees } from "../data/plans.js";
 import { TESTIMONIALS } from "../data/testimonials.js";
@@ -120,6 +120,8 @@ export function FigureHero({ title, lede, facts, scene, poster, label, spots, pr
 
 /* ─── how the coaching goes ────────────────────────────────────────────── */
 const PRO = PLANS.find((p) => p.id === "pro");
+// the ways the app logs a meal, in the order people reach for them
+const WAYS = [[Camera, "Photo"], [ScanBarcode, "Barcode"], [Search, "Search"], [Keyboard, "Type it"], [Copy, "Repeat"]];
 
 /** The weeks with a coach on one side, what you get and what it costs on the other. */
 export function WithCoach({ steps, get }) {
@@ -147,6 +149,19 @@ export function WithCoach({ steps, get }) {
             </li>
           ))}
         </ul>
+        <div className="gp-ways">
+          <p>Five ways to log a meal in the app</p>
+          <ul>
+            {WAYS.map(([Icon, label]) => (
+              <li key={label}>
+                <span aria-hidden="true">
+                  <Icon size={21} strokeWidth={1.9} />
+                </span>
+                {label}
+              </li>
+            ))}
+          </ul>
+        </div>
         <p className="gp-offer__price">
           <b className="tx-num">{rupees(PRO.price)}</b> for {PRO.duration}
         </p>

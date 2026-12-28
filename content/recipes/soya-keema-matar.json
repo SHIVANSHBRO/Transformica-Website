@@ -1,28 +1,36 @@
 {
   "title": "Soya keema matar",
-  "summary": "All the comfort of keema with no meat. Good with roti, and even better in the next day's tiffin.",
+  "summary": "All the comfort of keema and peas, with no meat and 31 g of protein.",
+  "made": "soya",
   "meals": ["lunch", "dinner"],
   "diet": "vegan",
-  "minutes": 30,
-  "serves": 3,
-  "goodFor": ["high-protein", "pcos", "wedding", "tiffin"],
+  "minutes": 20,
+  "serves": 1,
+  "per": { "protein": 31, "kcal": 305 },
+  "goodFor": ["high-protein", "pcos", "tiffin", "wedding"],
   "ingredients": [
-    { "amount": "100 g", "text": "soya granules or chunks", "food": "soya", "grams": 100 },
-    { "amount": "100 g", "text": "green peas", "food": "peas", "grams": 100 },
-    { "amount": "1", "text": "large onion, finely chopped", "food": "onion", "grams": 120 },
-    { "amount": "2", "text": "tomatoes, pureed", "food": "tomato", "grams": 160 },
-    { "amount": "1 tablespoon", "text": "ginger garlic paste" },
-    { "amount": "2 teaspoons", "text": "coriander powder, with ½ teaspoon each of haldi, chilli powder and garam masala" },
-    { "amount": "1 tablespoon", "text": "oil", "food": "oil", "grams": 14 }
+    { "amount": "50 g", "text": "soya granules (about ½ cup)" },
+    { "amount": "60 g", "text": "green peas (½ cup)" },
+    { "amount": "1", "text": "small onion (60 g), finely chopped" },
+    { "amount": "1", "text": "tomato (80 g), finely chopped or pureed" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "1 tsp", "text": "ginger-garlic paste" },
+    { "amount": "1", "text": "green chilli" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "1 tsp", "text": "coriander powder" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" }
   ],
   "steps": [
-    "Soak the soya in hot salted water for 10 minutes. Squeeze it dry twice, which takes away the raw smell. Pulse chunks briefly in a mixer.",
-    "Heat the oil and cook the onion until golden. Add the ginger garlic paste and stir for a minute.",
-    "Add the tomato and the powdered spices. Cook until the oil shows at the edges, about 6 minutes.",
-    "Add the soya, peas and a cup of water. Cover and simmer for 10 minutes.",
-    "Finish with garam masala and coriander."
+    "Soak granules in hot water 5 minutes, then squeeze dry.",
+    "Heat oil in a kadai on medium. Cook onion 3 minutes until golden.",
+    "Add ginger-garlic paste and chilli; cook 1 minute until the raw smell goes.",
+    "Add tomato, haldi, coriander and chilli powder and salt. Cook 4 minutes until oil separates.",
+    "Add soya, peas and ¼ cup water. Cover and cook 6 to 8 minutes on low until the peas are soft.",
+    "Add garam masala, cook uncovered 1 minute until dry, and serve with roti."
   ],
-  "tip": "Take a thyroid tablet? Soya can get in the way of it, so ask your doctor how far apart to keep them.",
-  "art": { "kind": "bowl", "color": "#A9643A", "extra": "meat" },
-  "draft": true
+  "tip": "Frozen peas work and need only 3 to 4 minutes.",
+  "side": true,
+  "uses": ["onion", "tomato", "soya", "peas"]
 }

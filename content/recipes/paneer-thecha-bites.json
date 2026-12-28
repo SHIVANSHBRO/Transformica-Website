@@ -1,0 +1,31 @@
+{
+  "title": "Paneer thecha bites",
+  "summary": "Paneer cubes tossed in a fiery Maharashtrian paste of peanut, garlic and green chilli.",
+  "made": "paneer",
+  "meals": ["snack"],
+  "diet": "veg",
+  "minutes": 12,
+  "serves": 1,
+  "per": { "protein": 22, "kcal": 375 },
+  "goodFor": ["high-protein", "pcos", "thyroid", "tiffin", "busy"],
+  "ingredients": [
+    { "amount": "100 g", "text": "paneer, cut into 1-inch cubes" },
+    { "amount": "15 g", "text": "raw peanuts (about 1½ tbsp)" },
+    { "amount": "4", "text": "garlic cloves" },
+    { "amount": "2 to 3", "text": "green chillies" },
+    { "amount": "a handful", "text": "of coriander leaves with stems (about ¼ cup)" },
+    { "amount": "1 tbsp", "text": "lemon juice" },
+    { "text": "salt to taste" },
+    { "amount": "½ tsp", "text": "oil (3 g)" }
+  ],
+  "steps": [
+    "Put peanuts, garlic and green chillies in a dry pan on medium-low flame. Roast 3 to 4 minutes, stirring, until the peanuts smell nutty and the chillies get light black spots.",
+    "Let them cool for a minute. Pound in a mortar (or pulse 3 to 4 times in a small mixer jar) with salt into a coarse paste. Don't make it smooth.",
+    "Add the coriander and lemon juice and crush once more to mix.",
+    "Toss the paneer cubes in the thecha until every side is coated.",
+    "Heat ½ tsp oil in a non-stick pan on medium. Add the paneer in one layer and toast 1 minute per side until lightly golden. Serve hot."
+  ],
+  "tip": "Thecha keeps 3 to 4 days in the fridge, so make a bigger batch and use it on eggs or chicken too.",
+  "region": "Maharashtra",
+  "uses": ["paneer", "peanut"]
+}

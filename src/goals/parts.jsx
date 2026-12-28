@@ -7,9 +7,10 @@ import { ArrowUpRight, Check, ChevronDown, MessageCircle } from "lucide-react";
 import counts from "virtual:counts";
 import { Key } from "../components/Key.jsx";
 import { FaqList } from "../sections/Faq.jsx";
-import { canRun3D } from "../lib/capabilities.js";
+import { mayRun3D } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
+import { useMyTurn } from "../lib/oneAtATime.js";
 import { useInView, useWhileNear } from "../lib/useNearViewport.js";
 import { tellKeys } from "./asks.js";
 import "../styles/goals.css";
@@ -74,7 +75,7 @@ function openSources() {
 }
 
 /** If the 3D can't load or run, the still picture stays and the page carries on. */
-class SceneGuard extends Component {
+export class SceneGuard extends Component {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -89,17 +90,22 @@ class SceneGuard extends Component {
 
 /**
  * A box for a page's 3D object. The still picture shows first, and stays on
- * devices that get no 3D. It loads near the screen and pauses when off it.
- * `overlay` sits on top, in the same box as the picture.
+ * devices that get no 3D. It loads near the screen, one scene at a time, and
+ * pauses when off it.
+ * `overlay` sits on top, in the same box as the picture. A scene that is laid
+ * out differently on phones has two stills: [wide, tall].
  */
 export function SceneBox({ scene: Scene, state, poster, label, className = "", overlay, children }) {
   const box = useRef(null);
-  const near = useWhileNear(box, "400px", "1800px");
+  const near = useWhileNear(box, "800px", "1800px");
   const inView = useInView(box, "100px");
-  const [ok, setOk] = useState(() => canRun3D());
+  const [ok, setOk] = useState(() => mayRun3D());
   const [idle, setIdle] = useState(false);
   const [ready, setReady] = useState(false);
-  if (ready && (!near || !ok)) setReady(false);
+  const start = useCallback(() => setReady(true), []);
+  const fail = useCallback(() => setOk(false), []);
+  const on = useMyTurn(box, ok && idle && near, ready);
+  if (ready && !on) setReady(false);
   // the words come first: 3D starts once the page has settled
   useEffect(() => {
     if (!("requestIdleCallback" in window)) {
@@ -113,12 +119,17 @@ export function SceneBox({ scene: Scene, state, poster, label, className = "", o
     <div className={`gp-scene ${className}`} ref={box}>
       <div className="gp-scene__frame" data-live={ready} data-flat={!ok}>
         <div className="gp-scene__view" role="img" aria-label={label}>
-          {poster && <img className="gp-scene__still" src={poster} alt="" decoding="async" data-hidden={ready} />}
-          {ok && idle && near && (
+          {poster && (
+            <picture>
+              {Array.isArray(poster) && <source media="(max-width: 899px)" srcSet={poster[1]} />}
+              <img className="gp-scene__still" src={Array.isArray(poster) ? poster[0] : poster} alt="" decoding="async" data-hidden={ready} />
+            </picture>
+          )}
+          {on && (
             <div className="gp-scene__live" data-ready={ready}>
-              <SceneGuard onFail={() => setOk(false)}>
+              <SceneGuard onFail={fail}>
                 <Suspense fallback={null}>
-                  <Scene state={state} running={inView} onReady={() => setReady(true)} onFallback={() => setOk(false)} />
+                  <Scene state={state} running={inView} onReady={start} onFallback={fail} />
                 </Suspense>
               </SceneGuard>
             </div>

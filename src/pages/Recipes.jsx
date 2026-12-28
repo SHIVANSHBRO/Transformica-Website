@@ -1,68 +1,154 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, MessageCircle, Search, X } from "lucide-react";
+import { ArrowDown, ArrowRight, Clock, RefreshCw, Search, X } from "lucide-react";
 import recipes from "virtual:recipes";
 import { Key } from "../components/Key.jsx";
-import { RecipeCard } from "../components/RecipeCard.jsx";
-import { DIETS, GOOD_FOR, MEALS, TIMES } from "../data/recipeFilters.js";
-import { whatsappLink } from "../lib/contact.js";
+import { LiveDish } from "../components/LiveDish.jsx";
+import { DayDock, DayPanel, useMyDay } from "../components/MyDay.jsx";
+import { AddKey, DietMark, ProteinBar, Shelf } from "../components/RecipeCard.jsx";
+import { TimerDial } from "../components/TimerDial.jsx";
+import { TimerPills } from "../components/Timers.jsx";
+import { EATS, GOOD_FOR, MADE_WITH, MEALS, SHELVES, TIME_MAX } from "../data/recipeFilters.js";
+import { ASKS } from "../goals/asks.js";
+import { GoalClosing } from "../goals/coach.jsx";
+import { AskKey, GoalPage, useNote } from "../goals/parts.jsx";
+import { prefersReducedMotion } from "../lib/capabilities.js";
 import { tapHaptic } from "../lib/haptics.js";
-import { NO_FILTERS, SORTS, countFor, filtersFrom, filtersTo, find } from "../lib/recipes.js";
+import { NO_FILTERS, SORTS, countFor, filtersFrom, filtersTo, find, spread } from "../lib/recipes.js";
+import { PageLink } from "../lib/router.jsx";
 import "../styles/recipes.css";
 
 const PAGE = 24;
-let kept = { search: "", many: PAGE }; // how far down the list was open, for the Back button
+let kept = { search: "", many: PAGE, open: "" }; // what was open further down, for the Back button
+const glide = (el) => el?.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+const labelOf = (list, id) => list.find((o) => o.id === id)?.label;
 
-/* ─── the masala dabba: seven quick filters ─────────────────────────────── */
-// `seeds` draws whole spices, the rest are ground
-const CUPS = [
-  { key: "good", id: "high-protein", label: "High protein", spice: ["#F6C443", "#D98E12"], ink: "#2B1D00" },
-  { key: "meal", id: "breakfast", label: "Breakfast", spice: ["#E3BF8E", "#BE8E57"], seeds: "#6B431C", ink: "#1E1206" },
-  { key: "meal", id: "lunch", label: "Lunch", spice: ["#C9C27A", "#918A3F"], ink: "#1C1A05" },
-  { key: "meal", id: "dinner", label: "Dinner", spice: ["#CF4227", "#96220F"], ink: "#FFFFFF" },
-  { key: "time", id: "15", label: "Under 15 min", spice: ["#4A3B36", "#2A1F1C"], seeds: "#120B09", ink: "#FFFFFF" },
-  { key: "meal", id: "snack", label: "Snacks", spice: ["#A2592B", "#743813"], ink: "#FFFFFF" },
-  { key: "meal", id: "drink", label: "Drinks", spice: ["#CFDFA0", "#9BB565"], seeds: "#567028", ink: "#12200A" },
-];
-// the same scatter on every visit
-const SCATTER = Array.from({ length: 46 }, (_, i) => {
-  const a = i * 2.39996;
-  const r = 5 + 41 * Math.sqrt((i + 0.5) / 46);
-  return [50 + r * Math.cos(a), 50 + r * Math.sin(a), (i * 67) % 180];
-});
-
-function Dabba({ f, toggle }) {
+/** Keys in a row, where pressing the lit one lets go of it. */
+function Keys({ label, options, value, onPick, any }) {
   return (
-    <div className="rc-dabba" role="group" aria-label="Quick filters">
-      {CUPS.map((c, i) => {
-        const on = f[c.key] === c.id;
-        const left = countFor(recipes, f, c.key, c.id);
-        return (
-          <button
-            key={c.id}
-            type="button"
-            className="rc-cup"
-            style={{ "--i": i, "--ink": c.ink }}
-            aria-pressed={on}
-            disabled={!left && !on}
-            onClick={() => toggle(c.key, c.id)}
+    <div className="rk-keys" role="group" aria-label={label}>
+      <span className="rk-keys__label" aria-hidden="true">
+        {label}
+      </span>
+      <div>
+        {[{ id: "", label: any }, ...options].map((o) => (
+          <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => (tapHaptic(8), onPick(value === o.id ? "" : o.id))}>
+            {o.mark && <DietMark diet={o.mark} words={false} />}
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ─── the timer ─────────────────────────────────────────────────────────── */
+/** What fits in the time, starting with dishes that use most of it. */
+function fitting(f, mins) {
+  const list = find(recipes, { ...f, q: "", made: "", sort: "protein", time: mins < TIME_MAX ? String(mins) : "" });
+  const near = (r) => Math.min(3, Math.floor((mins - r.minutes) / (mins < 30 ? 5 : 10)));
+  return [0, 1, 2, 3].flatMap((k) => {
+    const band = list.filter((r) => near(r) === k);
+    return spread(band, band.length);
+  });
+}
+
+function Opening({ f, set, mins, setMins, seeAll }) {
+  const [turn, setTurn] = useState(0);
+  const list = useMemo(() => fitting(f, mins), [f, mins]);
+  const r = list[turn % Math.max(1, list.length)];
+  const pick = (part) => {
+    setTurn(0);
+    set(part);
+  };
+  return (
+    <header className="rk-hero tx-on-ink">
+      <div className="tx-wrap rk-hero__in">
+        <div className="rk-hero__say">
+          <h1 className="tx-h1">How long have you got?</h1>
+          <p className="tx-lede">Turn the timer. You'll get a dish that fits, with its protein and calories already worked out.</p>
+        </div>
+        <div className="rk-hero__dial">
+          <TimerDial
+            value={mins}
+            onChange={(m) => {
+              setTurn(0);
+              setMins(m);
+            }}
           >
-            <svg viewBox="0 0 100 100" aria-hidden="true">
-              <defs>
-                <radialGradient id={`cup-${i}`} cx=".38" cy=".32" r=".8">
-                  <stop offset="0" stopColor={c.spice[0]} />
-                  <stop offset="1" stopColor={c.spice[1]} />
-                </radialGradient>
-              </defs>
-              <circle cx="50" cy="50" r="48" fill={`url(#cup-${i})`} />
-              {SCATTER.map(([x, y, r], n) =>
-                c.seeds && Math.abs(y - 50) < 11 ? null : c.seeds ? (
-                  <ellipse key={n} cx={x} cy={y} rx="3.4" ry="1.3" fill={c.seeds} opacity=".5" transform={`rotate(${r} ${x} ${y})`} />
-                ) : n % 2 ? (
-                  <circle key={n} cx={x} cy={y} r="1" fill={n % 4 === 1 ? "#fff" : "#000"} opacity=".16" />
-                ) : null,
-              )}
-            </svg>
-            <span className="rc-cup__label">{c.label}</span>
+            {r && <LiveDish r={r} />}
+          </TimerDial>
+        </div>
+        <div className="rk-hero__pick">
+          {r ? (
+            <div className="rk-serve" data-dish>
+              {/* the picture that hops into My day */}
+              <img className="rk-serve__pic" src={r.photo ?? `/recipes/art/${r.art}.webp`} alt="" aria-hidden="true" />
+              <div className="rk-serve__say" aria-live="polite" key={r.slug}>
+                <p className="rk-serve__meta">
+                  <span className="rk-serve__time tx-num">
+                    <Clock size={16} strokeWidth={2.4} aria-hidden="true" />
+                    {r.minutes} min{r.wait && `, plus ${r.wait}`}
+                  </span>
+                  <DietMark diet={r.diet} />
+                </p>
+                <h2>
+                  <PageLink to="recipe" slug={r.slug}>
+                    {r.title}
+                  </PageLink>
+                </h2>
+                <ProteinBar r={r} />
+              </div>
+              <div className="rk-serve__keys" id="hero-ctas">
+                <Key size="lg" haptic to="recipe" slug={r.slug}>
+                  Cook this
+                  <ArrowRight size={19} aria-hidden="true" />
+                </Key>
+                <button type="button" className="rk-swap" disabled={list.length < 2} onClick={() => (tapHaptic(8), setTurn(turn + 1))}>
+                  <RefreshCw size={18} aria-hidden="true" style={{ "--turn": turn }} />
+                  <span>
+                    Another<span> one</span>
+                  </span>
+                </button>
+                <AddKey r={r} />
+              </div>
+            </div>
+          ) : (
+            <div className="rk-serve" id="hero-ctas">
+              <h2>Nothing that fast yet.</h2>
+              <p>Give it five more minutes, or change what you eat.</p>
+              <Key haptic onClick={() => pick({ meal: "", eats: "", good: "" })}>
+                Clear my choices
+              </Key>
+            </div>
+          )}
+          <Keys label="For" any="Anything" options={MEALS} value={f.meal} onPick={(meal) => pick({ meal })} />
+          <Keys label="I eat" any="Everything" options={EATS} value={f.eats} onPick={(eats) => pick({ eats })} />
+          {list.length > 1 && (
+            <button type="button" className="rk-all" onClick={seeAll}>
+              {mins < TIME_MAX ? `See all ${list.length} that fit in ${mins} minutes` : `See all ${list.length}`}
+              <ArrowDown size={18} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* ─── the shelves ───────────────────────────────────────────────────────── */
+function Pantry({ f, toggle }) {
+  return (
+    <div className="rk-pantry" role="group" aria-label="What's in the kitchen?">
+      {MADE_WITH.map((m) => {
+        const left = countFor(recipes, f, "made", m.id);
+        const on = f.made === m.id;
+        return (
+          <button key={m.id} type="button" aria-pressed={on} disabled={!left && !on} onClick={() => toggle("made", m.id)}>
+            <img src={`/recipes/art/pantry-${m.id}.webp`} alt="" width="460" height="460" loading="lazy" decoding="async" draggable="false" />
+            <b>{m.label}</b>
+            <span className="tx-num">
+              {left} {left === 1 ? "dish" : "dishes"}
+            </span>
           </button>
         );
       })}
@@ -70,56 +156,53 @@ function Dabba({ f, toggle }) {
   );
 }
 
-/* ─── a row of choices ──────────────────────────────────────────────────── */
-function Row({ name, label, options, f, toggle }) {
+function Band({ shelf, from, list, open, setOpen }) {
+  const max = shelf.max;
   return (
-    <div className="rc-row" role="group" aria-label={label}>
-      <span className="rc-row__label" aria-hidden="true">
-        {label}
-      </span>
-      <div>
-        {options.map((o) => {
-          const on = f[name] === o.id;
-          const left = countFor(recipes, f, name, o.id);
-          return (
-            <button key={o.id} type="button" className="rc-chip" aria-pressed={on} disabled={!left && !on} onClick={() => toggle(name, o.id)}>
-              {o.label}
-              <span className="tx-num" aria-label={`${left} recipes`}>
-                {left}
-              </span>
-            </button>
-          );
-        })}
+    <section className="rk-band" aria-labelledby={`shelf-${shelf.id}`} data-open={open}>
+      <div className="rk-band__clock" aria-hidden="true" style={{ "--from": from / 60, "--to": max / 60 }}>
+        <b className="tx-num">{max}</b>
+        <span>min</span>
       </div>
-    </div>
+      <div className="rk-band__say">
+        <h3 className="tx-h3" id={`shelf-${shelf.id}`}>
+          {shelf.title}
+        </h3>
+        <p>{shelf.note}</p>
+      </div>
+      <Shelf list={list} level={4} label={shelf.title} open={open}>
+        {list.length > 3 && (
+          <button type="button" className="rk-more" aria-expanded={open} onClick={setOpen}>
+            {open ? "Back to one shelf" : `Show all ${list.length}`}
+          </button>
+        )}
+      </Shelf>
+    </section>
   );
 }
 
-function Soon() {
-  return (
-    <div className="tx-wrap rc-soon">
-      <h2 className="tx-h2">The first recipes are on the stove.</h2>
-      <p className="tx-lede">Until they're here, work out how much protein you need, or tell a coach what's in your kitchen.</p>
-      <div>
-        <Key size="lg" to="protein-calculator">
-          Open the protein calculator
-        </Key>
-        <Key size="lg" variant="light" href={whatsappLink("Hi Transformica, can you suggest a high-protein Indian meal for me?")} external>
-          <MessageCircle size={20} className="tx-wa-glyph" aria-hidden="true" />
-          Ask a coach
-        </Key>
-      </div>
-    </div>
-  );
+/** What's been picked goes into the message to a coach. */
+function Notes({ f }) {
+  const note = useNote();
+  const { lines } = useMyDay();
+  const day = lines.join("\n");
+  const want = [labelOf(EATS, f.eats), labelOf(MEALS, f.meal)?.toLowerCase(), f.made && `with ${labelOf(MADE_WITH, f.made).toLowerCase()}`, f.good && `for ${labelOf(GOOD_FOR, f.good)}`, f.time && `in ${f.time} minutes`].filter(Boolean).join(", ");
+  useEffect(() => note("day", day), [note, day]);
+  useEffect(() => note("want", want && `I was looking for: ${want}.`), [note, want]);
+  return null;
 }
 
 export default function Recipes() {
   const [f, setF] = useState(() => filtersFrom(window.location.search));
-  const [many, setMany] = useState(() => (kept.search === filtersTo(f) ? kept.many : PAGE));
-  const results = useRef(null);
+  const [mins, setMins] = useState(() => Number(f.time) || 15);
+  const same = kept.search === filtersTo(f);
+  const [many, setMany] = useState(() => (same ? kept.many : PAGE));
+  const [open, setOpen] = useState(() => (same ? kept.open : ""));
+  const shelves = useRef(null);
   const list = useMemo(() => find(recipes, f), [f]);
   const set = (part) => {
     setMany(PAGE);
+    setOpen("");
     setF((was) => ({ ...was, ...part }));
   };
   const toggle = (key, id) => {
@@ -127,8 +210,8 @@ export default function Recipes() {
     set({ [key]: f[key] === id ? "" : id });
   };
   useEffect(() => {
-    kept = { search: filtersTo(f), many };
-  }, [f, many]);
+    kept = { search: filtersTo(f), many, open };
+  }, [f, many, open]);
   // the address always matches what's on screen, so it can be shared
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -138,70 +221,75 @@ export default function Recipes() {
     return () => window.clearTimeout(id);
   }, [f]);
 
-  const active = [
-    ["meal", MEALS],
-    ["good", GOOD_FOR],
-    ["diet", DIETS],
-    ["time", TIMES],
-  ].flatMap(([key, options]) => (f[key] ? [{ key, label: options.find((o) => o.id === f[key]).label }] : []));
+  const active = [["meal", MEALS], ["eats", EATS], ["made", MADE_WITH], ["good", GOOD_FOR]].flatMap(([key, options]) => (f[key] ? [{ key, label: labelOf(options, f[key]) }] : []));
+  if (f.time) active.push({ key: "time", label: `Up to ${f.time} min` });
   if (f.q.trim()) active.push({ key: "q", label: `"${f.q.trim()}"` });
+  const shelved = !f.sort && !f.q.trim() && list.length > 12;
+  const bands = SHELVES.map((s, i) => ({ s, from: SHELVES[i - 1]?.max ?? 0 })).map((b) => ({ ...b, list: list.filter((r) => r.minutes > b.from && r.minutes <= b.s.max) })).filter((b) => b.list.length);
 
   return (
-    <div className="rc">
-      <header className="rc-hero">
-        <div className="tx-wrap rc-hero__in">
-          <div>
-            <h1 className="tx-h1">What are you cooking?</h1>
-            <p className="tx-lede">
-              Indian food with the protein and calories already worked out.
-              {recipes.length > 0 && " Open a cup, or search for what's in your fridge."}
-            </p>
-            {recipes.length > 0 && (
-              <label className="rc-search">
-                <Search size={21} aria-hidden="true" />
-                <span className="tx-sr">Search recipes or ingredients</span>
-                <input
-                  type="search"
-                  value={f.q}
-                  maxLength={60}
-                  placeholder="Try paneer, spinach or chilla"
-                  autoComplete="off"
-                  enterKeyHint="search"
-                  onChange={(e) => set({ q: e.target.value })}
-                  onKeyDown={(e) => {
-                    if (e.key !== "Enter") return;
-                    e.target.blur();
-                    results.current?.scrollIntoView({ block: "start" });
-                  }}
-                />
-              </label>
-            )}
-          </div>
-          {recipes.length > 0 && (
-            <div className="rc-hero__box">
-              <Dabba f={f} toggle={toggle} />
-              <div className="rc-hero__see" data-on={active.length > 0} inert={!active.length}>
-                <Key onClick={() => results.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}>
-                  See {list.length} {list.length === 1 ? "recipe" : "recipes"}
-                  <ArrowDown size={18} aria-hidden="true" />
-                </Key>
-              </div>
-            </div>
-          )}
-        </div>
-      </header>
+    <GoalPage theme="recipes" sources={[]} ask={{ message: ASKS.recipes }}>
+      <Notes f={f} />
+      <Opening
+        f={f}
+        set={set}
+        mins={mins}
+        setMins={(m) => {
+          setMins(m);
+          if (f.time) set({ time: m < TIME_MAX ? String(m) : "" });
+        }}
+        seeAll={() => {
+          set({ time: mins < TIME_MAX ? String(mins) : "" });
+          glide(shelves.current);
+        }}
+      />
 
-      {recipes.length === 0 ? (
-        <Soon />
-      ) : (
-        <section className="tx-wrap rc-main" aria-label="Recipes" ref={results}>
-          <div className="rc-filters">
-            <Row name="diet" label="I eat" options={DIETS} f={f} toggle={toggle} />
-            <Row name="good" label="Good for" options={GOOD_FOR} f={f} toggle={toggle} />
+      <section className="rk-main tx-on-ink" id="shelves" ref={shelves} aria-labelledby="shelves-t">
+        <div className="tx-wrap">
+          <div className="rk-main__top">
+            <h2 className="tx-h2" id="shelves-t">
+              {recipes.length} dishes, shelved by the clock.
+            </h2>
+            <label className="rk-search">
+              <Search size={21} aria-hidden="true" />
+              <span className="tx-sr">Search dishes or ingredients</span>
+              <input
+                type="search"
+                value={f.q}
+                maxLength={60}
+                placeholder="Try palak, anda or dosa"
+                autoComplete="off"
+                enterKeyHint="search"
+                onChange={(e) => set({ q: e.target.value })}
+                onKeyDown={(e) => e.key === "Enter" && e.target.blur()}
+              />
+            </label>
           </div>
-          <div className="rc-bar">
-            <p aria-live="polite">
-              <b className="tx-num">{list.length}</b> {list.length === 1 ? "recipe" : "recipes"}
+
+          <h3 className="rk-ask">What's in the kitchen?</h3>
+          <Pantry f={f} toggle={toggle} />
+
+          <div className="rk-good" role="group" aria-label="Good for">
+            <h3 className="rk-ask" aria-hidden="true">
+              Good for
+            </h3>
+            <div>
+              {GOOD_FOR.map((o) => {
+                const left = countFor(recipes, f, "good", o.id);
+                const on = f.good === o.id;
+                return (
+                  <button key={o.id} type="button" aria-pressed={on} disabled={!left && !on} onClick={() => toggle("good", o.id)}>
+                    {o.label}
+                    <span className="tx-num">{left}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="rk-bar">
+            <p aria-live="polite" className="tx-num">
+              <b>{list.length}</b> {list.length === 1 ? "dish" : "dishes"}
             </p>
             {active.length > 0 && (
               <ul aria-label="Filters in use">
@@ -209,13 +297,20 @@ export default function Recipes() {
                   <li key={a.key}>
                     <button type="button" onClick={() => set({ [a.key]: "" })} aria-label={`Remove ${a.label}`}>
                       {a.label}
-                      <X size={15} aria-hidden="true" />
+                      <X size={15} strokeWidth={2.6} aria-hidden="true" />
                     </button>
                   </li>
                 ))}
+                {active.length > 1 && (
+                  <li>
+                    <button type="button" className="rk-bar__clear" onClick={() => set({ ...NO_FILTERS })}>
+                      Clear all
+                    </button>
+                  </li>
+                )}
               </ul>
             )}
-            <label className="rc-sort">
+            <label className="rk-sort">
               <span>Sort by</span>
               <select value={f.sort} onChange={(e) => set({ sort: e.target.value })}>
                 {SORTS.map((s) => (
@@ -226,39 +321,70 @@ export default function Recipes() {
               </select>
             </label>
           </div>
-          {list.length ? (
-            <ul className="rc-grid">
-              {list.slice(0, many).map((r) => (
-                <li key={r.slug}>
-                  <RecipeCard r={r} level={2} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="rc-none">
-              <h2 className="tx-h3">Nothing matches all of that yet.</h2>
-              <p>Take one filter off, or ask a coach. If it's a dish you love, they'll tell you how to fit it in.</p>
-              <div>
-                <Key onClick={() => set({ ...NO_FILTERS })}>Show all recipes</Key>
-                <Key variant="light" href={whatsappLink(`Hi Transformica, I'm looking for a recipe${f.q.trim() ? ` with ${f.q.trim()}` : ""}. Can you help?`)} external>
-                  <MessageCircle size={19} className="tx-wa-glyph" aria-hidden="true" />
-                  Ask a coach
-                </Key>
+        </div>
+
+        <div className="rk-room">
+          <div className="tx-wrap">
+            {shelved ? (
+              bands.map((b, i) => (
+                <div key={b.s.id}>
+                  <Band shelf={b.s} from={b.from} list={b.list} open={open === b.s.id} setOpen={() => setOpen(open === b.s.id ? "" : b.s.id)} />
+                  {i === Math.min(2, bands.length - 1) && (
+                    <div className="gp-nudge rk-nudge">
+                      <p>Tell a coach what's in your kitchen and they'll plan your week from these shelves.</p>
+                      <AskKey extra="Can a coach plan a week of meals from what I have at home?">Ask a coach</AskKey>
+                    </div>
+                  )}
+                </div>
+              ))
+            ) : list.length ? (
+              <>
+                <Shelf list={list.slice(0, many)} label="Dishes that match" open />
+                {list.length > many && (
+                  <div className="rk-next">
+                    <p className="tx-num">
+                      Showing {many} of {list.length}
+                    </p>
+                    <Key variant="ink" onClick={() => setMany(many + PAGE)}>
+                      Show {Math.min(PAGE, list.length - many)} more
+                    </Key>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="rk-none">
+                <i aria-hidden="true" />
+                <h3 className="tx-h3">That shelf is empty.</h3>
+                <p>Take one filter off. Or tell a coach the dish you love, and they'll show you how to fit it in.</p>
+                <div>
+                  <Key onClick={() => set({ ...NO_FILTERS })}>Show all dishes</Key>
+                  <AskKey variant="ink" extra={f.q.trim() ? `I couldn't find a recipe for "${f.q.trim()}".` : undefined}>
+                    Ask a coach
+                  </AskKey>
+                </div>
               </div>
-            </div>
-          )}
-          {list.length > many && (
-            <div className="rc-more">
-              <p className="tx-num">
-                Showing {many} of {list.length}
-              </p>
-              <Key variant="light" onClick={() => setMany(many + PAGE)}>
-                Show {Math.min(PAGE, list.length - many)} more
-              </Key>
-            </div>
-          )}
-        </section>
-      )}
-    </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="rk-mine tx-on-ink" id="my-day" aria-labelledby="my-day-t">
+        <div className="tx-wrap">
+          <div className="rk-mine__say">
+            <h2 className="tx-h2" id="my-day-t">
+              Four dishes can close your protein ring.
+            </h2>
+            <p className="tx-lede">Press + on any dish, or let us fill the day. In the app, the ring fills as you log your meals.</p>
+          </div>
+          <DayPanel diet={f.eats} />
+        </div>
+      </section>
+
+      <GoalClosing title="Want a week of this, made for you?" body="Your coach works out your protein, plans meals from what your family already cooks, and changes them when a week doesn't go to plan." />
+      <div className="rk-float">
+        <TimerPills />
+        <DayDock diet={f.eats} />
+      </div>
+    </GoalPage>
   );
 }

@@ -1,0 +1,33 @@
+{
+  "title": "Paneer bhurji wrap",
+  "summary": "Paneer bhurji rolled tight in a roti, for the days you eat on the way.",
+  "made": "paneer",
+  "meals": ["breakfast", "lunch"],
+  "diet": "veg",
+  "minutes": 15,
+  "serves": 1,
+  "per": { "protein": 24, "kcal": 475 },
+  "goodFor": ["high-protein", "tiffin", "busy"],
+  "ingredients": [
+    { "amount": "100 g", "text": "paneer, crumbled" },
+    { "amount": "½", "text": "onion (50 g), finely chopped" },
+    { "amount": "½", "text": "tomato (50 g), finely chopped" },
+    { "amount": "1", "text": "green chilli, chopped" },
+    { "amount": "1 tsp", "text": "oil (5 g)" },
+    { "amount": "40 g", "text": "atta (about ⅓ cup) for one large roti, plus water to knead" },
+    { "amount": "¼ tsp", "text": "haldi" },
+    { "amount": "½ tsp", "text": "chilli powder" },
+    { "amount": "½ tsp", "text": "garam masala" },
+    { "text": "salt" },
+    { "text": "sliced onion, green chutney (optional)" }
+  ],
+  "steps": [
+    "Knead the atta with a pinch of salt and 3 to 4 tbsp water into a soft dough. Rest 10 minutes.",
+    "Make the bhurji: heat oil on medium, cook onion and chilli 2 minutes, add tomato and spices and cook 2 minutes until soft, then add paneer and cook 2 minutes.",
+    "Roll the dough into a thin roti about 8 inches across. Cook on a hot tawa 30 to 40 seconds per side until brown spots appear.",
+    "Spread 1 tsp green chutney on the roti, place the bhurji in a line down the middle and add sliced onion.",
+    "Fold the bottom up, then roll tightly from one side. Wrap the lower half in foil or butter paper to carry."
+  ],
+  "tip": "Use a leftover roti to save time. Make the bhurji slightly dry so the wrap doesn't go soggy.",
+  "uses": ["paneer", "onion", "tomato", "atta"]
+}
