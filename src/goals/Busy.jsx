@@ -8,6 +8,7 @@ import moveManStill from "../assets/goals/busy-move-man.webp";
 import { ASKS } from "./asks.js";
 import { GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { MoveStage } from "./MoveStage.jsx";
+import { withStills } from "./moveStills.js";
 import { Band, GoalHero, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 
@@ -272,12 +273,13 @@ const MOVES = [
   { move: "bagrow", name: "Bag row", dose: "10 each side", why: "One hand on the desk. Undoes eight hours of leaning forward." },
   { move: "hotel", name: "Standing march", dose: "45 seconds", why: "Knees high, core tight, no jumping. Quiet for hotel rooms." },
 ];
+const SHOWN = { man: withStills("busy-man", MOVES), woman: withStills("busy-woman", MOVES) };
 
 function Session() {
   const [who, setWho] = useState("man");
   return (
     <MoveStage
-      items={MOVES}
+      items={SHOWN[who]}
       who={who}
       colors={KIT}
       set="office"

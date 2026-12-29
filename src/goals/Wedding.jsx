@@ -20,6 +20,7 @@ import { startPeople } from "../three/people.js";
 import { ASKS } from "./asks.js";
 import { GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { MoveStage } from "./MoveStage.jsx";
+import { withStills } from "./moveStills.js";
 import { AskKey, Band, GoalHero, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 
@@ -379,6 +380,7 @@ const OUTFITS = {
     ],
   },
 };
+for (const [id, o] of Object.entries(OUTFITS)) o.shown = withStills(`wedding-${id}`, o.moves);
 const LINGER = 4400; // ms the tape stays on each part
 
 function FittingRoom() {
@@ -453,7 +455,7 @@ function FittingRoom() {
           </AskKey>
         </div>
       </div>
-      <MoveStage items={o.moves} who={o.who} colors={o.colors} poster={o.who === "man" ? manStill : womanStill} label={`A 3D figure doing the three exercises for ${o.say}: ${o.moves.map((m) => m.name.toLowerCase()).join(", ")}. The muscles that work light up.`}>
+      <MoveStage items={o.shown} who={o.who} colors={o.colors} poster={o.who === "man" ? manStill : womanStill} label={`A 3D figure doing the three exercises for ${o.say}: ${o.moves.map((m) => m.name.toLowerCase()).join(", ")}. The muscles that work light up.`}>
         <div className="gp-stage__head">
           <h3 className="tx-h3">Three moves for {o.say}</h3>
           <p>Two or three short sessions a week, at home or in a gym. Your coach adds weight as you get stronger.</p>

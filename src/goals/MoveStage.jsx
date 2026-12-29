@@ -4,7 +4,6 @@ import { lazy, useCallback, useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { useInView } from "../lib/useNearViewport.js";
-import { MoveFigure } from "./Moves.jsx";
 import { SceneBox } from "./parts.jsx";
 
 const MoveScene = lazy(() => import("../three/goals/MoveScene.jsx"));
@@ -40,9 +39,8 @@ export const WORKS = {
   gympress: "shoulders, back of the arms",
   gymcarry: "grip, upper back, core",
 };
-const FLAT = { walk: "march", hotel: "march", desk: "incline", sitbag: "sitstand", bagrow: "row", homesquat: "squat", homerow: "row", homehinge: "hinge", homepress: "press", napbridge: "bridge", napsit: "sitstand", napwall: "wall", gymsquat: "squat", gymhinge: "hinge", gymrow: "row", gympress: "press", gymcarry: "march" }; // the drawing to show where 3D can't run
 
-/** items: [{ move, name, dose, why, still }]. `still` is a picture of it for where 3D can't run (without one there's a drawing). `set` is what they train with (see MoveScene.jsx); `breathing` says when to breathe out and in. `keep` stays on the same place in the list when the items change. `children` sits above the list. */
+/** items: [{ move, name, dose, why, still }]. `still` is a picture of it for where 3D can't run (without one, the poster shows). `set` is what they train with (see MoveScene.jsx); `breathing` says when to breathe out and in. `keep` stays on the same place in the list when the items change. `children` sits above the list. */
 export function MoveStage({ items, who = "woman", colors, pace = 1, set, breathing = false, keep = false, poster, label, children }) {
   const box = useRef(null);
   const breath = useRef(null);
@@ -70,14 +68,9 @@ export function MoveStage({ items, who = "woman", colors, pace = 1, set, breathi
         poster={poster}
         still={cur.still}
         label={label}
-        className={cur.still ? "gp-stage__box gp-stage__box--still" : "gp-stage__box"}
+        className="gp-stage__box"
         overlay={
           <>
-            {!cur.still && (
-              <div className="gp-stage__flat">
-                <MoveFigure move={FLAT[cur.move] ?? cur.move} />
-              </div>
-            )}
             {breathing && (
               <p className="gp-stage__breath" data-way="" ref={breath} aria-hidden="true">
                 <i />

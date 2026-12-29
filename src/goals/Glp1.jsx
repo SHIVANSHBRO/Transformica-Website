@@ -19,6 +19,7 @@ import { useInView } from "../lib/useNearViewport.js";
 import { ASKS } from "./asks.js";
 import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { MoveStage } from "./MoveStage.jsx";
+import { withStills } from "./moveStills.js";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, Toggles, useNote } from "./parts.jsx";
 import { FROM, RIDE, STOP, TO, lostAt } from "./ride.js";
 import { pick } from "./sources.js";
@@ -537,12 +538,13 @@ const STRENGTH = [
   { move: "gymhinge", name: "Romanian deadlift", dose: "3 sets of 8 to 12", why: "Hips back, weights close to your legs. Trains everything you can't see in the mirror." },
   { move: "gymcarry", name: "Farmer's carry", dose: "4 walks of 30 seconds", why: "Walk tall with a weight in each hand. Your grip and back get you up stairs with the shopping." },
 ];
+const SHOWN = { man: withStills("glp-1-man", STRENGTH), woman: withStills("glp-1-woman", STRENGTH) };
 
 function Session() {
   const [who, setWho] = useState("man");
   return (
     <MoveStage
-      items={STRENGTH}
+      items={SHOWN[who]}
       who={who}
       colors={PETROL}
       set="gym"

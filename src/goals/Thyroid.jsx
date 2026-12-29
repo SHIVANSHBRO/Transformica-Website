@@ -13,6 +13,7 @@ import { tapHaptic } from "../lib/haptics.js";
 import { ASKS } from "./asks.js";
 import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { MoveStage } from "./MoveStage.jsx";
+import { withStills } from "./moveStills.js";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 import { startShape } from "../three/people.js";
@@ -373,6 +374,7 @@ const ENERGY = {
     ],
   },
 };
+for (const d of Object.values(ENERGY)) d.shown = withStills("thyroid", d.moves);
 
 function EnergyDay() {
   const note = useNote();
@@ -390,7 +392,7 @@ function EnergyDay() {
           note("energy", `My energy these days: ${ENERGY[v].label.toLowerCase()}`);
         }}
       />
-      <MoveStage items={d.moves} pace={d.pace} colors={VIOLET} poster={moveStill} label={`A 3D figure showing today's exercises: ${d.moves.map((m) => m.name.toLowerCase()).join(", ")}. The muscles that work light up.`}>
+      <MoveStage items={d.shown} pace={d.pace} colors={VIOLET} poster={moveStill} label={`A 3D figure showing today's exercises: ${d.moves.map((m) => m.name.toLowerCase()).join(", ")}. The muscles that work light up.`}>
         <div className="gp-stage__head" aria-live="polite">
           <h3 className="tx-h3">{d.title}</h3>
           <p>{d.why}</p>

@@ -11,6 +11,7 @@ import { useInView } from "../lib/useNearViewport.js";
 import { ASKS } from "./asks.js";
 import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { MoveStage } from "./MoveStage.jsx";
+import { withStills } from "./moveStills.js";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
 import { pick } from "./sources.js";
 import { startShape } from "../three/people.js";
@@ -319,12 +320,12 @@ const EVIDENCE = [
 ];
 
 const CORAL = { glow: "#F2856D", work: "#FF6A3D", top: "#FFD6C2", bottom: "#4A2136", floor: "#FBE7DC", edge: "#EFC4B0", mat: "#E59A83", seat: "#E8765C", wall: "#FFF6EF", rim: "#FFDCC9" };
-const NAP = [
+const NAP = withStills("baby", [
   { move: "heelslide", name: "Heel slide", dose: "2 sets of 8 each side", why: "Slide the heel out as you breathe out. The lower belly stays flat." },
   { move: "napbridge", name: "Glute bridge", dose: "2 sets of 12", why: "Breathe out as you lift. Good for hips tired from feeding." },
   { move: "napsit", name: "Sit to stand", dose: "2 sets of 10", why: "Add the baby in a carrier once it's easy and you feel steady." },
   { move: "napwall", name: "Wall slide", dose: "2 sets of 10", why: "Opens the chest and shoulders after hours of holding and feeding." },
-];
+]);
 
 export default function PostPregnancy() {
   return (
