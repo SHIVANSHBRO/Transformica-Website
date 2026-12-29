@@ -6,16 +6,12 @@ import { SUPPLEMENT_CATEGORIES, CATEGORY_INFO, categoryLabel } from "../data/sup
 import { PRODUCT_IMAGE_BUCKET, adminClient, hasDatabase } from "../lib/db.js";
 import { IMAGE_BUCKET_PATH, prepareImage } from "../lib/productImage.js";
 import { PageLink } from "../lib/router.jsx";
-import { productToRow, rowToProduct } from "../lib/supplementsStore.js";
+import { productToRow, rowToProduct, tidyPrice } from "../lib/supplementsStore.js";
 import "../styles/admin.css";
 
 const EMPTY = { name: "", brand: "", price: "", category: SUPPLEMENT_CATEGORIES[0], tag: "", benefits: ["", "", "", ""], flavours: [], image: null };
 
 const forForm = (p) => ({ ...EMPTY, ...p, benefits: [...(p.benefits ?? []), "", "", "", ""].slice(0, 4) });
-const tidyPrice = (v) => {
-  const n = v.trim().replace(/[₹,\s]/g, "");
-  return /^\d+(\.\d+)?$/.test(n) ? `₹${Number(n).toLocaleString("en-IN")}` : v.trim();
-};
 /** Messages from the database, in words that help. */
 const explain = (e) => {
   const m = String(e?.message ?? e);

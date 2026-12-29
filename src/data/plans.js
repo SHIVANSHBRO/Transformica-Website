@@ -7,6 +7,7 @@ export const PLANS = [
     name: "Lite",
     fullName: "Transformica Lite",
     duration: "1 month",
+    months: 1,
     price: 999,
     was: 1500,
     summary: "Coach-made plans for a month, to see how it fits your life.",
@@ -25,6 +26,7 @@ export const PLANS = [
     name: "Pro",
     fullName: "Transformica Pro",
     duration: "3 months",
+    months: 3,
     price: 7997,
     was: 10000,
     badge: "Most popular",
@@ -44,6 +46,7 @@ export const PLANS = [
     name: "Pro Max",
     fullName: "Transformica Pro Max",
     duration: "1 month",
+    months: 1,
     billing: "per month, billed monthly",
     price: 8333,
     was: 10000,
@@ -61,6 +64,10 @@ export const PLANS = [
 ];
 
 export const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
+
+/** Every plan is shown by the month first, so the three can be compared. */
+export const perMonth = (plan) => rupees(Math.round(plan.price / plan.months));
+export const inFull = (plan) => (plan.billing ? "Billed every month" : `${rupees(plan.price)} for ${plan.duration}`);
 
 export const planMessage = (plan) =>
   `Hi Transformica, I'd like to join ${plan.fullName} (${rupees(plan.price)} ${plan.billing ?? `for ${plan.duration}`}).`;

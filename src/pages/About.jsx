@@ -4,7 +4,7 @@ import { AashaCharacter } from "../components/AashaCharacter.jsx";
 import { Key } from "../components/Key.jsx";
 import { COACHES, COMPANY, MEMBERS, OFFICES } from "../data/company.js";
 import { RESULTS } from "../data/results.js";
-import { prefersReducedMotion } from "../lib/capabilities.js";
+import { DRAWING, prefersReducedMotion } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { useRouter } from "../lib/router.jsx";
 import { useNearViewport } from "../lib/useNearViewport.js";
@@ -54,7 +54,7 @@ function CountUp({ value, on }) {
   const target = m ? parseFloat(m[1].replace(/,/g, "")) : 0;
   const decimals = m && m[1].includes(".") ? m[1].split(".")[1].length : 0;
   const grouped = !!m && m[1].includes(",");
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(DRAWING ? target : 0); // the page's own file says the real number
   useEffect(() => {
     if (!on || !m) return undefined;
     if (prefersReducedMotion()) {

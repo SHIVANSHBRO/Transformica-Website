@@ -28,13 +28,10 @@
 
 /* ─── opening ─── */
 .ap-hero { padding-top: 40px; }
-.ap-hero .tx-h1 { max-width: 13ch; }
+.ap-hero .tx-h1 { max-width: 9.8em; }
 .ap-hero__lede { margin: 20px 0 0; max-width: 33rem; }
 .ap-hero__actions { display: flex; flex-direction: column; gap: 14px; margin-top: 30px; }
 .ap-get { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 20px; margin-top: 26px; }
-.ap-get__badge { display: inline-block; border-radius: 12px; }
-.ap-get__badge img { display: block; height: 62px; width: auto; margin: -6px; }
-.ap-get__badge:focus-visible { outline: 3px solid var(--tx-mint-soft); outline-offset: 2px; }
 .ap-get__qr { display: none; }
 .ap-hero__note { margin: 18px 0 0; max-width: 34rem; font-size: 14px; line-height: 1.6; color: var(--tx-mist); }
 .ap-hero__note a { color: var(--tx-blue-on-ink); font-weight: 700; text-underline-offset: 3px; }
@@ -169,6 +166,8 @@
 .ap-3d[data-interactive] { pointer-events: auto; }
 
 /* ─── inline stages (phones) ─── */
+/* only on narrow screens; the page's own file has them for everyone */
+@media (min-width: 1000px) { .ap-inline { display: none !important; } }
 .ap-inline { display: flex; flex-direction: column; align-items: center; margin-top: 34px; }
 .ap-inline__3d { width: 100%; height: 250px; margin-bottom: -40px; z-index: 0; }
 .ap-inline .ap-phone-box { z-index: 1; }

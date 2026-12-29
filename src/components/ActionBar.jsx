@@ -11,14 +11,16 @@ const HERO_PAGES = new Set(["home", "app", ...Object.keys(ASKS)]);
 // the goal pages' own keys to a coach
 const OWN_KEYS = ".gp-offer, .gp-nudge, .pc-take, #talk";
 
+const PLAN_CARDS = ".tx-plans"; // Home: each card has its own key
+
 /** True while one of the page's own keys to a coach is on screen: the pinned
  *  ones would repeat it, or cover it. */
-function useOwnKeysVisible(page) {
+function useOwnKeysVisible(page, keys = ASKS[page] && OWN_KEYS) {
   const { slug } = useRouter(); // another recipe is the same page with new keys
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     setSeen(false);
-    if (!ASKS[page]) return undefined;
+    if (!keys) return undefined;
     const on = new Set();
     const io = new IntersectionObserver(
       (entries) => {
@@ -29,7 +31,7 @@ function useOwnKeysVisible(page) {
     );
     let raf = 0;
     const find = () => {
-      if (document.getElementById("talk")) document.querySelectorAll(OWN_KEYS).forEach((el) => io.observe(el));
+      if (document.querySelector(keys === OWN_KEYS ? "#talk" : keys)) document.querySelectorAll(keys).forEach((el) => io.observe(el));
       else raf = requestAnimationFrame(find);
     };
     find();
@@ -37,7 +39,7 @@ function useOwnKeysVisible(page) {
       cancelAnimationFrame(raf);
       io.disconnect();
     };
-  }, [page, slug]);
+  }, [page, slug, keys]);
   return seen;
 }
 
@@ -127,7 +129,7 @@ export function WhatsAppFab({ page }) {
   const enabled = !NO_BAR_PAGES.has(page);
   const heroActionsVisible = useHeroActionsVisible(page, enabled);
   const footerVisible = useFooterVisible();
-  const ownKeys = useOwnKeysVisible(page);
+  const ownKeys = useOwnKeysVisible(page, page === "home" ? PLAN_CARDS : undefined);
   const ask = usePageAsk(page);
   if (!enabled) return null;
   const hidden = heroActionsVisible || footerVisible || ownKeys;

@@ -3,15 +3,14 @@ import { Camera, Check, Copy, Keyboard, MessageCircle, RotateCcw, ScanBarcode, S
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
 import { FormScan } from "../app/FormScan.jsx";
 import { CycleBand } from "../app/CycleBand.jsx";
+import { GetApp } from "../components/GetApp.jsx";
 import { Key } from "../components/Key.jsx";
 import { Stage3D } from "../components/Stage3D.jsx";
-import { prefersReducedMotion } from "../lib/capabilities.js";
-import { PLAY_STORE_URL, whatsappLink } from "../lib/contact.js";
+import { DRAWING, prefersReducedMotion } from "../lib/capabilities.js";
+import { APP_PUBLIC, whatsappLink } from "../lib/contact.js";
 import { PageLink } from "../lib/router.jsx";
 import { tapHaptic } from "../lib/haptics.js";
 import { useMedia } from "../lib/useMedia.js";
-import playBadge from "../assets/brand/google-play-badge.png";
-import playQr from "../assets/brand/play-qr.svg";
 import "../styles/app-page.css";
 import {
   AASHA_SCRIPT,
@@ -28,6 +27,8 @@ import { AashaScreen, BodyScreen, CycleScreen, FoodScreen, HabitsScreen, MoveScr
 
 const PHONE_W = 300;
 const PHONE_H = 650;
+// in the page's own file, where no screen has been measured yet: the size a phone will get below
+const UNMEASURED = { width: `min(${PHONE_W}px, (100vw - 48px) * .86)`, aspectRatio: `${PHONE_W} / ${PHONE_H}` };
 const METHOD_ICONS = { snap: Camera, barcode: ScanBarcode, search: Search, type: Keyboard, yesterday: Copy };
 
 /* ─── the phone ───────────────────────────────────────────────────────── */
@@ -58,7 +59,7 @@ function Phone({ scale = 1, children, label }) {
     };
   }, []);
   return (
-    <div className="ap-phone-box" style={{ width: PHONE_W * scale, height: PHONE_H * scale }}>
+    <div className="ap-phone-box" style={DRAWING ? UNMEASURED : { width: PHONE_W * scale, height: PHONE_H * scale }}>
       <div ref={ref} className="ap-phone" style={{ "--ps": scale }} role="group" aria-label={label}>
         <div className="ap-phone__body">
           <div className="ap-phone__screen">
@@ -254,7 +255,7 @@ export default function AppPage() {
     };
   }, []);
 
-  const inlineScale = useMemo(() => (typeof window === "undefined" ? 0.9 : Math.min(1, ((window.innerWidth - 48) * 0.86) / PHONE_W)), []);
+  const inlineScale = useMemo(() => (DRAWING ? 0.95 : Math.min(1, ((window.innerWidth - 48) * 0.86) / PHONE_W)), []);
 
   const activeScreen = SCREEN_FOR[active] ?? null;
   // Every screen stays mounted (hidden ones too), so replay the meal method
@@ -299,15 +300,7 @@ export default function AppPage() {
                 Talk to a coach
               </Key>
             </div>
-            <div className="ap-get">
-              <a className="ap-get__badge" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
-                <img src={playBadge} alt="Get it on Google Play" width="646" height="250" />
-              </a>
-              <div className="ap-get__qr">
-                <img src={playQr} alt="QR code for the Transformica app on Google Play" width="84" height="84" />
-                <span>Scan with your phone's camera to install</span>
-              </div>
-            </div>
+            <GetApp className="ap-get" qr />
             <p className="ap-hero__note">
               Your first plan starts with a 7-day free trial (one per person, through Google Play).{" "}
               <a href={whatsappLink("Hi Transformica, please tell me when the iPhone app is ready.")} target="_blank" rel="noopener noreferrer">
@@ -539,7 +532,7 @@ export default function AppPage() {
                 Lite<em>₹999 a month</em>
               </span>
               <span role="columnheader">
-                Pro<em>₹7,997 for 3 months</em>
+                Pro<em>₹2,666 a month, for 3 months</em>
               </span>
               <span role="columnheader">
                 Pro Max<em>₹8,333 a month</em>
@@ -581,16 +574,8 @@ export default function AppPage() {
         <h2 id="ap-final-title" className="tx-h2">
           Get the app.
         </h2>
-        <p className="tx-lede">On Android now. Your first plan starts with a 7-day free trial.</p>
-        <div className="ap-get ap-get--center">
-          <a className="ap-get__badge" href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer">
-            <img src={playBadge} alt="Get it on Google Play" width="646" height="250" />
-          </a>
-          <div className="ap-get__qr">
-            <img src={playQr} alt="QR code for the Transformica app on Google Play" width="84" height="84" />
-            <span>Scan with your phone's camera to install</span>
-          </div>
-        </div>
+        <p className="tx-lede">{APP_PUBLIC ? "On Android now." : "For Android. A coach will tell you how to get it."} Your first plan starts with a 7-day free trial.</p>
+        <GetApp className="ap-get ap-get--center" qr />
         <p className="ap-hero__note">
           <a href={whatsappLink("Hi Transformica, please tell me when the iPhone app is ready.")} target="_blank" rel="noopener noreferrer">
             iPhone app coming soon: get a message when it's ready

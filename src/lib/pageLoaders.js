@@ -1,3 +1,5 @@
+import { keep } from "./useItem.js";
+
 // The code of each page. Home ships with the site; every other page loads when
 // it's opened, or a moment earlier, when someone is about to open it.
 export const LOADERS = {
@@ -25,6 +27,17 @@ const ITEMS = {
   recipe: () => import("virtual:recipes"),
   article: () => import("virtual:articles"),
 };
+
+const here = {};
+/** Loads a page, and its recipe or article, before anything is drawn: the build
+ *  does it to write the page's file, the browser so the first page never blinks. */
+export async function prepare(page, slug = null) {
+  if (!LOADERS[page]) return;
+  const [code, items] = await Promise.all([LOADERS[page](), slug && ITEMS[page]?.()]);
+  if (items && Object.hasOwn(items.load, slug)) keep(items.load, slug, (await items.load[slug]()).default);
+  here[page] = code.default;
+}
+export const prepared = (page) => here[page];
 
 const warmed = new Set();
 /** Starts loading a page before it's opened. If it fails here nothing happens:

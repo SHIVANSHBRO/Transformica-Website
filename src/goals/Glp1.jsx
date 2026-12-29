@@ -2,7 +2,7 @@ import { lazy, useEffect, useRef, useState } from "react";
 import { Check, ClipboardCheck, Dumbbell, MessageCircle, Pause, Play, Salad, Stethoscope, TestTubeDiagonal, X } from "lucide-react";
 import { Key } from "../components/Key.jsx";
 import { nutrition } from "../data/foods.js";
-import { PLANS, rupees } from "../data/plans.js";
+import { PLANS, inFull, perMonth } from "../data/plans.js";
 import poster from "../assets/goals/glp-1.webp";
 import bloodStill from "../assets/goals/glp-1-blood.webp";
 import rideStill from "../assets/goals/glp-1-ride.webp";
@@ -678,7 +678,7 @@ const INTERVIEW = [
   ["Who do I talk to, and how often?", "The same coach, 1-on-1, every week on Pro. A person who knows your name and your last blood report."],
   ["Who's watching my muscle?", "Your coach. Your lifts, your waist and the chair test get as much attention as your weight."],
   ["What happens the day I stop?", "You already have the plan. We write it with you while the medicine is working, and we're there for the months after."],
-  ["What does it cost?", `The coaching is ${rupees(PRO.price)} for ${PRO.duration} of Pro. Ask a coach for the full cost, with the doctor's consultation, the blood tests and any medicine, before you decide.`],
+  ["What does it cost?", `The coaching is Pro: ${inFull(PRO)}, which is about ${perMonth(PRO)} a month. Ask a coach for the full cost, with the doctor's consultation, the blood tests and any medicine, before you decide.`],
 ];
 const ROLES = [
   ["Our doctor", "Reads your reports, decides if you need a GLP-1, sets the dose and says when to stop. Looks after side effects that need treating."],

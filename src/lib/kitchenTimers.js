@@ -16,7 +16,7 @@ const listen = (f) => {
   listeners.add(f);
   return () => listeners.delete(f);
 };
-export const useTimers = () => useSyncExternalStore(listen, () => timers);
+export const useTimers = () => useSyncExternalStore(listen, () => timers, () => timers);
 export const leftOf = (t, now = Date.now()) => Math.max(0, t.left ?? t.endAt - now);
 
 /** Three rising notes, repeated a few times. */
@@ -56,7 +56,7 @@ function watch() {
   );
 }
 // a phone that slept through the end rings as soon as it wakes
-document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && timers.length && watch());
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && timers.length && watch());
 
 export function startTimer({ id, dish, slug, step, minutes }) {
   // browsers only allow sound that starts from a tap, so it's set up here

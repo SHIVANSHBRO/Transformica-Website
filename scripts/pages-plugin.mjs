@@ -1,9 +1,12 @@
 // Vite plugin: one HTML file per page (about.html, app.html, …), each with its
 // own title, description and preview tags, plus one per recipe and article
-// (content/), 404.html and sitemap.xml.
+// (content/), 404.html and sitemap.xml. Each file already holds the page's
+// words, so it can be read before, or without, the scripts.
 // GitHub Pages serves about.html at /about.
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { build } from "vite";
 import { COLLECTIONS, PAGES, SITE, pathFor, routeFor } from "../src/lib/routes.js";
 import { readContent } from "./content.mjs";
 
@@ -117,6 +120,19 @@ function pageFiles(root) {
 const OPENINGS = { "busy-professionals": "busy" };
 
 const SLOT = "<!--page-head-->";
+
+// Not the 404 file either: it also answers "/pcos/", where the page itself comes
+// up a moment later, and shouldn't say "not here" first.
+const NOT_DRAWN = new Set(["admin-supplements", "not-found"]);
+
+/** Builds src/entry-server.jsx, which draws any page as HTML, in a folder of its own. */
+async function drawer(root) {
+  const dir = path.join(root, "node_modules/.tx-pages");
+  await build({ root, logLevel: "error", build: { ssr: "src/entry-server.jsx", outDir: dir, emptyOutDir: true, copyPublicDir: false } });
+  const { render } = await import(pathToFileURL(path.join(dir, "entry-server.js")).href);
+  return { render, done: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+
 const devPage = (pathname) => {
   const { page, slug } = routeFor(pathname);
   return COLLECTIONS[page] ? { ...COLLECTIONS[page], path: pathFor(page, slug) } : PAGES[page];
@@ -126,15 +142,17 @@ export function pages() {
   let outDir = "dist";
   let building = false;
   let root = ".";
+  let styles = () => "";
   let early = () => ""; // tags that start loading a page's own code, and its opening picture, right away
   return {
     name: "transformica-pages",
     configResolved(c) {
       outDir = path.resolve(c.root, c.build.outDir);
       root = c.root;
-      building = c.command === "build";
+      building = c.command === "build" && !c.build.ssr;
     },
     generateBundle(_, bundle) {
+      if (!building) return;
       const chunks = Object.values(bundle).filter((c) => c.type === "chunk");
       const from = (id) => chunks.find((c) => c.facadeModuleId?.replaceAll("\\", "/") === id);
       const collect = (c, seen) => {
@@ -148,15 +166,19 @@ export function pages() {
       const missing = Object.entries(files).filter(([, f]) => !from(f));
       if (missing.length) this.error(`No built file for these pages: ${missing.map(([id]) => id).join(", ")}`);
       const opening = (id) => Object.values(bundle).find((f) => f.type === "asset" && f.originalFileNames?.some((n) => n.replaceAll("\\", "/").endsWith(`src/assets/goals/${OPENINGS[id] ?? id}.webp`)));
-      early = (id, slug) => {
+      const needs = (id, slug) => {
         const need = collect(from(files[id]), new Set());
         if (slug) collect(from(`\0virtual:${COLLECTIONS[id].list}/${slug}`), need);
         const js = [...need].filter((f) => !shipped.has(f));
-        const css = [...new Set(js.flatMap((f) => [...(bundle[f].viteMetadata?.importedCss ?? [])]))];
+        return { js, css: [...new Set(js.flatMap((f) => [...(bundle[f].viteMetadata?.importedCss ?? [])]))] };
+      };
+      // the page's own styles go last, where they'd be if its code had added them
+      styles = (id, slug) => (files[id] ? needs(id, slug).css.map((f) => `    <link rel="stylesheet" crossorigin href="/${f}">\n`).join("") : "");
+      early = (id, slug) => {
+        const { js } = needs(id, slug);
         const picture = opening(id);
         return [
           ...(picture ? [`    <link rel="preload" as="image" href="/${picture.fileName}" fetchpriority="high" />`] : []),
-          ...css.map((f) => `    <link rel="preload" as="style" crossorigin href="/${f}" />`),
           ...js.map((f) => `    <link rel="modulepreload" crossorigin href="/${f}" />`),
         ].join("\n");
       };
@@ -168,7 +190,7 @@ export function pages() {
         return html.replace("<!--csp-->", "").replace(SLOT, head(devPage((ctx.originalUrl ?? "/").split(/[?#]/)[0])));
       },
     },
-    closeBundle() {
+    async closeBundle() {
       if (!building) return;
       const file = path.join(outDir, "index.html");
       if (!fs.existsSync(file)) return;
@@ -183,25 +205,40 @@ export function pages() {
         .filter(([f]) => f)
         .map(([f, media]) => `    <link rel="preload" as="image" href="/assets/${f}" media="${media}" fetchpriority="high" />`)
         .join("\n");
+      // and so do the two fonts, so words don't change shape after they show
+      const fonts = ["sora-latin-wght", "manrope-latin-wght"]
+        .map((n) => files.find((f) => f.startsWith(n) && f.endsWith(".woff2")))
+        .filter(Boolean)
+        .map((f) => `\n    <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${f}" />`)
+        .join("");
       const all = items();
-      const write = (name, p, extra = "") => {
+      const { render, done } = await drawer(root);
+      const write = async (name, p, extra = "") => {
         const file = path.join(outDir, name);
         fs.mkdirSync(path.dirname(file), { recursive: true });
-        fs.writeFileSync(file, html.replace(SLOT, () => `${head(p)}${extra}`.trimStart()));
+        const words = NOT_DRAWN.has(p.id) ? "" : await render(p.path);
+        fs.writeFileSync(
+          file,
+          html
+            .replace(SLOT, () => `${head(p)}${fonts}${extra}`.trimStart())
+            .replace("</head>", () => `${styles(p.id, p.slug)}</head>`)
+            .replace('<div id="root"></div>', () => `<div id="root">${words}</div>`),
+        );
       };
       // an empty list isn't worth showing to anyone who searches
       const empty = (id) => Object.entries(COLLECTIONS).some(([, c]) => c.list === id && !all.some((p) => p.path.startsWith(`${PAGES[id].path}/`)));
       const list = Object.entries(PAGES).map(([id, p]) => ({ id, ...p, hidden: p.hidden || empty(id), ld: id === "app" ? APP_LD : undefined }));
       for (const p of list) {
         const extra = `\n${p.id === "home" ? preload : early(p.id)}`;
-        write(p.id === "home" ? "index.html" : `${p.path.slice(1)}.html`, p, extra);
+        await write(p.id === "home" ? "index.html" : `${p.path.slice(1)}.html`, p, extra);
         // /recipes is a page and a folder: a copy inside answers "/recipes/" too
-        if (Object.values(COLLECTIONS).some((c) => c.list === p.id)) write(`${p.path.slice(1)}/index.html`, p, extra);
+        if (Object.values(COLLECTIONS).some((c) => c.list === p.id)) await write(`${p.path.slice(1)}/index.html`, p, extra);
       }
       for (const p of all) {
         const picture = p.picture ? `\n    <link rel="preload" as="image" href="${p.picture}" fetchpriority="high" />` : "";
-        write(`${p.path.slice(1)}.html`, p, `${picture}\n${early(p.id, p.slug)}`);
+        await write(`${p.path.slice(1)}.html`, p, `${picture}\n${early(p.id, p.slug)}`);
       }
+      done();
       const urls = [...list, ...all].filter((p) => !p.hidden);
       fs.writeFileSync(
         path.join(outDir, "sitemap.xml"),

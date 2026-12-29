@@ -2,7 +2,7 @@
 .ar { font-family: var(--tx-font-body); color: var(--tx-ink); background: #fff; }
 .ar-art { display: block; width: 100%; height: 100%; }
 .ar-hero { padding: calc(var(--tx-nav-h) + clamp(36px, 5vw, 64px)) 0 clamp(30px, 4vw, 48px); background: var(--tx-field); }
-.ar-hero .tx-h1 { max-width: 15ch; } .ar .tx-lede { margin-top: 16px; max-width: 38rem; color: var(--tx-slate-deep); }
+.ar-hero .tx-h1 { max-width: 11.3em; } .ar .tx-lede { margin-top: 16px; max-width: 38rem; color: var(--tx-slate-deep); }
 .ar-main { padding-block: 26px 90px; } .ar-soon { padding-block: 60px 110px; } .ar-soon > div { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
 .ar-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 30px; }
 .ar-topics { display: flex; gap: 2px; max-width: 100%; margin-left: -12px; overflow-x: auto; scrollbar-width: none; } .ar-topics::-webkit-scrollbar { display: none; }

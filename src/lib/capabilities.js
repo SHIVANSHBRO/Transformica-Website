@@ -3,12 +3,16 @@
 // is on a very slow connection, or the device is clearly too weak for WebGL.
 
 export function prefersReducedMotion() {
-  return typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  return !DRAWING && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
+
+/** True while the build draws a page into its file, before any visitor. */
+export const DRAWING = typeof window === "undefined";
 
 let cached = null;
 
 export function canRun3D() {
+  if (DRAWING) return true; // lay pages out as most visitors will see them
   if (cached !== null) return cached;
   cached = mayRun3D() && (forced() || hasWebGL());
   return cached;
@@ -21,7 +25,7 @@ const forced = () => new URLSearchParams(window.location.search).has("force3d");
  * tenth of a second, so this is for scenes that fall back to a still by themselves.
  */
 export function mayRun3D() {
-  if (typeof window === "undefined") return false;
+  if (DRAWING) return true;
   if (new URLSearchParams(window.location.search).has("no3d")) return false;
   if (forced()) return true;
   if (prefersReducedMotion()) return false;

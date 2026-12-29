@@ -118,8 +118,8 @@ export const STEPS = [
   {
     id: "contact",
     kind: "contact",
-    q: "Where should your coach reach you?",
-    aasha: "Last one. Your result comes up right after this.",
+    q: "Your first numbers are in.",
+    aasha: "Tell me where your coach can reach you, and the rest opens right away.",
   },
 ];
 
@@ -258,10 +258,11 @@ export function estimates(a) {
   const tdee = bmr * ACTIVITY[a.exercise ?? 0];
   const floor = gender === 1 ? 1500 : 1200;
   const goal = a.goal ?? 3;
-  const target = goal === 0 ? Math.max(floor, tdee - 400) : goal === 1 ? tdee + 250 : tdee;
+  const lose = goal === 0 && bmi >= 18.5; // nobody already underweight is told to eat less
+  const target = lose ? Math.min(tdee, Math.max(floor, tdee - 400)) : goal === 1 ? tdee + 250 : tdee;
   // BMI bands used in India (Asian cut-offs)
   const band = bmi < 18.5 ? "below the healthy range" : bmi < 23 ? "in the healthy range" : bmi < 25 ? "a little above the healthy range" : "above the healthy range";
-  const aim = goal === 0 ? "to lose fat" : goal === 1 ? "to build muscle" : "to stay where you are";
+  const aim = lose ? "to lose fat" : goal === 1 ? "to build muscle" : "to stay where you are";
   return { bmi: Math.round(bmi * 10) / 10, band, kcal: Math.round(target / 50) * 50, aim };
 }
 

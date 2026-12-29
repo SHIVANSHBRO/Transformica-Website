@@ -1,8 +1,8 @@
 import { MessageCircle } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
+import { GetApp } from "../components/GetApp.jsx";
 import { Key } from "../components/Key.jsx";
-import { PLAY_STORE_URL, whatsappLink } from "../lib/contact.js";
-import playBadge from "../assets/brand/google-play-badge.png";
+import { whatsappLink } from "../lib/contact.js";
 
 export function Closing() {
   return (
@@ -27,9 +27,7 @@ export function Closing() {
         </div>
         <div className="tx-closing__app">
           <p>Track meals, water and steps with the Transformica app.</p>
-          <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="tx-play">
-            <img src={playBadge} alt="Get it on Google Play" width="646" height="250" />
-          </a>
+          <GetApp />
         </div>
       </div>
     </section>

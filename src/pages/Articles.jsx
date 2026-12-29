@@ -6,7 +6,7 @@ import { TopicArt } from "../components/TopicArt.jsx";
 import { ARTICLE_TOPICS } from "../data/recipeFilters.js";
 import { whatsappLink } from "../lib/contact.js";
 import { readableDate, topicName } from "../lib/articles.js";
-import { PageLink } from "../lib/router.jsx";
+import { PageLink, query } from "../lib/router.jsx";
 import "../styles/articles.css";
 
 const PAGE = 20;
@@ -40,7 +40,7 @@ function Row({ a, lead }) {
 export default function Articles() {
   const topics = ARTICLE_TOPICS.filter((t) => articles.some((a) => a.topic === t.id));
   const [topic, setTopic] = useState(() => {
-    const t = new URLSearchParams(window.location.search).get("topic");
+    const t = new URLSearchParams(query()).get("topic");
     return topics.some((x) => x.id === t) ? t : "";
   });
   const [q, setQ] = useState("");

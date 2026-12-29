@@ -15,7 +15,7 @@ import { prefersReducedMotion } from "../lib/capabilities.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { NO_FILTERS, SORTS, countFor, filtersFrom, filtersTo, find, spread } from "../lib/recipes.js";
 import { warm } from "../lib/pageLoaders.js";
-import { PageLink } from "../lib/router.jsx";
+import { PageLink, query } from "../lib/router.jsx";
 import { useNearViewport } from "../lib/useNearViewport.js";
 import "../styles/recipes.css";
 
@@ -204,7 +204,7 @@ function Notes({ f }) {
 }
 
 export default function Recipes() {
-  const [f, setF] = useState(() => filtersFrom(window.location.search));
+  const [f, setF] = useState(() => filtersFrom(query()));
   const [mins, setMins] = useState(() => Number(f.time) || 15);
   const same = kept.search === filtersTo(f);
   const [many, setMany] = useState(() => (same ? kept.many : PAGE));

@@ -1,11 +1,11 @@
-import { Component, Suspense, lazy, useEffect } from "react";
+import { Component, Suspense, lazy, useEffect, useLayoutEffect, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import { MobileActionBar, WhatsAppFab } from "./components/ActionBar.jsx";
 import { Key } from "./components/Key.jsx";
 import { SiteFooter } from "./components/SiteFooter.jsx";
 import { SiteNav } from "./components/SiteNav.jsx";
 import { rememberAd, retryLead } from "./lib/leads.js";
-import { LOADERS } from "./lib/pageLoaders.js";
+import { LOADERS, prepared } from "./lib/pageLoaders.js";
 import { RouterProvider, useRouter } from "./lib/router.jsx";
 import Home from "./pages/Home.jsx";
 
@@ -37,7 +37,12 @@ class PageGuard extends Component {
 
 function Site() {
   const { page } = useRouter();
-  const Page = PAGES[page];
+  const [first] = useState(page); // its code came before anything was drawn
+  const Page = (page === first && prepared(page)) || PAGES[page];
+  // once they leave the page they came to, pages open with their own small entrances again
+  useLayoutEffect(() => {
+    if (page !== first) delete document.getElementById("root").dataset.shown;
+  }, [page, first]);
   const bare = page === "admin-supplements"; // the shop admin has its own header and no footer
 
   return (
@@ -68,13 +73,14 @@ function Site() {
   );
 }
 
-export default function App() {
+/** `at`: the address to draw when there's no browser (src/entry-server.jsx). */
+export default function App({ at }) {
   useEffect(() => {
     rememberAd();
     retryLead();
   }, []);
   return (
-    <RouterProvider>
+    <RouterProvider at={at}>
       <Site />
     </RouterProvider>
   );

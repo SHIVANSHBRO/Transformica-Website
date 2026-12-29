@@ -9,6 +9,8 @@
    which is intentionally left untouched).
    ────────────────────────────────────────────────────────────────────────── */
 
+/* headings keep their width while Sora is on its way */
+@font-face { font-family: "Sora stand-in"; font-weight: 600; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 106%; }
 :root {
   /* Ink: navy surfaces for the hero, 3D and the fitness test */
   --tx-ink: #0E1330;            /* app `ink` — also the logo's "T" */
@@ -48,7 +50,7 @@
   --tx-ease-spring: cubic-bezier(.22, 1, .36, 1);
   --tx-ease-out: cubic-bezier(.2, .8, .2, 1);
 
-  --tx-font-display: "Sora Variable", "Sora", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tx-font-display: "Sora Variable", "Sora", "Sora stand-in", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --tx-font-body: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --tx-nav-h: 72px;
@@ -232,10 +234,10 @@
   transition: background-color 280ms ease, border-color 280ms ease;
   font-family: var(--tx-font-body);
 }
-/* Once the page scrolls, the bar turns see-through navy and blurs what passes
-   underneath. Links brighten so they stay readable over light sections. */
+/* Once the page scrolls, a hint of what passes underneath shows through the
+   navy. Any clearer and it turns grey over light sections. */
 .tx-nav[data-scrolled="true"] {
-  background: rgba(14, 19, 48, .78);
+  background: rgba(14, 19, 48, .94);
   -webkit-backdrop-filter: saturate(160%) blur(18px);
   backdrop-filter: saturate(160%) blur(18px);
   border-bottom-color: rgba(255, 255, 255, .08);
@@ -473,6 +475,8 @@
   .tx-hero__actions { animation-delay: 140ms; }
   .tx-hero__note { animation-delay: 200ms; }
 }
+/* The page's file has already played these once: don't play them again when the live page takes over. */
+#root[data-shown] :is(.tx-hero__title, .tx-hero__lede, .tx-hero__actions, .tx-hero__note, .gp-hero__copy > *, .ft-step[data-first], .rk-serve__say > *, .rk-live__still img) { animation: none; }
 @keyframes tx-rise {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }

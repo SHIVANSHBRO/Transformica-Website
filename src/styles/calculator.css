@@ -6,7 +6,7 @@
 }
 .gp--protein .gp-hero__lede { color: #D6E6DA; }
 .pc-hero__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; padding-block: 32px 56px; }
-.pc-hero .tx-h1 { max-width: 12ch; }
+.pc-hero .tx-h1 { max-width: 9em; }
 
 /* ─── the visitor's numbers ─────────────────────────────────────────────── */
 .pc-you { margin-top: 28px; display: grid; gap: 18px; --rail: rgba(255, 255, 255, .22); }

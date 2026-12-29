@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { Check, Pause, Play, RotateCcw, ScanLine, TriangleAlert } from "lucide-react";
-import { Key } from "../components/Key.jsx";
-import { PLAY_STORE_URL } from "../lib/contact.js";
+import { GetApp } from "../components/GetApp.jsx";
 import { LIFTS, REPS, REP_T, depthAt, reviewOf } from "./formScan.js";
 import { LiftStage } from "./LiftStage.jsx";
 import { useLiftDemo } from "./useLiftDemo.js";
@@ -203,9 +202,7 @@ export function FormScan({ register }) {
           </div>
         </dl>
         <div className="fs-end">
-          <Key size="lg" variant="light" href={PLAY_STORE_URL} external>
-            Get the app
-          </Key>
+          <GetApp variant="light" />
           <p>
             Free to try on Lite, included with Pro and Pro Max. It's still in beta and works best from the side, with your
             whole body in view and steady reps of about 3 seconds. It's coaching, not medical advice.

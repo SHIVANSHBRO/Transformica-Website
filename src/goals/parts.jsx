@@ -7,7 +7,7 @@ import { ArrowUpRight, Check, ChevronDown, MessageCircle } from "lucide-react";
 import counts from "virtual:counts";
 import { Key } from "../components/Key.jsx";
 import { FaqList } from "../sections/Faq.jsx";
-import { mayRun3D } from "../lib/capabilities.js";
+import { DRAWING, mayRun3D } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { useMyTurn } from "../lib/oneAtATime.js";
@@ -121,10 +121,10 @@ export function SceneBox({ scene: Scene, state, poster, still, label, className 
     <div className={`gp-scene ${className}`} ref={box}>
       <div className="gp-scene__frame" data-live={ready} data-flat={!ok}>
         <div className="gp-scene__view" role="img" aria-label={label}>
-          {picture && close && (
+          {picture && (close || DRAWING) && (
             <picture>
               {Array.isArray(picture) && <source media="(max-width: 899px)" srcSet={picture[1]} />}
-              <img className="gp-scene__still" src={Array.isArray(picture) ? picture[0] : picture} alt="" decoding="async" data-hidden={ready} />
+              <img className="gp-scene__still" src={Array.isArray(picture) ? picture[0] : picture} alt="" loading={DRAWING ? "lazy" : undefined} decoding="async" data-hidden={ready} />
             </picture>
           )}
           {on && (
@@ -330,7 +330,7 @@ export function Questions({ items }) {
   const goal = RECIPES_FOR[useContext(Page).theme];
   return (
     <>
-      {counts.goals[goal] > 0 && (
+      {counts.goals[goal] > 0 && !DRAWING && (
         <Suspense fallback={null}>
           <GoalRecipes goal={goal} />
         </Suspense>

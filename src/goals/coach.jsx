@@ -5,7 +5,7 @@
 import { lazy, useEffect, useRef, useState } from "react";
 import { Camera, Check, Copy, Keyboard, MessageCircle, Phone, ScanBarcode, Search, Star } from "lucide-react";
 import { Key } from "../components/Key.jsx";
-import { PLANS, rupees } from "../data/plans.js";
+import { PLANS, inFull, perMonth, rupees } from "../data/plans.js";
 import { TESTIMONIALS } from "../data/testimonials.js";
 import { PHONES } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
@@ -166,7 +166,8 @@ export function WithCoach({ steps, get, title = "What you get on Pro", aside }) 
           </ul>
         </div>
         <p className="gp-offer__price">
-          <b className="tx-num">{rupees(PRO.price)}</b> for {PRO.duration}
+          <b className="tx-num">{perMonth(PRO)}</b> a month
+          <span className="tx-num">{inFull(PRO)}</span>
         </p>
         <p className="gp-offer__back">{aside ?? "Not for you? Ask within 7 days and get your money back."}</p>
         <AskKey block>Ask a coach first</AskKey>

@@ -18,7 +18,7 @@ export function Plans() {
 
         <div className="tx-plans">
           {PLANS.map((p) => (
-            <PlanCard key={p.id} plan={p} />
+            <PlanCard key={p.id} id={`plan-${p.id}`} plan={p} />
           ))}
         </div>
 

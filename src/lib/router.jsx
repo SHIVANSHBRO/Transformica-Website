@@ -20,6 +20,9 @@ const readSpots = () => {
 };
 const newKey = () => Math.random().toString(36).slice(2, 9);
 
+/** What follows the "?" in the address (nothing when the build draws the page). */
+export const query = () => (typeof window === "undefined" ? "" : window.location.search);
+
 /** What the browser tab, search engines and link previews say. A recipe or an
  *  article calls this itself once its own title has loaded. */
 export function setMeta({ title, description, path, hidden }) {
@@ -35,22 +38,33 @@ export function setMeta({ title, description, path, hidden }) {
   set('meta[name="robots"]', "content", hidden ? "noindex" : "index, follow");
 }
 
-/** Scrolls once the page is there and tall enough (pages load on demand). */
+/** Scrolls once the page is there and tall enough (pages load on demand), and
+ *  keeps that place while the last parts of the page come in above it. */
 function scrollWhenReady(find, behavior = "auto") {
   let alive = true;
+  let landed = false;
   const until = performance.now() + 2500;
   const attempt = () => {
     if (!alive) return;
     const y = find();
     const room = document.documentElement.scrollHeight - window.innerHeight;
-    if (y != null && (room >= y - 2 || performance.now() > until)) window.scrollTo({ top: Math.max(0, y), behavior });
-    else if (performance.now() < until) requestAnimationFrame(attempt);
+    if (y != null && (room >= y - 2 || performance.now() > until)) {
+      window.scrollTo({ top: Math.max(0, y), behavior });
+      landed = true;
+    } else if (performance.now() < until) requestAnimationFrame(attempt);
+  };
+  const late = new ResizeObserver(() => {
+    if (landed && behavior === "auto" && Math.abs(find() - window.scrollY) > 2) attempt();
+  });
+  late.observe(document.getElementById("main"));
+  const stop = () => {
+    alive = false;
+    late.disconnect();
   };
   attempt();
-  const stop = () => (alive = false);
+  window.setTimeout(stop, 4000);
   // never fight the visitor for the scroll
-  window.addEventListener("wheel", stop, { once: true, passive: true });
-  window.addEventListener("touchstart", stop, { once: true, passive: true });
+  for (const e of ["wheel", "touchstart", "pointerdown", "keydown"]) window.addEventListener(e, stop, { once: true, passive: true });
   return stop;
 }
 const anchorTop = (id) => () => {
@@ -59,8 +73,9 @@ const anchorTop = (id) => () => {
   return el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
 };
 
-export function RouterProvider({ children }) {
+export function RouterProvider({ children, at }) {
   const [route, setRoute] = useState(() => {
+    if (at) return routeFor(at);
     // addresses the old site used
     if (window.location.hash === "#admin") window.history.replaceState(null, "", PAGES["admin-supplements"].path);
     return routeFor(window.location.pathname);
@@ -70,13 +85,20 @@ export function RouterProvider({ children }) {
   const moved = useRef(false);
 
   useEffect(() => {
-    window.history.scrollRestoration = "manual";
+    const ours = () => (window.history.scrollRestoration = "manual");
+    ours();
     if (!window.history.state?.key) window.history.replaceState({ key: newKey() }, "");
     const remember = () => {
       const key = window.history.state?.key;
       if (key) sessionStorage.setItem(SPOTS, JSON.stringify({ ...readSpots(), [key]: Math.round(window.scrollY) }));
     };
     let t = 0;
+    // reloading or coming back from another site: the page's file is there before
+    // this code is, so the browser puts it at the right place by itself
+    const onHide = () => {
+      remember();
+      window.history.scrollRestoration = "auto";
+    };
     const onScroll = () => {
       window.clearTimeout(t);
       t = window.setTimeout(remember, 120);
@@ -92,11 +114,13 @@ export function RouterProvider({ children }) {
       });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pagehide", remember);
+    window.addEventListener("pagehide", onHide);
+    window.addEventListener("pageshow", ours);
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("pagehide", remember);
+      window.removeEventListener("pagehide", onHide);
+      window.removeEventListener("pageshow", ours);
       window.removeEventListener("popstate", onPop);
     };
   }, []);

@@ -4,7 +4,7 @@ import { Key } from "./Key.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
-import { planMessage, rupees } from "../data/plans.js";
+import { inFull, perMonth, planMessage, rupees } from "../data/plans.js";
 import markOnInk from "../assets/brand/ti-mark-on-ink.png";
 import markOnLight from "../assets/brand/ti-mark-on-light.png";
 
@@ -14,7 +14,7 @@ import markOnLight from "../assets/brand/ti-mark-on-light.png";
  * the page for search engines; the hidden one is inert for keyboards and
  * screen readers.
  */
-export function PlanCard({ plan }) {
+export function PlanCard({ plan, id }) {
   const [flipped, setFlipped] = useState(false);
   const tilt = useRef(null);
   const frontFlip = useRef(null);
@@ -63,27 +63,25 @@ export function PlanCard({ plan }) {
   );
 
   return (
-    <article className={`tx-plan tx-plan--${plan.id}`} data-flipped={flipped} aria-labelledby={titleId}>
+    <article id={id} className={`tx-plan tx-plan--${plan.id}`} data-flipped={flipped} aria-labelledby={titleId}>
       {plan.badge && <span className="tx-plan__badge">{plan.badge}</span>}
       <div className="tx-plan__tilt" ref={tilt} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
         <div className="tx-plan__flip">
           {/* ─── front ─── */}
           <div className="tx-plan__face tx-plan__front" inert={flipped} aria-hidden={flipped || undefined}>
             <div className="tx-plan__top">
-              <div>
-                <h3 id={titleId} className="tx-plan__name">
-                  {plan.name}
-                </h3>
-                <p className="tx-plan__duration">{plan.billing ? "Billed monthly" : plan.duration}</p>
-              </div>
+              <h3 id={titleId} className="tx-plan__name">
+                {plan.name}
+              </h3>
               <img className="tx-plan__mark" src={onInk ? markOnInk : markOnLight} alt="" width="40" height="30" />
             </div>
 
             <div className="tx-plan__price">
               <span className="tx-plan__amount tx-num">
-                {rupees(plan.price)}
-                {plan.billing && <span className="tx-plan__per">/month</span>}
+                {perMonth(plan)}
+                <span className="tx-plan__per">/month</span>
               </span>
+              <span className="tx-plan__total tx-num">{inFull(plan)}</span>
               <span className="tx-plan__was">
                 <s className="tx-num" aria-label={`was ${rupees(plan.was)}`}>
                   {rupees(plan.was)}

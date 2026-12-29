@@ -30,7 +30,7 @@ const listen = (f) => {
   listeners.add(f);
   return () => listeners.delete(f);
 };
-export const useDay = () => useSyncExternalStore(listen, get);
+export const useDay = () => useSyncExternalStore(listen, get, get);
 /** Puts a dish in the day or takes it out. False when the day is full. */
 export function toggleDish(slug) {
   const { picks, goal } = get();

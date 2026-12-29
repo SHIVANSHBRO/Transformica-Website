@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 
+const kept = new WeakMap(); // loaded before the page was drawn (see pageLoaders.js)
+export const keep = (load, slug, item) => kept.set(load, { slug, item });
+
 /** Loads one recipe or article by its address. undefined while loading, null
  *  when there's no such thing. A failed download is thrown, so the page says so
  *  (PageGuard in App.jsx). */
 export function useItem(load, slug) {
-  const [state, setState] = useState({ slug: null });
+  const [state, setState] = useState(() => kept.get(load) ?? { slug: null });
   useEffect(() => {
     let live = true;
     const get = Object.hasOwn(load, slug) ? load[slug] : null;

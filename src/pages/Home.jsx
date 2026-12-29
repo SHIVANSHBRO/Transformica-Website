@@ -7,6 +7,7 @@ import { Goals } from "../sections/Goals.jsx";
 import { Hero } from "../sections/Hero.jsx";
 import { HowItWorks } from "../sections/HowItWorks.jsx";
 import { Plans } from "../sections/Plans.jsx";
+import { PriceStrip } from "../sections/PriceStrip.jsx";
 import { Results } from "../sections/Results.jsx";
 import { SupplementsTeaser } from "../sections/SupplementsTeaser.jsx";
 import { Testimonials } from "../sections/Testimonials.jsx";
@@ -16,6 +17,7 @@ export default function Home() {
     <div className="tx-home">
       <Hero />
       <Results />
+      <PriceStrip />
       <HowItWorks />
       <Goals />
       <FormScanHome />

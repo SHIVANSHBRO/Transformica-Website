@@ -7,11 +7,17 @@ import { readRows } from "./db.js";
 
 const httpsOnly = (u) => (typeof u === "string" && /^https:\/\//i.test(u) ? u : null);
 
+/** "8200" and "₹1900" both show as ₹8,200 and ₹1,900. */
+export const tidyPrice = (v) => {
+  const n = v.trim().replace(/[₹,\s]/g, "");
+  return /^\d+(\.\d+)?$/.test(n) ? `₹${Number(n).toLocaleString("en-IN")}` : v.trim();
+};
+
 export const rowToProduct = (r) => ({
   id: r.id,
   name: r.name,
   brand: r.brand,
-  price: r.price,
+  price: r.price ? tidyPrice(String(r.price)) : r.price,
   category: r.category,
   tag: r.tag || "",
   image: httpsOnly(r.image_url),

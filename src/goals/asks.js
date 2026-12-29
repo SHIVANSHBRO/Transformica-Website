@@ -25,4 +25,4 @@ export function tellKeys(message) {
   now = message;
   listeners.forEach((f) => f());
 }
-export const usePageAsk = (page) => useSyncExternalStore(listen, () => now) ?? ASKS[page];
+export const usePageAsk = (page) => useSyncExternalStore(listen, () => now, () => null) ?? ASKS[page];

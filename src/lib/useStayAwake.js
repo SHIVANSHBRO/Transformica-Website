@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-export const canStayAwake = () => "wakeLock" in navigator;
+export const canStayAwake = () => typeof navigator !== "undefined" && "wakeLock" in navigator;
 
 /** Keeps the phone from going dark while `on`, for as long as the page is open. */
 export function useStayAwake(on, onRefused) {

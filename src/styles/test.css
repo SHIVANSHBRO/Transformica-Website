@@ -179,6 +179,13 @@
 .ft-chip--none { padding-left: 18px; }
 
 /* name and number */
+.ft-first { margin-bottom: 26px; padding: 6px; border-radius: 22px; background: linear-gradient(150deg, rgba(23, 201, 143, .2), rgba(46, 92, 246, .16)); box-shadow: inset 0 0 0 1px rgba(94, 230, 184, .3); }
+.ft-first dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; }
+.ft-first dl div { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 14px 16px 15px; border-radius: 17px; background: var(--tx-ink-surface); }
+.ft-first dt { font: 600 14.5px/1.35 var(--tx-font-body); color: #C3C9DE; }
+.ft-first dd { margin: 0; font: 600 clamp(20px, 5.4vw, 27px)/1.15 var(--tx-font-display); letter-spacing: -0.02em; color: #FFFFFF; }
+.ft-first p { display: flex; gap: 10px; margin: 0; padding: 13px 14px 11px; font: 600 15px/1.5 var(--tx-font-body); color: #DFF7EE; }
+.ft-first svg { flex-shrink: 0; margin-top: 2px; color: var(--tx-mint-soft); }
 .ft-contact { display: grid; gap: 18px; }
 .ft-field { display: grid; gap: 8px; }
 .ft-field label { font: 700 16px var(--tx-font-body); }
@@ -259,6 +266,7 @@
 }
 @media (min-width: 1000px) {
   .ft-wrap { grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); column-gap: 56px; padding-top: 28px; }
+  .ft-guide:not(.ft-guide--result) { display: none; } /* she speaks beside the question here */
   .ft-stage {
     position: sticky; top: calc(var(--tx-nav-h) + 20px); align-self: start;
     height: calc(100svh - var(--tx-nav-h) - 60px); max-height: 760px;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, MessageCircle, RotateCcw, Share2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, LockOpen, MessageCircle, RotateCcw, Share2 } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
 import { Key } from "../components/Key.jsx";
 import { PlanCard } from "../components/PlanCard.jsx";
@@ -231,7 +231,12 @@ export default function FitnessTest() {
       case "multi":
         return <MultiChips options={cur.options} value={answers.health} onChange={(v) => set("health", v)} />;
       case "contact":
-        return <ContactStep value={answers.contact} onChange={(v) => set("contact", v)} tried={tried} />;
+        return (
+          <>
+            <FirstLook answers={answers} />
+            <ContactStep value={answers.contact} onChange={(v) => set("contact", v)} tried={tried} />
+          </>
+        );
       case "support":
         return <ChoiceKeys options={cur.options} value={answers.support} onPick={(i) => pick("support", i)} label={cur.q} twoLine />;
       default:
@@ -263,7 +268,7 @@ export default function FitnessTest() {
             </div>
           )}
 
-          <section className="ft-step" key={cur.id}>
+          <section className="ft-step" key={cur.id} data-first={step === 0 || undefined}>
             <h1 ref={heading} tabIndex={-1} className="ft-q">
               {cur.q}
               {cur.optional && <span className="ft-optional">Optional</span>}
@@ -272,13 +277,13 @@ export default function FitnessTest() {
             <div className="ft-foot">
               {needsContinue && (
                 <Key size="lg" haptic onClick={advance} disabled={cur.kind !== "contact" && !isAnswered(cur, answers)}>
-                  {step === steps.length - 1 ? "See my result" : cur.kind === "multi" && answers.health.length === 0 ? "Skip" : "Continue"}
+                  {cur.kind === "contact" ? "See my full result" : step === steps.length - 1 ? "See my result" : cur.kind === "multi" && answers.health.length === 0 ? "Skip" : "Continue"}
                   <ArrowRight size={18} aria-hidden="true" />
                 </Key>
               )}
-              {wide && <p className="ft-keys">{needsContinue ? "Press Enter to continue · Esc to go back" : "Press 1–4 to answer · Esc to go back"}</p>}
+              {wide && <p className="ft-keys">{needsContinue ? "Press Enter to continue · Esc to go back" : `Press 1–${cur.options.length} to answer · Esc to go back`}</p>}
             </div>
-            {step === 0 && <p className="ft-small">At the end we ask for your name and WhatsApp number, so a coach can write to you about your result.</p>}
+            {step === 0 && <p className="ft-small">You'll see your fitness level and daily calories. For the full result we ask for your name and WhatsApp number, so a coach can write to you about it.</p>}
           </section>
         </div>
 
@@ -293,6 +298,30 @@ export default function FitnessTest() {
         )}
       </div>
     </div>
+  );
+}
+
+/** Part of the result, before anything is asked for: the level and the calories. */
+function FirstLook({ answers }) {
+  const { level } = score(answers);
+  const { kcal, aim } = estimates(answers);
+  return (
+    <section className="ft-first" aria-label="Your result so far">
+      <dl>
+        <div>
+          <dt>Your level</dt>
+          <dd>{level}</dd>
+        </div>
+        <div>
+          <dt>Daily calories {aim}</dt>
+          <dd className="tx-num">About {fmt(kcal)}</dd>
+        </div>
+      </dl>
+      <p>
+        <LockOpen size={18} aria-hidden="true" />
+        Next: your weak spot and what to do about it, your BMI, and the plan that fits you.
+      </p>
+    </section>
   );
 }
 
