@@ -40,8 +40,8 @@ export function Hero() {
             Coach-made plans, built for Indian kitchens and real life.
           </h1>
           <p className="tx-hero__lede">
-            A real coach builds your meals and workouts around your food and your schedule, and adjusts them every week on
-            WhatsApp. The app keeps meals, water and steps in one place.
+            A real coach builds your meals and workouts around your food and your schedule, then checks in every week on
+            WhatsApp and fixes what isn't working. The app keeps meals, water and steps in one place.
           </p>
           <div className="tx-hero__actions" id="hero-ctas">
             <Key size="lg" haptic to="fitness-test">

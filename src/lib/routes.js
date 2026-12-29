@@ -9,7 +9,7 @@ export const PAGES = {
     path: "/",
     title: "Transformica: coach-made diet and workout plans for real Indian life",
     description:
-      "A real coach builds your meals and workouts around your food and your schedule, and adjusts them every week on WhatsApp. Start with a free 2-minute test.",
+      "A real coach builds your meals and workouts around your food and your schedule, then checks in every week and fixes what isn't working. Start with a free 2-minute test.",
   },
   // ─── one page per goal (src/goals/) ───
   pcos: {
@@ -46,7 +46,7 @@ export const PAGES = {
     path: "/glp-1",
     title: "Doctor-led GLP-1 programme, starting with your blood tests | Transformica",
     description:
-      "Get your blood tests done at any lab you like. Our in-house doctor decides if you need a GLP-1, and a dietitian and coach plan your food, strength training and the months after.",
+      "Get your blood tests done at any lab you like. A doctor picked for your health decides if you need a GLP-1, and a dietitian and coach plan your food, strength training and the months after.",
   },
   app: {
     path: "/app",

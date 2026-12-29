@@ -588,7 +588,7 @@ const STEPS = [
   { icon: Shirt, when: "Two weeks before", title: "We stop, so the clothes fit", text: "The loss ends at the final fitting. You hold steady while the tailor finishes." },
   { icon: CalendarHeart, when: "Wedding week", title: "You rest, we keep it simple", text: "Familiar food, water, walks and sleep. Your coach is a message away if a day goes sideways." },
 ];
-const GET = ["Complete blood work analysis", "Diet and workout plan built back from the date", "Weekly 1-on-1 check-in with your coach", "Up to 2 full changes to your plan", "The Transformica app, with progress photos side by side"];
+const GET = ["Complete blood work analysis", "Diet and workout plan built back from the date", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with progress photos side by side"];
 
 const FAQS = [
   { q: "How much weight can I lose in 3 months before my wedding?", a: "At half a kilo a week, twelve weeks with the last two spent holding steady gives about 5 kg. People with more to lose often lose more. Many brides and grooms find their clothes change more than the number does, because strength training keeps the muscle." },

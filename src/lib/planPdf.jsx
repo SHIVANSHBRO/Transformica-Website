@@ -346,8 +346,8 @@ export async function makePlan(p) {
 
   room(122);
   box(M, y, W - M * 2, 112, INK, 18);
-  text("Want this planned for you every week?", M + 24, y + 34, { font: "Sora", size: 15, color: "#FFFFFF" });
-  text("A Transformica coach reads your blood work, writes the diet and workouts with a dietitian, and changes them with you at a check-in every week.", M + 24, y + 52, { size: 10, color: "#D3D8EA", width: 296 });
+  text("Want this planned around you?", M + 24, y + 34, { font: "Sora", size: 15, color: "#FFFFFF" });
+  text("A Transformica coach reads your blood work, writes the diet and workouts with a dietitian, and checks in with you every week to fix what isn't working.", M + 24, y + 52, { size: 10, color: "#D3D8EA", width: 296 });
   box(W - M - 178, y + 34, 154, 38, BLUE, 12);
   text("Message a coach", W - M - 101, y + 57.5, { style: "bold", size: 11.5, color: "#FFFFFF", align: "center" });
   doc.link(W - M - 178, y + 34, 154, 38, { url: whatsappLink(p.message) });

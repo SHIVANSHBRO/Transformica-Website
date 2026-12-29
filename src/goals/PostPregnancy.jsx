@@ -98,10 +98,10 @@ const STEPS = [
   { icon: MessageCircle, when: "Day 1", title: "You tell us about the birth", text: "How it went, how feeding is going, how you sleep and how you feel. Voice notes are fine, at any hour." },
   { icon: TestTubeDiagonal, when: "Week 1", title: "We read your reports", text: "Haemoglobin, thyroid, B12 and vitamin D are often low after a baby. We explain each number in plain words and build your food around them." },
   { icon: Salad, when: "Week 1", title: "A dietitian plans the food", text: "Enough for you and for the milk, from what your family already cooks. Laddoos included, in the right number." },
-  { icon: Baby, when: "Weeks 2 to 11", title: "Sessions that fit into a nap", text: "Ten to fifteen minutes, at home. Your coach checks in 1-on-1 every week and changes the plan when the baby's routine changes." },
+  { icon: Baby, when: "Weeks 2 to 11", title: "Sessions that fit into a nap", text: "Ten to fifteen minutes, at home. Your coach checks in 1-on-1 every week and moves things around when the baby's routine changes." },
   { icon: Ruler, when: "Week 12", title: "We look at what came back", text: "Strength, waist, energy, the leaks and the gap. Then you decide what's next." },
 ];
-const GET = ["Complete blood work analysis", "Diet and home workout plan written for you", "Weekly 1-on-1 check-in with your coach", "Up to 2 full changes to your plan", "The Transformica app, with measurements and photos side by side"];
+const GET = ["Complete blood work analysis", "Diet and home workout plan written for you", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with measurements and photos side by side"];
 
 /* ─── the core that breathes ───────────────────────────────────────────── */
 const PARTS = {
@@ -349,7 +349,7 @@ export default function PostPregnancy() {
         <Voice id="kanika" part="I tried several times but found it really difficult to lose weight and manage my work as well, along with the baby. Transformica really helped me to achieve my goal. I had lost 7 kg in the first 2 months, and I had started to see results." stats={[["7 kg", "lost in the first two months"], ["3", "workouts a week, no more"]]} />
       </Band>
 
-      <Band id="help" tone="white" title="How we help you, week by week" lede="Nobody hands you a chart and disappears. One coach stays with you, and changes the plan as the baby changes your days.">
+      <Band id="help" tone="white" title="How we help you, week by week" lede="Nobody hands you a chart and disappears. One coach stays with you, and makes room when the baby changes your days.">
         <WithCoach steps={STEPS} get={GET} />
       </Band>
 

@@ -10,12 +10,12 @@ const POINTS = [
   {
     icon: CalendarClock,
     title: "A weekly check-in on WhatsApp",
-    body: "On Pro and Pro Max your coach reviews your week and changes the plan. Pro Max adds 24×7 support from our experts.",
+    body: "On Pro and Pro Max your coach reviews your week. If something isn't working, you talk it through and they make a small change. Pro Max adds 24×7 support from our experts.",
   },
   {
     icon: Plane,
     title: "Plans that bend when life does",
-    body: "Travel, a wedding week, an injury, festival season: your coach rewrites the week instead of leaving you to guess.",
+    body: "Travel, a wedding week, an injury, festival season: your coach rearranges the week instead of leaving you to guess.",
   },
   {
     icon: HeartPulse,

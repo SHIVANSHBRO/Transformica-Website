@@ -13,8 +13,8 @@ import founderPhoto from "../assets/founder.webp";
 import "../styles/about.css";
 
 // Written for founders, CXOs, senior professionals and families abroad. No
-// client or coach is named; the team is shown by what it does, the founder by a
-// small photo and credentials. The page leads with members helped and the team.
+// client or other coach is named; the team is shown by what it does, the founder by
+// name, a small photo and credentials. The page leads with members helped and the team.
 
 const STATS = [
   { value: MEMBERS, label: "members coached" },
@@ -26,7 +26,7 @@ const STATS = [
 const SPECIALISMS = ["Fat loss", "Strength", "PCOS and thyroid", "After pregnancy", "Indian nutrition"];
 
 const CORNER = [
-  { id: "coach", icon: UserCheck, title: "Your coach", body: "One dedicated coach writes your plan and changes it every week, from your check-ins." },
+  { id: "coach", icon: UserCheck, title: "Your coach", body: "One dedicated coach writes your plan. On Pro and Pro Max they check in every week and fix what isn't working." },
   { id: "food", icon: Salad, title: "Nutrition experts", body: "Indian meal plans built around the food you already eat, not imported diet food." },
   { id: "aasha", icon: null, title: "Aasha, AI coach", body: "On Pro and Pro Max, Aasha answers from your own logs at any hour and passes anything important to your coach." },
   { id: "app", icon: Smartphone, title: "The app", body: "Meals, water, steps and workouts in one place, so your coach sees the whole week." },
@@ -395,19 +395,21 @@ export default function About() {
               Everyone in your corner.
             </h2>
             <p className="ab-text">
-              Transformica was founded by an exercise scientist. Today a team of {COACHES} coaches and nutrition experts
+              Transformica was founded by Shivansh, an exercise scientist. Today a team of {COACHES} coaches and nutrition experts
               works with our members, with Aasha and the app keeping things moving between check-ins.
             </p>
             <div className="ab-founder">
-              <img className="ab-founder__photo" src={founderPhoto} alt="Transformica's founder" width="112" height="140" loading="lazy" decoding="async" />
+              <img className="ab-founder__photo" src={founderPhoto} alt="Shivansh, founder of Transformica" width="112" height="140" loading="lazy" decoding="async" />
               <div>
-                <h3 className="ab-founder__title">Built by an exercise scientist</h3>
+                <h3 className="ab-founder__title">
+                  Shivansh
+                  <small>Founder and coach</small>
+                </h3>
                 <p>
-                  Our founder holds a Master&apos;s degree in Exercise Science and spent years training athletes and busy
-                  professionals one to one, before starting Transformica to make that level of coaching available without
-                  the guesswork.
+                  A Master&apos;s degree in Exercise Science, then years of training athletes and busy professionals one to
+                  one. Shivansh started Transformica to make that level of coaching available without the guesswork.
                 </p>
-                <ul className="ab-creds" aria-label="Founder's credentials">
+                <ul className="ab-creds" aria-label="Shivansh's credentials">
                   <li>MSc, Exercise Science</li>
                   <li>High-performance coach</li>
                   <li>Lifestyle coach</li>
@@ -415,7 +417,7 @@ export default function About() {
               </div>
             </div>
             <p className="ab-text ab-text--sm">
-              Like our members, our coaches stay private. Between them they cover:
+              Like our members, our other coaches stay private. Between them they cover:
             </p>
             <ul className="ab-specs">
               {SPECIALISMS.map((s) => (

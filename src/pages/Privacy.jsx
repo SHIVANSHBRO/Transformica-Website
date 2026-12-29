@@ -126,8 +126,8 @@ const SECTIONS = [
             <strong>Your coaching team</strong>, so they can plan for you.
           </li>
           <li>
-            <strong>Our in-house doctors</strong>, if you join the GLP-1 programme, so they can read your blood report and
-            health history and decide on treatment.
+            <strong>The doctor we consult for you</strong>, if you join the GLP-1 programme. This can be a specialist from outside our team, and they see your blood report and
+            health history so they can decide on treatment.
           </li>
           <li>
             <strong>Companies that run services for us</strong>: website hosting (GitHub), our database (Supabase), WhatsApp,
@@ -240,7 +240,7 @@ export default function Privacy() {
     <LegalPage
       title="Your privacy"
       intro="What we collect, why we need it and how to have it deleted, in plain words."
-      updated="28 December 2026"
+      updated="29 December 2026"
       short={SHORT}
       sections={SECTIONS}
     />

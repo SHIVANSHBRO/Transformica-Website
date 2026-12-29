@@ -42,10 +42,10 @@ const STEPS = [
   { icon: MessageCircle, when: "Day 1", title: "You send your last thyroid report", text: "Your TSH, your dose and when you take it. No recent report? We'll tell you which test to get." },
   { icon: TestTubeDiagonal, when: "Week 1", title: "Levels first", text: "We read it with the rest of your blood work. If your numbers are off, we wait with the calorie cut and start with meals, sleep and walking." },
   { icon: Salad, when: "Week 1", title: "A dietitian plans around your tablet", text: "Chai, breakfast, calcium and soya each get a time that lets the tablet work. Then protein goes into every meal." },
-  { icon: Dumbbell, when: "Weeks 2 to 11", title: "Training follows your energy", text: "Two or three strength days, with a ten-minute version for the bad ones. Your coach checks in 1-on-1 every week and adjusts." },
+  { icon: Dumbbell, when: "Weeks 2 to 11", title: "Training follows your energy", text: "Two or three strength days, with a ten-minute version for the bad ones. Your coach checks in 1-on-1 every week and makes a small change when you need one." },
   { icon: Ruler, when: "Week 12", title: "We measure and check again", text: "Waist, strength, energy and a fresh report beside the old one. As you lose weight your dose may need another look, so we remind you to ask." },
 ];
-const GET = ["Complete blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach", "Up to 2 full changes to your plan", "The Transformica app, which reads your blood reports too"];
+const GET = ["Complete blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, which reads your blood reports too"];
 
 /* ─── how much of it is the thyroid? ───────────────────────────────────── */
 // The top of the American Thyroid Association's 5 to 10 pounds, in kilos.
@@ -414,7 +414,7 @@ const MEALS = [
 const FAQS = [
   { q: "Can I lose weight with hypothyroidism?", a: "Yes. The American Thyroid Association says that once your thyroid levels are back to normal, your ability to lose or gain weight is the same as anyone else's. So we start with your report, and then build food and training on top of it." },
   { q: "How much weight gain is because of thyroid?", a: "For most people about 5 to 10 pounds, which is roughly 2 to 5 kg, and most of that is salt and water. More than that usually has other causes as well." },
-  { q: "How is this different from a thyroid diet chart?", a: "A chart is written once, for everyone. Your coach reads your report, plans around the time you take your tablet, talks to you every week and changes the plan when your energy or your numbers change." },
+  { q: "How is this different from a thyroid diet chart?", a: "A chart is written once, for everyone. Your coach reads your report, plans around the time you take your tablet, talks to you every week and makes changes when your energy or your numbers do." },
   { q: "I'm tired and gaining weight, but I've never been tested. What now?", a: "Message us before you change your food. We'll tell you which blood test to ask for and help you read the result. If it shows a slow thyroid, treatment comes first, and food and training go on top of it." },
   { q: "When should I take my thyroid tablet?", a: "Usually on an empty stomach with water, half an hour to an hour before breakfast, at the same time every day. Keep calcium, iron and antacids at least four hours away. If you've been given a different time, keep to it and we'll plan around it." },
   { q: "I'm pregnant, or trying to be. Can I join?", a: "Yes, and tell us on day one. Thyroid needs change quickly in pregnancy, so we work alongside your gynaecologist and there's no calorie cut." },

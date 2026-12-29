@@ -46,10 +46,10 @@ const STEPS = [
   { icon: MessageCircle, when: "Day 1", title: "You tell us how PCOS shows up", text: "Your cycle, cravings, sleep, medicines and what your family cooks. On WhatsApp or a call, no forms to post." },
   { icon: TestTubeDiagonal, when: "Week 1", title: "We read your blood work properly", text: "Blood sugar, cholesterol, thyroid, iron, B12 and vitamin D. You hear what each number means in plain words, and the plan starts from there." },
   { icon: Salad, when: "Week 1", title: "A dietitian writes your plan", text: "Built from your kitchen and your timings, with the protein worked out. Rice, roti and chai stay." },
-  { icon: Dumbbell, when: "Weeks 2 to 11", title: "Your coach adjusts it every week", text: "A 1-on-1 check-in on waist, energy, strength and cycle. What isn't working gets changed, up to 2 full plan changes." },
+  { icon: Dumbbell, when: "Weeks 2 to 11", title: "Your coach checks in every week", text: "One-on-one, about your waist, energy, strength and cycle. If something isn't working, you talk it through and your coach makes a small change." },
   { icon: Ruler, when: "Week 12", title: "We measure what moved", text: "Waist, strength, energy and your new reports beside the old ones. Then you choose: hold, or go again." },
 ];
-const GET = ["Complete blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach", "Up to 2 full changes to your plan", "The Transformica app, with a cycle tracker"];
+const GET = ["Complete blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with a cycle tracker"];
 
 /* ─── the loop, as a working model ─────────────────────────────────────── */
 const LEVERS = [
@@ -519,7 +519,7 @@ function Medicines() {
 
 const FAQS = [
   { q: "Can I lose weight with PCOS?", a: "Yes. It can take more patience, because insulin and hunger may work against you, but the same basics still work: a modest calorie gap, enough protein, strength training and regular movement. Healthy habits help with PCOS even before the scale moves." },
-  { q: "How is this different from a diet chart?", a: "A chart is written once. Your coach talks to you every week, sees what you ate and how you slept, and changes the plan. On Pro we also read your blood work before the plan is written." },
+  { q: "How is this different from a diet chart?", a: "A chart is written once. Your coach talks to you every week, sees what you ate and how you slept, and fixes what isn't working. On Pro we also read your blood work before the plan is written." },
   { q: "What is the best diet for PCOS?", a: "There isn't one. The international guideline looked at the evidence and found no diet better than another for weight, hormones or periods. The best one is balanced and close enough to how you already eat that you can keep going." },
   { q: "Do I have to give up rice, roti, milk or gluten?", a: "No. Portion size and what you eat with it matter more. If a food clearly upsets you, tell your coach, but cutting whole food groups isn't needed for PCOS itself." },
   { q: "Is PCOD the same as PCOS or PMOS?", a: "PCOD is an older name many Indian doctors still use for the same condition. In May 2026 an international group renamed PCOS to PMOS, polyendocrine metabolic ovarian syndrome, because it isn't really about cysts. You'll hear all three for a while." },

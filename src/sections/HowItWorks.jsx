@@ -19,8 +19,8 @@ const STEPS = [
     body: "Meals from the food you already eat, and workouts for the time and space you have. On Pro and Pro Max, your blood work shapes it too.",
   },
   {
-    title: "Track it, and adjust it every week",
-    body: "Log meals, water and steps in the app. On Pro and Pro Max your coach reviews your week on WhatsApp and changes what isn't working.",
+    title: "Track it, and check in every week",
+    body: "Log meals, water and steps in the app. On Pro and Pro Max your coach reviews your week on WhatsApp. If something isn't working, you talk it through and make a small change.",
   },
 ];
 

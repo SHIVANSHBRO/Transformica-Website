@@ -43,7 +43,7 @@ const SECTIONS = [
           and nutrition professionals, not licensed medical doctors.
         </p>
         <p>
-          In the <PageLink to="glp-1">GLP-1 programme</PageLink>, our in-house doctors make the medical decisions and write any
+          In the <PageLink to="glp-1">GLP-1 programme</PageLink>, the doctors we work with make the medical decisions and write any
           prescription after a consultation.
         </p>
         <p>
@@ -212,7 +212,7 @@ export default function Terms() {
     <LegalPage
       title="Terms and conditions"
       intro="The agreement between you and us when you use the website, the app or a coaching plan, or order supplements."
-      updated="28 December 2026"
+      updated="29 December 2026"
       short={SHORT}
       sections={SECTIONS}
     />

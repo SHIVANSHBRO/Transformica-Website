@@ -5,7 +5,15 @@
 export const TRANSFORMICA_FAQS = [
   {
     q: "How does coaching work?",
-    a: "Start with the free 2-minute test or a message on WhatsApp. Your coach asks about your food, routine, health and goal, then writes your meal and workout plan. You track your day in the Transformica app: meals, water and steps. On Pro and Pro Max you also check in with your coach every week, and the plan changes when something isn't working.",
+    a: "Start with the free 2-minute test or a message on WhatsApp. Your coach asks about your food, routine, health and goal, then writes your meal and workout plan. You track your day in the Transformica app: meals, water and steps. On Pro and Pro Max you also check in with your coach every week.",
+  },
+  {
+    q: "Does my plan change every week?",
+    a: "No, and it shouldn't. A plan needs time to work, and one that changes every week rarely gets you far. On Pro and Pro Max you check in with your coach every week. If something in your food or workouts isn't working, you talk it through and your coach makes a small change.",
+  },
+  {
+    q: "What if I'm not happy with my plan?",
+    a: "Tell us what isn't working. We talk it through with you and change the plan. If the new one still isn't right, we change it again. Lite and Pro include up to 2 of these changes, and Pro Max up to 5. Small changes after a weekly check-in don't count towards them.",
   },
   {
     q: "Which plan should I choose?",

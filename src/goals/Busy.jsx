@@ -298,7 +298,7 @@ const STEPS = [
   { icon: CalendarClock, when: "Weeks 2 to 11", title: "Your coach moves it with your calendar", text: "Flight on Thursday? The session moves to Friday. A 1-on-1 check-in every week, and a hold-steady version for launch weeks." },
   { icon: Dumbbell, when: "Week 12", title: "You've got a week that runs itself", text: "Two or three sessions that survived real life, and measurements that show what they did." },
 ];
-const GET = ["Complete blood work analysis", "Diet plan, with home and hotel workouts", "Weekly 1-on-1 check-in with your coach", "Up to 2 full changes to your plan", "The Transformica app, with a form check for hotel-room workouts"];
+const GET = ["Complete blood work analysis", "Diet plan, with home and hotel workouts", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with a form check for hotel-room workouts"];
 
 const FAQS = [
   { q: "Can I lose fat with only 2 workouts a week?", a: "Yes. Food creates most of the calorie gap, and two full-body strength sessions are enough to protect your muscle while you lose. Add walking wherever it fits." },

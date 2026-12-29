@@ -880,7 +880,7 @@ export default function ProteinCalculator() {
       <Sources />
       <GoalClosing
         title="Hitting the number is the hard part."
-        body="A coach and a dietitian turn it into breakfasts, tiffins and dinners you'd actually cook, and change them with you every week."
+        body="A coach and a dietitian turn it into breakfasts, tiffins and dinners you'd actually cook. Then your coach checks in every week to fix what isn't working."
         next={["You send the message, with your tray in it.", "A dietitian looks at what you eat now.", "You hear what they'd change first, then decide."]}
       />
     </GoalPage>
