@@ -63,6 +63,9 @@ export const PLANS = [
   },
 ];
 
+/** Sold on its own page (/glp-1), not beside the three memberships. */
+export const GLP1_PROGRAMME = { id: "glp-1", name: "GLP-1 programme", duration: "3 months", months: 3, price: 11999 };
+
 export const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
 /** Every plan is shown by the month first, so the three can be compared. */

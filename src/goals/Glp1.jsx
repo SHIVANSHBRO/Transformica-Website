@@ -2,7 +2,7 @@ import { lazy, useEffect, useRef, useState } from "react";
 import { Check, ClipboardCheck, Dumbbell, HeartPulse, MessageCircle, Pause, Play, Salad, Stethoscope, TestTubeDiagonal, X } from "lucide-react";
 import { Key } from "../components/Key.jsx";
 import { nutrition } from "../data/foods.js";
-import { PLANS, inFull, perMonth } from "../data/plans.js";
+import { GLP1_PROGRAMME, PLANS, inFull, perMonth, rupees } from "../data/plans.js";
 import poster from "../assets/goals/glp-1.webp";
 import bloodStill from "../assets/goals/glp-1-blood.webp";
 import rideStill from "../assets/goals/glp-1-ride.webp";
@@ -36,7 +36,8 @@ const StomachScene = lazy(() => import("../three/goals/StomachScene.jsx"));
 
 const SOURCES = pick("glpLabel", "whoGlp", "ataWeight", "regain", "trained", "scans", "leanShare", "lift", "glpFood", "glpIndia", "glpGut", "glpGaps", "ifct");
 const ASK = { message: ASKS["glp-1"] };
-const PRO = PLANS.find((p) => p.id === "pro");
+// what goes back to someone the specialist says no to, once they move to Pro
+const BACK = rupees(GLP1_PROGRAMME.price - PLANS.find((p) => p.id === "pro").price);
 
 /* ─── what worries you ─────────────────────────────────────────────────── */
 const SPOTS = [
@@ -48,14 +49,14 @@ const SPOTS = [
 ];
 
 const STEPS = [
-  { icon: MessageCircle, when: "First", title: "You tell a coach about yourself", text: "Your weight, your health, what you've tried and any medicine you take. We tell you which blood tests the doctor needs to see." },
-  { icon: TestTubeDiagonal, when: "Then", title: "You get tested at your own lab", text: "Go to the pathology lab you already trust, and send us the report." },
-  { icon: Stethoscope, when: "Then", title: "A doctor picked for your health decides", text: "They read the report, ask about your history and prescribe a GLP-1 only if you need one. If you don't, they'll say so." },
+  { icon: MessageCircle, when: "First", title: "You tell a coach about yourself", text: "Your weight, your health, what you've tried and any medicine you take. Then we send you the specialist's list of blood tests." },
+  { icon: TestTubeDiagonal, when: "Then", title: "You get tested at your own lab", text: "Go to the pathology lab you already trust. You pay them directly and send us the report." },
+  { icon: Stethoscope, when: "Then", title: "A specialist picked for your health decides", text: "They read your report, talk to you on a call and prescribe a GLP-1 only if you need one. If you don't, you move to our Pro plan and get the difference back." },
   { icon: Salad, when: "Week 1", title: "A dietitian plans for your appetite", text: "Small plates from your own kitchen, with protein first and fibre added slowly. If you can finish it, it's on the plan." },
   { icon: Dumbbell, when: "Weeks 2 to 11", title: "Strength goes up while the scale goes down", text: "Two or three sessions a week, at home or in a gym, and a 1-on-1 check-in on food, side effects, energy and lifts." },
   { icon: ClipboardCheck, when: "Week 12", title: "You have a plan for after", text: "What to eat when hunger returns, which sessions stay, and what we do if two kilos come back. Written before you need it." },
 ];
-const GET = ["Complete blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with an AI form scan for your strength days"];
+const GET = ["One consultation call with a specialist doctor", "Your coach speaks to the specialist for you between calls", "Complete analysis of your blood report", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with an AI form scan for your strength days"];
 
 /** Where a label may stand, so it stays inside its box on small phones. */
 const within = (el, x) => {
@@ -116,16 +117,16 @@ function Decide() {
           <HeartPulse size={28} strokeWidth={2.2} />
         </span>
         <div>
-          <h3 className="tx-h3">Then a doctor is picked for you</h3>
+          <h3 className="tx-h3">Then a specialist is picked for you</h3>
           <p>
-            We work with several doctors, and your reports and history decide which one you get. If your heart needs attention,
+            We work with several specialists, and your reports and history decide which one you get. If your heart needs attention,
             for example, we bring in a cardiologist.
           </p>
         </div>
       </div>
       <div className="gp-asked">
         <div>
-          <h3 className="tx-h3">They ask what a blood test can't show</h3>
+          <h3 className="tx-h3">On the call, they ask about your history</h3>
           <p>
             Any of these can change the plan, and some rule a GLP-1 out. <Ref s="glpLabel" /> <Ref s="glpFood" />
           </p>
@@ -149,11 +150,11 @@ function Decide() {
             <X size={26} strokeWidth={2.8} />
           </span>
           <h3>If you don't</h3>
-          <p>You won't be given one. You can still join for the coaching, and your dietitian and coach build the plan from the same blood report.</p>
+          <p>You won't be given one. You move to our Pro plan and we refund the difference, {BACK}. Your dietitian and coach build the plan from the same blood report.</p>
         </article>
       </div>
       <Nudge say="Which blood tests should I get done first?" cta="Ask which tests I need">
-        Start with the list of tests. Get them done wherever you like.
+        Start with the specialist's list of tests. Get them done wherever you like.
       </Nudge>
     </>
   );
@@ -635,7 +636,7 @@ function ChairTest() {
 
 /* ─── where are you with it? ───────────────────────────────────────────── */
 const STAGES = [
-  { id: "thinking", label: "Not sure I need it", say: "not sure I need one", title: "Before anyone prescribes anything", steps: [["Get your blood tests done", "At the lab you already use. A coach can send you the list."], ["Write down your health history", "Past illnesses, what runs in the family, and every medicine you take. The doctor will ask."], ["Start with protein and a walk", "Both help whichever way it goes, and neither needs a prescription."]], coach: "gets your report in front of the right doctor, and starts on your food while you wait for the answer." },
+  { id: "thinking", label: "Not sure I need it", say: "not sure I need one", title: "Before anyone prescribes anything", steps: [["Get your blood tests done", "At the lab you already use. A coach can send you the specialist's list."], ["Write down your health history", "Past illnesses, what runs in the family, and every medicine you take. The doctor will ask."], ["Start with protein and a walk", "Both help whichever way it goes, and neither needs a prescription."]], coach: "gets your report in front of the right specialist, and starts on your food while you wait for the answer." },
   { id: "before", label: "About to start", say: "about to start", title: "Before the first dose", steps: [["Get a baseline", "Weight, waist, one photo and the chair test above. In three months you'll want something to compare with."], ["Fill the gaps in your report", "If iron, B12 or vitamin D came back low, start on that now, while eating is still easy."], ["Do one strength session", "Learn the four moves while you still have a full appetite and full energy."]], coach: "builds your first two weeks of small meals before your appetite drops, so the fridge is ready." },
   { id: "early", label: "First three months", say: "in the first three months", title: "While your body gets used to it", steps: [["Fix breakfast", "Twenty grams of protein before 9 am. The rest of the day can wobble."], ["Drink before you're thirsty", "Keep a one-litre bottle on your desk and empty it twice."], ["Two sessions a week", "Twenty minutes each. On a bad day, do one set and call it done."]], coach: "checks in every week on what stayed down, moves meals around your rough days and keeps your protein from slipping." },
   { id: "steady", label: "It's going well", say: "settled on it and doing well", title: "The months that decide what you keep", steps: [["Add weight to the bar", "A little more every week or two. This is when muscle is easiest to lose without noticing."], ["Repeat the chair test", "Same chair, same time of day, every four weeks."], ["Practise eating by plan", "Hunger is quiet now. It's the best time to learn portions you'll need later."]], coach: "raises your training, reads your next blood report beside the first and starts writing the plan for after." },
@@ -685,12 +686,12 @@ function Stage() {
 
 /* ─── what to ask anyone who offers this ───────────────────────────────── */
 const INTERVIEW = [
-  ["Will the doctor say no if I don't need it?", "Yes. That's why the blood tests come first. You can still join for the coaching without it."],
-  ["Which doctor will I get?", "One who suits your health. We work with several, so if your heart needs attention, for example, we bring in a cardiologist."],
-  ["Who do I talk to, and how often?", "The same coach, 1-on-1, every week on Pro. A person who knows your name and your last blood report."],
+  ["Will the doctor say no if I don't need it?", `Yes. That's why the blood tests come first. If it's a no, you move to our Pro plan and we refund the difference, ${BACK}.`],
+  ["Which doctor will I get?", "A specialist who suits your health. We work with several, so if your heart needs attention, for example, we bring in a cardiologist."],
+  ["Who do I talk to, and how often?", "The same coach, 1-on-1, every week. A person who knows your name and your last blood report."],
   ["Who's watching my muscle?", "Your coach. Your lifts, your waist and the chair test get as much attention as your weight."],
   ["What happens the day I stop?", "You already have the plan. We write it with you while the medicine is working, and we're there for the months after."],
-  ["What does it cost?", `The coaching is Pro: ${inFull(PRO)}, which is about ${perMonth(PRO)} a month. Ask a coach for the full cost, with the doctor's consultation, the blood tests and any medicine, before you decide.`],
+  ["What does it cost?", `The programme is ${inFull(GLP1_PROGRAMME)}, which is about ${perMonth(GLP1_PROGRAMME)} a month, with the specialist's call and the analysis of your blood report included. The blood tests and any more calls with the specialist cost extra. Before you pay us, ask a coach how any prescribed medicine is covered.`],
 ];
 const ROLES = [
   ["Your doctor", "Reads your reports, decides if you need a GLP-1, sets the dose and says when to stop. Looks after side effects that need treating."],
@@ -725,9 +726,11 @@ function Interview() {
 }
 
 const FAQS = [
-  { q: "Who decides if I need a GLP-1?", a: "A doctor we work with, after reading your blood tests and asking about your health. For weight, these prescription medicines are meant for people with obesity, and some who are overweight with a condition linked to it. They aren't for pregnancy. The doctor looks at your whole picture, and the answer can be no." },
-  { q: "Which doctor will I see?", a: "It depends on your health. We work with several doctors and pick one after we know your history and your reports, so there isn't one fixed name to put here. If you have a heart condition, for example, we bring in a cardiologist." },
-  { q: "Where do I get my blood tests done?", a: "At any pathology lab you like. We tell you which tests the doctor needs to see, and you send us the report. If you've been tested recently, send that one first." },
+  { q: "Who decides if I need a GLP-1?", a: "A specialist doctor we work with, after reading your blood tests and talking to you on a call. For weight, these prescription medicines are meant for people with obesity, and some who are overweight with a condition linked to it. They aren't for pregnancy. The doctor looks at your whole picture, and the answer can be no." },
+  { q: "Which doctor will I talk to?", a: "It depends on your health. We work with several specialists and pick one after we know your history and your reports, so there isn't one fixed name to put here. If you have a heart condition, for example, we bring in a cardiologist. You talk to them yourself, on a call." },
+  { q: "Where do I get my blood tests done?", a: "At any pathology lab you like. We send you the specialist's list, you pay the lab directly, and you send us the report. If you've been tested recently, send that one first." },
+  { q: "What if the specialist says I don't need one?", a: `You move to our Pro plan and we refund the difference, ${BACK}. The 7-day money-back guarantee covers Pro and Pro Max only, so it doesn't apply to this programme.` },
+  { q: "Can I talk to the specialist again?", a: "Yes. One call is included, and any more are charged separately. In between, your coach takes your questions and progress to the specialist, and brings back any changes the specialist decides on." },
   { q: "What are the side effects?", a: "Nausea, vomiting, diarrhoea, constipation and stomach pain are the common ones, mostly in the first weeks and after the dose goes up. Pancreatitis, gallbladder trouble and kidney problems are less common and more serious. Ask the doctor about your own risk before you start, and tell them about anything new once you have." },
   { q: "My own doctor has already put me on one. Can I join?", a: "Yes, for the coaching: food, strength training, side effects you can fix on the plate, and a plan for after. Your own doctor stays in charge of the medicine." },
   { q: "Will the weight come back when I stop?", a: "For most people, some of it does. The average in pooled studies is about 0.8 kg a month after the newer medicines. In one trial, people who had also exercised through the year of treatment ended a year later 9.6 kg below their start, against 4.4 kg with the medicine alone. We can't promise you'll keep it all off, but we can make sure you don't stop without a plan." },
@@ -752,8 +755,8 @@ export default function Glp1() {
     <GoalPage theme="glp" sources={SOURCES} ask={ASK}>
       <FigureHero
         title="A GLP-1 programme that starts with a doctor."
-        lede="Get your blood tests done at any lab you like. A doctor picked for your health reads them and prescribes a GLP-1 only if you need one. A dietitian and a coach plan your food, your strength training and the months after."
-        facts={["Several doctors, matched to your health", "Blood tests at a lab you choose", "A 1-on-1 check-in with your coach every week"]}
+        lede="Get your blood tests done at any lab you like. A specialist picked for your health reads them, talks to you and prescribes a GLP-1 only if you need one. A dietitian and a coach plan your food, your strength training and the months after."
+        facts={["A call with a specialist doctor included", "Blood tests at a lab you choose", "A 1-on-1 check-in with your coach every week"]}
         other={
           <Key size="lg" variant="ink" haptic href="#doctor">
             See how it works
@@ -771,7 +774,7 @@ export default function Glp1() {
       </Band>
 
       <Band id="help" tone="white" title="One team, from the first test to the months after" lede="The medicine turns hunger down. It doesn't cook, train or plan for the day you stop, so the doctor doesn't work alone.">
-        <WithCoach steps={STEPS} get={GET} title="The coaching, on Pro" aside="Ask a coach for the full cost, with the doctor's consultation, the blood tests and any medicine, before you decide." />
+        <WithCoach steps={STEPS} get={GET} plan={GLP1_PROGRAMME} title="What's in the programme" other="Only want coaching? Plans start at" aside={`Blood tests and any more calls with the specialist are extra. If the specialist says no, you move to Pro and get ${BACK} back. The 7-day money-back guarantee doesn't cover this programme.`} />
       </Band>
 
       <Band id="ride" tone="ink" title="What happens when it stops" lede="Two groups in the same trial. The height of the track is their average weight. Watch what the second hill does.">
@@ -830,7 +833,7 @@ export default function Glp1() {
       <GoalClosing
         title="Find out if you need one."
         body="Tell a coach where you are with it. This message is ready to send, and you can change any word of it."
-        next={["You send the message.", "A coach tells you which blood tests to get, at any lab you like.", "The right doctor reads the report and tells you if you need a GLP-1."]}
+        next={["You send the message.", "You get the specialist's list of blood tests, to do at any lab you like.", "The specialist reads the report, talks to you on a call and tells you if you need a GLP-1."]}
       />
     </GoalPage>
   );

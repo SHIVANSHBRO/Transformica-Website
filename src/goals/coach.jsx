@@ -126,8 +126,8 @@ const PRO = PLANS.find((p) => p.id === "pro");
 // the ways the app logs a meal, in the order people reach for them
 const WAYS = [[Camera, "Photo"], [ScanBarcode, "Barcode"], [Search, "Search"], [Keyboard, "Type it"], [Copy, "Repeat"]];
 
-/** The weeks with a coach on one side, what you get and what it costs on the other. `aside`: what the price leaves out. */
-export function WithCoach({ steps, get, title = "What you get on Pro", aside }) {
+/** The weeks with a coach on one side, what you get and what it costs on the other. `aside`: what the price leaves out. `other`: the words on the link to the plans. */
+export function WithCoach({ steps, get, plan = PRO, title = "What you get on Pro", aside, other = "Compare all plans, from" }) {
   return (
     <div className="gp-with">
       <ol className="gp-path">
@@ -166,13 +166,13 @@ export function WithCoach({ steps, get, title = "What you get on Pro", aside }) 
           </ul>
         </div>
         <p className="gp-offer__price">
-          <b className="tx-num">{perMonth(PRO)}</b> a month
-          <span className="tx-num">{inFull(PRO)}</span>
+          <b className="tx-num">{perMonth(plan)}</b> a month
+          <span className="tx-num">{inFull(plan)}</span>
         </p>
         <p className="gp-offer__back">{aside ?? "Not for you? Ask within 7 days and get your money back."}</p>
         <AskKey block>Ask a coach first</AskKey>
         <PageLink className="gp-offer__all" to="home" anchor="pricing">
-          Compare all plans, from {rupees(PLANS[0].price)}
+          {other} {rupees(PLANS[0].price)}
         </PageLink>
       </aside>
     </div>

@@ -43,7 +43,7 @@ const SECTIONS = [
           and nutrition professionals, not licensed medical doctors.
         </p>
         <p>
-          In the <PageLink to="glp-1">GLP-1 programme</PageLink>, the doctors we work with make the medical decisions and write any
+          In the <PageLink to="glp-1">GLP-1 programme</PageLink>, the specialist doctors we work with make the medical decisions and write any
           prescription after a consultation.
         </p>
         <p>
@@ -83,7 +83,9 @@ const SECTIONS = [
           <li>All payments are processed by third-party payment companies. By subscribing, you authorise the applicable charges.</li>
           <li>
             <strong>Money-back guarantee:</strong> Transformica Pro and Pro Max include a 7-day money-back guarantee from the
-            date of activation. Refund requests after 7 days will not be entertained.
+            date of activation. Refund requests after 7 days will not be entertained. The guarantee does not cover the GLP-1
+            programme. If the specialist decides against a GLP-1 for you, we move you to Transformica Pro and refund the
+            difference in price.
           </li>
           <li>Transformica Lite and supplement purchases are non-refundable once activated or delivered.</li>
           <li>Refunds are made to the original payment method within 7 to 14 business days of approval.</li>
@@ -212,7 +214,7 @@ export default function Terms() {
     <LegalPage
       title="Terms and conditions"
       intro="The agreement between you and us when you use the website, the app or a coaching plan, or order supplements."
-      updated="29 December 2026"
+      updated="30 December 2026"
       short={SHORT}
       sections={SECTIONS}
     />

@@ -29,7 +29,7 @@ export const TRANSFORMICA_FAQS = [
   },
   {
     q: "Can I get a refund?",
-    a: "Pro and Pro Max come with a 7-day money-back guarantee from the day your plan is activated. Ask within those 7 days and the refund goes back to your original payment method, usually within 7–14 business days. Lite and supplement purchases can't be refunded once activated or delivered.",
+    a: "Pro and Pro Max come with a 7-day money-back guarantee from the day your plan is activated. Ask within those 7 days and the refund goes back to your original payment method, usually within 7–14 business days. The GLP-1 programme isn't covered by it. Lite and supplement purchases can't be refunded once activated or delivered.",
   },
   {
     q: "Is my information private?",
