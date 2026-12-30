@@ -4,187 +4,183 @@
 // same art can be shown as a React component (components/AashaCharacter.jsx)
 // and painted onto a canvas for the 3D hero (three/HeroScene.jsx).
 //
-// Written by design/aasha/make-site.mjs in the app repo (look: ponytail).
-// Change the drawing there, not here.
+// A grown-up coach, drawn soft: rounded features, a warm smile, a neat side
+// ponytail and a zipped team jacket. The light comes from the upper left, with
+// a mint edge on the right. Two framings:
+//   bust     - head to chest, waving or with her arms down
+//   portrait - her face filling a small disc, for chat heads
 
-const INK = "#2B1822";
-const LINE = "#8A4B33";
+const SKIN = { palm: "#F6C69C", hi: "#FAD3AE", base: "#EDB287", mid: "#DB986B", sh: "#B9744C" };
+const HAIR = { hi: "#A8705F", a: "#5A3431", b: "#2A161B", line: "#1C0D12" };
+const JACKET = { hi: "#4760D6", a: "#2C3F9E", b: "#161F52" };
 const MINT = "#2BE0A6";
-const GOLD = "#F2C14E";
+const GOLD = "#F4C65A";
+const INK = "#2A151A";
 
-const SKIN = { hi: "#FFDDBD", base: "#F3BD92", mid: "#E5A273", sh: "#C97F55" };
-
-export const FRAMES = {
+const FRAMES = {
   bust: { viewBox: "6 30 308 310", disc: { cx: 160, cy: 188, r: 146 } },
-  portrait: { viewBox: "63 46 200 200", disc: { cx: 163, cy: 146, r: 100 } },
+  portrait: { viewBox: "75 56 176 176", disc: { cx: 163, cy: 144, r: 88 } },
 };
 
-/** Where her raised arm bends; the page and the 3D hero turn the forearm here. */
-export const ELBOW = [70, 282];
+/** Where her raised arm bends; the page (styles/tx.css) and the 3D hero turn the forearm here. */
+const ELBOW = [83, 293];
 
-const FACE = "M91 148 C90 107 121 85 163 85 C205 85 236 107 235 148 C235 188 206 213 163 214 C120 213 91 188 91 148 Z";
-const TIED = "M81 158 C74 102 110 58 163 57 C216 58 252 102 245 158 C244 172 238 182 230 186 C216 196 110 196 96 186 C88 182 82 172 81 158 Z";
-const SKULL = "M81 160 C74 102 110 58 163 57 C216 58 252 102 245 160 C245 178 238 190 228 196 L98 196 C88 190 81 178 81 160 Z";
-
-export const LOOKS = {
-  ponytail: {
-    hair: { a: "#5B3445", b: "#2C1825", hi: "#A8697F" }, bg: ["#B9CFFF", "#4A74FA", "#1FCB97"], glow: "#8FF3CF",
-    top: { a: "#34479C", b: "#1B2454", trim: MINT }, tie: MINT, eyes: "open", iris: ["#B5713C", "#5A2E1B"],
-  },
-};
+const FACE = "M106 140 C106 104 130 82 163 82 C196 82 220 104 220 140 C220 162 216 177 206 189 C195 201 180 209 163 209 C146 209 131 201 120 189 C110 177 106 162 106 140 Z";
+const HAIRLINE = "M101 156 C92 104 116 57 166 56 C214 55 236 104 225 156 C223 145 219 134 211 125 C197 117 187 105 183 89 C171 109 146 122 121 127 C111 136 105 146 101 156 Z";
 
 const ellipse = (cx, cy, rx, ry, fill, more = "") => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${more}/>`;
-const stroke = (d, colour, w, more = "") => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+const fill = (d, colour, more = "") => `<path d="${d}" fill="${colour}" ${more}/>`;
+const line = (d, colour, w, more = "") => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
 
 /** A rounded limb from (x1,y1, radius r1) to (x2,y2, radius r2). */
 function limb(x1, y1, r1, x2, y2, r2) {
-  const len = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / len, ny = (x2 - x1) / len;
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const [nx, ny] = [-(y2 - y1) / len, (x2 - x1) / len];
   const p = (x, y, r, s) => `${(x + nx * r * s).toFixed(1)} ${(y + ny * r * s).toFixed(1)}`;
   return `M${p(x1, y1, r1, 1)} L${p(x2, y2, r2, 1)} A${r2} ${r2} 0 0 0 ${p(x2, y2, r2, -1)} L${p(x1, y1, r1, -1)} A${r1} ${r1} 0 0 0 ${p(x1, y1, r1, 1)} Z`;
 }
 
-function defs(u, L, d) {
-  const lin = (id, stops, x2 = 0.3, y2 = 1) => `<linearGradient id="${u}${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient>`;
-  const rad = (id, cx, cy, r, stops) => `<radialGradient id="${u}${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</radialGradient>`;
+function defs(u, disc) {
+  const stops = (list) => list.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("");
+  const lin = (id, list, x2 = 0.3, y2 = 1) => `<linearGradient id="${u}${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops(list)}</linearGradient>`;
+  const rad = (id, cx, cy, r, list) => `<radialGradient id="${u}${id}" cx="${cx}" cy="${cy}" r="${r}">${stops(list)}</radialGradient>`;
   return `<defs>
-    ${lin("bg", [[0, L.bg[0]], [0.5, L.bg[1]], [1, L.bg[2]]], 0.8)}
-    ${rad("gloss", 0.32, 0.18, 0.62, [[0, "#FFFFFF", 0.5], [1, "#FFFFFF", 0]])}
-    ${rad("floor", 0.5, 1, 0.55, [[0, "#0B1636", 0.26], [1, "#0B1636", 0]])}
-    ${rad("face", 0.42, 0.36, 0.72, [[0, SKIN.hi], [0.6, SKIN.base], [1, SKIN.mid]])}
-    ${lin("skin", [[0, SKIN.hi], [0.55, SKIN.base], [1, SKIN.mid]], 0.8, 0.8)}
-    ${lin("neck", [[0, SKIN.sh], [1, SKIN.base]], 0)}
-    ${lin("hair", [[0, L.hair.a], [1, L.hair.b]], 0.5)}
-    ${lin("top", [[0, L.top.a], [1, L.top.b]], 0.5)}
-    ${lin("iris", [[0, L.iris[1]], [0.45, L.iris[1]], [1, L.iris[0]]], 0)}
-    ${rad("cheek", 0.5, 0.5, 0.5, [[0, "#FF6B7F", 0.62], [0.55, "#FF7A88", 0.34], [1, "#FF7A88", 0]])}
-    ${rad("body", 0.38, 0.28, 0.85, [[0, "#B9FFE6"], [0.45, "#4FE6B6"], [1, "#16A98C"]])}
-    <clipPath id="${u}disc"><circle cx="${d.cx}" cy="${d.cy}" r="${d.r}"/></clipPath>
-    <clipPath id="${u}armclip"><circle cx="${d.cx}" cy="${d.cy}" r="${d.r}"/><rect x="0" y="40" width="130" height="190"/></clipPath>
+    ${lin("bg", [[0, "#C3D5FF"], [0.5, "#5A80FB"], [1, "#1FCB97"]], 0.8)}
+    ${rad("gloss", 0.3, 0.18, 0.62, [[0, "#FFFFFF", 0.5], [1, "#FFFFFF", 0]])}
+    ${rad("face", 0.4, 0.34, 0.74, [[0, SKIN.hi], [0.58, SKIN.base], [1, SKIN.mid]])}
+    ${lin("skin", [[0, SKIN.hi], [0.55, SKIN.base], [1, SKIN.mid]], 0.9, 0.8)}
+    ${lin("neck", [[0, SKIN.sh], [0.45, SKIN.mid], [1, SKIN.base]], 0)}
+    ${lin("hair", [[0, HAIR.a], [0.55, "#40242A"], [1, HAIR.b]], 0.55)}
+    ${lin("tail", [[0, "#40242A"], [0.5, HAIR.a], [1, HAIR.b]], 0.35)}
+    ${lin("coat", [[0, JACKET.hi], [0.38, JACKET.a], [1, JACKET.b]], 0.55)}
+    ${lin("sleeve", [[0, JACKET.hi], [0.6, JACKET.a], [1, "#22307E"]], 1, 0.3)}
+    ${lin("tee", [[0, "#D5DDF5"], [0.4, "#FFFFFF"]], 0)}
+    ${lin("iris", [[0, "#3A1C12"], [0.5, "#6B3A20"], [1, "#B8743F"]], 0)}
+    ${rad("cheek", 0.5, 0.5, 0.5, [[0, "#F4606C", 0.58], [0.5, "#F46C70", 0.3], [1, "#F4736F", 0]])}
+    <clipPath id="${u}disc"><circle cx="${disc.cx}" cy="${disc.cy}" r="${disc.r}"/></clipPath>
+    <clipPath id="${u}armclip"><circle cx="${disc.cx}" cy="${disc.cy}" r="${disc.r}"/><rect x="0" y="40" width="130" height="210"/></clipPath>
     <clipPath id="${u}faceclip"><path d="${FACE}"/></clipPath>
-    <clipPath id="${u}skull"><path d="${SKULL}"/></clipPath>
+    <clipPath id="${u}hairclip"><path d="${HAIRLINE}"/></clipPath>
   </defs>`;
 }
 
 function backdrop(u, { cx, cy, r }) {
-  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${u}bg)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${u}gloss)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${u}floor)"/>
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${u}bg)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${u}gloss)"/>
   <circle cx="${cx}" cy="${cy}" r="${r - 0.9}" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.6"/>`;
 }
 
-// ── eyes, mouth ─────────────────────────────────────────────────────────────
-function openEye(u, cx, cy, out) {
-  // out: -1 when her outer corner is on the left, 1 when it is on the right
-  const x = (v) => (cx + v * out).toFixed(1);
-  return `${ellipse(cx, cy, 16.4, 19.6, "#FFFFFF")}
-    ${ellipse(cx - out * 1.2, cy + 0.8, 13.8, 17.4, `url(#${u}iris)`)}
-    ${ellipse(cx - out * 1.2, cy - 0.6, 7, 9.6, "#170B10")}
-    ${stroke(`M${cx - 8} ${cy + 11.4} C${cx - 4} ${cy + 16} ${cx + 3} ${cy + 16} ${cx + 7} ${cy + 11.4}`, "#FFD9A6", 3, 'opacity="0.5"')}
-    <circle cx="${cx - 5}" cy="${cy - 7.2}" r="5.6" fill="#FFFFFF"/><circle cx="${cx + 5.4}" cy="${cy + 6}" r="2.7" fill="#FFFFFF" opacity="0.92"/><circle cx="${cx + 5.6}" cy="${cy - 8.4}" r="1.5" fill="#FFFFFF" opacity="0.8"/>
-    ${stroke(`M${x(-15.6)} ${cy - 8.6} C${x(-10)} ${cy - 22.4} ${x(9.4)} ${cy - 25} ${x(17.4)} ${cy - 8.6}`, INK, 5)}
-    ${stroke(`M${x(16.6)} ${cy - 10} L${x(23.6)} ${cy - 15.4} M${x(18)} ${cy - 4.4} L${x(24.8)} ${cy - 7}`, INK, 3.4)}`;
+/* ─── the face ─────────────────────────────────────────────────────────── */
+/** One eye. `out` is -1 when its outer corner is on the left, 1 on the right. */
+function eye(u, cx, cy, out) {
+  const p = (x, y) => `${(cx + x * out).toFixed(1)} ${(cy + y).toFixed(1)}`;
+  const white = `M${p(-12, 2.6)} C${p(-11.6, -11.4)} ${p(7.6, -16.4)} ${p(12.6, -1.6)} C${p(13, 10.4)} ${p(-9.6, 13.6)} ${p(-12, 2.6)} Z`;
+  return `<clipPath id="${u}eye${out}"><path d="${white}"/></clipPath>
+    ${fill(white, "#FFFDFB")}
+    <g clip-path="url(#${u}eye${out})">${ellipse(cx, cy - 0.6, 9.2, 10.4, `url(#${u}iris)`)}${ellipse(cx, cy - 1, 4.8, 5.6, "#1A0A0C")}
+      ${line(`M${p(-14, -5)} C${p(-9, -13)} ${p(6, -15.4)} ${p(14, -3)}`, "#5B2F28", 4, 'opacity="0.2"')}</g>
+    <circle cx="${cx - 3.2}" cy="${cy - 4.6}" r="3.3" fill="#FFFFFF"/><circle cx="${cx + 3.6}" cy="${cy + 3.6}" r="1.6" fill="#FFFFFF" opacity="0.85"/>
+    ${line(`M${p(-11.6, -0.4)} C${p(-9.6, -11.6)} ${p(7.4, -15.8)} ${p(12.6, -2)}`, INK, 3.1)}
+    ${line(`M${p(12.2, -3)} C${p(13.8, -3.6)} ${p(15.2, -5.2)} ${p(16, -7.4)}`, INK, 2.3)}
+    ${line(`M${p(-5, -15)} C${p(-1, -17)} ${p(6, -16.8)} ${p(10.4, -13)}`, SKIN.sh, 1.1, 'opacity="0.34"')}`;
 }
-const happyEye = (cx, cy, out) => stroke(`M${cx - 14.5} ${cy + 6} C${cx - 9.5} ${cy - 11} ${cx + 9.5} ${cy - 11} ${cx + 14.5} ${cy + 6}`, INK, 5.4) + stroke(`M${cx + out * 14} ${cy + 3.4} L${cx + out * 20.6} ${cy - 0.4}`, INK, 3.4);
 
-const EYE = { l: 129.5, r: 196.5, y: 158 };
-function eyes(u, L, mood, blink) {
-  const kind = mood === "happy" ? "happy" : L.eyes;
-  const left = kind === "happy" ? happyEye(EYE.l, EYE.y, -1) : openEye(u, EYE.l, EYE.y, -1);
-  const right = kind === "open" ? openEye(u, EYE.r, EYE.y, 1) : happyEye(EYE.r, EYE.y, 1);
-  if (blink) return stroke(`M${EYE.l - 14} ${EYE.y + 3} C${EYE.l - 8} ${EYE.y + 11} ${EYE.l + 8} ${EYE.y + 11} ${EYE.l + 14} ${EYE.y + 3} M${EYE.r - 14} ${EYE.y + 3} C${EYE.r - 8} ${EYE.y + 11} ${EYE.r + 8} ${EYE.y + 11} ${EYE.r + 14} ${EYE.y + 3}`, INK, 4.8);
-  return left + right;
-}
+const EYES = { l: 139.5, r: 186.5, y: 153 };
+const EYE = 1.2; // how big they're drawn
+const closed = (cx) => line(`M${cx - 12} ${EYES.y + 1} C${cx - 7} ${EYES.y + 8} ${cx + 7} ${EYES.y + 8} ${cx + 12} ${EYES.y + 1}`, INK, 3.6);
 
 function mouth(u) {
-  const S = "M150.5 187 C156 190 170 190 175.5 187 C175 199 169.4 204 163 204 C156.6 204 151 199 150.5 187 Z";
-  const T = "M153.6 187.4 C158 185.4 168 185.4 172.4 187.4 C174.6 198 169.6 206.6 163 206.6 C156.4 206.6 151.4 198 153.6 187.4 Z";
-  const inside = (id, d, tongue) => `<clipPath id="${u}${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#7C2138"/><g clip-path="url(#${u}${id})">${ellipse(163, tongue, 8.6, 5.6, "#FF8492")}<path d="M150 185.6 H176 V190.6 C170 193 156 193 150 190.6 Z" fill="#FFFFFF"/></g>${stroke(d, "#6A1B30", 3)}`;
-  return `<g class="tx-aasha__smile">${inside("m1", S, 203)}</g><g class="tx-aasha__open" opacity="0">${inside("m2", T, 204.6)}</g>`;
+  const smile = "M148.6 181 C156 184.4 170 184.4 177.4 181 C176.8 191.4 171 197 163 197 C155 197 149.2 191.4 148.6 181 Z";
+  const open = "M151.4 181 C157 183.4 169 183.4 174.6 181 C176 192.6 170.6 199.4 163 199.4 C155.4 199.4 150 192.6 151.4 181 Z";
+  const draw = (id, d, tongue) => `<clipPath id="${u}${id}"><path d="${d}"/></clipPath>${fill(d, "#7A2230")}
+    <g clip-path="url(#${u}${id})">${ellipse(163, tongue, 9.4, 6, "#F27E86")}${fill("M144 178 H182 V186.2 C174 190.4 152 190.4 144 186.2 Z", "#FFFFFF")}</g>${line(d, "#A8434C", 2.2)}`;
+  return `<g class="tx-aasha__smile">${draw("m1", smile, 199)}${line("M145 179.4 C146 181 147.4 181.8 149 181.8 M181 179.4 C180 181 178.6 181.8 177 181.8", SKIN.sh, 1.8, 'opacity="0.7"')}</g>
+    <g class="tx-aasha__open" opacity="0">${draw("m2", open, 200)}</g>`;
 }
 
-function features(u, L, mood, blink) {
-  return `<g class="tx-aasha__cheeks">${ellipse(114, 185, 18, 12.5, `url(#${u}cheek)`)}${ellipse(212, 185, 18, 12.5, `url(#${u}cheek)`)}
-      ${stroke("M110 183 l-3.2 4.8 M117 184 l-3.2 4.8 M209 184 l3.2 4.8 M216 183 l3.2 4.8", "#F2566E", 2, 'opacity="0.5"')}</g>
-    ${L.freckles ? [[116, 175], [122, 179], [110, 177], [204, 179], [210, 175], [216, 177]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.5" fill="${SKIN.sh}" opacity="0.75"/>`).join("") : ""}
-    ${L.mascot ? "" : stroke("M117 128.5 C122 124.6 131 123.8 137.6 126.4 M188.4 126.4 C195 123.8 204 124.6 209 128.5", L.hair.b, 4, 'opacity="0.85"')}
-    <g class="tx-aasha__eyes">${eyes(u, L, mood, blink)}</g>
-    ${L.mascot ? "" : stroke("M159.6 176.4 C161.4 178.6 164.6 178.6 166.4 176.4", SKIN.sh, 2.6)}
+function face(u, blink) {
+  return `${fill(FACE, `url(#${u}face)`)}
+    <g clip-path="url(#${u}faceclip)">${fill("M98 168 C90 108 116 74 166 74 C214 74 236 108 228 168 C225 150 220 140 211 131 C197 123 187 112 183 97 C170 116 146 128 122 133 C112 142 103 152 98 168 Z", SKIN.sh, 'opacity="0.3"')}</g>
+    <g class="tx-aasha__cheeks">${ellipse(124, 176, 15.5, 10.5, `url(#${u}cheek)`)}${ellipse(202, 176, 15.5, 10.5, `url(#${u}cheek)`)}</g>
+    ${line("M126 129.4 C131.6 123.8 141.6 122.6 149 126", HAIR.a, 3.8)}${line("M177 126 C184.4 122.6 194.4 123.8 200 129.4", HAIR.a, 3.8)}
+    <g class="tx-aasha__eyes">${blink ? closed(EYES.l) + closed(EYES.r) : [[EYES.l, -1], [EYES.r, 1]].map(([x, out]) => `<g transform="translate(${x} ${EYES.y}) scale(${EYE})">${eye(u, 0, 0, out)}</g>`).join("")}</g>
+    ${line("M159.4 171 C161 173 165 173 166.6 171", SKIN.sh, 2.2, 'opacity="0.85"')}${ellipse(162.4, 166, 2, 2.6, "#FFFFFF", 'opacity="0.34"')}
     ${mouth(u)}`;
 }
 
-// ── hair ────────────────────────────────────────────────────────────────────
-const sheen = (L, d, w = 7) => stroke(d, L.hair.hi, w, 'opacity="0.6"');
-const strands = (u) => `<path d="M96 128 C84 146 80 172 88 194 C90 200 97 201 99 196 C93 186 92 168 97 154 C99 146 102 140 106 134 Z" fill="url(#${u}hair)"/><path d="M230 128 C242 146 246 172 238 194 C236 200 229 201 227 196 C233 186 234 168 229 154 C227 146 224 140 220 134 Z" fill="url(#${u}hair)"/>`;
-const tie = (L, x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-10" y="-6.4" width="20" height="12.8" rx="6.4" fill="${L.tie}"/><rect x="-6" y="-4" width="11" height="3" rx="1.5" fill="#FFFFFF" opacity="0.7"/></g>`;
+const ears = [104.5, 221.5].map((x, i) => `${ellipse(x, 160, 7.2, 10.8, SKIN.mid)}${line(i ? `M${x - 1} 154 C${x + 4} 155 ${x + 4} 162 ${x} 165` : `M${x + 1} 154 C${x - 4} 155 ${x - 4} 162 ${x} 165`, SKIN.sh, 1.8, 'opacity="0.6"')}`).join("");
 
-const HAIR = {
-  ponytail: {
-    back: (u, L) => `<g class="tx-aasha__pony"><path d="M205 78 C226 44 272 42 290 76 C305 106 298 146 276 172 C270 180 259 182 263 170 C267 156 266 146 260 134 C250 114 230 104 212 98 Z" fill="url(#${u}hair)"/>
-        ${sheen(L, "M232 68 C250 60 268 68 276 88", 7)}${stroke("M240 92 C260 104 276 124 275 152", L.hair.b, 4, 'opacity="0.55"')}</g><path d="${TIED}" fill="url(#${u}hair)"/>${tie(L, 214, 80, 48)}`,
-    front: (u, L) => `${strands(u)}<path d="M84 160 C76 104 110 57 163 56 C216 57 250 104 242 160 C239 146 233 136 224 128 C206 130 188 122 176 106 C168 120 142 134 112 131 C100 136 91 146 84 160 Z" fill="url(#${u}hair)"/>
-        ${stroke("M176 106 C172 96 172 88 176 78", L.hair.b, 3, 'opacity="0.5"')}${sheen(L, "M106 106 C116 90 132 80 150 76", 8)}${sheen(L, "M200 82 C212 88 222 98 228 110", 5)}`,
-    hoops: true,
-  },
-};
+/* ─── the hair ─────────────────────────────────────────────────────────── */
+const hairBack = (u) => fill("M100 158 C90 104 116 55 166 54 C216 53 238 104 227 160 C229 184 225 206 210 220 C196 228 178 222 172 210 L130 200 C112 194 103 178 100 158 Z", `url(#${u}hair)`);
 
-function head(u, key, L, mood, blink) {
-  const H = HAIR[key];
-  const hoop = (x) => H.hoops ? `<circle cx="${x}" cy="192" r="6" fill="none" stroke="${GOLD}" stroke-width="2.8"/>` : H.jhumka ? `<circle cx="${x}" cy="187" r="3.4" fill="${GOLD}" stroke="#A8620F" stroke-width="1.4"/><path stroke="#A8620F" stroke-width="1.4" stroke-linejoin="round" d="M${x - 6.4} 198 C${x - 6} 190.6 ${x + 6} 190.6 ${x + 6.4} 198 Z" fill="${GOLD}"/>${[-4, 0, 4].map((d) => `<circle cx="${x + d}" cy="200.4" r="1.6" fill="#FFF1C9" stroke="#A8620F" stroke-width="0.8"/>`).join("")}` : "";
-  return `<g class="tx-aasha__head" transform="rotate(-4 163 214)">
-    ${H.back(u, L)}
-    ${ellipse(91, 170, 10, 13, SKIN.mid)}${ellipse(235, 170, 10, 13, SKIN.mid)}${ellipse(92, 170, 5, 7.6, SKIN.sh, 'opacity="0.5"')}${ellipse(234, 170, 5, 7.6, SKIN.sh, 'opacity="0.5"')}
-    <path d="${FACE}" fill="url(#${u}face)"/>
-    <g clip-path="url(#${u}faceclip)"><path d="M84 160 C80 104 112 80 163 80 C214 80 246 104 242 160 C236 142 226 134 214 132 C190 128 136 128 112 132 C100 134 90 142 84 160 Z" fill="${SKIN.sh}" opacity="0.28"/>${stroke("M233 128 C240 160 228 196 196 210", L.glow, 5, 'opacity="0.5"')}</g>
-    ${stroke(FACE, LINE, 1.6, 'opacity="0.35"')}
-    ${features(u, L, mood, blink)}
-    ${L.bindi ? `<circle cx="163" cy="136" r="3.6" fill="${L.bindi}"/>` : ""}
-    ${H.front(u, L)}
-    ${L.glasses ? `<circle cx="${EYE.l}" cy="${EYE.y + 1}" r="26" fill="#FFFFFF" fill-opacity="0.13" stroke="#F2A93B" stroke-width="4.2"/><circle cx="${EYE.r}" cy="${EYE.y + 1}" r="26" fill="#FFFFFF" fill-opacity="0.13" stroke="#F2A93B" stroke-width="4.2"/>${stroke(`M${EYE.l + 26} ${EYE.y - 1} C${EYE.l + 30} ${EYE.y - 6} ${EYE.r - 30} ${EYE.y - 6} ${EYE.r - 26} ${EYE.y - 1}`, "#F2A93B", 4.2)}` : ""}
-    ${hoop(L.bindi ? 95 : 90)}${L.bindi ? "" : hoop(236)}
-  </g>${H.over ? H.over(u, L) : ""}`;
+function hairFront(u) {
+  return `${fill(HAIRLINE, `url(#${u}hair)`)}
+    <g clip-path="url(#${u}hairclip)">
+      ${fill("M108 122 C112 92 136 66 172 64 C150 72 128 90 119 116 C116 122 109 126 108 122 Z", HAIR.hi, 'opacity="0.5"')}${fill("M117 108 C124 90 140 76 162 71 C146 80 131 92 122 110 C120 113 116 112 117 108 Z", "#E0B39B", 'opacity="0.5"')}
+      ${line("M106 140 C116 122 150 116 176 88", HAIR.line, 1.8, 'opacity="0.4"')}${line("M104 128 C116 106 146 104 178 76", HAIR.line, 1.6, 'opacity="0.32"')}
+      ${line("M186 84 C192 100 204 112 216 122", HAIR.line, 1.6, 'opacity="0.36"')}${fill("M194 68 C210 78 221 96 224 122 C216 104 206 86 194 68 Z", HAIR.hi, 'opacity="0.45"')}</g>
+    ${line("M183 88 C181 78 182 68 186 60", HAIR.line, 2, 'opacity="0.55"')}
+    ${fill("M119 126 C107 138 103 158 108 178 C109 183.6 113.6 186 116.4 183.4 C112.4 178 110.6 166 113 152 C114.6 142 118 134 124 128 Z", `url(#${u}hair)`)}`;
 }
 
-// ── body ────────────────────────────────────────────────────────────────────
-const LOGO = (c1, c2) => `<path d="M0 0 H22 L19.5 4.6 H12.6 V15 L8.2 19.6 V4.6 H0 Z" fill="${c1}"/><path d="M10.4 24 L21.4 6.4 H26 L15.2 24 Z M22.6 9.6 L26.6 4.4 V24 H22.6 Z" fill="${c2}"/><circle cx="28.4" cy="1.4" r="2.9" fill="${MINT}"/>`;
-function body(u, L) {
-  const light = L.top.a === "#FFFFFF" || L.top.a === "#FFD46B";
-  return `<g transform="translate(163 210) scale(0.9 0.96) translate(-163 -219)"><path d="M150 222 C138 234 120 236 110 248 C98 262 96 292 94 370 L232 370 C230 292 228 262 216 248 C206 236 188 234 176 222 Z" fill="url(#${u}skin)"/>
-    <path d="M149 200 H177 V228 C175 240 151 240 149 228 Z" fill="url(#${u}neck)"/>
-    <path d="M124 239 L140 234 C144 250 152 258 163 258 C174 258 182 250 186 234 L202 239 C205 256 211 270 221 282 L226 370 L100 370 L105 282 C115 270 121 256 124 239 Z" fill="url(#${u}top)"/>
-    ${stroke("M140 234 C144 250 152 258 163 258 C174 258 182 250 186 234", L.top.trim, 4.4)}${stroke("M124 239 C121 256 115 270 105 282 M202 239 C205 256 211 270 221 282", L.top.trim, 3.8)}
-    <g transform="translate(147 ${L.whistle ? 290 : 284}) scale(1.16)">${LOGO(light ? "#2E3F86" : "#FFFFFF", light ? "#4A74FA" : "#8FB0FF")}</g>
-    ${L.whistle ? `${stroke("M144 232 C147 252 156 260 163 262 C170 260 179 252 182 232", "#FFD166", 3)}<g transform="translate(162 266)"><rect x="-4" y="-4" width="20" height="8" rx="3" fill="#FFD166"/><circle cx="-3" cy="2" r="9" fill="#FFD166"/><circle cx="-3" cy="2" r="3.6" fill="#B5761B"/></g>` : ""}</g>`;
+/** The ponytail, brought forward over her shoulder. */
+const tail = (u) => `<g class="tx-aasha__pony">
+    ${fill("M199 207 C214 204 228 214 233 232 C240 258 236 288 214 314 C210 319 203 317 205 310 C209 294 203 282 197 268 C189 250 187 224 199 207 Z", `url(#${u}tail)`)}
+    ${fill("M209 219 C224 232 230 266 214 298 C219 270 217 242 209 219 Z", HAIR.hi, 'opacity="0.55"')}${line("M203 222 C203 244 214 262 212 292", HAIR.line, 1.7, 'opacity="0.42"')}${line("M224 224 C232 246 230 272 218 296", HAIR.line, 1.6, 'opacity="0.34"')}
+    <g transform="translate(205 211) rotate(28)"><rect x="-12" y="-5.6" width="24" height="11.2" rx="5.6" fill="${MINT}"/><rect x="-8" y="-3.4" width="11" height="2.8" rx="1.4" fill="#FFFFFF" opacity="0.7"/></g></g>`;
+
+const stud = (x) => `<circle cx="${x}" cy="173" r="3.6" fill="${GOLD}"/><circle cx="${x - 1}" cy="172" r="1.2" fill="#FFF6DC"/>`;
+
+/* ─── the jacket ───────────────────────────────────────────────────────── */
+const LOGO = `<path d="M0 0 H22 L19.5 4.6 H12.6 V15 L8.2 19.6 V4.6 H0 Z" fill="#FFFFFF"/><path d="M10.4 24 L21.4 6.4 H26 L15.2 24 Z M22.6 9.6 L26.6 4.4 V24 H22.6 Z" fill="#9DB9FF"/><circle cx="28.4" cy="1.4" r="2.9" fill="${MINT}"/>`;
+
+function body(u) {
+  return `${fill("M139 214 C150 206 176 206 187 214 L190 250 H136 Z", "#1A2460")}${fill("M134 236 C146 246 180 246 192 236 L206 262 L164 292 L122 262 Z", `url(#${u}tee)`)}${line("M141 240 C147 257.4 179 257.4 185 240", "#C5CFEC", 2.6)}
+    ${fill("M148 196 H178 V230 L184 238 C178 254 148 254 142 238 L148 230 Z", `url(#${u}neck)`)}
+    ${fill("M140 226 C124 236 98 240 86 256 C76 270 74 310 73 372 L253 372 C252 310 250 270 240 256 C228 240 202 236 186 226 C186 246 176 266 163 286 C150 266 140 246 140 226 Z", `url(#${u}coat)`)}
+    ${line("M163 288 V350", "#0E1540", 5)}${line("M163 288 V350", MINT, 2, 'stroke-dasharray="1 3.4"')}<rect x="159.4" y="286" width="7.2" height="13" rx="3.4" fill="${MINT}"/>
+    ${fill("M141 217 C132 222 126 231 125 243 C134 260 146 274 161 287 C153 266 146 244 145 222 Z", "#3A50BE")}${fill("M185 217 C194 222 200 231 201 243 C192 260 180 274 165 287 C173 266 180 244 181 222 Z", "#24337F")}
+    ${line("M141 217 C132 222 126 231 125 243 C134 260 146 274 161 287", MINT, 2.4)}${line("M185 217 C194 222 200 231 201 243 C192 260 180 274 165 287", MINT, 2.4)}
+    ${line("M118 243 C108 262 104 296 104 350", "#101848", 1.8, 'opacity="0.4"')}${line("M208 243 C218 262 222 296 222 350", "#101848", 1.8, 'opacity="0.4"')}
+    <g transform="translate(116 290) scale(0.96)">${LOGO}</g>`;
 }
-const armDown = (u, s) => `<path d="${limb(163 + s * 45, 254, 14, 163 + s * 56, 345, 11.5)}" fill="url(#${u}skin)"/>`;
-const upperArm = (u) => `<path d="${limb(118, 254, 14, ELBOW[0], ELBOW[1], 11.5)}" fill="url(#${u}skin)"/>`;
+
+const sleeve = (u, s) => fill(limb(163 + s * 70, 266, 20, 163 + s * 82, 356, 17), `url(#${u}${s < 0 ? "sleeve" : "coat"})`) + line(`M${163 + s * 78} 262 C${163 + s * 88} 286 ${163 + s * 94} 318 ${163 + s * 96} 350`, MINT, 2.4, 'opacity="0.9"');
+const upperArm = (u) => fill(limb(101, 264, 20, ELBOW[0], ELBOW[1], 16.5), `url(#${u}sleeve)`);
+
 function foreArm(u, wave) {
-  const fingers = [[-10, -22, -15.6, -35], [-3.4, -26, -5, -42], [4, -26, 6.4, -41.4], [10.6, -21, 16.4, -33]];
-  const line = (w, c) => fingers.map(([a, b, c2, d]) => `M${a} ${b} L${c2} ${d}`).join(" ") + `|${w}|${c}`;
-  const draw = (s) => { const [d, w, c] = s.split("|"); return stroke(d, c, w); };
+  const fingers = [[-10.4, -14, -17, -31], [-3.8, -18, -6.8, -38.4], [3.4, -18, 4, -37.6], [10, -14.6, 14.4, -30.6]];
+  const all = fingers.map(([a, b, c, d]) => `M${a} ${b} L${c} ${d}`).join(" ");
   return `<g class="tx-aasha__forearm"${wave ? ` transform="rotate(${wave} ${ELBOW[0]} ${ELBOW[1]})"` : ""}>
-    <path d="${limb(ELBOW[0], ELBOW[1], 11.5, 57, 232, 9)}" fill="url(#${u}skin)"/>
-    <g transform="translate(56 226) rotate(-7) scale(1.04)">${draw(line(12.4, SKIN.sh))}${stroke("M10 -8 L21.4 -17", SKIN.sh, 12.4)}<circle cx="0" cy="-14" r="16" fill="${SKIN.sh}"/>
-      ${draw(line(9.8, "#FFD9B8"))}${stroke("M10 -8 L21.4 -17", "#FFD9B8", 9.8)}<circle cx="0" cy="-14" r="14.7" fill="#FFD9B8"/>
-      ${ellipse(0, -10, 6.6, 5, "#FF9A94", 'opacity="0.5"')}</g>
-    <g transform="translate(58.6 239) rotate(-13)"><rect x="-12" y="-5" width="24" height="10" rx="4" fill="#1B2454"/><rect x="-7.6" y="-8" width="15.2" height="16" rx="4.6" fill="#0F1636" stroke="${MINT}" stroke-width="1.6"/>${stroke("M-3.8 1.4 L-1.2 -1.8 L0.8 0.6 L3.8 -3", MINT, 1.8)}</g>
+    ${fill(limb(62, 250, 9.6, 57, 227, 8.8), `url(#${u}skin)`)}
+    <g transform="translate(55 212) rotate(-6)">
+      ${line("M9 -1 C15 -4 19 -9 22 -16", SKIN.mid, 10.4)}${line(all, SKIN.mid, 10.4)}
+      ${fill("M-15.6 -14 C-16 -20 15 -20.6 15.4 -14 C16.4 -2 13 12 8 17 C3 20 -5 20 -9 16.6 C-13.6 10 -15.8 -2 -15.6 -14 Z", SKIN.mid)}
+      ${line("M9 -1 C15 -4 19 -9 22 -16", SKIN.palm, 8.6)}${line(all, SKIN.palm, 8.6)}
+      ${fill("M-14.6 -14 C-15 -19 14 -19.6 14.4 -14 C15.4 -2 12 11.4 7.4 16 C3 19 -5 19 -8.4 15.8 C-12.6 9.6 -14.8 -2 -14.6 -14 Z", SKIN.palm)}
+      ${line("M-7 -14 L-7.6 -18.6 M-0.4 -15.4 V-20.4 M6.6 -14.4 L7.4 -19", SKIN.sh, 1.5, 'opacity="0.42"')}${line("M10.6 -4 C5 -1 2 5 3.6 12", SKIN.sh, 1.6, 'opacity="0.34"')}${line("M-10 -5 C-5 -8 2 -8 7 -6", SKIN.sh, 1.4, 'opacity="0.26"')}</g>
+    ${fill(limb(ELBOW[0], ELBOW[1], 16.5, 65, 253, 13.4), `url(#${u}sleeve)`)}
+    <g transform="translate(61.4 242.6) rotate(-22)"><rect x="-14.4" y="-3.4" width="28.8" height="9" rx="4.5" fill="${MINT}"/></g>
+    <g transform="translate(58.4 231.6) rotate(-12)"><rect x="-10.6" y="-4" width="21.2" height="8" rx="3.4" fill="#10173F"/><rect x="-6.8" y="-6.8" width="13.6" height="13.6" rx="4" fill="#0A1030" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1"/>${line("M-3.4 1.2 L-1.2 -1.6 L0.8 0.6 L3.6 -2.6", MINT, 1.6)}</g>
   </g>`;
 }
 
-const twinkle = (x, y, r, c = "#FFFFFF", o = 0.95) => `<path d="M${x} ${y - r} C${x + r * 0.16} ${y - r * 0.16} ${x + r * 0.16} ${y - r * 0.16} ${x + r} ${y} C${x + r * 0.16} ${y + r * 0.16} ${x + r * 0.16} ${y + r * 0.16} ${x} ${y + r} C${x - r * 0.16} ${y + r * 0.16} ${x - r * 0.16} ${y + r * 0.16} ${x - r} ${y} C${x - r * 0.16} ${y - r * 0.16} ${x - r * 0.16} ${y - r * 0.16} ${x} ${y - r} Z" fill="${c}" opacity="${o}"/>`;
-
 /**
- * framing  "bust" | "portrait"      arm   "wave" | "down"
- * mood     "" | "happy" (eyes closed from smiling)
+ * framing  "bust" | "portrait"      arm    "wave" | "down"
  * wave     forearm angle in degrees, for still frames       blink  eyes closed
  */
-export function aashaSvg({ id = "aasha", look = "ponytail", framing = "bust", arm = "wave", wave = 0, blink = false, mood = "" } = {}) {
-  const u = `${id}-`, L = LOOKS[look], f = FRAMES[framing], waving = framing === "bust" && arm === "wave";
+export function aashaSvg({ id = "aasha", framing = "bust", arm = "wave", wave = 0, blink = false } = {}) {
+  const u = `${id}-`;
+  const f = FRAMES[framing];
+  const waving = framing === "bust" && arm === "wave";
   const inDisc = (s) => `<g clip-path="url(#${u}disc)">${s}</g>`;
-  let figure;
-  figure = inDisc(armDown(u, 1) + (waving ? "" : armDown(u, -1))) + (waving ? `<g clip-path="url(#${u}armclip)">${upperArm(u)}</g>` : "") + inDisc(body(u, L));
-  const h = head(u, look, L, mood, blink);
-  figure += framing === "portrait" ? inDisc(h) : h;
-  if (waving) figure += foreArm(u, wave);
-  const stars = framing === "bust" ? twinkle(80, 92, 9) + twinkle(58, 128, 5, "#FFFFFF", 0.8) + twinkle(262, 236, 6, "#FFFFFF", 0.7) : "";
-  return { viewBox: f.viewBox, markup: `${defs(u, L, f.disc)}${backdrop(u, f.disc)}${stars}<g class="tx-aasha__breathe">${figure}</g>` };
+  const tilt = 'transform="translate(163 212) rotate(-3) scale(1.05) translate(-163 -210)"';
+  const figure = [
+    inDisc(`<g ${tilt}>${hairBack(u)}</g>${sleeve(u, 1)}${waving ? "" : sleeve(u, -1)}`),
+    waving ? `<g clip-path="url(#${u}armclip)">${upperArm(u)}</g>` : "",
+    inDisc(`${body(u)}${tail(u)}<g class="tx-aasha__head" ${tilt}>${face(u, blink)}${ears}${hairFront(u)}${stud(104)}${stud(222)}</g>`),
+    waving ? foreArm(u, wave) : "",
+  ].join("");
+  return { viewBox: f.viewBox, markup: `${defs(u, f.disc)}${backdrop(u, f.disc)}<g class="tx-aasha__breathe">${figure}</g>` };
 }
 
 /** Where the disc sits in a framing's viewBox: { x, y, w, h, cx, cy, r }. */
@@ -194,7 +190,7 @@ export function aashaFrame(framing = "bust") {
   return { x, y, w, h, ...f.disc };
 }
 
-/** Width : height of each framing's viewBox. */
+/** Height : width of each framing's viewBox. */
 export function aashaAspect(framing = "bust") {
   const [, , w, h] = FRAMES[framing].viewBox.split(" ").map(Number);
   return h / w;

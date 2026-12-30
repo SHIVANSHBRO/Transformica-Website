@@ -488,9 +488,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .tx-aasha__breathe { animation: tx-aasha-breathe 4.6s ease-in-out infinite; }
   .tx-aasha__eyes { transform-box: fill-box; transform-origin: center; animation: tx-aasha-blink 4.2s infinite; }
-  .tx-aasha__pony { transform-box: fill-box; transform-origin: 6% 26%; animation: tx-aasha-pony 4.6s ease-in-out infinite; }
+  .tx-aasha__pony { transform-box: fill-box; transform-origin: 34% 6%; animation: tx-aasha-pony 4.6s ease-in-out infinite; }
   .tx-aasha--wave .tx-aasha__forearm {
-    transform-box: view-box; transform-origin: 70px 282px;
+    transform-box: view-box; transform-origin: 83px 293px;
     animation: tx-aasha-wave 6.5s ease-in-out 0.6s infinite;
   }
   .tx-aasha--talk .tx-aasha__open { animation: tx-aasha-talk-open 0.7s steps(1) infinite; }
@@ -498,7 +498,7 @@
 }
 @keyframes tx-aasha-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
 @keyframes tx-aasha-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.12); } }
-@keyframes tx-aasha-pony { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes tx-aasha-pony { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-2deg); } }
 @keyframes tx-aasha-wave {
   0%, 38%, 100% { transform: rotate(0deg); }
   7% { transform: rotate(-13deg); }
