@@ -46,7 +46,7 @@ export const PAGES = {
     path: "/glp-1",
     title: "Doctor-led GLP-1 programme, starting with your blood tests | Transformica",
     description:
-      "Get your blood tests done at any lab you like. A specialist picked for your health decides if you need a GLP-1, and a dietitian and coach plan your food, strength training and the months after.",
+      "Get your blood tests done at any lab you like. A specialist analyses them and decides if you need a GLP-1, and a dietitian and coach plan your food, strength training and the months after.",
   },
   app: {
     path: "/app",

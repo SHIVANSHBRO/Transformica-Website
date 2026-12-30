@@ -507,7 +507,7 @@ export default function AppPage() {
             <ul className="ap-list">
               <li>Learn: 70 short reads and 14 quizzes on training, food and recovery</li>
               <li>Weekly challenges and streaks, with a free freeze each week</li>
-              <li>Live classes you can join from the app, starting soon</li>
+              <li>Live Zumba classes on request. They're paid, and the fee depends on the coach</li>
             </ul>
             <p className="ap-try">
               <span className="ap-try__dot" aria-hidden="true" />
