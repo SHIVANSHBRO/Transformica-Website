@@ -1,6 +1,7 @@
-// "When the medicine stops" on /glp-1: two years of weight as a roller coaster
-// at a night fair. The height of each track is the average weight in a real
-// trial. Both trains go down together; past the gate, one climbs further back.
+// "When the medicine stops" on /glp-1: a six-month course and the year after it
+// as a roller coaster at a night fair. The height of each track is a group's
+// average weight. Both trains go down together; past the gate, one climbs
+// further back.
 // The fair is built in fair.js, the trains in train.js.
 //   state.current.week: how far along the ride is, from ../../goals/ride.js
 //   state.current.marks: functions, by label, given where that label belongs

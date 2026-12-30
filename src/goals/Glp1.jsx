@@ -34,7 +34,7 @@ const CoasterScene = lazy(() => import("../three/goals/CoasterScene.jsx"));
 const LegsScene = lazy(() => import("../three/goals/LegsScene.jsx"));
 const StomachScene = lazy(() => import("../three/goals/StomachScene.jsx"));
 
-const SOURCES = pick("glpLabel", "whoGlp", "ataWeight", "regain", "trained", "scans", "leanShare", "lift", "glpFood", "glpIndia", "glpGut", "glpGaps", "ifct");
+const SOURCES = pick("glpLabel", "whoGlp", "ataWeight", "regain", "halfway", "trained", "scans", "leanShare", "lift", "glpFood", "glpIndia", "glpGut", "glpGaps", "ifct");
 const ASK = { message: ASKS["glp-1"] };
 // what goes back to someone the specialist says no to, once they move to Pro
 const BACK = rupees(GLP1_PROGRAMME.price - PLANS.find((p) => p.id === "pro").price);
@@ -160,12 +160,12 @@ function Decide() {
   );
 }
 
-/* ─── two years on a roller coaster ────────────────────────────────────── */
+/* ─── six months, and the year after, on a roller coaster ──────────────── */
 const LAP = 15000; // ms for the whole ride
 const LEGS = [
   { until: 0, name: "Eight weeks of dieting", text: "Everyone eats very little for eight weeks and loses about 13 kg." },
-  { until: STOP, name: "A year on the medicine", text: "Both groups take a daily GLP-1. One of them also trains: two sessions a week with an instructor, and more on their own." },
-  { until: TO, name: "A year without it", text: "The medicine stops, and so do the classes. Nobody is told what to eat or do." },
+  { until: STOP, name: "Six months on the medicine", text: "Both groups take a daily GLP-1. One of them also trains: two sessions a week with an instructor, and more on their own." },
+  { until: TO, name: "A year without it", text: "The medicine stops, and so do the classes. From here the track is our estimate, from the kilos that came back in the trial." },
 ];
 
 function Ride() {
@@ -225,14 +225,14 @@ function Ride() {
         scene={CoasterScene}
         state={state}
         poster={[rideStill, rideTall]}
-        label="A roller coaster at night with two tracks. Their height is the average weight in a trial. Both drop together, then past a gate marked with the day the medicine stops, the coral track climbs much higher than the teal one."
+        label="A roller coaster at night with two tracks. Their height is the average weight of two groups. Both drop together, then past a gate at six months, where the medicine stops, the coral track climbs much higher than the teal one."
         overlay={
           <div className="gp-tags gp-tags--ride" aria-hidden="true">
             <span ref={(el) => (tags.current.start = el)} data-k="line">
               Starting weight
             </span>
             <span ref={(el) => (tags.current.gate = el)} data-k="gate">
-              Medicine stops
+              Medicine stops, month 6
             </span>
             {Object.keys(RIDE).map((id) => (
               <span key={id} ref={(el) => (tags.current[id] = el)} data-k={id} className="tx-num">
@@ -273,7 +273,8 @@ function Ride() {
           <p>
             {done ? (
               <>
-                With the medicine alone, people ended 4.4 kg below where they began. With exercise as well, 9.6 kg. <Ref s="trained" />
+                If the kilos come back the way they did in the trial, the medicine alone leaves people about 6 kg below where they began.
+                With exercise as well, it's about 11 kg. <Ref s="trained" />
               </>
             ) : (
               leg.text
@@ -306,10 +307,12 @@ function Ride() {
         </li>
       </ul>
       <p className="gp-small">
-        The ride follows one trial of an older, daily GLP-1. The weights were measured at the start, after the diet, at the gate and at the
-        end; the curve between them is ours. Across all the studies, support alone wasn't shown to slow the return, <Ref s="regain" /> so we
-        won't tell you it does. In this trial, the people who had trained were still the more active ones a year later, and the authors think that
-        may be why.
+        Up to the gate, the ride follows one trial of an older, daily GLP-1. <Ref s="halfway" /> The weights were measured at the start,
+        after the diet and at six months; the curve between them is ours. In the trial everyone carried on for a year, so past the gate
+        we've added what came back in the year after they did stop: 9.6 kg with the medicine alone and 7.1 kg with exercise too.{" "}
+        <Ref s="trained" /> Your own course may be shorter or longer, and that's for your specialist to decide. Across all the studies,
+        support alone wasn't shown to slow the return, <Ref s="regain" /> so we won't tell you it does. In this trial, the people who had
+        trained were still the more active ones a year later, and the authors think that may be why.
       </p>
     </div>
   );
@@ -777,7 +780,7 @@ export default function Glp1() {
         <WithCoach steps={STEPS} get={GET} plan={GLP1_PROGRAMME} title="What's in the programme" other="Only want coaching? Plans start at" aside={`Blood tests and any more calls with the specialist are extra. If the specialist says no, you move to Pro and get ${BACK} back. The 7-day money-back guarantee doesn't cover this programme.`} />
       </Band>
 
-      <Band id="ride" tone="ink" title="What happens when it stops" lede="Two groups in the same trial. The height of the track is their average weight. Watch what the second hill does.">
+      <Band id="ride" tone="ink" title="What happens when it stops" lede="Two groups, six months on the medicine. The height of the track is their average weight. Watch what the second hill does.">
         <Ride />
         <Nudge say="I'd like a plan for after I stop.">The plan for after is easier to build early.</Nudge>
       </Band>

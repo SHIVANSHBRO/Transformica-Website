@@ -15,7 +15,7 @@ const K = 0.155;
 export const HALF = 3.7; // half the length of the measured ride
 export const HIGH = 2.95; // where the starting weight is
 const LOW = 0.46;
-const DEEP = 17; // the kilos at LOW
+const DEEP = 18.6; // the kilos at LOW
 export const GAUGE = 0.108; // from the middle of the track to each rail
 const START = -5.3; // the track runs on a little at both ends
 const END = 4.34;
@@ -42,7 +42,7 @@ export function trackOf(id, z) {
 
 /* ─── light ────────────────────────────────────────────────────────────── */
 const WARM = "#FFC47A";
-const LAMPS = [[-2.55, 1.62], [-0.95, 1.66], [0.95, 1.66], [2.0, 1.66], [4.25, 1.5], [-3.1, -1.42], [-0.4, -1.42], [1.2, -1.42], [3.9, -1.42], [-5.2, 0.6]];
+const LAMPS = [[-2.55, 1.62], [-1.4, 1.66], [0.95, 1.66], [2.0, 1.66], [4.25, 1.5], [-3.1, -1.42], [-0.4, -1.42], [1.2, -1.42], [3.9, -1.42], [-5.2, 0.6]];
 const POST = 0.66; // how high the lanterns hang
 const LIGHTS = [
   ...LAMPS.map(([x, z]) => ({ p: [x, POST, z + 0.02], color: WARM, power: 2.5, reach: 1.35 })),

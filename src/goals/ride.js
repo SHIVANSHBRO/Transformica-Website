@@ -1,15 +1,17 @@
 // The weights the roller coaster on /glp-1 rides: kilos below the start, by
-// week, in the year-long trial and the year after it (source "after"). Worked
-// out from its averages: 13.1 kg lost before treatment; then, from there to a
-// year after stopping, 8.7 kg back with the medicine alone and 3.5 kg with
-// exercise too, of which 9.6 and 7.1 kg came back in the last year.
+// week, for a six-month course and the year after it.
+// To the gate they were measured (source "halfway"): 13.1 kg lost before
+// treatment, then 2.2 kg more by week 26 with the medicine alone and 5.2 kg
+// with exercise too, read off the paper's weight chart. That trial went on to
+// a year, so past the gate is our estimate: what came back in the year after it
+// did stop (source "trained"), 9.6 and 7.1 kg.
 export const RIDE = {
-  med: { label: "Medicine alone", at: [[-8, 0], [0, 13.1], [52, 14.0], [104, 4.4]] },
-  both: { label: "Medicine and exercise", at: [[-8, 0], [0, 13.1], [52, 16.7], [104, 9.6]] },
+  med: { label: "Medicine alone", at: [[-8, 0], [0, 13.1], [26, 15.3], [78, 5.7]] },
+  both: { label: "Medicine and exercise", at: [[-8, 0], [0, 13.1], [26, 18.3], [78, 11.2]] },
 };
 export const FROM = -8;
-export const TO = 104;
-export const STOP = 52;
+export const TO = 78;
+export const STOP = 26;
 
 /** A smooth line through the points that never overshoots them. */
 function through(points) {
