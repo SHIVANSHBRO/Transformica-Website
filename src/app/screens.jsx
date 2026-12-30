@@ -786,7 +786,7 @@ export function PlansScreen() {
   const plans = [
     ["Lite", "₹999", "1 month", null],
     ["Pro", "₹7,997", "3 months", "Most popular"],
-    ["Pro Max", "₹8,333", "a month", null],
+    ["Pro Max", "₹24,999", "3 months", null],
   ];
   return (
     <div className="ap-scr ap-scr--plans">

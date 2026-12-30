@@ -488,9 +488,9 @@
 @media (prefers-reduced-motion: no-preference) {
   .tx-aasha__breathe { animation: tx-aasha-breathe 4.6s ease-in-out infinite; }
   .tx-aasha__eyes { transform-box: fill-box; transform-origin: center; animation: tx-aasha-blink 4.2s infinite; }
-  .tx-aasha__pony { transform-box: fill-box; transform-origin: 4% 16%; animation: tx-aasha-pony 4.6s ease-in-out infinite; }
+  .tx-aasha__pony { transform-box: fill-box; transform-origin: 6% 26%; animation: tx-aasha-pony 4.6s ease-in-out infinite; }
   .tx-aasha--wave .tx-aasha__forearm {
-    transform-box: view-box; transform-origin: 42px 289px;
+    transform-box: view-box; transform-origin: 70px 282px;
     animation: tx-aasha-wave 6.5s ease-in-out 0.6s infinite;
   }
   .tx-aasha--talk .tx-aasha__open { animation: tx-aasha-talk-open 0.7s steps(1) infinite; }

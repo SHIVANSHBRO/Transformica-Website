@@ -2,6 +2,10 @@
 // general fitness questions the site already answered (kept word for word;
 // they bring in search traffic). All of them go into the FAQPage JSON-LD.
 
+import { PLANS, inFull, perDay } from "./plans.js";
+
+const [LITE, PRO, MAX] = PLANS.map((p) => `${p.name} (${inFull(p)}, about ${perDay(p)} a day)`);
+
 export const TRANSFORMICA_FAQS = [
   {
     q: "How does coaching work?",
@@ -17,7 +21,7 @@ export const TRANSFORMICA_FAQS = [
   },
   {
     q: "Which plan should I choose?",
-    a: "Lite (₹999 for a month) is a low-cost way to try coach-made meal and workout plans. Pro (₹7,997 for 3 months, about ₹2,666 a month) is where most people start: a plan led by your blood work and a weekly check-in with your coach. Pro Max (₹8,333 a month, billed monthly) adds 24×7 WhatsApp support, more changes to your plan, and a free smartwatch when you take it for 3 months. If you're unsure, the 2-minute test recommends one.",
+    a: `${LITE} is a low-cost way to try coach-made meal and workout plans. ${PRO} is where most people start: a plan led by your blood work and a weekly check-in with your coach. ${MAX} adds 24×7 WhatsApp support, more changes to your plan and a free smartwatch. It's one payment for the 3 months, not a subscription. If you're unsure, the 2-minute test recommends one.`,
   },
   {
     q: "Do I need a gym?",

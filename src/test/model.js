@@ -6,7 +6,7 @@
 // onto Lite / Pro / Pro Max. A name and WhatsApp number close it (compulsory
 // since 2026-12-27).
 
-import { PLANS, rupees } from "../data/plans.js";
+import { PLANS, inFull } from "../data/plans.js";
 import { contactOk, emptyContact, fullNumber } from "./contact.js";
 
 /* ─── steps ───────────────────────────────────────────────────────────── */
@@ -281,7 +281,7 @@ export function whatsappMessage(a, result) {
     `Hi Transformica! ${name ? `I'm ${name}. ` : ""}I just took the 2-minute fitness check.`,
     "",
     `Level: ${level}. ${FINDINGS[result.score.weakest ?? "none"].title}`,
-    `Suggested plan: ${result.rec.plan.fullName} (${rupees(result.rec.plan.price)} ${result.rec.plan.billing ?? `for ${result.rec.plan.duration}`})`,
+    `Suggested plan: ${result.rec.plan.fullName} (${inFull(result.rec.plan)})`,
     "",
     `Goal: ${opt("goal", a.goal)}`,
     `About me: ${GENDERS[a.body.gender]}, ${a.body.age} years, ${a.body.height} cm, ${a.body.weight} kg (BMI ${e.bmi})`,

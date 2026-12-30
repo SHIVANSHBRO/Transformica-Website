@@ -24,6 +24,7 @@ import {
   riskScores,
 } from "../app/data.js";
 import { AashaScreen, BodyScreen, CycleScreen, FoodScreen, HabitsScreen, MoveScreen, PlansScreen, StatusBar, TodayScreen } from "../app/screens.jsx";
+import { PLANS, inFull, perDay } from "../data/plans.js";
 
 const PHONE_W = 300;
 const PHONE_H = 650;
@@ -506,7 +507,7 @@ export default function AppPage() {
             <ul className="ap-list">
               <li>Learn: 70 short reads and 14 quizzes on training, food and recovery</li>
               <li>Weekly challenges and streaks, with a free freeze each week</li>
-              <li>Live classes you can join from the app</li>
+              <li>Live classes you can join from the app, starting soon</li>
             </ul>
             <p className="ap-try">
               <span className="ap-try__dot" aria-hidden="true" />
@@ -528,15 +529,16 @@ export default function AppPage() {
           <div className="ap-table" role="table" aria-label="What each plan includes in the app">
             <div className="ap-table__row ap-table__head" role="row">
               <span role="columnheader">In the app</span>
-              <span role="columnheader">
-                Lite<em>₹999 a month</em>
-              </span>
-              <span role="columnheader">
-                Pro<em>₹2,666 a month, for 3 months</em>
-              </span>
-              <span role="columnheader">
-                Pro Max<em>₹8,333 a month</em>
-              </span>
+              {PLANS.map((p) => (
+                <span key={p.id} role="columnheader">
+                  {p.name}
+                  <em className="tx-num">
+                    {perDay(p)} a day
+                    <br />
+                    {inFull(p)}
+                  </em>
+                </span>
+              ))}
             </div>
             {PLAN_ROWS.map((row) => (
               <div key={row.label} className="ap-table__row" role="row">

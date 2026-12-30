@@ -156,7 +156,7 @@
   .ap-table__row > span:first-child { grid-column: 1 / -1; padding: 12px 14px 0; }
   .ap-table__row > span { padding: 6px 6px 12px; }
   .ap-table__head > span:first-child { display: none; }
-  .ap-table__head > span { padding-top: 14px; }
+  .ap-table__head { align-items: start; } .ap-table__head > span { padding-top: 14px; }
 }
 .ap-table .is-no { color: #4A5478 !important; }
 

@@ -1,5 +1,5 @@
 import { ArrowDown } from "lucide-react";
-import { PLANS, inFull, perMonth } from "../data/plans.js";
+import { PLANS, inFull, perDay } from "../data/plans.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { PageLink } from "../lib/router.jsx";
 
@@ -34,8 +34,8 @@ export function PriceStrip() {
                   {p.badge && <em>{p.badge}</em>}
                 </span>
                 <span className="tx-price__n tx-num">
-                  {perMonth(p)}
-                  <small>/month</small>
+                  {perDay(p)}
+                  <small>/day</small>
                 </span>
                 <span className="tx-price__line">{LINE[p.id]}</span>
                 <span className="tx-price__full tx-num">{inFull(p)}</span>

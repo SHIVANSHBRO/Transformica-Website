@@ -45,17 +45,17 @@ export const PLANS = [
     id: "pro-max",
     name: "Pro Max",
     fullName: "Transformica Pro Max",
-    duration: "1 month",
-    months: 1,
-    billing: "per month, billed monthly",
-    price: 8333,
-    was: 10000,
-    summary: "The most support we offer. Take it for 3 months and the smartwatch is free.",
-    bonus: "Free smartwatch with 3 months of Pro Max",
+    duration: "3 months",
+    months: 3,
+    price: 24999,
+    was: 30000,
+    once: true, // one payment for the 3 months, not a subscription
+    summary: "The most support we offer, with experts you can message day or night.",
+    bonus: "Free smartwatch included",
     highlights: ["Everything in Pro", "24×7 WhatsApp support from experts", "Not happy with your plan? We change it, up to 5 times"],
     included: [
       "Everything in Pro",
-      "Free smartwatch with 3 months of Pro Max: steps, heart rate and sleep",
+      "Free smartwatch for steps, heart rate and sleep, sent once your 7-day money-back period is over",
       "24×7 WhatsApp support from experts",
       "Not happy with your plan? We change it, up to 5 times instead of 2",
     ],
@@ -68,9 +68,11 @@ export const GLP1_PROGRAMME = { id: "glp-1", name: "GLP-1 programme", duration: 
 
 export const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 
-/** Every plan is shown by the month first, so the three can be compared. */
+/** Every plan is shown by the day first, so the three can be compared, and never without `inFull` beside it. */
+export const perDay = (plan) => rupees(Math.round(plan.price / ((plan.months * 365) / 12)));
 export const perMonth = (plan) => rupees(Math.round(plan.price / plan.months));
-export const inFull = (plan) => (plan.billing ? "Billed every month" : `${rupees(plan.price)} for ${plan.duration}`);
+/** What's paid, and for how long. */
+export const inFull = (plan) => `${rupees(plan.price)} for ${plan.duration}`;
 
 export const planMessage = (plan) =>
-  `Hi Transformica, I'd like to join ${plan.fullName} (${rupees(plan.price)} ${plan.billing ?? `for ${plan.duration}`}).`;
+  `Hi Transformica, I'd like to join ${plan.fullName} (${inFull(plan)}).`;

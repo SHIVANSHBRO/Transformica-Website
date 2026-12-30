@@ -777,7 +777,7 @@ export default function Glp1() {
       </Band>
 
       <Band id="help" tone="white" title="One team, from the first test to the months after" lede="The medicine turns hunger down. It doesn't cook, train or plan for the day you stop, so the doctor doesn't work alone.">
-        <WithCoach steps={STEPS} get={GET} plan={GLP1_PROGRAMME} title="What's in the programme" other="Only want coaching? Plans start at" aside={`Blood tests and any more calls with the specialist are extra. If the specialist says no, you move to Pro and get ${BACK} back. The 7-day money-back guarantee doesn't cover this programme.`} />
+        <WithCoach steps={STEPS} get={GET} plan={GLP1_PROGRAMME} by="month" title="What's in the programme" other="Only want coaching? Plans start at" aside={`Blood tests and any more calls with the specialist are extra. If the specialist says no, you move to Pro and get ${BACK} back. The 7-day money-back guarantee doesn't cover this programme.`} />
       </Band>
 
       <Band id="ride" tone="ink" title="What happens when it stops" lede="Two groups, six months on the medicine. The height of the track is their average weight. Watch what the second hill does.">

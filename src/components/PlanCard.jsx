@@ -4,7 +4,7 @@ import { Key } from "./Key.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
-import { inFull, perMonth, planMessage, rupees } from "../data/plans.js";
+import { inFull, perDay, planMessage, rupees } from "../data/plans.js";
 import markOnInk from "../assets/brand/ti-mark-on-ink.png";
 import markOnLight from "../assets/brand/ti-mark-on-light.png";
 
@@ -21,6 +21,7 @@ export function PlanCard({ plan, id }) {
   const backFlip = useRef(null);
   const onInk = plan.id !== "lite";
   const save = plan.was - plan.price;
+  const total = plan.once ? `${inFull(plan)}, paid once` : inFull(plan);
   const titleId = `plan-${plan.id}-title`;
 
   const onPointerMove = (e) => {
@@ -78,18 +79,15 @@ export function PlanCard({ plan, id }) {
 
             <div className="tx-plan__price">
               <span className="tx-plan__amount tx-num">
-                {perMonth(plan)}
-                <span className="tx-plan__per">/month</span>
+                {perDay(plan)}
+                <span className="tx-plan__per">/day</span>
               </span>
-              <span className="tx-plan__total tx-num">{inFull(plan)}</span>
+              <span className="tx-plan__total tx-num">{total}</span>
               <span className="tx-plan__was">
                 <s className="tx-num" aria-label={`was ${rupees(plan.was)}`}>
                   {rupees(plan.was)}
                 </s>
-                <span className="tx-plan__save tx-num">
-                  Save {rupees(save)}
-                  {plan.billing ? " a month" : ""}
-                </span>
+                <span className="tx-plan__save tx-num">Save {rupees(save)}</span>
               </span>
             </div>
 
@@ -127,9 +125,7 @@ export function PlanCard({ plan, id }) {
                 <p className="tx-plan__name" aria-hidden="true">
                   {plan.name}
                 </p>
-                <p className="tx-plan__duration">
-                  {plan.billing ? `${rupees(plan.price)} a month` : `${rupees(plan.price)} for ${plan.duration}`}
-                </p>
+                <p className="tx-plan__duration">{total}</p>
               </div>
               <img className="tx-plan__mark" src={onInk ? markOnInk : markOnLight} alt="" width="40" height="30" />
             </div>
