@@ -3,10 +3,10 @@
 // message each visitor builds up as they tap. What they pick stays in the page
 // and goes only into the WhatsApp message they choose to send.
 import { lazy, useEffect, useRef, useState } from "react";
-import { Camera, Check, Copy, Keyboard, MessageCircle, Phone, ScanBarcode, Search, Star } from "lucide-react";
+import { Mic, Camera, Check, Copy, MessageCircle, Phone, ScanBarcode, Search, Star } from "lucide-react";
 import { Key } from "../components/Key.jsx";
 import { PayDialog } from "../components/PayDialog.jsx";
-import { PLANS, inFull, perDay, perMonth, rupees } from "../data/plans.js";
+import { PLANS, inFull, perDay, perMonth, rupees, wasLabel } from "../data/plans.js";
 import { TESTIMONIALS } from "../data/testimonials.js";
 import { PHONES } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
@@ -126,10 +126,10 @@ export function FigureHero({ title, lede, facts, scene, poster, label, spots, pr
 /* ─── how the coaching goes ────────────────────────────────────────────── */
 const PRO = PLANS.find((p) => p.id === "pro");
 // the ways the app logs a meal, in the order people reach for them
-const WAYS = [[Camera, "Photo"], [ScanBarcode, "Barcode"], [Search, "Search"], [Keyboard, "Type it"], [Copy, "Repeat"]];
+const WAYS = [[Mic, "Say it"], [Camera, "Photo"], [ScanBarcode, "Barcode"], [Search, "Search"], [Copy, "Repeat"]];
 
 /** The weeks with a coach on one side, what you get and what it costs on the other. `aside`: what the price leaves out. `other`: the words on the link to the plans. `by`: the price by the "day" or the "month". */
-export function WithCoach({ steps, get, plan = PRO, by = "day", title = "What you get on Pro", aside, other = "Compare all plans, from" }) {
+export function WithCoach({ steps, get, plan = PRO, by = "day", title = `What you get on ${plan.name}`, aside, other = "Compare all plans, from" }) {
   const [paying, setPaying] = useState(false);
   return (
     <div className="gp-with">
@@ -170,7 +170,11 @@ export function WithCoach({ steps, get, plan = PRO, by = "day", title = "What yo
         </div>
         <p className="gp-offer__price">
           <b className="tx-num">{(by === "day" ? perDay : perMonth)(plan)}</b> a {by}
-          <span className="tx-num">{inFull(plan)}</span>
+          <span className="tx-num">
+            {plan.offer && <s aria-label={wasLabel(plan)}>{rupees(plan.was)}</s>}
+            {inFull(plan)}
+          </span>
+          {plan.offer && <em className="tx-num">Offer price. You save {rupees(plan.was - plan.price)}</em>}
         </p>
         <p className="gp-offer__back">{aside ?? "Not for you? Ask within 7 days and get your money back."}</p>
         {canPay(plan) ? (

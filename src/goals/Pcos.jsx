@@ -21,7 +21,8 @@ import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./c
 import { calmAt } from "./loop.js";
 import { MoveStage } from "./MoveStage.jsx";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
-import { pick } from "./sources.js";
+import { cite, pick } from "./sources.js";
+import { PRO_CARE } from "../data/plans.js";
 import { startShape } from "../three/people.js";
 
 const BodyScene = lazy(() => {
@@ -37,19 +38,19 @@ const ASK = { message: ASKS.pcos };
 const SPOTS = [
   { id: "cravings", side: "l", at: 13, label: "Cravings", say: "cravings", title: "Cravings an hour after eating", why: "A meal that's mostly rice, roti or biscuits sends sugar up fast and insulin after it. When both drop again, hunger is back.", coach: "puts 20 to 30 g of protein in each meal, moves dal and sabzi to the front, and plans a 5 pm snack before the craving arrives." },
   { id: "belly", side: "l", at: 44, label: "Belly fat", say: "belly fat", title: "Fat that settles at the waist", why: "Insulin is the signal to store. With PCOS there's often more of it around, and the waist is where it shows first.", coach: "opens a small calorie gap, adds two strength days and tracks your waist with a tape, because the scale misses half the story." },
-  { id: "energy", side: "l", at: 73, label: "Low energy", say: "low energy", title: "Tired by four in the afternoon", why: "Muscles that respond poorly to insulin take in less fuel. Broken sleep, low iron, B12 or vitamin D can add to it.", coach: "reads your blood work, fixes bedtime first and starts you on 20-minute sessions." },
+  { id: "energy", side: "l", at: 73, label: "Low energy", say: "low energy", title: "Tired by four in the afternoon", why: "Muscles that respond poorly to insulin take in less fuel. Broken sleep, low iron, B12 or vitamin D can add to it.", coach: "reads your blood report, fixes bedtime first and starts you on 20-minute sessions." },
   { id: "skin", side: "r", at: 21, label: "Skin and hair", say: "skin and hair", title: "Acne, chin hair, hair fall", why: "Extra testosterone acts on skin and hair roots. It eases slowly as insulin settles, over months.", coach: "works on the insulin side with food and training, and compares photos month by month, because skin changes slower than the scale." },
   { id: "periods", side: "r", at: 56, label: "Irregular periods", say: "irregular periods", title: "Periods that come late, or don't", why: "High insulin and testosterone can stop an egg from ripening, so the month has no clear end.", coach: "keeps meals and training steady through the whole cycle and logs each one with you. Nobody can promise a date, and we won't." },
 ];
 
 const STEPS = [
   { icon: MessageCircle, when: "Day 1", title: "You tell us how PCOS shows up", text: "Your cycle, cravings, sleep, medicines and what your family cooks. On WhatsApp or a call, no forms to post." },
-  { icon: TestTubeDiagonal, when: "Week 1", title: "We read your blood work properly", text: "Blood sugar, cholesterol, thyroid, iron, B12 and vitamin D. You hear what each number means in plain words, and the plan starts from there." },
+  { icon: TestTubeDiagonal, when: "Week 1", title: "We read your blood report properly", text: "Blood sugar, cholesterol, thyroid, iron, B12 and vitamin D. You hear what each number means in plain words, and the plan starts from there." },
   { icon: Salad, when: "Week 1", title: "A dietitian writes your plan", text: "Built from your kitchen and your timings, with the protein worked out. Rice, roti and chai stay." },
   { icon: Dumbbell, when: "Weeks 2 to 11", title: "Your coach checks in every week", text: "One-on-one, about your waist, energy, strength and cycle. If something isn't working, you talk it through and your coach makes a small change." },
   { icon: Ruler, when: "Week 12", title: "We measure what moved", text: "Waist, strength, energy and your new reports beside the old ones. Then you choose: hold, or go again." },
 ];
-const GET = ["Complete blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with a cycle tracker"];
+const GET = ["Food and training planned around your PCOS and your cycle", "Analysis of a blood report you send us. The tests are done at your lab", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with a cycle tracker"];
 
 /* ─── the loop, as a working model ─────────────────────────────────────── */
 const LEVERS = [
@@ -518,13 +519,13 @@ function Medicines() {
 }
 
 const FAQS = [
-  { q: "Can I lose weight with PCOS?", a: "Yes. It can take more patience, because insulin and hunger may work against you, but the same basics still work: a modest calorie gap, enough protein, strength training and regular movement. Healthy habits help with PCOS even before the scale moves." },
-  { q: "How is this different from a diet chart?", a: "A chart is written once. Your coach talks to you every week, sees what you ate and how you slept, and fixes what isn't working. On Pro we also read your blood work before the plan is written." },
-  { q: "What is the best diet for PCOS?", a: "There isn't one. The international guideline looked at the evidence and found no diet better than another for weight, hormones or periods. The best one is balanced and close enough to how you already eat that you can keep going." },
-  { q: "Do I have to give up rice, roti, milk or gluten?", a: "No. Portion size and what you eat with it matter more. If a food clearly upsets you, tell your coach, but cutting whole food groups isn't needed for PCOS itself." },
-  { q: "Is PCOD the same as PCOS or PMOS?", a: "PCOD is an older name many Indian doctors still use for the same condition. In May 2026 an international group renamed PCOS to PMOS, polyendocrine metabolic ovarian syndrome, because it isn't really about cysts. You'll hear all three for a while." },
-  { q: "How long until my periods become regular?", a: "It differs a lot between women, and a coach can't promise it. We log your cycle with you. If you go longer than 90 days without a period, or bleed very heavily, a gynaecologist should have a look, and we'll help you prepare for that visit." },
-  { q: "I'm trying to get pregnant. Can I join?", a: "Yes, and tell us on day one. The plan then avoids a hard calorie cut and works with your gynaecologist's advice." },
+  { q: "Can I lose weight with PCOS?", a: "Yes. The basics are the same as for anyone: eat a little less than you burn, get enough protein, lift weights and move every day. Higher insulin can make you hungrier, so we plan meals that keep you full. Regular exercise and better food help with PCOS even if your weight stays the same.", from: cite(["pcosGuide", "International PCOS guideline, 2023"]) },
+  { q: "How is this different from a diet chart?", a: "A chart is written once. Your coach reads your blood report before writing the plan, sees what you eat and how you sleep, and talks to you every week. If something isn't working, your coach changes it." },
+  { q: "What is the best diet for PCOS?", a: "There isn't one. The international guideline looked at the evidence and found no diet better than another for weight, hormones or periods. So pick a balanced one that's close to how you already eat, because you'll keep it up for longer.", from: cite(["pcosGuide", "International PCOS guideline, 2023"]) },
+  { q: "Do I have to give up rice, roti, milk or gluten?", a: "No. The guideline doesn't ask women with PCOS to cut out any food. How much you eat and what you eat with it matter more, such as half the rice with more dal and sabzi. If milk or wheat upsets your stomach, tell your coach and we'll plan without it.", from: cite(["pcosGuide", "International PCOS guideline, 2023"]) },
+  { q: "Is PCOD the same as PCOS or PMOS?", a: "PCOD is an older name many Indian doctors still use for the same condition. In May 2026 an international group renamed PCOS to PMOS, polyendocrine metabolic ovarian syndrome, because it isn't really about cysts. You'll hear all three for a while.", from: cite(["pmos", "The Lancet, 2026"]) },
+  { q: "How long until my periods become regular?", a: "It differs a lot between women, and a coach can't promise it. You log your cycle in the app and your coach follows it with you. If you go more than 90 days without a period, see a gynaecologist, because the lining of the womb needs to shed. We'll help you put your notes and reports together for the visit.", from: cite(["pcosGuide", "International PCOS guideline, 2023"]) },
+  { q: "I'm trying to get pregnant. Can I join?", a: "Yes. We plan a small calorie gap, not a crash diet, and stop it as soon as your test is positive. If you take a GLP-1 or medicine for hair growth such as spironolactone, talk to your doctor before you start trying, because these have to be stopped before a pregnancy.", from: cite(["pcosGuide", "International PCOS guideline, 2023"]) },
 ];
 
 const EVIDENCE = [
@@ -542,7 +543,7 @@ export default function Pcos() {
       <FigureHero
         title="Lose fat with PCOS, and a coach who gets it."
         lede="PCOS and PCOD can leave you hungrier, more tired and quicker to store fat at the waist. Our dietitians and coaches plan around that, with your food, your reports and your cycle in front of them."
-        facts={["Certified dietitians on the team", "A 1-on-1 check-in with your coach every week", "7-day money-back on Pro and Pro Max"]}
+        facts={["Certified dietitians on the team", "A 1-on-1 check-in with your coach every week", "7-day money-back guarantee"]}
         scene={BodyScene}
         poster={poster}
         label="A woman in frosted glass, with the parts of the body PCOS touches lit inside: brain, pancreas, ovaries and muscles."
@@ -552,7 +553,7 @@ export default function Pcos() {
       />
 
       <Band id="help" tone="white" title="How we help you, week by week" lede="You don't get a PDF and good luck. You get a person who knows your reports and talks to you every week.">
-        <WithCoach steps={STEPS} get={GET} />
+        <WithCoach steps={STEPS} get={GET} plan={PRO_CARE} />
       </Band>
 
       <Band

@@ -22,7 +22,7 @@ import { GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { MoveStage } from "./MoveStage.jsx";
 import { withStills } from "./moveStills.js";
 import { AskKey, Band, GoalHero, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, useGlide, useNote } from "./parts.jsx";
-import { pick } from "./sources.js";
+import { cite, pick } from "./sources.js";
 
 const MandapScene = lazy(() => {
   startPeople("woman", "man"); // the couple loads alongside the scene's code, not after it
@@ -583,21 +583,21 @@ const MEALS = [
 
 const STEPS = [
   { icon: MessageCircle, when: "Day 1", title: "You tell us the date and the outfits", text: "Functions, fittings, travel, and what your family will be feeding you between them." },
-  { icon: Salad, when: "Week 1", title: "A dietitian sets your food", text: "We read your blood work first. Then regular meals with protein in each, and sweets on days you choose." },
+  { icon: Salad, when: "Week 1", title: "A dietitian sets your food", text: "We read your blood report first. Then regular meals with protein in each, and sweets on days you choose." },
   { icon: Dumbbell, when: "The weeks between", title: "You get lean at a steady pace", text: "Short strength sessions for the outfit you'll wear, and a 1-on-1 check-in every week that moves around shopping days." },
   { icon: Shirt, when: "Two weeks before", title: "We stop, so the clothes fit", text: "The loss ends at the final fitting. You hold steady while the tailor finishes." },
   { icon: CalendarHeart, when: "Wedding week", title: "You rest, we keep it simple", text: "Familiar food, water, walks and sleep. Your coach is a message away if a day goes sideways." },
 ];
-const GET = ["Complete blood work analysis", "Diet and workout plan built back from the date", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with progress photos side by side"];
+const GET = ["Diet and workout plan built back from the date", "Analysis of a blood report you send us. The tests are done at your lab", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with progress photos side by side"];
 
 const FAQS = [
-  { q: "How much weight can I lose in 3 months before my wedding?", a: "At half a kilo a week, twelve weeks with the last two spent holding steady gives about 5 kg. People with more to lose often lose more. Many brides and grooms find their clothes change more than the number does, because strength training keeps the muscle." },
-  { q: "My wedding is in a month. Is it too late?", a: "It's late for a big change and fine for a good one. Four weeks of regular meals, less sugar and alcohol, more sleep and three strength sessions a week usually shows in your energy, posture and how clothes sit." },
+  { q: "How much weight can I lose in 3 months before my wedding?", a: "About 5 kg at a steady pace: half a kilo a week for ten weeks, then two weeks of holding still so the clothes fit. People with more to lose often lose more. Our members lose 8 kg on average in about 12 weeks." },
+  { q: "My wedding is in a month. Is it too late?", a: "It's late for a big change. Four weeks at a steady pace is about 2 kg. Regular meals, less salt, sugar and alcohol, and enough sleep also mean less bloating and more energy on the day, and three strength sessions a week help your posture." },
   { q: "When should the final fitting be?", a: "About two weeks before, once you've stopped trying to lose. Tell your tailor or designer that you're still losing at the first fitting." },
-  { q: "Can my partner and I do this together?", a: "Yes, and it helps when the kitchen follows one plan. Portions, training and pace are still set for each of you." },
-  { q: "I take medicine for diabetes, blood pressure or thyroid. Can I join?", a: "Yes. Tell us on day one. Doses can need changing as you lose weight, so your coach tells you when to have yours checked and plans around it." },
-  { q: "Should I try a detox or juice cleanse in the last week?", a: "No. You'd lose water and some muscle, risk an upset stomach, and turn up tired. Keep to food you know." },
-  { q: "What if dieting starts to take over?", a: "Talk to your Transformica coach that same week. If you feel faint, your periods stop or food is on your mind all day, they'll raise your meals, slow the plan down and help you in the best possible way." },
+  { q: "Can my partner and I do this together?", a: "Yes. You can cook the same meals. Portions and training are set for each of you." },
+  { q: "I take medicine for diabetes, blood pressure or thyroid. Can I join?", a: "Yes. Tell your coach which medicines you take. Blood pressure and diabetes medicines may need a lower dose as you lose weight, because your readings come down, and a thyroid dose may need another look. Your coach reminds you when to have it checked." },
+  { q: "Should I try a detox or juice cleanse in the last week?", a: "No. A few days of juice takes off water, not fat, and it comes back when you eat again. You'd also be hungry and tired in your wedding week. Eat food you know." },
+  { q: "What if dieting starts to take over?", a: "Talk to your Transformica coach that same week. If you feel faint, your periods stop or food is on your mind all day, they'll add food, slow the plan down and help you in every way they can." },
 ];
 
 const EVIDENCE = [

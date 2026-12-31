@@ -2,7 +2,7 @@ import { lazy, useEffect, useRef, useState } from "react";
 import { Check, ClipboardCheck, Dumbbell, MessageCircle, Pause, PhoneCall, Play, Salad, Stethoscope, TestTubeDiagonal, X } from "lucide-react";
 import { Key } from "../components/Key.jsx";
 import { nutrition } from "../data/foods.js";
-import { GLP1_BACK as BACK, GLP1_PROGRAMME, inFull, perMonth } from "../data/plans.js";
+import { GLP1_BACK as BACK, GLP1_PROGRAMME, inFull, perMonth, rupees } from "../data/plans.js";
 import poster from "../assets/goals/glp-1.webp";
 import bloodStill from "../assets/goals/glp-1-blood.webp";
 import rideStill from "../assets/goals/glp-1-ride.webp";
@@ -692,7 +692,7 @@ const INTERVIEW = [
   ["Who do I talk to, and how often?", "The same coach, 1-on-1, every week. A person who knows your name and your last blood report."],
   ["Who's watching my muscle?", "Your coach. Your lifts, your waist and the chair test get as much attention as your weight."],
   ["What happens the day I stop?", "You already have the plan. We write it with you while the medicine is working, and we're there for the months after."],
-  ["What does it cost?", `The programme is ${inFull(GLP1_PROGRAMME)}, which is about ${perMonth(GLP1_PROGRAMME)} a month, with the specialist's voice call and the analysis of your blood report included. The blood tests and any more calls with the specialist cost extra. Before you pay us, ask a coach how any prescribed medicine is covered.`],
+  ["What does it cost?", `The programme is ${inFull(GLP1_PROGRAMME)} (regular price ${rupees(GLP1_PROGRAMME.was)}), which is about ${perMonth(GLP1_PROGRAMME)} a month, with the specialist's voice call and the analysis of your blood report included. The blood tests and any more calls with the specialist cost extra. Before you pay us, ask a coach how any prescribed medicine is covered.`],
 ];
 const ROLES = [
   ["Your doctor", "Reads your reports, decides if you need a GLP-1, sets the dose and says when to stop. Looks after side effects that need treating."],
@@ -730,7 +730,7 @@ const FAQS = [
   { q: "Who decides if I need a GLP-1?", a: "A specialist doctor, after analysing your blood work and talking to you on a voice call. For weight, these prescription medicines are meant for people with obesity, and some who are overweight with a condition linked to it. They aren't for pregnancy. The doctor looks at your whole picture, and the answer can be no." },
   { q: "Which doctor will I talk to?", a: "A specialist. Once they have analysed your blood work, they contact you on a voice call, and you talk to them yourself." },
   { q: "Where do I get my blood tests done?", a: "At any pathology lab you like. We send you the doctor's list, you pay the lab directly, and you send us the report. If you've been tested recently, send that one first." },
-  { q: "What if the doctor says I don't need one?", a: `You move to our Pro plan and we refund the difference, ${BACK}. The 7-day money-back guarantee covers Pro and Pro Max only, so it doesn't apply to this programme.` },
+  { q: "What if the doctor says I don't need one?", a: `You move to our Pro plan and we refund the difference, ${BACK}. The 7-day money-back guarantee covers Pro, Pro Care and Pro Max, so it doesn't apply to this programme.` },
   { q: "Can I talk to the specialist again?", a: "Yes. One voice call is included, and any more are charged separately. In between, your coach takes your questions and progress to the specialist, and brings back any changes they decide on." },
   { q: "What are the side effects?", a: "Nausea, vomiting, diarrhoea, constipation and stomach pain are the common ones, mostly in the first weeks and after the dose goes up. Pancreatitis, gallbladder trouble and kidney problems are less common and more serious. Ask the doctor about your own risk before you start, and tell them about anything new once you have." },
   { q: "My own doctor has already put me on one. Can I join?", a: "Yes, for the coaching: food, strength training, side effects you can fix on the plate, and a plan for after. Your own doctor stays in charge of the medicine." },

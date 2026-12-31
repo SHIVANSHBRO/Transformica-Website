@@ -1,10 +1,13 @@
 // The App page's 3D objects, one per section, in a single scene. Only the
 // active section's object is shown; it springs in and the others spring out.
 //   today  → the three Today rings, filling with the phone's numbers
-//   food   → "Snap a photo": an instant camera that clicks and prints the thali;
-//            any other way to log: a snack pack with a scanning barcode laser
+//   food   → "Say it": a microphone that hears you; "Photo": an instant camera
+//            that clicks and prints the thali; the other ways to log: a snack
+//            pack with a scanning barcode laser
 //   body   → the nutrient radar as a glowing 3D star that reshapes
 //   move   → a hill with the winding road to 10,000 steps
+//   coach  → two chat bubbles, yours and the coach's, taking turns
+//   score  → the week's score as a globe, its four quarters filling
 //   habits → a rank medal that flips from Student to Lifter
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -13,7 +16,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { NUTRIENTS, TARGETS } from "../app/data.js";
 import { makeCapMaterial, makeRingMaterial, roundedPlaneGeometry } from "./materials.js";
-import { THALI_SRC, drawGlass, drawMeal, drawShoe } from "../art/ringArt.jsx";
+import { PICS } from "../app/AppIcon.jsx";
+import thali from "../assets/thali/thali.webp";
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
@@ -66,73 +70,90 @@ function Float({ speed = 1, amp = 0.06, sway = 0.12, children }) {
 /* ─── today: rings ───────────────────────────────────────────────────── */
 const fmt = (n) => Math.round(n).toLocaleString("en-IN");
 const RING_META = [
-  { id: "meal", label: "Meal", color: "#17C98F", phase: 0, picture: "meal" },
-  { id: "water", label: "Water", color: "#4D8DF8", phase: 0.06, picture: "glass" },
-  { id: "move", label: "Move", color: "#F0A84B", phase: 0.12, picture: "steps" },
+  { id: "meal", label: "Meal", color: "#F0A84B", phase: 0, picture: "meal" },
+  { id: "water", label: "Water", color: "#1296C4", phase: 0.06, picture: "water" },
+  { id: "move", label: "Move", color: "#2E5CF6", phase: 0.12, picture: "steps" },
 ];
 
 /* what sits inside each ring ─────────────────────────────────────────── */
-const INSIDE = 0.36; // radius of the picture inside a ring
 
-/** The meal ring: the thali, framed in a circle (same art as the phone screens). */
-function MealPicture() {
-  const tex = useMemo(() => {
+/** One of the app's own icons, on a canvas. `paint` draws it; `draw()` paints it again. */
+function useIcon(name, paint) {
+  const icon = useMemo(() => {
     const c = document.createElement("canvas");
-    c.width = c.height = 512;
-    const g = c.getContext("2d");
-    drawMeal(g, null, 256, 256, 250);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
+    c.width = c.height = 256;
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
     const img = new Image();
-    img.onload = () => {
-      g.clearRect(0, 0, 512, 512);
-      drawMeal(g, img, 256, 256, 250);
-      t.needsUpdate = true;
+    const me = {
+      tex,
+      draw: () => {
+        if (!img.complete || !img.naturalWidth) return;
+        const g = c.getContext("2d");
+        g.clearRect(0, 0, 256, 256);
+        paint(g, img);
+        tex.needsUpdate = true;
+      },
     };
-    img.src = THALI_SRC;
-    return t;
-  }, []);
-  const geo = useMemo(() => new THREE.CircleGeometry(INSIDE, 64), []);
-  useDispose(tex, geo);
+    img.onload = me.draw;
+    img.src = PICS[name];
+    return me;
+  }, [name, paint]);
+  useDispose(icon.tex);
+  return icon;
+}
+const whole = (g, img) => g.drawImage(img, 0, 0, 256, 256);
+
+/** The meal ring: the app's plate, rocking a little. */
+function MealPicture() {
+  const { tex } = useIcon("meal", whole);
+  const mesh = useRef();
+  useFrame((state) => {
+    mesh.current.rotation.z = Math.sin(state.clock.elapsedTime * 1.1) * 0.07;
+  });
   return (
-    <mesh geometry={geo} position={[0, 0, 0.02]}>
-      <meshBasicMaterial map={tex} transparent toneMapped={false} />
+    <mesh ref={mesh} position={[0, 0, 0.03]}>
+      <planeGeometry args={[0.62, 0.62]} />
+      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   );
 }
 
-/** The water ring: a glass that fills as the ring does (redrawn while it moves). */
-function WaterGlass({ progress }) {
-  const canvas = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 256;
-    return c;
-  }, []);
-  const tex = useMemo(() => {
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, [canvas]);
-  const geo = useMemo(() => new THREE.PlaneGeometry(0.62, 0.62), []);
-  useDispose(tex, geo);
+/** The water ring: the app's drop, which fills as the ring does (redrawn while it moves). */
+function WaterDrop({ progress }) {
   const st = useRef({ level: 0, drawn: -1 });
+  const paint = useMemo(
+    () => (g, img) => {
+      const top = 230 - 211 * st.current.level; // the drop runs from 19 to 230 on the canvas
+      g.globalAlpha = 0.26;
+      g.drawImage(img, 0, 0, 256, 256);
+      g.globalAlpha = 1;
+      g.save();
+      g.beginPath();
+      g.rect(0, top, 256, 256 - top);
+      g.clip();
+      g.drawImage(img, 0, 0, 256, 256);
+      g.restore();
+    },
+    [],
+  );
+  const icon = useIcon("water", paint);
   const mesh = useRef();
   useFrame((state, raw) => {
-    const dt = Math.min(raw, 1 / 30);
     const m = st.current;
-    m.level += (clamp01(progress) - m.level) * Math.min(1, dt * 2.2);
+    m.level += (clamp01(progress) - m.level) * Math.min(1, Math.min(raw, 1 / 30) * 2.2);
     if (Math.abs(m.level - m.drawn) > 0.003) {
-      const g = canvas.getContext("2d");
-      g.clearRect(0, 0, 256, 256);
-      drawGlass(g, 0, 0, 256, m.level);
-      tex.needsUpdate = true;
+      icon.draw();
       m.drawn = m.level;
     }
-    mesh.current.rotation.z = Math.sin(state.clock.elapsedTime * 1.3) * 0.03;
+    const k = Math.sin(state.clock.elapsedTime * 1.6) * 0.025;
+    mesh.current.scale.set(1 + k, 1 - k, 1);
   });
   return (
-    <mesh ref={mesh} geometry={geo} position={[0, 0.01, 0.03]}>
-      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
+    <mesh ref={mesh} position={[0, 0.01, 0.03]}>
+      <planeGeometry args={[0.64, 0.64]} />
+      <meshBasicMaterial map={icon.tex} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   );
 }
@@ -154,17 +175,11 @@ function speedLinesTexture() {
 
 /** The move ring: a running shoe that steps, heel to toe. */
 function ShoeStep() {
-  const shoe = useMemo(
-    () =>
-      canvasTexture(256, 256, (g) => {
-        drawShoe(g, 0, 0, 256);
-      }),
-    [],
-  );
+  const { tex: shoe } = useIcon("steps", whole);
   const lines = useMemo(() => speedLinesTexture(), []);
   const geo = useMemo(() => new THREE.PlaneGeometry(0.64, 0.64), []);
   const lineGeo = useMemo(() => new THREE.PlaneGeometry(0.22, 0.22), []);
-  useDispose(shoe, lines, geo, lineGeo);
+  useDispose(lines, geo, lineGeo);
   const pivot = useRef();
   const trail = useRef();
   useFrame((state) => {
@@ -231,7 +246,7 @@ function MoonPicture() {
 
 function RingPicture({ kind, progress }) {
   if (kind === "meal") return <MealPicture />;
-  if (kind === "glass") return <WaterGlass progress={progress} />;
+  if (kind === "water") return <WaterDrop progress={progress} />;
   if (kind === "steps") return <ShoeStep />;
   if (kind === "moon") return <MoonPicture />;
   return null;
@@ -337,9 +352,10 @@ function TodayRing({ meta, progress, value, position, onRing }) {
 const ROW_BOUNDS = { w: 5.7, h: 2.4 };
 
 /** text: optional { meal: [name, value], … } to relabel the rings (the fitness test uses Eat / Recover / Move). */
-function RingsObject({ kcal, water, steps, layout = "column", onRing, text }) {
+function RingsObject({ meals, kcal, water, steps, layout = "column", onRing, text }) {
   const values = {
-    meal: [kcal / TARGETS.kcal, `${fmt(kcal)} / ${fmt(TARGETS.kcal)} kcal`],
+    // one meal logged closes the ring, as it does in the app; the fitness test fills it bit by bit
+    meal: meals === undefined ? [kcal / TARGETS.kcal, ""] : [Math.min(1, meals), `${meals} logged`],
     water: [water / TARGETS.water, `${water.toFixed(1)} / ${TARGETS.water} L`],
     move: [steps / TARGETS.steps, `${fmt(steps)} steps`],
   };
@@ -361,6 +377,253 @@ function RingsObject({ kcal, water, steps, layout = "column", onRing, text }) {
             position={pos(i)}
             onRing={onRing}
           />
+        ))}
+      </group>
+    </Float>
+  );
+}
+
+/* ─── food: the microphone ───────────────────────────────────────────── */
+const BARS = [-1.54, -1.28, -1.02, 1.02, 1.28, 1.54]; // x of the sound bars, either side of it
+
+function grilleTexture() {
+  const t = canvasTexture(128, 128, (g) => {
+    g.fillStyle = "#FFFFFF";
+    g.fillRect(0, 0, 128, 128);
+    g.fillStyle = "#8E9AC4";
+    for (let y = 0; y < 8; y++) {
+      for (let x = 0; x < 8; x++) {
+        g.beginPath();
+        g.arc(x * 16 + (y % 2 ? 12 : 4), y * 16 + 8, 4.6, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(5, 4);
+  return t;
+}
+
+/** A desk microphone: its light pulses and the bars beside it move while someone speaks, then rest. */
+function MicObject() {
+  const parts = useMemo(() => {
+    const grille = grilleTexture();
+    return {
+      grille,
+      head: new THREE.CapsuleGeometry(0.5, 0.62, 12, 48),
+      band: new THREE.TorusGeometry(0.505, 0.045, 16, 64),
+      cradle: new THREE.TorusGeometry(0.76, 0.06, 16, 64, Math.PI),
+      stem: new THREE.CylinderGeometry(0.06, 0.06, 0.5, 24),
+      foot: new THREE.CylinderGeometry(0.52, 0.6, 0.13, 64),
+      bar: new THREE.CapsuleGeometry(0.075, 0.5, 6, 18),
+      mesh: new THREE.MeshPhysicalMaterial({ map: grille, color: "#E9EEFF", metalness: 0.45, roughness: 0.36, clearcoat: 0.5 }),
+      blue: new THREE.MeshPhysicalMaterial({ color: "#2E5CF6", metalness: 0.2, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.18 }),
+      light: new THREE.MeshPhysicalMaterial({ color: "#17C98F", emissive: "#17C98F", emissiveIntensity: 0.4, roughness: 0.3 }),
+      sound: new THREE.MeshPhysicalMaterial({ color: "#17C98F", emissive: "#0B7F5A", emissiveIntensity: 0.4, roughness: 0.28, clearcoat: 1 }),
+    };
+  }, []);
+  useDispose(...Object.values(parts));
+  const bars = useRef([]);
+  useFrame((state) => {
+    const now = state.clock.elapsedTime;
+    // speaks for about three seconds, rests for one
+    const speak = THREE.MathUtils.smoothstep(Math.sin((now / 4.2) * Math.PI * 2 + 0.6), -0.72, -0.4);
+    BARS.forEach((_, i) => {
+      const beat = 0.5 + 0.5 * Math.sin(now * (5.2 + i * 0.9) + i * 1.7);
+      bars.current[i]?.scale.set(1, 0.32 + speak * beat * 1.15, 1);
+    });
+    parts.light.emissiveIntensity = 0.35 + speak * (0.55 + 0.35 * Math.sin(now * 9));
+  });
+  return (
+    <Float sway={0.22}>
+      <group position={[0, 0.25, 0]} rotation={[0.08, 0.16, -0.05]}>
+        <mesh geometry={parts.head} material={parts.mesh} position={[0, 0.36, 0]} />
+        <mesh geometry={parts.band} material={parts.light} position={[0, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]} />
+        <mesh geometry={parts.cradle} material={parts.blue} position={[0, 0.2, 0]} rotation={[0, 0, Math.PI]} />
+        <mesh geometry={parts.stem} material={parts.blue} position={[0, -0.8, 0]} />
+        <mesh geometry={parts.foot} material={parts.blue} position={[0, -1.1, 0]} />
+        {BARS.map((x, i) => (
+          <mesh key={x} ref={(el) => { bars.current[i] = el; }} geometry={parts.bar} material={parts.sound} position={[x, 0.36, 0]} />
+        ))}
+      </group>
+    </Float>
+  );
+}
+
+/* ─── coach: two chat bubbles ────────────────────────────────────────── */
+const BUBBLE = { w: 2.1, h: 0.98, d: 0.24 };
+
+function bubbleFace(mine) {
+  return canvasTexture(640, 298, (g) => {
+    const ink = mine ? "#FFFFFF" : "#0E1330";
+    const soft = mine ? "#DDE6FF" : "#545C82";
+    if (mine) {
+      g.fillStyle = "rgba(255,255,255,.2)";
+      g.beginPath();
+      g.roundRect(44, 60, 178, 178, 40);
+      g.fill();
+      g.fillStyle = "#FFFFFF"; // play
+      g.beginPath();
+      g.moveTo(110, 106);
+      g.lineTo(110, 192);
+      g.lineTo(180, 149);
+      g.closePath();
+      g.fill();
+    } else {
+      const fill = g.createLinearGradient(44, 60, 222, 238);
+      fill.addColorStop(0, "#2450E0");
+      fill.addColorStop(1, "#0A7A56");
+      g.fillStyle = fill;
+      g.beginPath();
+      g.arc(133, 149, 89, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "#FFFFFF"; // a person
+      g.lineWidth = 11;
+      g.lineCap = "round";
+      g.beginPath();
+      g.arc(133, 122, 27, 0, Math.PI * 2);
+      g.stroke();
+      g.beginPath();
+      g.arc(133, 222, 52, Math.PI * 1.17, Math.PI * 1.83);
+      g.stroke();
+    }
+    g.fillStyle = ink;
+    g.font = '700 50px "Sora Variable", Sora, sans-serif';
+    g.fillText(mine ? "Back squat" : "Good depth", 258, 136);
+    g.fillStyle = soft;
+    g.font = '700 38px "Manrope Variable", Manrope, sans-serif';
+    g.fillText(mine ? "45 kg × 8" : "Slower going down", 258, 198, 332);
+  });
+}
+
+function ChatObject() {
+  const parts = useMemo(() => {
+    const both = [true, false].map((mine) => {
+      const face = bubbleFace(mine);
+      return [face, new THREE.MeshBasicMaterial({ map: face, transparent: true, depthWrite: false, toneMapped: false }), new THREE.MeshPhysicalMaterial({ color: mine ? "#2E5CF6" : "#F7F9FF", roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.25 })];
+    });
+    return { box: new RoundedBoxGeometry(BUBBLE.w, BUBBLE.h, BUBBLE.d, 6, 0.12), tail: new THREE.ConeGeometry(0.17, 0.36, 4), plane: new THREE.PlaneGeometry(BUBBLE.w, BUBBLE.h), mine: both[0], theirs: both[1] };
+  }, []);
+  useDispose(parts.box, parts.tail, parts.plane, ...parts.mine, ...parts.theirs);
+  const groups = useRef([]);
+  useFrame((state) => {
+    // yours comes forward, then the coach's
+    const turn = Math.sin(state.clock.elapsedTime * 1.15);
+    [turn, -turn].forEach((k, i) => {
+      const g = groups.current[i];
+      if (!g) return;
+      const near = THREE.MathUtils.smoothstep(k, -0.35, 0.55);
+      g.position.z = near * 0.42;
+      g.scale.setScalar(0.94 + near * 0.1);
+    });
+  });
+  const bubble = (i, [, words, body], x, y, side) => (
+    <group ref={(el) => { groups.current[i] = el; }} position={[x, y, 0]}>
+      <mesh geometry={parts.box} material={body} />
+      <mesh geometry={parts.tail} material={body} position={[side * (BUBBLE.w / 2 - 0.28), -BUBBLE.h / 2 - 0.06, 0]} rotation={[0, Math.PI / 4, side * Math.PI + side * 0.42]} />
+      <mesh geometry={parts.plane} material={words} position={[0, 0, BUBBLE.d / 2 + 0.006]} />
+    </group>
+  );
+  return (
+    <Float sway={0.2}>
+      <group rotation={[0.06, 0.26, -0.03]}>
+        {bubble(0, parts.mine, 0.18, 0.72, 1)}
+        {bubble(1, parts.theirs, -0.18, -0.72, -1)}
+      </group>
+    </Float>
+  );
+}
+
+/* ─── score: the week's globe ────────────────────────────────────────── */
+const ORBIT = 1.18;
+const QUARTERS = [
+  { color: "#17C98F", icon: "protein" },
+  { color: "#5D8BFF", icon: "workout" },
+  { color: "#1FB6E8", icon: "water" },
+  { color: "#A98BFF", icon: "sleep" },
+];
+const ARC = Math.PI / 2 - 0.26;
+const ARC_STEPS = 48;
+
+class Arc extends THREE.Curve {
+  getPoint(t, target = new THREE.Vector3()) {
+    const a = Math.PI / 2 - 0.13 - t * ARC; // clockwise from the top
+    return target.set(Math.cos(a) * ORBIT, Math.sin(a) * ORBIT, 0);
+  }
+}
+
+/** One quarter: its track, the part that's filled, and its picture on a coin outside the ring. */
+function Quarter({ q, i, shared }) {
+  const { tex } = useIcon(q.icon, whole);
+  // each has its own tube, as each shows a different length of it
+  const own = useMemo(
+    () => ({ tube: new THREE.TubeGeometry(new Arc(), ARC_STEPS, 0.095, 16), mat: makeCapMaterial(q.color), pic: new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }) }),
+    [q.color, tex],
+  );
+  useDispose(own.tube, own.mat, own.pic);
+  const tip = useRef();
+  const coin = useRef();
+  const per = own.tube.index.count / ARC_STEPS;
+  useFrame((state) => {
+    // the four fill one after another, hold, then start a new week
+    const t = (state.clock.elapsedTime % 9.5) / 9.5;
+    const fill = THREE.MathUtils.smoothstep(t, 0.02 + i * 0.13, 0.15 + i * 0.13) * (1 - THREE.MathUtils.smoothstep(t, 0.93, 1));
+    const steps = Math.max(1, Math.round(fill * ARC_STEPS));
+    own.tube.setDrawRange(0, steps * per);
+    shared.curve.getPoint(steps / ARC_STEPS, tip.current.position);
+    const pop = 1 + 0.14 * Math.sin(Math.min(1, Math.max(0, (t - 0.13 - i * 0.13) / 0.05)) * Math.PI);
+    coin.current.scale.setScalar(pop);
+  });
+  const turn = -i * (Math.PI / 2);
+  const a = Math.PI / 4 - i * (Math.PI / 2);
+  return (
+    <>
+      <group rotation={[0, 0, turn]}>
+        <mesh geometry={shared.track} material={shared.dim} />
+        <mesh geometry={own.tube} material={own.mat} />
+        <mesh geometry={shared.cap} material={own.mat} position={shared.from} />
+        <mesh ref={tip} geometry={shared.cap} material={own.mat} />
+      </group>
+      <group ref={coin} position={[Math.cos(a) * 1.52, Math.sin(a) * 1.52, 0.16]}>
+        <mesh geometry={shared.coin} material={shared.white} rotation={[Math.PI / 2, 0, 0]} />
+        <mesh geometry={shared.pic} material={own.pic} position={[0, 0, 0.085]} />
+      </group>
+    </>
+  );
+}
+
+function ScoreObject() {
+  const shared = useMemo(() => {
+    const curve = new Arc();
+    return {
+      curve,
+      from: curve.getPoint(0),
+      track: new THREE.TubeGeometry(curve, ARC_STEPS, 0.07, 12),
+      cap: new THREE.SphereGeometry(0.095, 18, 14),
+      ball: new THREE.SphereGeometry(0.84, 64, 48),
+      coin: new THREE.CylinderGeometry(0.33, 0.33, 0.12, 48),
+      pic: new THREE.PlaneGeometry(0.44, 0.44),
+      star: new THREE.PlaneGeometry(0.8, 0.8),
+      dim: new THREE.MeshPhysicalMaterial({ color: "#2B3566", roughness: 0.5 }),
+      white: new THREE.MeshPhysicalMaterial({ color: "#F7F9FF", roughness: 0.34, clearcoat: 0.7 }),
+      globe: new THREE.MeshPhysicalMaterial({ color: "#4B45D6", emissive: "#2A2392", emissiveIntensity: 0.55, roughness: 0.22, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.12 }),
+    };
+  }, []);
+  useDispose(...Object.values(shared).filter((x) => x.dispose));
+  const { tex } = useIcon("report", whole);
+  const g = useRef();
+  useFrame((state) => {
+    g.current.rotation.y = 0.08 + Math.sin(state.clock.elapsedTime * 0.6) * 0.14;
+  });
+  return (
+    <Float sway={0}>
+      <group ref={g}>
+        <mesh geometry={shared.ball} material={shared.globe} />
+        <mesh geometry={shared.star} position={[0, 0, 0.86]}>
+          <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+        {QUARTERS.map((q, i) => (
+          <Quarter key={q.icon} q={q} i={i} shared={shared} />
         ))}
       </group>
     </Float>
@@ -526,7 +789,7 @@ function usePhotoTexture() {
       g.drawImage(img, (img.width - s) / 2, (img.height - s) / 2 - img.height * 0.02, s, s, 0, 0, 512, 512);
       t.needsUpdate = true;
     };
-    img.src = THALI_SRC;
+    img.src = thali;
     return t;
   }, []);
 }
@@ -971,6 +1234,7 @@ function Ready({ onReady }) {
 }
 
 export default function AppScene({ active, state, offset = [0, 0, 0], scale = 1, running = true, onReady }) {
+  const beside = state.ringLayout === "column"; // beside the phone there's room for something about 2 wide; above it, for more
   return (
     <Canvas
       dpr={[1, 1.75]}
@@ -992,14 +1256,19 @@ export default function AppScene({ active, state, offset = [0, 0, 0], scale = 1,
       <directionalLight position={[-3, -4, 2]} intensity={0.5} color="#17C98F" />
       <Fitted offset={offset} scale={scale} bounds={active === "today" && state.ringLayout === "row" ? ROW_BOUNDS : null}>
         <Show on={active === "today"}>
-          <RingsObject kcal={state.kcal} water={state.water} steps={state.steps} layout={state.ringLayout} onRing={state.onRing} text={state.ringText} />
+          <RingsObject meals={state.meals} kcal={state.kcal} water={state.water} steps={state.steps} layout={state.ringLayout} onRing={state.onRing} text={state.ringText} />
         </Show>
         <Show on={active === "food" && state.methodId === "snap"}>
           <group scale={0.86} position={[-0.18, -0.5, 0]}>
             <CameraObject run={state.foodRun} />
           </group>
         </Show>
-        <Show on={active === "food" && state.methodId !== "snap"}>
+        <Show on={active === "food" && state.methodId === "say"}>
+          <group scale={beside ? 0.7 : 1}>
+            <MicObject />
+          </group>
+        </Show>
+        <Show on={active === "food" && state.methodId !== "snap" && state.methodId !== "say"}>
           <PackObject />
         </Show>
         <Show on={active === "body"}>
@@ -1008,6 +1277,16 @@ export default function AppScene({ active, state, offset = [0, 0, 0], scale = 1,
         <Show on={active === "move"}>
           <group scale={0.8}>
             <HillObject steps={state.steps} />
+          </group>
+        </Show>
+        <Show on={active === "coach"}>
+          <group scale={beside ? 0.74 : 0.88} position={[0, beside ? 0 : 0.12, 0]}>
+            <ChatObject />
+          </group>
+        </Show>
+        <Show on={active === "score"}>
+          <group scale={beside ? 0.6 : 0.8} position={[0, beside ? 0 : 0.08, 0]}>
+            <ScoreObject />
           </group>
         </Show>
         <Show on={active === "habits"}>

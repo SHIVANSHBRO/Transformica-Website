@@ -10,7 +10,7 @@ import { useProducts } from "../lib/supplementsStore.js";
 const PICKS = [
   { cat: "Whey Protein", when: "The easy way to reach your daily protein when dal and paneer fall short." },
   { cat: "Creatine", when: "One of the most researched supplements for strength and recovery." },
-  { cat: "Multi Vitamins", when: "Fills common gaps, ideally guided by your blood work." },
+  { cat: "Multi Vitamins", when: "Fills common gaps, ideally guided by your blood report." },
 ];
 
 export function SupplementsTeaser() {

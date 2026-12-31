@@ -73,8 +73,12 @@ const SECTIONS = [
         <ul>
           <li>Your name, age, gender, city and contact details.</li>
           <li>Height, weight, measurements, food preferences, exercise history, sleep and activity.</li>
-          <li>Medical history you choose to share and, on Pro and Pro Max, your blood report.</li>
+          <li>Medical history you choose to share and, on every plan except Lite, a blood report you send us.</li>
           <li>Progress photos, if you send them.</li>
+          <li>
+            If you join the 13-week challenge, a check-in photo with that day's newspaper, a photo of your weight on the scale
+            and a photo every week.
+          </li>
         </ul>
         <h3>When you buy something</h3>
         <p>

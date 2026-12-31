@@ -15,7 +15,8 @@ import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./c
 import { MoveStage } from "./MoveStage.jsx";
 import { withStills } from "./moveStills.js";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, useGlide, useNote } from "./parts.jsx";
-import { pick } from "./sources.js";
+import { cite, pick } from "./sources.js";
+import { PRO_CARE } from "../data/plans.js";
 import { startShape } from "../three/people.js";
 
 const ThroatScene = lazy(() => {
@@ -25,7 +26,7 @@ const ThroatScene = lazy(() => {
 const JarScene = lazy(() => import("../three/goals/JarScene.jsx"));
 const SignalScene = lazy(() => import("../three/goals/SignalScene.jsx"));
 const MorningScene = lazy(() => import("../three/goals/MorningScene.jsx"));
-const SOURCES = pick("ataWeight", "thySymptoms", "thyNhs", "thyHair", "ataTests", "tshTest", "t4Test", "ataTablet", "label", "btf", "thyroidIndia", "thyroidMove", "selenium", "protein", "lift", "ifct");
+const SOURCES = pick("ataWeight", "thySymptoms", "thyNhs", "thyHair", "ataTests", "tshTest", "t4Test", "ataTablet", "label", "btf", "thyroidIndia", "thyroidMove", "ataPregnancy", "selenium", "protein", "lift", "ifct");
 const ASK = { message: ASKS.thyroid };
 
 /* ─── what bothers you ─────────────────────────────────────────────────── */
@@ -40,12 +41,12 @@ const SPOTS = [
 
 const STEPS = [
   { icon: MessageCircle, when: "Day 1", title: "You send your last thyroid report", text: "Your TSH, your dose and when you take it. No recent report? We'll tell you which test to get." },
-  { icon: TestTubeDiagonal, when: "Week 1", title: "Levels first", text: "We read it with the rest of your blood work. If your numbers are off, we wait with the calorie cut and start with meals, sleep and walking." },
+  { icon: TestTubeDiagonal, when: "Week 1", title: "Levels first", text: "We read it with the rest of your blood report. If your numbers are off, we wait with the calorie cut and start with meals, sleep and walking." },
   { icon: Salad, when: "Week 1", title: "A dietitian plans around your tablet", text: "Chai, breakfast, calcium and soya each get a time that lets the tablet work. Then protein goes into every meal." },
   { icon: Dumbbell, when: "Weeks 2 to 11", title: "Training follows your energy", text: "Two or three strength days, with a ten-minute version for the bad ones. Your coach checks in 1-on-1 every week and makes a small change when you need one." },
   { icon: Ruler, when: "Week 12", title: "We measure and check again", text: "Waist, strength, energy and a fresh report beside the old one. As you lose weight your dose may need another look, so we remind you to ask." },
 ];
-const GET = ["Complete blood work analysis", "Diet and workout plan written for you", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, which reads your blood reports too"];
+const GET = ["Food and training planned around your thyroid and your tablet", "Analysis of your latest thyroid report. The test itself is done at your lab", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, which explains your blood reports too"];
 
 /* ─── how much of it is the thyroid? ───────────────────────────────────── */
 // The top of the American Thyroid Association's 5 to 10 pounds, in kilos.
@@ -412,14 +413,14 @@ const MEALS = [
 ];
 
 const FAQS = [
-  { q: "Can I lose weight with hypothyroidism?", a: "Yes. The American Thyroid Association says that once your thyroid levels are back to normal, your ability to lose or gain weight is the same as anyone else's. So we start with your report, and then build food and training on top of it." },
-  { q: "How much weight gain is because of thyroid?", a: "For most people about 5 to 10 pounds, which is roughly 2 to 5 kg, and most of that is salt and water. More than that usually has other causes as well." },
-  { q: "How is this different from a thyroid diet chart?", a: "A chart is written once, for everyone. Your coach reads your report, plans around the time you take your tablet, talks to you every week and makes changes when your energy or your numbers do." },
-  { q: "I'm tired and gaining weight, but I've never been tested. What now?", a: "Message us before you change your food. We'll tell you which blood test to ask for and help you read the result. If it shows a slow thyroid, treatment comes first, and food and training go on top of it." },
-  { q: "When should I take my thyroid tablet?", a: "Usually on an empty stomach with water, half an hour to an hour before breakfast, at the same time every day. Keep calcium, iron and antacids at least four hours away. If you've been given a different time, keep to it and we'll plan around it." },
-  { q: "I'm pregnant, or trying to be. Can I join?", a: "Yes, and tell us on day one. Thyroid needs change quickly in pregnancy, so we work alongside your gynaecologist and there's no calorie cut." },
-  { q: "Can exercise cure my thyroid?", a: "No. Studies show exercise doesn't change thyroid levels much. It does improve fitness, mood and quality of life, and it protects your muscle while you lose fat." },
-  { q: "I have hyperthyroidism. Can you still help?", a: "Yes, with a different plan. This page is about a slow thyroid. With an overactive one, treatment comes first, and hard training waits until your levels have settled. Send us your report and we'll take it from there." },
+  { q: "Can I lose weight with hypothyroidism?", a: "Yes. The American Thyroid Association says that once your thyroid levels are back to normal, your ability to lose or gain weight is the same as anyone else's. So we start with your report, and then plan food and training on top of it.", from: cite(["ataWeight", "American Thyroid Association"]) },
+  { q: "How much weight gain is because of thyroid?", a: "Usually 2 to 5 kg (5 to 10 pounds), and most of that is salt and water. If you've gained more than that, there's usually another cause as well, such as food, sleep or moving less.", from: cite(["ataWeight", "American Thyroid Association"]) },
+  { q: "How is this different from a thyroid diet chart?", a: "A chart is written once, for everyone. Your coach reads your report, plans your meals around the time you take your tablet and talks to you every week. If something isn't working, your coach changes it." },
+  { q: "I'm tired and gaining weight, but I've never been tested. What now?", a: "Get a TSH test at any lab. It's the first test for a slow thyroid, and free T4 is usually added. Send us the report and we'll explain what it says. If your TSH is high, see a doctor about treatment. We plan your food and training to go with it.", from: cite(["ataTests", "American Thyroid Association"]) },
+  { q: "When should I take my thyroid tablet?", a: "On an empty stomach with water, half an hour to an hour before breakfast, at the same time every day. Take calcium, iron and antacids at least four hours apart from it, because they stop the tablet from being absorbed. If your doctor gave you another time, keep to that and we'll plan your meals around it.", from: cite(["label", "Levothyroxine label"], ["ataTablet", "American Thyroid Association"]) },
+  { q: "I'm pregnant, or trying to be. Can I join?", a: "Yes. If you're pregnant, we plan food and gentle exercise for a healthy pregnancy, not weight loss. Most women who take a thyroid tablet need a higher dose while they're pregnant. So get your TSH tested as soon as you know, and then about every four weeks for the first half of the pregnancy. Your doctor sets the dose. If you're still trying, you can lose weight with us now, and we stop the calorie cut as soon as your test is positive.", from: cite(["ataPregnancy", "American Thyroid Association"]) },
+  { q: "Can exercise cure my thyroid?", a: "No. In ten studies of people with a slow thyroid, exercise hardly changed thyroid levels. It did improve their fitness, mood and quality of life. So the tablet looks after the hormone, and training looks after your muscle and energy.", from: cite(["thyroidMove", "Review of 10 studies, 2023"]) },
+  { q: "I have hyperthyroidism. Can you still help?", a: "Yes, with a different plan. An overactive thyroid makes you burn more, so many people lose weight, and it comes back once treatment works. We plan your food for both stages, and keep exercise light until your levels are normal. Send us your report to start.", from: cite(["ataWeight", "American Thyroid Association"]) },
   { q: "Which signs shouldn't wait?", a: "A racing heart with shaking hands, a new lump in your neck or trouble swallowing should be checked this week. If you feel very sleepy, confused or unusually cold, go to a hospital the same day." },
 ];
 
@@ -441,7 +442,7 @@ export default function Thyroid() {
             fat as well as anyone's. <Ref s="ataWeight" /> We plan the food, the training and the timing around your tablet.
           </>
         }
-        facts={["We read your report before we plan", "Certified dietitians behind your coach", "7-day money-back on Pro and Pro Max"]}
+        facts={["We read your report before we plan", "Certified dietitians behind your coach", "7-day money-back guarantee"]}
         scene={ThroatScene}
         poster={poster}
         label="A woman in blue glass with the thyroid gland lit at her throat, and butterfly wings of light opening behind her. With every beat, hormone travels out to the brain, heart, gut and hair."
@@ -464,7 +465,7 @@ export default function Thyroid() {
       </Band>
 
       <Band id="help" tone="white" title="How we help you, week by week" lede="The order matters more here than on any other plan. Your levels come first, then food and training.">
-        <WithCoach steps={STEPS} get={GET} />
+        <WithCoach steps={STEPS} get={GET} plan={PRO_CARE} />
       </Band>
 
       <Band id="signal" tone="ink" title="Why TSH goes up when your thyroid slows down" lede="Your brain and your thyroid talk all day. Change the state, and see what it does to the model and to your blood report.">

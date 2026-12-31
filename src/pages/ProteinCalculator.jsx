@@ -626,7 +626,7 @@ const FAQS = [
   { q: "I have gout, liver trouble or a special diet. Can I use this?", a: "Use it to count what you eat now, and send us the result with your report. Our dietitians adjust the number for your condition." },
   { q: "Do I need whey?", a: "No. It's milk protein in a scoop, handy when you're short on time or appetite. If your meals already reach the target, it adds nothing." },
   { q: "How much protein can I use in one meal?", a: "There's no hard limit where the rest is wasted. Sharing it over three or four meals is simply easier to eat and keeps you full for longer. About 20 to 35 g at each main meal works for most people." },
-  { q: "Why don't your numbers match my app?", a: "Portions and recipes differ. We list what we count as one roti or one katori further up this page, and take protein from India's national food tables. If your katori is bigger, count one and a half as two." },
+  { q: "Why don't your numbers match my app?", a: "Portions and recipes differ. We list what we count as one roti or one katori further up this page, and take protein from India's national food tables. If your katori is bigger than ours, add half a katori to your count." },
 ];
 
 export default function ProteinCalculator() {

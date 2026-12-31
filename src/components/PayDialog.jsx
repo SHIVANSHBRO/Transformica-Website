@@ -22,20 +22,20 @@ export function PayDialog({ plan, who, onClose }) {
   return (
     <Dialog title="pay-t" onClose={onClose}>
       <h2 id="pay-t" tabIndex={-1} className="tx-pay__t">
-        Join {plan.id === "glp-1" ? plan.fullName : plan.name}
+        Join {plan.fullName.startsWith("the ") ? plan.fullName : plan.name}
       </h2>
 
       <div className="tx-slip">
         <dl>
           <div>
             <dt>
-              {plan.name}, <span>{plan.duration}</span>
+              {plan.id === "challenge" ? "Pro" : plan.name}, <span>{plan.duration}</span>
             </dt>
             <dd className="tx-num">{rupees(plan.was ?? plan.price)}</dd>
           </div>
           {plan.was && (
             <div className="tx-slip__save">
-              <dt>You save</dt>
+              <dt>{plan.id === "challenge" ? "Challenge price" : "You save"}</dt>
               <dd className="tx-num">−{rupees(plan.was - plan.price)}</dd>
             </div>
           )}

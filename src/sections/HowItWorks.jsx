@@ -16,7 +16,7 @@ const STEPS = [
   },
   {
     title: "Your coach writes your plan",
-    body: "Meals from the food you already eat, and workouts for the time and space you have. On Pro and Pro Max, your blood work shapes it too.",
+    body: "Meals from the food you already eat, and workouts for the time and space you have. On Pro and Pro Max, we analyse your blood report too.",
   },
   {
     title: "Track it, and check in every week",

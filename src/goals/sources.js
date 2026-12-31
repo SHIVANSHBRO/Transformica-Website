@@ -1,5 +1,5 @@
-// Every study and guideline the goal pages lean on, read and checked on 27 and
-// 28 December 2026. Pages list the ones they use; the numbers in the text link
+// Every study and guideline the goal pages lean on, read and checked between 27
+// and 31 December 2026. Pages list the ones they use; the numbers in the text link
 // to that list.
 const doi = (d) => `https://doi.org/${d}`;
 
@@ -42,6 +42,14 @@ export const SOURCES = {
   kidney: { title: "Changes in kidney function do not differ between healthy adults consuming higher- and lower-protein diets", from: "The Journal of Nutrition, 2018. 28 trials, 1,358 people", url: doi("10.1093/jn/nxy197") },
   lift: { title: "Effect of resistance exercise during dietary weight loss: systematic review and meta-analysis", from: "BMJ Open Sport & Exercise Medicine, 2025", url: doi("10.1136/bmjsem-2024-002363") },
   slowFast: { title: "Effect of two different weight-loss rates on body composition and strength", from: "Int. J. Sport Nutrition and Exercise Metabolism, 2011. 24 athletes", url: doi("10.1123/ijsnem.21.2.97") },
+  bigGap: { title: "Energy deficiency impairs resistance training gains in lean mass but not strength", from: "Scandinavian Journal of Medicine & Science in Sports, 2022. Meta-analysis", url: doi("10.1111/sms.14075") },
+  loads: { title: "Resistance training load effects on muscle hypertrophy and strength gain", from: "Medicine & Science in Sports & Exercise, 2021. 28 studies, 747 adults", url: doi("10.1249/MSS.0000000000002585") },
+  pace: { title: "Tips to help you lose weight", from: "NHS, UK", url: "https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/tips-to-help-you-lose-weight/" },
+  // sticking with it
+  deposit: { title: "Financial incentive-based approaches for weight loss: a randomized trial", from: "JAMA, 2008. 57 people, 16 weeks", url: doi("10.1001/jama.2008.804") },
+  incentives: { title: "Enhancing weight loss programs: a meta-analysis of financial incentives and behavior change techniques", from: "Obesity Reviews, 2026. 29 studies, 5,793 adults", url: doi("10.1111/obr.70124") },
+  coachApp: { title: "Effectiveness of combined health coaching and self-monitoring apps on weight-related outcomes", from: "Journal of Medical Internet Research, 2023. 14 studies, 2,478 people", url: doi("10.2196/42432") },
+  logging: { title: "Log often, lose more: electronic dietary self-monitoring for weight loss", from: "Obesity, 2019. 142 people, 24 weeks", url: doi("10.1002/oby.22382") },
   gallstones: { title: "Risk of symptomatic gallstones after a very-low-calorie or low-calorie diet", from: "International Journal of Obesity, 2014. 6,640 people, one year", url: doi("10.1038/ijo.2013.83") },
   harvard: { title: "Trying to lose weight? Be careful not to lose muscle", from: "Harvard Health Publishing", url: "https://www.health.harvard.edu/weight-loss/trying-to-lose-weight-be-careful-not-to-lose-muscle" },
   // thyroid
@@ -57,17 +65,24 @@ export const SOURCES = {
   ataTests: { title: "Thyroid function tests", from: "American Thyroid Association", url: "https://www.thyroid.org/thyroid-function-tests/" },
   tshTest: { title: "TSH test", from: "MedlinePlus, US National Library of Medicine, 2026", url: "https://medlineplus.gov/ency/article/003684.htm" },
   t4Test: { title: "Free T4 test", from: "MedlinePlus, US National Library of Medicine, 2026", url: "https://medlineplus.gov/ency/article/003517.htm" },
+  ataPregnancy: { title: "Hypothyroidism in pregnancy", from: "American Thyroid Association, with its 2026 guideline for thyroid disease in pregnancy", url: "https://www.thyroid.org/hypothyroidism-in-pregnancy/" },
   selenium: { title: "Selenium supplementation in patients with Hashimoto thyroiditis", from: "Thyroid, 2024. 35 studies", url: doi("10.1089/thy.2023.0556") },
   // after pregnancy
   postpartum: { title: "Guideline for physical activity, sedentary behaviour and sleep throughout the first year postpartum", from: "Canadian Society for Exercise Physiology, 2025", url: "https://csepguidelines.ca/?p=3102" },
   gap: { title: "Diastasis recti abdominis during pregnancy and 12 months after childbirth", from: "British Journal of Sports Medicine, 2016. 300 first-time mothers", url: doi("10.1136/bjsports-2016-096065") },
   milk: { title: "The effect of weight loss in overweight, lactating women on the growth of their infants", from: "New England Journal of Medicine, 2000. 40 women", url: doi("10.1056/NEJM200002173420701") },
+  milkFood: { title: "Maternal diet and breastfeeding", from: "US Centers for Disease Control and Prevention", url: "https://www.cdc.gov/breastfeeding-special-circumstances/hcp/diet-micronutrients/maternal-diet.html" },
   // busy weeks
+  nightDay: { title: "Daytime eating prevents internal circadian misalignment and glucose intolerance in night work", from: "Science Advances, 2021. 19 adults, 14 days in a lab", url: doi("10.1126/sciadv.abg9910") },
+  nightMeal: { title: "Fasting as an intervention to alter the impact of simulated night-shift work on glucose metabolism", from: "Diabetologia, 2025. Randomised trial, 52 adults", url: doi("10.1007/s00125-024-06279-1") },
   weekend: { title: "Association of weekend warrior and other activity patterns with obesity and adiposity", from: "Diabetes, Obesity and Metabolism, 2025. 9,863 adults in Hong Kong", url: doi("10.1111/dom.16017") },
   snacks: { title: "Exercise snacks for improving cardiometabolic health in adults: systematic review and meta-analysis", from: "Frontiers in Cardiovascular Medicine, 2025. 27 studies, 970 people", url: doi("10.3389/fcvm.2025.1643153") },
   sleep: { title: "Effect of sleep extension on objectively assessed energy intake among adults with overweight", from: "JAMA Internal Medicine, 2022. Randomised trial, 80 people", url: doi("10.1001/jamainternmed.2021.8098") },
   steps: { title: "Daily steps and health outcomes in adults: dose-response meta-analysis", from: "The Lancet Public Health, 2025", url: doi("10.1016/S2468-2667(25)00164-1") },
   sitting: { title: "Breaking up prolonged sitting: dose-response analysis of a randomised crossover trial", from: "Medicine & Science in Sports & Exercise, 2023. 11 adults", url: doi("10.1249/MSS.0000000000003109") },
 };
+
+/** What a question's answer rests on: cite(["ataWeight", "American Thyroid Association"], …) */
+export const cite = (...list) => list.map(([id, label]) => [label, SOURCES[id].url]);
 
 export const pick = (...ids) => ids.map((id) => ({ id, ...SOURCES[id] }));

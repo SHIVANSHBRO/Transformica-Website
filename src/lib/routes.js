@@ -48,11 +48,19 @@ export const PAGES = {
     description:
       "Get your blood tests done at any lab you like. A specialist analyses them and decides if you need a GLP-1, and a dietitian and coach plan your food, strength training and the months after.",
   },
+  // opened from its adverts
+  challenge: {
+    path: "/challenge",
+    title: "Lose 10 kg in 13 weeks and get your ₹2,999 back | Transformica",
+    description:
+      "Three months of Transformica Pro with your own coach for ₹2,999. Keep to your plan for 13 weeks, lose 10 kg or more, and the ₹2,999 comes back. Starts 10 January 2027.",
+    hidden: true,
+  },
   app: {
     path: "/app",
     title: "The Transformica app: AI form scan, cycle tracker and your coach's plan",
     description:
-      "AI form scan (beta) counts your reps and flags the ones that fall short. The cycle tracker suggests how hard to train in each phase. Log Indian meals five ways. On Android.",
+      "AI form scan (beta) counts your reps and flags the ones that fall short. The cycle tracker suggests how hard to train in each phase. Say what you ate and it's logged. On Android.",
   },
   // ─── free tools and reading ───
   "protein-calculator": {

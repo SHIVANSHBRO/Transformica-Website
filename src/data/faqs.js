@@ -1,28 +1,34 @@
-// Two groups on the home page: questions about Transformica itself, then the
-// general fitness questions the site already answered (kept word for word;
-// they bring in search traffic). All of them go into the FAQPage JSON-LD.
+// Two groups on the home page: questions about Transformica itself, then general
+// fitness questions. All of them go into the FAQPage JSON-LD. The fitness answers
+// were rewritten on 31 December 2026 against the study or guideline in `from`
+// ([name, address]), which is shown under each one. Keep it that way: no number
+// without something to check it against.
 
 import { canPay } from "../lib/pay.js";
-import { PLANS, inFull, perDay } from "./plans.js";
+import { PLANS, PRO_CARE, inFull, perDay } from "./plans.js";
 
-const [LITE, PRO, MAX] = PLANS.map((p) => `${p.name} (${inFull(p)}, about ${perDay(p)} a day)`);
+const [LITE, PRO, MAX, CARE] = [...PLANS, PRO_CARE].map((p) => `${p.name} (${inFull(p)}, about ${perDay(p)} a day)`);
 
 export const TRANSFORMICA_FAQS = [
   {
     q: "How does coaching work?",
-    a: "Start with the free 2-minute test or a message on WhatsApp. Your coach asks about your food, routine, health and goal, then writes your meal and workout plan. You track your day in the Transformica app: meals, water and steps. On Pro and Pro Max you also check in with your coach every week.",
+    a: "Start with the free 2-minute test or a message on WhatsApp. Your coach asks about your food, routine, health and goal, then writes your meal and workout plan. You log your meals, water, steps and workouts in the Transformica app. On every plan except Lite you also check in with your coach every week.",
   },
   {
     q: "Does my plan change every week?",
-    a: "No, and it shouldn't. A plan needs time to work, and one that changes every week rarely gets you far. On Pro and Pro Max you check in with your coach every week. If something in your food or workouts isn't working, you talk it through and your coach makes a small change.",
+    a: "No. Your weight can move by a kilo or more in a day with water and salt alone, so it takes a few weeks on the same plan to see if it's working. On every plan except Lite you check in with your coach every week. If something isn't working, you talk it through and your coach makes a small change.",
   },
   {
     q: "What if I'm not happy with my plan?",
-    a: "Tell us what isn't working. We talk it through with you and change the plan. If the new one still isn't right, we change it again. Lite and Pro include up to 2 of these changes, and Pro Max up to 5. Small changes after a weekly check-in don't count towards them.",
+    a: "Tell us what isn't working. We talk it through with you and change the plan. If the new one still isn't right, we change it again. Lite, Pro and Pro Care include up to 2 of these changes, and Pro Max up to 5. Small changes after a weekly check-in don't count towards them.",
   },
   {
     q: "Which plan should I choose?",
-    a: `${LITE} is a low-cost way to try coach-made meal and workout plans. ${PRO} is where most people start: a plan led by your blood work and a weekly check-in with your coach. ${MAX} adds 24×7 WhatsApp support, more changes to your plan and a free smartwatch. It's one payment for the 3 months, not a subscription. If you're unsure, the 2-minute test recommends one.`,
+    a: `${LITE} is a low-cost way to try coach-made meal and workout plans. ${PRO} is where most people start: a plan written for you and a weekly check-in with your coach. ${CARE} is Pro planned around a thyroid condition, PCOS or another medical condition. ${MAX} adds 24×7 WhatsApp support, more changes to your plan and a free smartwatch. It's one payment for the 3 months, not a subscription. If you're unsure, the 2-minute test recommends one.`,
+  },
+  {
+    q: "Are blood tests included?",
+    a: "No. On Pro, Pro Care and Pro Max you send us a blood report and we analyse it. If you don't have a recent one, your coach tells you which tests are worth doing. You get them done at any lab you like and pay the lab.",
   },
   {
     q: "Do I need a gym?",
@@ -30,7 +36,7 @@ export const TRANSFORMICA_FAQS = [
   },
   {
     q: "Can you help with PCOS, thyroid or losing weight after pregnancy?",
-    a: "Yes. Our coaches regularly work with PCOS and PCOD, thyroid conditions and post-pregnancy weight loss. Plans are paced around your hormones, energy and recovery, and on Pro and Pro Max your blood work shapes them. We work alongside your doctor, never instead of them.",
+    a: "Yes, our coaches work with all three. For PCOS, PCOD, a thyroid condition or diabetes, choose Pro Care: food and training are planned around your condition, your medicines and your blood report. For weight loss after pregnancy, Pro is usually enough. Your doctor stays in charge of your treatment.",
   },
   ...(PLANS.every(canPay)
     ? [
@@ -42,7 +48,7 @@ export const TRANSFORMICA_FAQS = [
     : []),
   {
     q: "Can I get a refund?",
-    a: "Pro and Pro Max come with a 7-day money-back guarantee from the date of purchase. Ask within those 7 days and the refund goes back to your original payment method, usually within 7–14 business days. The GLP-1 programme isn't covered by it. Lite and supplement purchases can't be refunded once activated or delivered.",
+    a: "Pro, Pro Care and Pro Max come with a 7-day money-back guarantee from the date of purchase. Ask within those 7 days and the refund goes back to your original payment method, usually within 7 to 14 business days. The GLP-1 programme isn't covered by it. Lite and supplement purchases can't be refunded once activated or delivered.",
   },
   {
     q: "Is my information private?",
@@ -53,62 +59,76 @@ export const TRANSFORMICA_FAQS = [
 export const FITNESS_FAQS = [
   {
     q: "How can I lose belly fat fast at home?",
-    a: "Belly fat loss requires a combination of consistent calorie deficit, strength training, and lifestyle adjustments. There is no spot reduction — total body fat must decrease for belly fat to reduce. At Transformica, our coaches design home-based fat loss programs that combine effective routines, customised Indian meal plans, and habit changes around sleep and stress. Most members see visible belly fat reduction within 4–8 weeks when adherence stays above 80%.",
+    a: "You can't choose where the fat comes off. Researchers have compared a trained part of the body with an untrained one, and the trained part didn't lose more fat. Belly fat goes as total fat goes: eat a little less than you burn, get enough protein, walk every day and do two or three strength sessions a week. All of that works at home. Aim for half a kilo to one kilo a week.",
+    from: [["Human Movement, 2021", "https://doi.org/10.5114/hm.2022.110373"], ["NHS", "https://www.nhs.uk/live-well/healthy-weight/managing-your-weight/tips-to-help-you-lose-weight/"]],
   },
   {
     q: "How many calories should I eat to lose weight?",
-    a: "Your calorie target depends on your age, weight, height, activity level, and goals. As a general rule, a daily deficit of 300–500 calories from your maintenance level produces sustainable weight loss of 0.4–0.8 kg per week. Crash diets often backfire by triggering muscle loss and metabolic slowdown. Our coaches use AI-assisted calculations and ongoing weekly check-ins to find your exact sweet spot.",
+    a: "Work out what you burn in a day and eat 300 to 500 calories less. That comes to roughly 0.3 to 0.5 kg a week, and it slows a little as you get lighter. People with more to lose can often go faster. If you want to keep your muscle, a review of strength-training studies advises against a gap above 500 calories a day. Your coach sets your number from your age, height, weight and activity, then checks it against what the scale does.",
+    from: [["Scandinavian Journal of Medicine & Science in Sports, 2022", "https://doi.org/10.1111/sms.14075"]],
   },
   {
     q: "What is the best workout plan for weight loss?",
-    a: "The most effective weight-loss workout plan combines 3–4 strength training sessions with 2–3 cardio or active recovery sessions per week. Strength training preserves lean muscle while you lose fat, which keeps your metabolism elevated. Pure cardio plans often lead to muscle loss and rebound weight gain. Transformica builds plans personalised to your gym access, schedule, injuries, and experience level.",
+    a: "The one you'll still be doing in three months. Food creates most of the weight loss, and strength training makes more of it fat and less of it muscle. The World Health Organization advises 150 to 300 minutes of moderate activity a week, such as brisk walking, plus strength work on two or more days. Your coach fits that to your gym access, your schedule and any injuries.",
+    from: [["WHO guidelines, 2020", "https://doi.org/10.1136/bjsports-2020-102955"], ["BMJ Open Sport & Exercise Medicine, 2025", "https://doi.org/10.1136/bmjsem-2024-002363"]],
   },
   {
     q: "How much protein do I need per day to build muscle?",
-    a: "For muscle building, aim for 1.6–2.2 grams of protein per kilogram of body weight per day. A 70 kg adult should target 112–154 g of protein daily, spread across 3–5 meals. Indian vegetarians can hit this target through dal, paneer, tofu, milk, eggs (if eggetarian), and a quality whey or plant protein supplement. Our dieticians design protein-balanced meal plans that respect your dietary preferences.",
+    a: "About 1.6 g for each kilo you weigh. When 49 studies were pooled, eating more than that didn't build more muscle on average. For a 70 kg adult it's about 112 g a day, shared over three or four meals. Vegetarians can get there with dal, paneer, curd, soya, tofu and milk, plus whey if meals fall short. Our protein calculator works out your number and adds up your day in rotis and katoris.",
+    from: [["British Journal of Sports Medicine, 2018", "https://doi.org/10.1136/bjsports-2017-097608"]],
   },
   {
     q: "Is intermittent fasting effective for weight loss?",
-    a: "Intermittent fasting (IF) can support weight loss because it naturally limits eating windows, often reducing total calorie intake. The 16:8 pattern (eat in 8 hours, fast for 16) is the most popular protocol. However, IF is not magical — long-term results still depend on the quality of food and total calories consumed. IF isn't suitable for everyone, especially those with PCOS, pregnancy, or eating disorders. Always consult a coach before starting.",
+    a: "It works about as well as an ordinary diet, not better. A 2026 Cochrane review found little or no difference in weight lost between fasting and standard diet advice. It suits some people because they eat less without counting. If skipping breakfast makes you overeat at night, it isn't for you. Don't fast if you're pregnant or breastfeeding or have had an eating disorder. If you take medicine for diabetes, ask your doctor first, because your sugar can drop too low.",
+    from: [["Cochrane, 2026", "https://doi.org/10.1002/14651858.CD015610.pub2"]],
   },
   {
     q: "What is the best PCOS / PCOD diet plan?",
-    a: "A PCOS-friendly diet focuses on low-glycemic carbs, adequate protein, healthy fats, and anti-inflammatory foods. Avoid refined sugar, white flour, and excessive dairy. Include foods like oats, millets, leafy greens, eggs, fish, nuts, seeds, and berries. Strength training plus brisk walking helps insulin sensitivity. Transformica has dedicated PCOS/PCOD coaches who customise Indian-friendly diets based on your hormonal profile and lifestyle.",
+    a: "There isn't one. The 2023 international PCOS guideline found no diet better than another for weight, hormones or periods. What matters is a balanced diet you can keep up, a small calorie gap if you want to lose weight, and regular exercise. You don't have to give up rice, milk or gluten. Our coaches start from what your family already cooks, put protein in every meal and change portions before they change foods.",
+    from: [["International PCOS guideline, 2023", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10505534/"]],
   },
   {
     q: "How long does it take to see results from working out?",
-    a: "Most beginners notice strength gains and improved energy within 2–3 weeks. Visible body changes — fat loss and muscle definition — typically appear in 6–8 weeks with consistent training and proper nutrition. Significant transformations such as 8–12 kg fat loss or noticeable muscle build usually require 3–6 months. Consistency matters far more than intensity in the early weeks. Our 90-day plans are designed around this realistic timeline.",
+    a: "Strength comes first. Most beginners lift more within a few weeks, because the body learns the movement before the muscle grows. Muscle you can see usually takes two to three months. Fat loss follows the scale: at half a kilo a week, that's about 6 kg in 12 weeks. Our members lose 8 kg on average in about 12 weeks. Some lose more and some less.",
   },
   {
     q: "Can I lose weight without going to the gym?",
-    a: "Yes, absolutely. Bodyweight exercises, resistance bands, and household items can deliver excellent results when programmed correctly. Walking 8,000–10,000 steps daily, doing 3 home strength sessions per week, and following a calorie-controlled diet is enough to lose 0.4–0.7 kg per week. Transformica Lite includes complete no-gym home workout plans for members who prefer exercising at home.",
+    a: "Yes. Weight loss comes mostly from food, and you can build muscle at home. When 28 studies compared light and heavy weights, muscles grew the same as long as each set was taken to the point where another repetition wasn't possible. Squats, push-ups, rows with a loaded bag and resistance bands all count. Add a daily walk. Any Transformica plan can be written for home only.",
+    from: [["Medicine & Science in Sports & Exercise, 2021", "https://doi.org/10.1249/MSS.0000000000002585"]],
   },
   {
     q: "What should I eat before and after a workout?",
-    a: "Before a workout (1–2 hours): a moderate carb plus small protein meal — for example, oats with banana, or roti with paneer bhurji. After a workout (within 60 minutes): protein with carbs to support recovery — such as a whey shake with banana, eggs with toast, or chicken with rice. Hydration matters as much as food. Our app's smart meal planner auto-suggests pre and post workout meals based on your training schedule.",
+    a: "Before: something with carbs that sits well, an hour or two earlier, such as a banana, poha or a roti with paneer. After: your next normal meal, with protein in it. You don't have to rush it. When 23 studies of protein timing and muscle growth were pooled, the total protein eaten over the day mattered and the timing didn't. Drink water before, during and after.",
+    from: [["Journal of the International Society of Sports Nutrition, 2013", "https://doi.org/10.1186/1550-2783-10-53"]],
   },
   {
     q: "How can I lose weight after pregnancy?",
-    a: "Postpartum weight loss should be gradual and patient — never crash diet, especially while breastfeeding. Wait for your doctor's clearance (usually 6–8 weeks post-delivery) before structured workouts. Start with walking, pelvic floor work, and gentle strength training. Calorie intake should be 300–500 below maintenance, with high protein for healing. Many of our members have lost 13+ kg postpartum following our specialised mother-friendly programs.",
+    a: "Slowly, once you've healed. Walking and pelvic floor work can start as soon as you feel able. Harder exercise usually waits 6 to 12 weeks, and longer after a C-section. If you breastfeed, you need about 330 to 400 more calories a day than before the pregnancy, so skip strict diets. In a small trial, mothers who lost about half a kilo a week from a month after birth had babies who grew normally.",
+    from: [["CDC", "https://www.cdc.gov/breastfeeding-special-circumstances/hcp/diet-micronutrients/maternal-diet.html"], ["New England Journal of Medicine, 2000", "https://doi.org/10.1056/NEJM200002173420701"]],
   },
   {
     q: "What is the difference between fat loss and weight loss?",
-    a: "Weight loss measures total body weight change — including fat, muscle, and water. Fat loss specifically targets body fat while preserving lean muscle. Quick weight loss often comes from water and muscle, which reduces metabolism and causes rebound. True transformation focuses on fat loss with muscle retention or growth — the look of a leaner, stronger body even if the scale moves slowly. This is what we call body recomposition.",
+    a: "Weight loss is everything the scale shows: fat, muscle, water and the food in your gut. Fat loss is only the fat. The first kilo or two of any diet is mostly water, which is why it goes quickly and comes back quickly. To lose mainly fat, keep the calorie gap moderate, eat enough protein and train for strength. In pooled trials, dieters who lifted lost as much weight as those who didn't, but more of it was fat.",
+    from: [["BMJ Open Sport & Exercise Medicine, 2025", "https://doi.org/10.1136/bmjsem-2024-002363"]],
   },
   {
     q: "How many days per week should I work out?",
-    a: "For most people, 3–5 strength sessions per week is the sweet spot. Beginners can start with 3 full-body workouts to build a foundation. Intermediate to advanced lifters can train 4–5 days using upper-lower or push-pull-legs splits. Active rest days (walking, yoga, mobility) accelerate recovery. Training 6–7 days without proper recovery often leads to plateaus and injury.",
+    a: "Two or three strength sessions are enough for most people. Four or five is fine if you enjoy it. What counts is how much work each muscle does over the week: across 25 studies, splitting the same amount over more days made no real difference to muscle growth. Give a muscle a day off before you train it hard again, and walk on the days in between.",
+    from: [["Journal of Sports Sciences, 2019", "https://doi.org/10.1080/02640414.2018.1555906"]],
   },
   {
     q: "Are supplements like whey protein and creatine safe?",
-    a: "Yes, when sourced from reputable brands and used as directed. Whey protein is simply concentrated milk protein — safe for healthy adults. Creatine monohydrate is one of the most researched supplements in the world, with proven benefits for strength and recovery. Both have decades of safety data when consumed within recommended doses. Transformica only sells genuine, internationally certified supplements through our Supplement Lab.",
+    a: "For healthy adults, yes. Whey is milk protein in a scoop. Creatine monohydrate is one of the most studied supplements there is, and 3 to 5 g a day is well tolerated. Don't take creatine if you have kidney disease, and pick a plant protein if milk upsets your stomach. Buy sealed packs with the maker's details and an FSSAI licence number on the label. You don't need either one to lose weight.",
+    from: [["Journal of the International Society of Sports Nutrition, 2021", "https://doi.org/10.1186/s12970-021-00412-w"]],
   },
   {
     q: "How can I stay consistent and motivated to work out?",
-    a: "Motivation is unreliable — systems and accountability win. Schedule workouts like meetings, prepare meals in advance, track progress weekly with photos and measurements, and have a coach who checks in. Small wins (logging a workout, hitting protein targets) build momentum. Our weekly 1-on-1 check-ins are specifically designed to break consistency plateaus and rekindle motivation when life gets in the way.",
+    a: "Fix the days and times, make the first session short, and write things down. A review of 22 studies found that people who kept track of their food, exercise or weight lost more. Decide tomorrow's meals the night before. And tell someone who'll notice when you stop. On Pro and Pro Max that's your coach, who talks to you every week.",
+    from: [["Journal of the American Dietetic Association, 2011", "https://doi.org/10.1016/j.jada.2010.10.008"]],
   },
   {
     q: "What is body recomposition (losing fat while gaining muscle)?",
-    a: "Body recomposition is the simultaneous process of losing fat and gaining muscle, leading to a leaner, more defined physique without dramatic weight changes. It requires a small calorie deficit (or maintenance), high protein intake (1.8–2.2 g/kg), progressive strength training, and adequate sleep. It's most achievable for beginners, returning lifters, or those with higher body fat. Our coaches specialise in recomp programs that produce visible changes in 12–16 weeks.",
+    a: "It means losing fat and gaining muscle in the same months, so your shape changes more than your weight does. It works best if you're new to lifting, coming back after a break or carrying a lot of fat. Lift two to four times a week, eat about 1.6 g of protein per kilo and keep the calorie gap small. In pooled studies, a gap of about 500 calories a day was enough to stop muscle from growing.",
+    from: [["Scandinavian Journal of Medicine & Science in Sports, 2022", "https://doi.org/10.1111/sms.14075"], ["British Journal of Sports Medicine, 2018", "https://doi.org/10.1136/bjsports-2017-097608"]],
   },
 ];

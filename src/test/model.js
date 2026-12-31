@@ -6,7 +6,7 @@
 // onto Lite / Pro / Pro Max. A name and WhatsApp number close it (compulsory
 // since 2026-12-27).
 
-import { PLANS, inFull } from "../data/plans.js";
+import { PLANS, PRO_CARE, inFull } from "../data/plans.js";
 import { contactOk, emptyContact, fullNumber } from "./contact.js";
 
 /* ─── steps ───────────────────────────────────────────────────────────── */
@@ -23,7 +23,7 @@ export const STEPS = [
       { label: "Lose fat", note: "Lighter, and keep it off" },
       { label: "Build muscle", note: "Stronger and more defined" },
       { label: "Get fitter", note: "More stamina, less puffing" },
-      { label: "Feel healthier", note: "Energy, sleep, blood work" },
+      { label: "Feel healthier", note: "Energy, sleep, better reports" },
     ],
   },
   {
@@ -229,7 +229,7 @@ export const FINDINGS = {
 };
 
 /* ─── plan recommendation (55B: support, goal and health) ─────────────── */
-const MEDICAL = ["PCOS or PCOD", "Thyroid", "Diabetes", "After pregnancy"];
+const CONDITIONS = ["PCOS or PCOD", "Thyroid", "Diabetes"];
 
 export function recommend(a) {
   const byId = (id) => PLANS.find((p) => p.id === id);
@@ -239,10 +239,14 @@ export function recommend(a) {
     "Weekly check-ins with your coach are what Pro is built around.",
     "Pro Max gives you a coach to message any time, day or night.",
   ][a.support ?? 1];
-  const medical = a.health.filter((h) => MEDICAL.includes(h));
-  if (id === "lite" && medical.length) {
+  const condition = a.health.find((h) => CONDITIONS.includes(h));
+  if (id !== "pro-max" && condition) {
+    const named = condition === "PCOS or PCOD" ? condition : condition.toLowerCase();
+    return { plan: PRO_CARE, why: `You mentioned ${named}. Pro Care is Pro planned around it: your medicines, your blood report and a check-in with your coach every week.` };
+  }
+  if (id === "lite" && a.health.includes("After pregnancy")) {
     id = "pro";
-    why = `Because you mentioned ${medical[0].replace("After pregnancy", "recovering after pregnancy")}, we'd suggest Pro: your blood work shapes the plan, and a coach checks in every week.`;
+    why = "Because you mentioned recovering after pregnancy, we'd suggest Pro: a coach plans around your recovery and checks in every week.";
   }
   return { plan: byId(id), why };
 }

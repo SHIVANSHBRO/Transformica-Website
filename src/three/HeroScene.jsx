@@ -27,12 +27,12 @@ const TEX_H = Math.round((TEX_W * SCREEN.h) / SCREEN.w);
 const BASE_ROT = { x: 0.06, y: -0.36, z: 0.035 };
 
 const RINGS = [
-  { color: "#17C98F", target: 0.79 }, // Meal: 1,420 of 1,800 kcal
-  { color: "#4D8DF8", target: 0.7 }, // Water: 2.1 of 3 L
-  { color: "#F0A84B", target: 0.91 }, // Move: 7,240 steps
+  { color: "#F0A84B", target: 1 }, // Meal: one logged closes it
+  { color: "#1296C4", target: 0.7 }, // Water: 2.1 of 3 L
+  { color: "#2E5CF6", target: 0.724 }, // Move: 7,240 of 10,000 steps
 ];
 const RING_TUBE = 0.036;
-const RING_LIFT = 0.085; // higher and the tilt carries them off their icons
+const RING_LIFT = 0.058; // higher and the tilt carries them off their icons
 const REFILL = { drain: 0.28, fill: 1.15 }; // seconds, when a ring is hovered or tapped
 const BADGE = { r: 0.37, depth: 0.08, rim: 0.019 };
 // Aasha's wave, as forearm angles over one wave (the same moves as the CSS one)
@@ -302,7 +302,7 @@ function LiftedRing({ index, spec, position, radius, startRef, shadowTex, touch,
     endCap.current.visible = showCaps;
     const a = Math.PI / 2 - p * Math.PI * 2;
     endCap.current.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0);
-    shadow.current.material.opacity = 0.55 * clamp01(lift);
+    shadow.current.material.opacity = 0.2 * clamp01(lift);
     shadow.current.scale.setScalar(radius * (2.6 + lift * 0.5));
   });
 
@@ -310,7 +310,7 @@ function LiftedRing({ index, spec, position, radius, startRef, shadowTex, touch,
     <>
       {/* soft shadow on the screen under the lifted ring */}
       <sprite ref={shadow} position={[position[0], position[1] - 0.03, FRONT_Z + 0.004]}>
-        <spriteMaterial map={shadowTex} color="#000000" transparent opacity={0} depthWrite={false} />
+        <spriteMaterial map={shadowTex} color="#101733" transparent opacity={0} depthWrite={false} />
       </sprite>
       <group ref={group} position={[position[0], position[1], FRONT_Z + 0.02]}>
         {interactive && (
@@ -335,7 +335,7 @@ function LiftedRing({ index, spec, position, radius, startRef, shadowTex, touch,
           </mesh>
         )}
         <mesh geometry={track}>
-          <meshBasicMaterial color="#FFFFFF" transparent opacity={0.05} depthWrite={false} />
+          <meshBasicMaterial color="#101733" transparent opacity={0.05} depthWrite={false} />
         </mesh>
         <mesh geometry={torus} material={ringMat} />
         <mesh ref={startCap} geometry={cap} material={capMat} position={[0, radius, 0]} />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
+import { JoinChallenge } from "./JoinChallenge.jsx";
 import { Key } from "./Key.jsx";
 import { ASKS, usePageAsk } from "../goals/asks.js";
 import { whatsappLink } from "../lib/contact.js";
@@ -9,7 +10,7 @@ const NO_BAR_PAGES = new Set(["fitness-test", "admin-supplements", "welcome"]);
 // pages whose opening section has its own two main buttons (id="hero-ctas")
 const HERO_PAGES = new Set(["home", "app", ...Object.keys(ASKS)]);
 // the goal pages' own keys to a coach
-const OWN_KEYS = ".gp-offer, .gp-nudge, .pc-take, #talk";
+const OWN_KEYS = ".gp-offer, .gp-nudge, .pc-take, .cc-own, #talk";
 
 const PLAN_CARDS = ".tx-plans"; // Home: each card has its own key
 
@@ -87,7 +88,14 @@ export function MobileActionBar({ page }) {
   return (
     <>
       <aside className="tx-mbar tx-on-ink" aria-label="Quick actions" data-visible={visible} inert={!visible}>
-        {ask ? (
+        {page === "challenge" ? (
+          <>
+            <JoinChallenge block message={ask} />
+            <Key variant="ink" iconOnly href={whatsappLink(ask)} external aria-label="Ask a coach on WhatsApp">
+              <MessageCircle size={22} className="tx-wa-glyph" aria-hidden="true" />
+            </Key>
+          </>
+        ) : ask ? (
           <>
             <Key block haptic href={whatsappLink(ask)} external>
               <MessageCircle size={20} aria-hidden="true" />

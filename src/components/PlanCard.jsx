@@ -6,7 +6,7 @@ import { prefersReducedMotion } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { canPay } from "../lib/pay.js";
-import { inFull, perDay, planMessage, rupees } from "../data/plans.js";
+import { inFull, perDay, planMessage, rupees, wasLabel } from "../data/plans.js";
 import markOnInk from "../assets/brand/ti-mark-on-ink.png";
 import markOnLight from "../assets/brand/ti-mark-on-light.png";
 
@@ -89,7 +89,7 @@ export function PlanCard({ plan, id, who, pay = true }) {
               </span>
               <span className="tx-plan__total tx-num">{total}</span>
               <span className="tx-plan__was">
-                <s className="tx-num" aria-label={`was ${rupees(plan.was)}`}>
+                <s className="tx-num" aria-label={wasLabel(plan)}>
                   {rupees(plan.was)}
                 </s>
                 <span className="tx-plan__save tx-num">Save {rupees(save)}</span>

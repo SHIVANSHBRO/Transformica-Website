@@ -30,7 +30,7 @@ const CORNER = [
   { id: "food", icon: Salad, title: "Nutrition experts", body: "Indian meal plans built around the food you already eat, not imported diet food." },
   { id: "aasha", icon: null, title: "Aasha, AI coach", body: "On Pro and Pro Max, Aasha answers from your own logs at any hour and passes anything important to your coach." },
   { id: "app", icon: Smartphone, title: "The app", body: "Meals, water, steps and workouts in one place, so your coach sees the whole week." },
-  { id: "blood", icon: TestTube, title: "Your blood work", body: "On Pro and Pro Max, your blood report shapes the plan from the first week." },
+  { id: "blood", icon: TestTube, title: "Your blood report", body: "On Pro and Pro Max, you send us a report from your lab and we analyse it before we plan." },
 ];
 
 const VISION = "To help every person reach their dream physique and peak performance.";
@@ -447,8 +447,8 @@ export default function About() {
             <Tile icon={UserCheck} title="One coach who knows you" visual={<CoachVisual />}>
               A dedicated coach who knows your history, backed by our nutrition experts. No call centre.
             </Tile>
-            <Tile icon={TestTube} title="Led by your blood work" visual={<BloodVisual />}>
-              Pro and Pro Max start from your blood report, so the plan targets what your body actually needs.
+            <Tile icon={TestTube} title="We read your blood report" visual={<BloodVisual />}>
+              On Pro and Pro Max you send a report from your own lab. We analyse it and plan for any gaps it shows.
             </Tile>
             <Tile icon={MessageCircle} title="On your schedule" visual={<ScheduleVisual />}>
               Quick check-ins on WhatsApp at times that suit you. Pro Max adds round-the-clock support.

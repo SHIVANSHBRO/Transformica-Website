@@ -13,7 +13,7 @@ import { FigureHero, GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./c
 import { MoveStage } from "./MoveStage.jsx";
 import { withStills } from "./moveStills.js";
 import { AskKey, Band, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
-import { pick } from "./sources.js";
+import { cite, pick } from "./sources.js";
 import { startShape } from "../three/people.js";
 
 const MotherScene = lazy(() => {
@@ -21,7 +21,7 @@ const MotherScene = lazy(() => {
   return import("../three/goals/MotherScene.jsx");
 });
 const CoreScene = lazy(() => import("../three/goals/CoreScene.jsx"));
-const SOURCES = pick("postpartum", "gap", "milk", "ninRda", "ifct");
+const SOURCES = pick("postpartum", "gap", "milk", "milkFood", "ninRda", "ifct");
 const ASK = { message: ASKS["post-pregnancy"] };
 
 /* ─── what bothers you ─────────────────────────────────────────────────── */
@@ -101,7 +101,7 @@ const STEPS = [
   { icon: Baby, when: "Weeks 2 to 11", title: "Sessions that fit into a nap", text: "Ten to fifteen minutes, at home. Your coach checks in 1-on-1 every week and moves things around when the baby's routine changes." },
   { icon: Ruler, when: "Week 12", title: "We look at what came back", text: "Strength, waist, energy, the leaks and the gap. Then you decide what's next." },
 ];
-const GET = ["Complete blood work analysis", "Diet and home workout plan written for you", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with measurements and photos side by side"];
+const GET = ["Diet and home workout plan written for you", "Analysis of a blood report you send us. The tests are done at your lab", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with measurements and photos side by side"];
 
 /* ─── the core that breathes ───────────────────────────────────────────── */
 const PARTS = {
@@ -305,12 +305,12 @@ function Food() {
 }
 
 const FAQS = [
-  { q: "When can I start exercising after delivery?", a: "Gentle walking and pelvic floor work can start early, as soon as you feel able. Harder exercise waits until stitches or your scar have healed and bleeding doesn't increase when you move. Many women reach that point between 6 and 12 weeks." },
-  { q: "Is it different after a C-section?", a: "The order is the same but the early stages take longer. A C-section is surgery, so heavy lifting waits until you've been cleared at your check-up, and you stop if the scar pulls or hurts. Your coach plans it that way from the start." },
-  { q: "Will losing weight reduce my milk?", a: "Slow loss with enough food hasn't been shown to. In a small trial, women who lost about half a kilo a week from four weeks after birth had babies who grew normally. Crash diets are a different matter, so we don't write them." },
-  { q: "I only get ten minutes. Is that worth it?", a: "Yes. Ten minutes most days is how nearly everyone starts with us. The sessions are written so you can stop when the baby wakes and finish later." },
-  { q: "Do tummy belts flatten the belly?", a: "A belt can feel supportive early on, especially after a C-section. It doesn't burn fat or close the gap between the muscles. Breathing, pelvic floor work and strength do more." },
-  { q: "My baby is two. Is it too late?", a: "No. We still begin with the breathing and strength stages, because most women skipped them. Then we move on to fat loss." },
+  { q: "When can I start exercising after delivery?", a: "Walking and pelvic floor work can start as soon as you feel able. Harder exercise waits until your stitches or scar have healed and bleeding doesn't increase when you move. For many women that's between 6 and 12 weeks.", from: cite(["postpartum", "Canadian guideline, 2025"]) },
+  { q: "Is it different after a C-section?", a: "The order is the same but the early stages take longer. A C-section is surgery, so heavy lifting waits until you've been cleared at your check-up, and you stop if the scar pulls or hurts. Your coach plans for it from day one." },
+  { q: "Will losing weight reduce my milk?", a: "Not if you lose it slowly and eat enough. In a small trial, women who lost about half a kilo a week from four weeks after birth had babies who grew normally. While you breastfeed you need about 330 to 400 more calories a day than before the pregnancy, so we don't write strict diets.", from: cite(["milk", "New England Journal of Medicine, 2000"], ["milkFood", "CDC"]) },
+  { q: "I only get ten minutes. Is that worth it?", a: "Yes. Short sessions add up: ten minutes a day is over an hour a week. The sessions are written so you can stop when the baby wakes and finish later." },
+  { q: "Do tummy belts flatten the belly?", a: "A belt can feel supportive early on, especially after a C-section. It doesn't burn fat, and it hasn't been shown to close the gap between the muscles. The gap closes by itself for many women: it was there in 60% at six weeks and 33% at a year.", from: cite(["gap", "British Journal of Sports Medicine, 2016"]) },
+  { q: "My baby is two. Is it too late?", a: "No. Muscle responds to training and fat responds to food, however old your child is. We check your deep belly muscles and pelvic floor first and start there if they need it. Then we move on to strength and fat loss." },
   { q: "Which signs after a birth shouldn't wait?", a: "Heavier bleeding, chest pain or breathlessness, a painful or swollen calf, a fever, a wound that's red or oozing, a severe headache or blurred vision. Call your hospital the same day for any of these." },
 ];
 const EVIDENCE = [

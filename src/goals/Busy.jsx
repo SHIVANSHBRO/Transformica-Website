@@ -10,10 +10,10 @@ import { GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { MoveStage } from "./MoveStage.jsx";
 import { withStills } from "./moveStills.js";
 import { Band, GoalHero, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
-import { pick } from "./sources.js";
+import { cite, pick } from "./sources.js";
 
 const Scene = lazy(() => import("../three/goals/WeekScene.jsx"));
-const SOURCES = pick("weekend", "snacks", "sleep", "steps", "sitting", "lift", "ifct");
+const SOURCES = pick("weekend", "snacks", "sleep", "steps", "sitting", "lift", "nightDay", "nightMeal", "ifct");
 const ASK = { message: ASKS["busy-professionals"] };
 
 /* ─── 168 hours ────────────────────────────────────────────────────────── */
@@ -293,20 +293,20 @@ function Session() {
 
 const STEPS = [
   { icon: MessageCircle, when: "Day 1", title: "You send us a normal week", text: "Your hours, commute, travel and what the canteen serves. A voice note between meetings is enough." },
-  { icon: TestTubeDiagonal, when: "Week 1", title: "We read your blood work", text: "Long hours hide low vitamin D, B12 and iron, or sugar creeping up. We look at your reports before writing anything, so the plan starts from what they show." },
+  { icon: TestTubeDiagonal, when: "Week 1", title: "We read your blood report", text: "Long hours hide low vitamin D, B12 and iron, or sugar creeping up. We look at your reports before writing anything, so the plan starts from what they show." },
   { icon: Salad, when: "Week 1", title: "A dietitian fixes two meals", text: "One breakfast and one weekday lunch, each with 20 to 30 g of protein. You repeat them, so there's nothing to decide at 9 am." },
   { icon: CalendarClock, when: "Weeks 2 to 11", title: "Your coach moves it with your calendar", text: "Flight on Thursday? The session moves to Friday. A 1-on-1 check-in every week, and a hold-steady version for launch weeks." },
   { icon: Dumbbell, when: "Week 12", title: "You've got a week that runs itself", text: "Two or three sessions that survived real life, and measurements that show what they did." },
 ];
-const GET = ["Complete blood work analysis", "Diet plan, with home and hotel workouts", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with a form check for hotel-room workouts"];
+const GET = ["Diet plan, with home and hotel workouts", "Analysis of a blood report you send us. The tests are done at your lab", "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working", "Not happy with your plan? We change it, up to 2 times", "The Transformica app, with a form check for hotel-room workouts"];
 
 const FAQS = [
-  { q: "Can I lose fat with only 2 workouts a week?", a: "Yes. Food creates most of the calorie gap, and two full-body strength sessions are enough to protect your muscle while you lose. Add walking wherever it fits." },
+  { q: "Can I lose fat with only 2 workouts a week?", a: "Yes. Most of the weight loss comes from food. Two full-body strength sessions a week help you keep your muscle while you lose fat. Walk wherever it fits.", from: cite(["lift", "BMJ Open Sport & Exercise Medicine, 2025"]) },
   { q: "How much time does coaching take?", a: "A few minutes a day to log meals, and one check-in a week on Pro and Pro Max. Pro Max adds 24×7 WhatsApp support if your day doesn't follow office hours." },
-  { q: "I work night shifts. When should I eat and train?", a: "Treat your wake-up as morning. Eat a proper meal then, train before the shift, take a protein-rich meal to work, and keep the last meal before bed light. A coach will plan it around your roster." },
+  { q: "I work night shifts. When should I eat and train?", a: "Eat your main meals in the daytime and keep the night light. In lab trials, a full meal in the middle of the night raised blood sugar, and eating only in the daytime prevented it. So have a proper meal before you leave, take something small such as curd, fruit or two boiled eggs, and eat a light breakfast before you sleep. Train after you wake up, before the shift.", from: cite(["nightDay", "Science Advances, 2021"], ["nightMeal", "Diabetologia, 2025"]) },
   { q: "What if I travel every week?", a: "Your plan comes in two versions, home and hotel. The hotel one needs a room and a bag. On WhatsApp you can send a menu photo and ask what to order." },
-  { q: "Are 10-minute workouts worth it?", a: "For fitness, blood sugar and blood pressure, yes. In pooled studies, short bursts through the day didn't change body weight by themselves, so pair them with changes to food." },
-  { q: "I'm over 40 and my reports aren't great. Can I join?", a: "Yes. Send us the reports first. Your coach starts you at a level that suits them and builds up from there. If you're being treated for blood pressure, sugar, cholesterol or your heart, the plan is built around what you've been told. If you get chest pain or feel breathless on the stairs, have that seen to straight away." },
+  { q: "Are 10-minute workouts worth it?", a: "For fitness, blood sugar and blood pressure, yes. In 27 studies, short bursts through the day improved all three. They didn't change body weight, so you still need to change your food to lose fat.", from: cite(["snacks", "Frontiers in Cardiovascular Medicine, 2025"]) },
+  { q: "I'm over 40 and my reports aren't great. Can I join?", a: "Yes. Send us your reports first. Your coach starts you gently and builds up, and plans around any treatment you're on for blood pressure, sugar, cholesterol or your heart. If you get chest pain, or climbing stairs leaves you breathless, see a doctor before you start training." },
 ];
 
 const EVIDENCE = [

@@ -258,7 +258,8 @@
 .gp-offer .gp-ways ul { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0; }
 .gp-offer .gp-ways li { display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; line-height: 1.2; text-align: center; color: #E8EBF6; }
 .gp-ways li span { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: rgba(255, 255, 255, .13); box-shadow: 0 3px 0 rgba(0, 0, 0, .28); } .gp-offer .gp-ways li svg { margin: 0; color: #fff; }
-.gp-offer__price { padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .2); font-weight: 600; } .gp-offer__price b { font: 600 34px/1 var(--tx-font-display); letter-spacing: -.03em; margin-right: 4px; } .gp-offer__price span { display: block; margin-top: 8px; }
+.gp-offer__price { padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .2); font-weight: 600; } .gp-offer__price b { font: 600 34px/1 var(--tx-font-display); letter-spacing: -.03em; margin-right: 4px; } .gp-offer__price span { display: block; margin-top: 8px; } .gp-offer__price s { margin-right: 7px; font-weight: 500; color: #C9CEE2; }
+.gp-offer__price em { display: inline-block; margin: 12px 0 4px; padding: 6px 12px; border-radius: 99px; background: rgba(94, 230, 184, .16); color: #A6F5D7; font: 700 14px/1.3 var(--tx-font-body); }
 .gp-offer__back { margin: 8px 0 20px; line-height: 1.5; color: #E2E5F2; }
 .gp-offer__keys { display: grid; gap: 14px; }
 .gp-offer__all { display: block; margin-top: 18px; padding-block: 6px; text-align: center; font-weight: 600; color: #fff; text-underline-offset: 4px; }

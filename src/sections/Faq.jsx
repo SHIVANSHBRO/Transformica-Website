@@ -25,6 +25,19 @@ function FaqRow({ item, open, onToggle, hidden, as: Heading = "h4" }) {
       </Heading>
       <div className="tx-faq-row__a" id={`${id}-a`} role="region" aria-labelledby={`${id}-q`} hidden={!open}>
         <p>{item.a}</p>
+        {item.from && (
+          <p className="tx-faq-row__from">
+            {item.from.length > 1 ? "Sources" : "Source"}:{" "}
+            {item.from.map(([label, url], i) => (
+              <span key={url}>
+                {i > 0 && ", "}
+                <a className="tx-link" href={url} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              </span>
+            ))}
+          </p>
+        )}
       </div>
     </li>
   );

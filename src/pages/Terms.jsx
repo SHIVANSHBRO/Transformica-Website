@@ -1,11 +1,13 @@
 import { RotateCcw, Stethoscope, TrendingUp, UserCheck } from "lucide-react";
 import { LegalContact, LegalPage } from "../components/LegalPage.jsx";
 import { PageLink } from "../lib/router.jsx";
+import { LEAST_KG, PLACES, PRIZES, WEEKS } from "../data/challenge.js";
+import { CHALLENGE, rupees } from "../data/plans.js";
 
 const SHORT = [
   { icon: UserCheck, title: "You need to be 18 or older", body: "Plans are personal: one plan is for one person." },
   { icon: Stethoscope, title: "Coaching isn't medical care", body: "Ask your doctor first if you have a condition, are pregnant or take medication." },
-  { icon: RotateCcw, title: "7 days to change your mind", body: "On Pro and Pro Max, from the date of purchase. Lite and delivered supplements aren't refundable." },
+  { icon: RotateCcw, title: "7 days to change your mind", body: "On Pro, Pro Care and Pro Max, from the date of purchase. Lite and delivered supplements aren't refundable." },
   { icon: TrendingUp, title: "Results differ", body: "Members' photos show what they achieved. They aren't a promise of what you will." },
 ];
 
@@ -83,15 +85,57 @@ const SECTIONS = [
           <li>Plans bought on this website are paid once, in full, through Razorpay. They don't renew by themselves.</li>
           <li>All payments are processed by third-party payment companies. By subscribing, you authorise the applicable charges.</li>
           <li>
-            <strong>Money-back guarantee:</strong> Transformica Pro and Pro Max include a 7-day money-back guarantee from the
+            <strong>Money-back guarantee:</strong> Transformica Pro, Pro Care and Pro Max include a 7-day money-back guarantee from the
             date of purchase, which is the day you pay. Refund requests after 7 days will not be entertained. The guarantee does not cover the GLP-1
-            programme. If the specialist decides against a GLP-1 for you, we move you to Transformica Pro and refund the
+            programme or the 13-week challenge, which has <a href="#challenge">its own refund rule</a>. If the specialist decides against a GLP-1 for you, we move you to Transformica Pro and refund the
             difference in price.
+          </li>
+          <li>
+            <strong>Blood tests:</strong> no plan includes blood tests. Where a plan includes analysis of your blood report, you
+            get the tests done at a lab of your choice and pay the lab.
           </li>
           <li>Transformica Lite and supplement purchases are non-refundable once activated or delivered.</li>
           <li>Refunds are made to the original payment method within 7 to 14 business days of approval.</li>
         </ul>
         <p>Purchases made through Google Play are also subject to Google Play's own billing and refund terms.</p>
+      </>
+    ),
+  },
+  {
+    id: "challenge",
+    title: "The 13-week challenge",
+    body: (
+      <>
+        <p>These rules apply to the challenge that runs from 10 January to 11 April 2027, on top of the rest of these terms.</p>
+        <ul>
+          <li>
+            <strong>Joining:</strong> the fee is {rupees(CHALLENGE.price)}, paid once, and covers Transformica Pro for 3 months. There are {PLACES} places
+            at this price. You must be 18 or older, and you must send your first check-in photo between 3 and 9 January 2027. The challenge is
+            meant for people with at least {LEAST_KG} kg to lose.
+          </li>
+          <li>
+            <strong>Check-in photos:</strong> you hold that day's newspaper with the date easy to read, and your weight is visible in the
+            same photo or in a second one. Photos must come straight from a camera. Photos made or changed with AI, filters or editing apps aren't accepted.
+          </li>
+          <li>
+            <strong>Getting the fee back:</strong> we refund the full {rupees(CHALLENGE.price)} if you meet both conditions. First, in every one of the {WEEKS} weeks you
+            log your meals in the app on at least 6 days, complete and log the workouts your coach planned, and send your weight and a photo. Second, you lose
+            at least {LEAST_KG} kg between your first and your final check-in. We check the records on 11 April 2027.
+          </li>
+          <li>
+            <strong>No 7-day guarantee:</strong> the 7-day money-back guarantee doesn't cover the challenge. If you don't meet the
+            conditions above, the fee isn't refunded.
+          </li>
+          <li>
+            <strong>Prizes:</strong> the three best transformations among women and the three best among men, chosen by Transformica, win
+            supplement stacks worth {PRIZES.map((p) => rupees(p.worth)).join(" / ")} (first, second and third). To win one, you must have lost at least {LEAST_KG} kg between
+            your first and your final check-in, and followed the photo rules. We announce the winners on 15 April 2027.
+          </li>
+          <li>
+            <strong>Photo check:</strong> final photos go through a check on our server that looks for AI. If a photo was made or changed with AI, you
+            lose the right to any prize. We may ask for the original file from your phone.
+          </li>
+        </ul>
       </>
     ),
   },

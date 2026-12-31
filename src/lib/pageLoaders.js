@@ -13,6 +13,7 @@ export const LOADERS = {
   wedding: () => import("../goals/Wedding.jsx"),
   "busy-professionals": () => import("../goals/Busy.jsx"),
   "glp-1": () => import("../goals/Glp1.jsx"),
+  challenge: () => import("../goals/Challenge.jsx"),
   "protein-calculator": () => import("../pages/ProteinCalculator.jsx"),
   recipes: () => import("../pages/Recipes.jsx"),
   recipe: () => import("../pages/Recipe.jsx"),

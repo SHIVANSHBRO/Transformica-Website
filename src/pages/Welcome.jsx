@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MessageCircle } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
 import { Key } from "../components/Key.jsx";
-import { GLP1_PROGRAMME, PLANS } from "../data/plans.js";
+import { ALL_PLANS } from "../data/plans.js";
 import { whatsappLink } from "../lib/contact.js";
 import { query } from "../lib/router.jsx";
 import "../styles/pay.css";
@@ -11,8 +11,8 @@ import "../styles/pay.css";
  *  can't check the payment, so it never says that one arrived. */
 export default function Welcome() {
   const [plan] = useState(() => {
-    const id = query().match(/[?&]plan=(lite|pro-max|pro|glp-1)/)?.[1];
-    return [...PLANS, GLP1_PROGRAMME].find((p) => p.id === id);
+    const id = query().match(/[?&]plan=([a-z0-9-]+)/)?.[1];
+    return ALL_PLANS.find((p) => p.id === id);
   });
   const name = plan?.fullName ?? "Transformica";
   return (

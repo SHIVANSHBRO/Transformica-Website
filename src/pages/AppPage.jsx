@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Camera, Check, Copy, Keyboard, MessageCircle, RotateCcw, ScanBarcode, Search, X } from "lucide-react";
+import { Check, MessageCircle, RotateCcw, X } from "lucide-react";
 import { AashaCharacter } from "../components/AashaCharacter.jsx";
+import { Glyph } from "../app/AppIcon.jsx";
+import { FeatureList } from "../app/FeatureList.jsx";
 import { FormScan } from "../app/FormScan.jsx";
 import { CycleBand } from "../app/CycleBand.jsx";
 import { GetApp } from "../components/GetApp.jsx";
@@ -23,65 +25,16 @@ import {
   mealKcal,
   riskScores,
 } from "../app/data.js";
-import { AashaScreen, BodyScreen, CycleScreen, FoodScreen, HabitsScreen, MoveScreen, PlansScreen, StatusBar, TodayScreen } from "../app/screens.jsx";
+import { PHONE_H, PHONE_W, Phone } from "../app/Phone.jsx";
+import { AashaScreen, BodyScreen, CoachScreen, CycleScreen, FoodScreen, HabitsScreen, MoveScreen, ScoreScreen, TodayScreen } from "../app/screens.jsx";
 import { PLANS, inFull, perDay } from "../data/plans.js";
 
-const PHONE_W = 300;
-const PHONE_H = 650;
-// in the page's own file, where no screen has been measured yet: the size a phone will get below
-const UNMEASURED = { width: `min(${PHONE_W}px, (100vw - 48px) * .86)`, aspectRatio: `${PHONE_W} / ${PHONE_H}` };
-const METHOD_ICONS = { snap: Camera, barcode: ScanBarcode, search: Search, type: Keyboard, yesterday: Copy };
-
-/* ─── the phone ───────────────────────────────────────────────────────── */
-/**
- * A phone you can hold: it leans toward the mouse, lifts when hovered and
- * sinks a little when pressed. `scale` fits it to the space it's given.
- */
-function Phone({ scale = 1, children, label }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || prefersReducedMotion() || !window.matchMedia("(pointer: fine)").matches) return undefined;
-    let raf = 0;
-    const onMove = (e) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - (r.left + r.width / 2)) / window.innerWidth;
-        const y = (e.clientY - (r.top + r.height / 2)) / window.innerHeight;
-        el.style.setProperty("--ry", `${(x * 10).toFixed(2)}deg`);
-        el.style.setProperty("--rx", `${(-y * 6).toFixed(2)}deg`);
-      });
-    };
-    window.addEventListener("pointermove", onMove, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("pointermove", onMove);
-    };
-  }, []);
-  return (
-    <div className="ap-phone-box" style={DRAWING ? UNMEASURED : { width: PHONE_W * scale, height: PHONE_H * scale }}>
-      <div ref={ref} className="ap-phone" style={{ "--ps": scale }} role="group" aria-label={label}>
-        <div className="ap-phone__body">
-          <div className="ap-phone__screen">
-            <StatusBar />
-            {children}
-          </div>
-          <span className="ap-phone__island" aria-hidden="true" />
-          <span className="ap-phone__key ap-phone__key--1" aria-hidden="true" />
-          <span className="ap-phone__key ap-phone__key--2" aria-hidden="true" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ─── page ────────────────────────────────────────────────────────────── */
-const SCREEN_FOR = { hero: "today", today: "today", food: "food", body: "body", cycle: "cycle", move: "move", aasha: "aasha", habits: "habits", plans: "plans" };
+const SCREEN_FOR = { hero: "today", today: "today", food: "food", body: "body", cycle: "cycle", move: "move", aasha: "aasha", coach: "coach", score: "score", habits: "habits" };
 // The opening and the closing parts tell their story beside a pinned phone;
 // the sections between them each have a place, and a phone, of their own.
 const FIRST_SCREENS = ["today"];
-const LAST_SCREENS = ["aasha", "habits"];
+const LAST_SCREENS = ["coach", "aasha", "score", "habits"];
 
 /** The hills at dusk behind the Move section. */
 function Hills() {
@@ -94,7 +47,7 @@ function Hills() {
     </svg>
   );
 }
-const OBJECT_FOR = { today: "today", food: "food", body: "body", move: "move", habits: "habits" };
+const OBJECT_FOR = { today: "today", food: "food", body: "body", move: "move", coach: "coach", score: "score", habits: "habits" };
 
 /** The pinned column (desktop): the phone, its 3D object, and Aasha when it's her turn. */
 function StageColumn({ screens, active, state, asked, screen }) {
@@ -139,8 +92,9 @@ export default function AppPage() {
 
   // what the phone shows: a small, believable day
   const [kcal, setKcal] = useState(START.kcal);
+  const [meals, setMeals] = useState(1);
   const [water, setWater] = useState(START.water);
-  const [methodId, setMethodId] = useState("snap");
+  const [methodId, setMethodId] = useState("say");
   const [run, setRun] = useState(0);
   const [added, setAdded] = useState([]);
   const [answers, setAnswers] = useState([null, null, null]);
@@ -155,13 +109,15 @@ export default function AppPage() {
   // tapping a 3D ring adds to the day: a meal, a glass of water, 1,000 steps
   const ringTap = useCallback((id) => {
     tapHaptic(10);
-    if (id === "meal") setKcal((k) => Math.min(TARGETS.kcal, k + 350));
-    else if (id === "water") setWater((w) => Math.min(TARGETS.water, Math.round((w + 0.25) * 100) / 100));
+    if (id === "meal") {
+      setKcal((k) => Math.min(TARGETS.kcal, k + 350));
+      setMeals((m) => m + 1);
+    } else if (id === "water") setWater((w) => Math.min(TARGETS.water, Math.round((w + 0.25) * 100) / 100));
     else setStepBonus((b) => b + 1000);
   }, []);
   const sceneState = useMemo(
-    () => ({ kcal, water, steps, scores, ranked: xp >= RANKS.next, onRing: ringTap, ringLayout: "column", methodId, foodRun: run }),
-    [kcal, water, steps, scores, xp, ringTap, methodId, run],
+    () => ({ meals, kcal, water, steps, scores, ranked: xp >= RANKS.next, onRing: ringTap, ringLayout: "column", methodId, foodRun: run }),
+    [meals, kcal, water, steps, scores, xp, ringTap, methodId, run],
   );
   const inlineState = useMemo(() => ({ ...sceneState, ringLayout: "row" }), [sceneState]);
 
@@ -178,6 +134,7 @@ export default function AppPage() {
     tapHaptic(10);
     setAdded((a) => (a.includes(method.id) ? a : [...a, method.id]));
     setKcal((k) => k + mealKcal(method));
+    setMeals((m) => m + 1);
   };
   const answer = (i, yes) => {
     tapHaptic(6);
@@ -199,7 +156,7 @@ export default function AppPage() {
   const screen = (id, interactive = true) => {
     switch (id) {
       case "food":
-        return <FoodScreen methodId={methodId} kcal={kcal} added={added} onAdd={addMeal} run={run} />;
+        return <FoodScreen methodId={methodId} kcal={kcal} added={added} onAdd={addMeal} onPick={pickMethod} run={run} />;
       case "body":
         return <BodyScreen scores={scores} />;
       case "cycle":
@@ -210,10 +167,12 @@ export default function AppPage() {
         return <AashaScreen asked={asked} onAsk={ask} />;
       case "habits":
         return <HabitsScreen picks={picks} onPick={pick} submitted={submitted} onSubmit={submit} xp={xp} />;
-      case "plans":
-        return <PlansScreen />;
+      case "coach":
+        return <CoachScreen />;
+      case "score":
+        return <ScoreScreen />;
       default:
-        return <TodayScreen kcal={kcal} water={water} steps={steps} onGlass={addGlass} interactive={interactive} />;
+        return <TodayScreen meals={meals} water={water} steps={steps} onGlass={addGlass} interactive={interactive} />;
     }
   };
 
@@ -289,8 +248,8 @@ export default function AppPage() {
               Your coach's plan, in{"\u00a0"}your pocket.
             </h1>
             <p className="tx-lede ap-hero__lede">
-              Log a meal in seconds, have your reps counted and your form checked, see what your body may be missing and
-              ask Aasha anything. All of it built around the plan your coach writes for you.
+              Say what you ate and it's logged. Have your reps counted and your form checked, message your coach, and see one
+              score for the week. All of it built around the plan your coach writes for you.
             </p>
             <div className="ap-hero__actions" id="hero-ctas">
               <Key size="lg" haptic to="fitness-test">
@@ -319,11 +278,11 @@ export default function AppPage() {
             </h2>
             <p className="tx-lede">
               Meals, water and movement sit together on one screen, against the targets your coach set. Close any one of
-              them each day to keep your streak going.
+              them to keep your streak going. Close all three, and there's a prize to scratch.
             </p>
             <ul className="ap-list">
-              <li>Your workout and diet plan, one tap away</li>
-              <li>Water reminders at the times you choose, in your own words</li>
+              <li>Your coach's last message, today's workout and your diet plan, one tap away</li>
+              <li>Water reminders at the times you choose</li>
               <li>A streak that forgives one missed day a week</li>
             </ul>
             <p className="ap-try">
@@ -343,20 +302,20 @@ export default function AppPage() {
         <div className="ap-band__in">
           <div className="ap-band__copy">
             <h2 id="ap-food" className="tx-h2">
-              Log a meal five ways, in seconds.
+              Say what you ate. That's the food log.
             </h2>
-            <p className="tx-lede">Built for Indian food. Pick a way to log, then tap Add on the phone.</p>
+            <p className="tx-lede">
+              Five ways to log a meal, all built for Indian food. Pick one, then tap Add on the phone and watch the day's
+              numbers move.
+            </p>
             <div className="ap-methods" role="group" aria-label="Ways to log a meal">
-              {FOOD_METHODS.map((m) => {
-                const Icon = METHOD_ICONS[m.id];
-                return (
-                  <button key={m.id} type="button" className="ap-method" aria-pressed={methodId === m.id} onClick={() => pickMethod(m.id)}>
-                    <Icon size={18} aria-hidden="true" />
-                    {m.label}
-                    {added.includes(m.id) && <Check size={15} strokeWidth={3} className="ap-method__done" aria-label="added" />}
-                  </button>
-                );
-              })}
+              {FOOD_METHODS.map((m) => (
+                <button key={m.id} type="button" className="ap-method" aria-pressed={methodId === m.id} onClick={() => pickMethod(m.id)}>
+                  <Glyph name={m.icon} size={19} />
+                  {m.label}
+                  {added.includes(m.id) && <Check size={15} strokeWidth={3} className="ap-method__done" aria-label="added" />}
+                </button>
+              ))}
             </div>
             <p className="ap-method-body" aria-live="polite">
               {method.body}
@@ -470,15 +429,37 @@ export default function AppPage() {
 
       <div className="ap-story">
         <div className="ap-col">
+          {/* ─── the coach ─── */}
+          <section className="ap-block" data-chapter="coach" ref={register("coach")} aria-labelledby="ap-coach">
+            <h2 id="ap-coach" className="tx-h2">
+              Your coach, one message away.
+            </h2>
+            <p className="tx-lede">
+              The person who wrote your plan is in the app. Write to them, send a voice note or a photo, or film a set and
+              hear what to fix.
+            </p>
+            <ul className="ap-list">
+              <li>A weekly check-in, and changes to your plan when they're needed</li>
+              <li>Films of your sets go straight to the chat, with the weight and reps on them</li>
+              <li>Your weight and today's workout shared in a tap</li>
+            </ul>
+            <p className="ap-try">
+              <span className="ap-try__dot" aria-hidden="true" />
+              <span>Try it: tap Film a set on the phone.</span>
+            </p>
+            <p className="ap-aside">A coach of your own comes with Pro, Pro Care and Pro Max.</p>
+            {inline("coach", "coach")}
+          </section>
+
           {/* ─── aasha ─── */}
           <section className="ap-block" data-chapter="aasha" ref={register("aasha")} aria-labelledby="ap-aasha">
             {!wide && <AashaCharacter size={170} mode="wave" className="ap-aasha-inline" />}
             <h2 id="ap-aasha" className="tx-h2">
-              Aasha, your coach between check-ins.
+              Aasha, for the questions in between.
             </h2>
             <p className="tx-lede">
-              Ask anything, any time. Aasha answers from your own logs and your plan, and passes anything important to your
-              coach.
+              Our AI coach answers any time, from your own logs and your plan. Tell her what you ate and she logs it, and
+              she passes anything important to your coach.
             </p>
             <p className="ap-try">
               <span className="ap-try__dot" aria-hidden="true" />
@@ -495,14 +476,34 @@ export default function AppPage() {
             {inline("aasha")}
           </section>
 
+          {/* ─── the weekly score ─── */}
+          <section className="ap-block" data-chapter="score" ref={register("score")} aria-labelledby="ap-score">
+            <h2 id="ap-score" className="tx-h2">
+              One number for your week.
+            </h2>
+            <p className="tx-lede">
+              Protein, training, water, sleep and logging add up to a score out of 100. It starts again every Monday, so a
+              bad week is only a week.
+            </p>
+            <ul className="ap-list">
+              <li>It works out the three things that would lift it fastest today</li>
+              <li>A report at the end of the week: meals, workouts, sleep and weight on one page</li>
+            </ul>
+            <p className="ap-try">
+              <span className="ap-try__dot" aria-hidden="true" />
+              <span>Try it: tap Log, Start and Drink, and watch the score climb.</span>
+            </p>
+            {inline("score", "score")}
+          </section>
+
           {/* ─── habits ─── */}
           <section className="ap-block" data-chapter="habits" ref={register("habits")} aria-labelledby="ap-habits">
             <h2 id="ap-habits" className="tx-h2">
               Stay with it, week after week.
             </h2>
             <p className="tx-lede">
-              Short reads and quizzes that move you up the ranks, weekly challenges with other members, and a 30-second
-              check-in that tells your coach how the week went.
+              Short reads and quizzes move you up the ranks, weekly challenges put you beside other members, and a
+              30-second check-in tells your coach how the week went.
             </p>
             <ul className="ap-list">
               <li>Learn: 70 short reads and 14 quizzes on training, food and recovery</li>
@@ -519,6 +520,17 @@ export default function AppPage() {
         </div>
         {wide && <StageColumn screens={LAST_SCREENS} active={activeScreen} state={sceneState} asked={asked} screen={screen} />}
       </div>
+
+      {/* ─── everything else ─── */}
+      <section className="ap-band ap-band--more" aria-labelledby="ap-more">
+        <div className="ap-band__in">
+          <h2 id="ap-more" className="tx-h2">
+            And there's more in it.
+          </h2>
+          <p className="tx-lede">All of this is in the app today.</p>
+          <FeatureList />
+        </div>
+      </section>
 
       {/* ─── plans ─── */}
       <section className="ap-band ap-band--plans ap-light" data-chapter="plans" ref={register("plans")} aria-labelledby="ap-plans">
@@ -553,7 +565,7 @@ export default function AppPage() {
           </div>
           <p className="ap-aside">
             In the app, your first plan starts with a 7-day free trial, one per person. Plans bought on this website are paid
-            for on the day. Pro and Pro Max come with a 7-day money-back guarantee either way.{" "}
+            for on the day. Pro, Pro Care and Pro Max come with a 7-day money-back guarantee.{" "}
             <PageLink className="tx-link ap-link" to="home" anchor="pricing">
               See the plans in full
             </PageLink>

@@ -11,7 +11,9 @@ const PAY_PAGES = {
   lite: "",
   pro: "",
   "pro-max": "",
+  "pro-care": "",
   "glp-1": "",
+  challenge: "", // set "Units available" to 50 on this one, so it closes by itself
 };
 
 export const canPay = (plan) => !!PAY_PAGES[plan.id];
