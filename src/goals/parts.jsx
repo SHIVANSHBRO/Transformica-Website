@@ -16,7 +16,7 @@ import { tellKeys } from "./asks.js";
 import "../styles/goals.css";
 
 const GoalRecipes = lazy(() => import("./GoalRecipes.jsx"));
-const RECIPES_FOR = { pcos: "pcos", thyroid: "thyroid", baby: "post-pregnancy", wedding: "wedding", busy: "busy" };
+const RECIPES_FOR = { pcos: "pcos", thyroid: "thyroid", baby: "post-pregnancy", wedding: "wedding", busy: "busy", muscle: "high-protein", injury: "high-protein" };
 const Page = createContext({ sources: [], ask: { message: "" }, notes: {} });
 
 const write = (ask, lines) => [ask.message, ...(lines.length ? ["", ...lines] : [])].join("\n");

@@ -255,6 +255,12 @@ const HANDS = {
     fing.copy(fore);
     return GRIP;
   },
+  // both hands round a barbell, pressing it
+  bar: (s, fore, palm, fing) => {
+    palm.set(1, 0, 0);
+    fing.copy(fore);
+    return { a: 1.25, b: 1.05, thumb: 0.95, slant: true };
+  },
   // both arms loose
   easy: (s, fore, palm, fing) => {
     palm.set(0, -0.15, -s);
@@ -382,6 +388,7 @@ export class Lifter {
       const fing = dir("hand", "fing");
       const knuckles = J[`pinky${s}`].clone().sub(J[`index${s}`]).normalize();
       const palm = new THREE.Vector3().crossVectors(fing, knuckles).multiplyScalar(r).normalize();
+      const curl = new THREE.Vector3().crossVectors(fing, palm).normalize();
       return {
         s, r, elbow, knee, fore, fing, palm,
         upperInv: inv(upper, elbow),
@@ -396,7 +403,8 @@ export class Lifter {
         knuckles,
         twist0: around(elbow, knuckles, fore),
         twistAt: J[`fore${s}`].distanceTo(J[`twist${s}`]) / J[`fore${s}`].distanceTo(J[`hand${s}`]),
-        curl: new THREE.Vector3().crossVectors(fing, palm).normalize(),
+        curl,
+        slant: knuckles.clone().multiplyScalar(Math.sign(knuckles.dot(curl))), // fingers fold along the knuckles, which aren't square to them
         hold: J[`hand${s}`].clone().addScaledVector(fing, 0.082).addScaledVector(palm, 0.032),
         hinge: elbow.clone(),
       };
@@ -462,8 +470,9 @@ export class Lifter {
       twist = Math.atan2(Math.sin(twist), Math.cos(twist));
       const mid = J[`fore${s}`].clone().lerp(J[`hand${s}`], b.twistAt);
       turn(M[`twist${s}`], M[`fore${s}`], mid, b.fore, twist * 0.62);
-      turn(M[`fing${s}`], hand, J[`fing${s}`], b.curl, grip.a);
-      turn(M[`tip${s}`], M[`fing${s}`], J[`tip${s}`], b.curl, grip.b);
+      const fold = grip.slant ? b.slant : b.curl;
+      turn(M[`fing${s}`], hand, J[`fing${s}`], fold, grip.a);
+      turn(M[`tip${s}`], M[`fing${s}`], J[`tip${s}`], fold, grip.b);
       turn(M[`thumb${s}`], hand, J[`thumb${s}`], b.fing, -r * grip.thumb);
 
       this.grips[i].makeBasis(

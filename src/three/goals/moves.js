@@ -447,6 +447,26 @@ Object.assign(MOVES, {
   },
 });
 
+/** Lying on a bench, feet on the floor, pressing from the chest. `wide`: how far apart the hands are, at the top and at the bottom. */
+function lying(d, wide = [0.27, 0.27]) {
+  const t = trunk([0.12, BENCH + 0.108, 0], -90, -88);
+  const sh = t.shoulders[0];
+  const ankles = SIDES.map((s) => [0.45, BODY.ankle, s * 0.235]);
+  const k = smooth(clamp(d));
+  return {
+    ...t,
+    ankles,
+    knees: ankles.map((a, i) => bend(t.hips[i], a, BODY.thigh, BODY.shank, [0.5, 1, SIDES[i] * 0.35]).mid),
+    feet: [0, 0],
+    ...arms(t, (s) => [mix(sh[0] + 0.02, sh[0] + 0.145, k), mix(sh[1] + reach() * 0.965, sh[1] + 0.105, k), s * mix(wide[0], wide[1], k)], (s) => [0.45, -1, s * 1.1]),
+  };
+}
+Object.assign(MOVES, {
+  gymbench: { name: "Dumbbell bench press", turn: 0.62, pitch: 0.2, frame: { w: 2.1, h: 1.5, y: 0.62, x: -0.06 }, prop: "pressbench", hands: "press", dumbbells: "pair", work: ["chest", "triceps", "shoulders"], by: [-0.1, 0.86], solve: (d) => lying(d, [0.2, 0.3]) },
+  gymcurl: { name: "Dumbbell curl", turn: 0.86, frame: { w: 1.9, h: 1.86, y: 0.88, x: 0 }, hands: "curl", dumbbells: "pair", work: ["biceps"], by: [0.04, 0.66], solve: lift("curl") },
+  barbench: { solve: (d) => lying(d) },
+});
+
 /** Halfway between two poses, for gliding from one exercise to the next. */
 export function blend(a, b, t) {
   const out = {};
@@ -457,3 +477,135 @@ export function blend(a, b, t) {
   out.hold = b.hold;
   return out;
 }
+
+// coming back from an injury: a corner with wall bars, a ball and bands
+const STAND = 0.985; // how straight an easy knee is
+/** Standing with the feet together or apart, hands to the sides. */
+function easy(t, forward = 0.03, out = 0.045) {
+  return arms(t, (s) => [t.shoulders[0][0] + forward, t.shoulders[0][1] - reach() * 0.975, s * (BODY.shoulderZ + out)], (s) => [-1, -0.2, s * 0.6]);
+}
+Object.assign(MOVES, {
+  heelraise: {
+    name: "Heel raise",
+    turn: 0.72,
+    pitch: 0.1,
+    frame: { w: 1.9, h: 1.92, y: 0.9, x: 0 },
+    hands: "easy",
+    work: ["calves"],
+    by: [0.04, 0.62],
+    solve(d) {
+      const a = -34 * DEG * d;
+      const [px, py] = [0.128, 0.03]; // it turns over the ball of the foot
+      const [x, y] = [-px, BODY.ankle - py];
+      const ankle = [px + x * Math.cos(a) - y * Math.sin(a), py + x * Math.sin(a) + y * Math.cos(a)];
+      const hip = [ankle[0] + 0.012, ankle[1] + (BODY.shank + BODY.thigh) * STAND, 0];
+      const t = trunk(hip, 2, 1);
+      return {
+        ...t,
+        ankles: SIDES.map((s) => [ankle[0], ankle[1], s * 0.1]),
+        knees: SIDES.map((s, i) => bend(t.hips[i], [ankle[0], ankle[1], s * 0.1], BODY.thigh, BODY.shank, [1, 0, 0]).mid),
+        feet: [a / DEG, a / DEG],
+        ...easy(t),
+      };
+    },
+  },
+  balance: {
+    name: "Stand on one leg",
+    turn: 0.95,
+    pitch: 0.1,
+    frame: { w: 1.9, h: 1.92, y: 0.9, x: 0 },
+    hands: "easy",
+    work: ["calves", "glutes", "core"],
+    by: [0.04, 0.62],
+    turns: true, // one leg, then the other
+    solve(d, rep = 0) {
+      const up1 = rep % 2;
+      const k = smooth(clamp(d * 1.3));
+      // the weight goes over the standing foot first
+      const over = -SIDES[up1] * 0.062 * k;
+      const wave = Math.sin(d * 9) * 0.006 * k;
+      const hip = [0, BODY.ankle + (BODY.shank + BODY.thigh) * STAND, over + wave];
+      const t = trunk(hip, 1.5, 0);
+      t.chest = add(t.chest, [0, 0, over * 0.25]);
+      const legs = SIDES.map((s, i) => {
+        const down = [0.0, BODY.ankle, s * 0.085];
+        if (i !== up1) return down;
+        const a = 62 * k * DEG;
+        const knee = add(t.hips[i], [Math.sin(a) * BODY.thigh, -Math.cos(a) * BODY.thigh, 0]);
+        return lerp(down, add(knee, [-Math.sin(0.42 * k) * BODY.shank, -Math.cos(0.42 * k) * BODY.shank, 0]), k);
+      });
+      const open = 24 * k;
+      return {
+        ...t,
+        ankles: legs,
+        knees: legs.map((l, i) => bend(t.hips[i], l, BODY.thigh, BODY.shank, [1, 0.1, 0]).mid),
+        feet: SIDES.map((_, i) => (i === up1 ? -18 * k : 0)),
+        ...arms(t, (s) => [t.shoulders[0][0] + 0.05, t.shoulders[0][1] - reach() * 0.95 * Math.cos((open + 5) * DEG), s * (BODY.shoulderZ + 0.03 + reach() * 0.95 * Math.sin((open + 2) * DEG))], (s) => [-0.6, -0.4, s]),
+      };
+    },
+  },
+  splitsquat: {
+    name: "Split squat",
+    turn: 0.42,
+    pitch: 0.12,
+    frame: { w: 1.95, h: 1.82, y: 0.84, x: 0 },
+    hands: "easy",
+    work: ["quads", "glutes"],
+    by: [0.04, 0.66],
+    solve(d) {
+      const p = liftById("lunge").solve(d * 0.94, 0);
+      return { ...p, ...easy(p, 0.03, 0.06) };
+    },
+  },
+  armraise: {
+    name: "Arm raise",
+    turn: 1.2,
+    pitch: 0.06,
+    frame: { w: 1.95, h: 2.12, y: 1.0, x: 0 },
+    hands: "easy",
+    work: ["shoulders", "upper"],
+    by: [0.04, 0.62],
+    solve(d) {
+      const legs = standingLegs(3, 4, 0.13);
+      const t = trunk(legs.hip, 1, 0);
+      const a = mix(8, 158, smooth(clamp(d))) * DEG;
+      // a little in front of the body, the way the shoulder likes it
+      const at = SIDES.map((s, i) => {
+        const dir = [Math.sin(a) * 0.42, -Math.cos(a), s * Math.sin(a) * 0.9];
+        const l = Math.hypot(...dir);
+        const u = dir.map((v) => v / l);
+        const e = add(t.shoulders[i], mul(u, BODY.upper));
+        return { e, w: add(e, mul([u[0] + 0.06, u[1], u[2] - s * 0.05], BODY.fore * 0.985)) };
+      });
+      return { ...legs, ...t, elbows: at.map((x) => x.e), wrists: at.map((x) => x.w) };
+    },
+  },
+  bow: {
+    name: "Hip hinge",
+    turn: 0.42,
+    pitch: 0.12,
+    frame: { w: 1.95, h: 1.84, y: 0.86, x: 0.04 },
+    hands: "easy",
+    work: ["hams", "glutes", "low"],
+    by: [0.04, 0.66],
+    solve(d) {
+      const legs = standingLegs(3 + 6 * d, 3 + 33 * d);
+      const t = trunk(legs.hip, 3 + 56 * d, 3 + 36 * d);
+      // the hands slide down the thighs
+      const k = 0.36 + 0.5 * d;
+      return { ...legs, ...t, ...arms(t, (s) => { const i = s > 0 ? 0 : 1; const on = lerp(t.hips[i], legs.knees[i], k); return add(on, [0.085, 0.01, s * 0.035]); }, (s) => [-0.7, 0.1, s * 0.7]) };
+    },
+  },
+  easysquat: {
+    name: "Sit back and stand",
+    turn: 0.52,
+    frame: { w: 1.9, h: 1.84, y: 0.86, x: 0 },
+    hands: "easy",
+    work: ["quads", "glutes"],
+    by: [0.04, 0.66],
+    solve: (d) => MOVES.sitstand.solve(d * 0.8),
+  },
+  rehabbridge: { ...MOVES.bridge, like: "bridge", turn: 0.34, pitch: 0.24, frame: { w: 1.95, h: 1.98, y: 0.86, x: 0.32 }, mat: 1.95, by: [-0.05, 0.62] },
+  rehabwall: { ...MOVES.wall, like: "wall", turn: 1.12 },
+  rehabrow: { ...MOVES.row, like: "row", frame: { w: 1.95, h: 2.0, y: 0.92, x: 0.08 }, by: [0.04, 0.7] },
+});

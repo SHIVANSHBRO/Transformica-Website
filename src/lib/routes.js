@@ -42,6 +42,18 @@ export const PAGES = {
     description:
       "Lose fat around long hours, travel and night shifts. See where three hours fit in your week, what to order at work and how short workouts really help.",
   },
+  "building-muscle": {
+    path: "/building-muscle",
+    title: "Muscle building plan with a coach, for home or gym | Transformica",
+    description:
+      "See twelve weeks of muscle growth in 3D, from the whole arm down to one fibre. A coach plans your sets, weights and protein around Indian food, veg or non-veg.",
+  },
+  "injury-rehab": {
+    path: "/injury-rehab",
+    title: "Injury rehabilitation: get strong again with a coach | Transformica",
+    description:
+      "Shoulder, back, hip, knee or ankle: get your strength back one step at a time. See in 3D how a tendon heals, and train with a coach who works alongside your physio.",
+  },
   "glp-1": {
     path: "/glp-1",
     title: "Doctor-led GLP-1 programme, starting with your blood tests | Transformica",

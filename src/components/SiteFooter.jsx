@@ -21,12 +21,6 @@ const EXPLORE = [
   { label: "Common questions", to: "home", anchor: "faq" },
 ].filter(Boolean);
 
-// goals without a page of their own go straight to a coach
-const ASK_ABOUT = [
-  { label: "Building muscle", topic: "building muscle" },
-  { label: "Coming back from injury", topic: "training after an injury" },
-];
-
 const WORD = [..."Transformıca"]; // the i has no dot of its own: the mint one is drawn on its key
 
 /** The name as twelve keys that sink when they're pressed. Only for fun, so
@@ -116,14 +110,6 @@ export function SiteFooter() {
                   <PageLink className="foot__link" to={g.page}>
                     {g.label}
                   </PageLink>
-                </li>
-              ))}
-              {ASK_ABOUT.map((g) => (
-                <li key={g.label}>
-                  <a className="foot__link" href={whatsappLink(`Hi Transformica, I'd like to ask a coach about ${g.topic}.`)} target="_blank" rel="noopener noreferrer">
-                    {g.label}
-                    <span className="tx-sr">, ask on WhatsApp</span>
-                  </a>
                 </li>
               ))}
             </ul>

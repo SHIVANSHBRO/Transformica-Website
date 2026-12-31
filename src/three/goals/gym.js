@@ -1,6 +1,7 @@
 // A small home gym: a rack of dumbbells, a kettlebell, a ball and a rolled mat,
 // a bench to lean on, and the one dumbbell a row is done with.
 import * as THREE from "three";
+import { buildBench as buildFlat } from "./iron.js";
 import { TAU, box, cord, grain, kit, painted, plant, rod, turned } from "./kit.js";
 import { BENCH, MOVES } from "./moves.js";
 
@@ -105,4 +106,4 @@ function buildBell(colors) {
   return k.done();
 }
 
-export const build = (colors) => ({ stands: { gymbench: buildBench(colors) }, scenery: buildScenery(colors), held: [buildBell(colors)] });
+export const build = (colors) => ({ stands: { gymbench: buildBench(colors), pressbench: buildFlat(colors, BENCH) }, scenery: buildScenery(colors), held: [buildBell(colors)] });

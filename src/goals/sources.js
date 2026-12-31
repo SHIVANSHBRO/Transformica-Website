@@ -1,6 +1,6 @@
 // Every study and guideline the goal pages lean on, read and checked between 27
-// and 31 December 2026. Pages list the ones they use; the numbers in the text link
-// to that list.
+// December 2026 and 1 January 2027. Pages list the ones they use; the numbers in
+// the text link to that list.
 const doi = (d) => `https://doi.org/${d}`;
 
 export const SOURCES = {
@@ -79,6 +79,39 @@ export const SOURCES = {
   snacks: { title: "Exercise snacks for improving cardiometabolic health in adults: systematic review and meta-analysis", from: "Frontiers in Cardiovascular Medicine, 2025. 27 studies, 970 people", url: doi("10.3389/fcvm.2025.1643153") },
   sleep: { title: "Effect of sleep extension on objectively assessed energy intake among adults with overweight", from: "JAMA Internal Medicine, 2022. Randomised trial, 80 people", url: doi("10.1001/jamainternmed.2021.8098") },
   steps: { title: "Daily steps and health outcomes in adults: dose-response meta-analysis", from: "The Lancet Public Health, 2025", url: doi("10.1016/S2468-2667(25)00164-1") },
+  // building muscle
+  grow585: { title: "Variability in muscle size and strength gain after unilateral resistance training", from: "Medicine & Science in Sports & Exercise, 2005. 585 people, 12 weeks", url: "https://pubmed.ncbi.nlm.nih.gov/15947721/" },
+  acsm: { title: "Position Stand: resistance training prescription for muscle function, hypertrophy and physical performance in healthy adults", from: "American College of Sports Medicine, 2026. 137 reviews, more than 30,000 people", url: doi("10.1249/MSS.0000000000003897") },
+  volume: { title: "The resistance training dose response: effects of weekly volume and frequency on muscle hypertrophy and strength gains", from: "Sports Medicine, 2026. 67 studies, 2,058 people", url: doi("10.1007/s40279-025-02344-w") },
+  failure: { title: "Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain and muscle hypertrophy", from: "Sports Medicine, 2024. Meta-regressions", url: doi("10.1007/s40279-024-02069-2") },
+  rest: { title: "Give it a rest: the effect of inter-set rest interval duration on muscle hypertrophy", from: "Frontiers in Sports and Active Living, 2024. Bayesian meta-analysis", url: doi("10.3389/fspor.2024.1429789") },
+  womenGrow: { title: "Sex differences in absolute and relative changes in muscle size following resistance training in healthy adults", from: "PeerJ, 2025. 29 studies pooled", url: doi("10.7717/peerj.19042") },
+  eatGrow: { title: "Systematic review and meta-analysis of protein intake to support muscle mass and function in healthy adults", from: "Journal of Cachexia, Sarcopenia and Muscle, 2022. 74 trials", url: doi("10.1002/jcsm.12922") },
+  surplus: { title: "Effect of small and large energy surpluses on strength, muscle and skinfold thickness in resistance-trained individuals", from: "Sports Medicine - Open, 2023. 17 lifters, 8 weeks", url: doi("10.1186/s40798-023-00651-y") },
+  vegan: { title: "High-protein plant-based diet versus a protein-matched omnivorous diet to support resistance training adaptations", from: "Sports Medicine, 2021. 38 young men, 12 weeks", url: doi("10.1007/s40279-021-01434-9") },
+  awake: { title: "The effect of acute sleep deprivation on skeletal muscle protein synthesis and the hormonal environment", from: "Physiological Reports, 2021. Crossover trial, 13 adults", url: doi("10.14814/phy2.14660") },
+  cardioLift: { title: "Compatibility of concurrent aerobic and strength training for skeletal muscle size and function", from: "Sports Medicine, 2022. 43 studies pooled", url: doi("10.1007/s40279-021-01587-7") },
+  breakLift: { title: "Does taking a break matter? Adaptations in muscle strength and size between continuous and periodic resistance training", from: "Scandinavian Journal of Medicine & Science in Sports, 2024. 42 people", url: doi("10.1111/sms.14739") },
+  memory: { title: "Human skeletal muscle possesses both reversible proteomic signatures and a retained proteomic memory after repeated resistance training", from: "The Journal of Physiology, 2025", url: doi("10.1113/JP288104") },
+  creatine: { title: "The effect of creatine supplementation on resistance training-based changes to body composition", from: "Journal of Strength and Conditioning Research, 2024. 12 studies, adults under 50", url: doi("10.1519/JSC.0000000000004862") },
+  // coming back from an injury
+  loadHeals: { title: "Mechanotherapy: how physical therapists' prescription of exercise promotes tissue repair", from: "British Journal of Sports Medicine, 2009", url: doi("10.1136/bjsm.2008.054239") },
+  earlyStart: { title: "Early versus delayed rehabilitation after acute muscle injury", from: "New England Journal of Medicine, 2017. Randomised trial, 50 athletes", url: doi("10.1056/NEJMc1708134") },
+  painModel: { title: "Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy", from: "The American Journal of Sports Medicine, 2007. Randomised trial", url: doi("10.1177/0363546506298279") },
+  painOk: { title: "Should exercises be painful in the management of chronic musculoskeletal pain?", from: "British Journal of Sports Medicine, 2017. Meta-analysis, 385 people", url: doi("10.1136/bjsports-2016-097383") },
+  tendon: { title: "Effect of resistance exercise dose components for tendinopathy management", from: "British Journal of Sports Medicine, 2023. 110 studies, 3,953 people", url: doi("10.1136/bjsports-2022-105754") },
+  shoulder: { title: "Addressing shoulder weakness in individuals with rotator cuff-related shoulder pain", from: "Journal of Orthopaedic & Sports Physical Therapy, 2026. 28 studies", url: doi("10.2519/jospt.2025.13445") },
+  walkBack: { title: "WalkBack: an individualised, progressive walking and education intervention for the prevention of low back pain recurrence", from: "The Lancet, 2024. Randomised trial, 701 people", url: doi("10.1016/S0140-6736(24)00755-4") },
+  backMove: { title: "Exercise therapy for chronic low back pain", from: "Cochrane Database of Systematic Reviews, 2021", url: doi("10.1002/14651858.CD009790.pub2") },
+  scan: { title: "Systematic literature review of imaging features of spinal degeneration in asymptomatic populations", from: "American Journal of Neuroradiology, 2015. 33 studies, 3,110 people without back pain", url: doi("10.3174/ajnr.A4173") },
+  hipKnee: { title: "Hip and knee strengthening is more effective than knee strengthening alone in individuals with patellofemoral pain", from: "Journal of Orthopaedic & Sports Physical Therapy, 2018. 14 trials, 673 people", url: doi("10.2519/jospt.2018.7365") },
+  kneeBack: { title: "Simple decision rules can reduce reinjury risk by 84% after ACL reconstruction: the Delaware-Oslo ACL cohort study", from: "British Journal of Sports Medicine, 2016. 106 people, two years", url: doi("10.1136/bjsports-2016-096031") },
+  ankle: { title: "Exercise-based rehabilitation reduces reinjury following acute lateral ankle sprain", from: "PLOS ONE, 2022. 14 trials, 2,182 people", url: doi("10.1371/journal.pone.0262023") },
+  disuse: { title: "The time course of disuse muscle atrophy of the lower limb in health and disease", from: "Journal of Cachexia, Sarcopenia and Muscle, 2022. 29 studies", url: doi("10.1002/jcsm.13067") },
+  otherSide: { title: "Cross-education of unilateral resistance training as a strategy to mitigate immobilization-induced neuromuscular decline", from: "Journal of Applied Physiology, 2026. 8 studies, 189 people", url: doi("10.1152/japplphysiol.00081.2026") },
+  prevent: { title: "Strength training as superior, dose-dependent and safe prevention of acute and overuse sports injuries", from: "British Journal of Sports Medicine, 2018. 6 trials, 7,738 people", url: doi("10.1136/bjsports-2018-099078") },
+  peace: { title: "Soft-tissue injuries simply need PEACE and LOVE", from: "British Journal of Sports Medicine, 2020", url: doi("10.1136/bjsports-2019-101253") },
+  healFood: { title: "Nutritional support for exercise-induced injuries", from: "Sports Medicine, 2015. Review", url: doi("10.1007/s40279-015-0398-4") },
   sitting: { title: "Breaking up prolonged sitting: dose-response analysis of a randomised crossover trial", from: "Medicine & Science in Sports & Exercise, 2023. 11 adults", url: doi("10.1249/MSS.0000000000003109") },
 };
 

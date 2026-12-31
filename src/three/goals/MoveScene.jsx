@@ -21,7 +21,7 @@ import { MOVES, blend } from "./moves.js";
 import { Shell, ease, seeded, useTurn } from "./shell.jsx";
 
 /** Each set is fetched only by the page that uses it. */
-const SETS = { office: () => import("./office.js"), home: () => import("./home.js"), nap: () => import("./nap.js"), gym: () => import("./gym.js") };
+const SETS = { office: () => import("./office.js"), home: () => import("./home.js"), nap: () => import("./nap.js"), gym: () => import("./gym.js"), rehab: () => import("./rehab.js") };
 const FOV = 26;
 const LOOK = { at: [0, 1, 5], to: [0, 0.8, 0] };
 const REPS = 10;
@@ -41,11 +41,12 @@ const MUSCLES = {
   lats: [["armR", "armR", 0, -0.055, -0.12, -0.04], ["armR", "armR", 0, -0.04, -0.27, -0.065], 0.075],
   shoulders: [["armR", "foreR", 0.02, 0, 0.012, 0], ["armR", "foreR", 0.26, 0, 0.01, 0.01], 0.072],
   triceps: [["armR", "foreR", 0.3, -0.036, 0, 0], ["armR", "foreR", 0.86, -0.03, 0, 0], 0.046],
+  biceps: [["armR", "foreR", 0.3, 0.036, 0, 0], ["armR", "foreR", 0.86, 0.03, 0, 0], 0.046],
   chest: [["armR", "armR", 0, 0.105, -0.075, -0.05], ["armR", "armR", 0, 0.115, -0.085, -0.115], 0.07],
 };
-const NAMES = Object.keys(MUSCLES);
+export const NAMES = Object.keys(MUSCLES);
 
-function musclePoints(J) {
+export function musclePoints(J) {
   const at = ([a, b, t, x, y, z]) => J[a].clone().lerp(J[b], t).add(new THREE.Vector3(x, y, z));
   return NAMES.map((n) => {
     const [a, b, r] = MUSCLES[n];
@@ -54,7 +55,7 @@ function musclePoints(J) {
   });
 }
 /** Adds the glow to a material that already carries the scan's light. */
-function lightUp(mat, shared) {
+export function lightUp(mat, shared) {
   const before = mat.onBeforeCompile;
   mat.onBeforeCompile = (shader, gl) => {
     before?.call(mat, shader, gl);

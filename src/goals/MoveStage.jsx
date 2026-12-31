@@ -38,6 +38,17 @@ export const WORKS = {
   gymrow: "upper back, sides of the back",
   gympress: "shoulders, back of the arms",
   gymcarry: "grip, upper back, core",
+  gymbench: "chest, back of the arms, shoulders",
+  gymcurl: "front of the arms",
+  heelraise: "calves",
+  balance: "calves, hips, core",
+  splitsquat: "front of the thighs, hips",
+  armraise: "shoulders, upper back",
+  bow: "back of the thighs, hips, lower back",
+  easysquat: "front of the thighs, hips",
+  rehabbridge: "hips, back of the thighs",
+  rehabwall: "shoulders, upper back",
+  rehabrow: "upper back, sides of the back",
 };
 
 /** items: [{ move, name, dose, why, still }]. `still` is a picture of it for where 3D can't run (without one, the poster shows). `set` is what they train with (see MoveScene.jsx); `breathing` says when to breathe out and in. `keep` stays on the same place in the list when the items change. `children` sits above the list. */

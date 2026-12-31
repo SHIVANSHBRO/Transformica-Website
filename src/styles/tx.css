@@ -397,6 +397,8 @@
   .tx-mbar, .tx-mbar__spacer { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .tx-mbar { transition: none; } }
+/* the smallest phones: both keys still fit side by side */
+@media (max-width: 379px) { .tx-mbar { padding-inline: 12px; gap: 8px; } .tx-mbar .tx-key { padding-inline: 11px; gap: 7px; font-size: 15px; } }
 
 .tx-fab { display: none; }
 @media (min-width: 900px) {
