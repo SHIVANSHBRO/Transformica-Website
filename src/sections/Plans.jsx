@@ -31,7 +31,7 @@ export function Plans() {
             and it recommends a plan.
           </p>
           <p className="tx-plans__fine">
-            Pro and Pro Max include a 7-day money-back guarantee from the day the plan is activated. Lite isn't refundable
+            Pro and Pro Max include a 7-day money-back guarantee from the date of purchase. Lite isn't refundable
             once activated. Supplements are sold separately.
           </p>
         </div>

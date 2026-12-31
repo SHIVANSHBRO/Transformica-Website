@@ -5,7 +5,7 @@ import { PageLink } from "../lib/router.jsx";
 const SHORT = [
   { icon: UserCheck, title: "You need to be 18 or older", body: "Plans are personal: one plan is for one person." },
   { icon: Stethoscope, title: "Coaching isn't medical care", body: "Ask your doctor first if you have a condition, are pregnant or take medication." },
-  { icon: RotateCcw, title: "7 days to change your mind", body: "On Pro and Pro Max, from the day your plan is activated. Lite and delivered supplements aren't refundable." },
+  { icon: RotateCcw, title: "7 days to change your mind", body: "On Pro and Pro Max, from the date of purchase. Lite and delivered supplements aren't refundable." },
   { icon: TrendingUp, title: "Results differ", body: "Members' photos show what they achieved. They aren't a promise of what you will." },
 ];
 
@@ -83,7 +83,7 @@ const SECTIONS = [
           <li>All payments are processed by third-party payment companies. By subscribing, you authorise the applicable charges.</li>
           <li>
             <strong>Money-back guarantee:</strong> Transformica Pro and Pro Max include a 7-day money-back guarantee from the
-            date of activation. Refund requests after 7 days will not be entertained. The guarantee does not cover the GLP-1
+            date of purchase, which is the day you pay. Refund requests after 7 days will not be entertained. The guarantee does not cover the GLP-1
             programme. If the specialist decides against a GLP-1 for you, we move you to Transformica Pro and refund the
             difference in price.
           </li>
@@ -214,7 +214,7 @@ export default function Terms() {
     <LegalPage
       title="Terms and conditions"
       intro="The agreement between you and us when you use the website, the app or a coaching plan, or order supplements."
-      updated="30 December 2026"
+      updated="31 December 2026"
       short={SHORT}
       sections={SECTIONS}
     />

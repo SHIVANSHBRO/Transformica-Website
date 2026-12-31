@@ -141,8 +141,8 @@ export function PlanCard({ plan, id }) {
             <p className="tx-plan__fine">
               {plan.guarantee ? (
                 <>
-                  <ShieldCheck size={15} aria-hidden="true" />
-                  7-day money-back guarantee from activation
+                  <ShieldCheck size={15} style={{ flexShrink: 0 }} aria-hidden="true" />
+                  7-day money-back guarantee from the date of purchase
                 </>
               ) : (
                 "Not refundable once activated"
