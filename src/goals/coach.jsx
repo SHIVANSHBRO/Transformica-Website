@@ -5,10 +5,12 @@
 import { lazy, useEffect, useRef, useState } from "react";
 import { Camera, Check, Copy, Keyboard, MessageCircle, Phone, ScanBarcode, Search, Star } from "lucide-react";
 import { Key } from "../components/Key.jsx";
+import { PayDialog } from "../components/PayDialog.jsx";
 import { PLANS, inFull, perDay, perMonth, rupees } from "../data/plans.js";
 import { TESTIMONIALS } from "../data/testimonials.js";
 import { PHONES } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
+import { canPay } from "../lib/pay.js";
 import { PageLink } from "../lib/router.jsx";
 import { AskKey, Facts, SceneBox, useAsk, useNote } from "./parts.jsx";
 
@@ -128,6 +130,7 @@ const WAYS = [[Camera, "Photo"], [ScanBarcode, "Barcode"], [Search, "Search"], [
 
 /** The weeks with a coach on one side, what you get and what it costs on the other. `aside`: what the price leaves out. `other`: the words on the link to the plans. `by`: the price by the "day" or the "month". */
 export function WithCoach({ steps, get, plan = PRO, by = "day", title = "What you get on Pro", aside, other = "Compare all plans, from" }) {
+  const [paying, setPaying] = useState(false);
   return (
     <div className="gp-with">
       <ol className="gp-path">
@@ -170,7 +173,19 @@ export function WithCoach({ steps, get, plan = PRO, by = "day", title = "What yo
           <span className="tx-num">{inFull(plan)}</span>
         </p>
         <p className="gp-offer__back">{aside ?? "Not for you? Ask within 7 days and get your money back."}</p>
-        <AskKey block>Ask a coach first</AskKey>
+        {canPay(plan) ? (
+          <div className="gp-offer__keys">
+            <Key block haptic onClick={() => setPaying(true)}>
+              Join {plan.id === "glp-1" ? "the programme" : plan.name}
+            </Key>
+            <AskKey block variant="light">
+              Ask a coach first
+            </AskKey>
+            {paying && <PayDialog plan={plan} onClose={() => setPaying(false)} />}
+          </div>
+        ) : (
+          <AskKey block>Ask a coach first</AskKey>
+        )}
         <PageLink className="gp-offer__all" to="home" anchor="pricing">
           {other} {rupees(PLANS[0].price)}
         </PageLink>

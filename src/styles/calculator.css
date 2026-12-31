@@ -177,21 +177,13 @@ li[data-on="true"] .pc-step button:last-child { background: var(--a); border-col
 @media (min-width: 960px) { .pc-take { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 80px; } }
 
 /* ─── name and number, then the PDF ─────────────────────────────────────── */
-.pc-dlg { width: min(100% - 24px, 500px); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid #2A3357; border-radius: 28px; background: var(--tx-ink); color: #fff; overflow: auto; overscroll-behavior: contain; }
-.pc-dlg::backdrop { background: rgba(6, 9, 24, .72); }
-.pc-dlg__in { position: relative; padding: clamp(24px, 5vw, 36px); }
-.pc-dlg h2 { max-width: 14ch; font: 600 clamp(1.6rem, 1.3rem + 1.4vw, 2rem)/1.18 var(--tx-font-display); letter-spacing: -.03em; }
-.pc-dlg h2:focus { outline: none; }
-.pc-dlg h2 + p { margin: 10px 0 24px; line-height: 1.55; color: #D3D8EA; }
-.pc-dlg form .tx-key { margin-top: 24px; }
-.pc-dlg__x { appearance: none; position: absolute; right: 14px; top: 14px; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .08); color: #fff; cursor: pointer; } .pc-dlg__x:hover { background: rgba(255, 255, 255, .15); } .pc-dlg__x:focus-visible { outline: 3px solid var(--tx-focus); outline-offset: 2px; }
+.tx-dlg h2 + p { margin: 10px 0 24px; line-height: 1.55; color: #D3D8EA; }
+.tx-dlg form .tx-key { margin-top: 24px; }
 .pc-dlg__done { display: grid; gap: 12px; } .pc-dlg__done h2 { max-width: 16ch; padding-right: 40px; } .pc-dlg__done h2 + p { margin: 0 0 12px; }
 .pc-dlg__ok { display: grid; place-items: center; width: 58px; height: 58px; margin-bottom: 6px; border-radius: 18px; background: var(--tx-mint); color: #052419; }
 @media (prefers-reduced-motion: no-preference) {
-  .pc-dlg[open] { animation: pc-up 340ms var(--tx-ease-spring); } .pc-dlg[open]::backdrop { animation: pc-dim 200ms ease; }
-  .pc-dlg__ok { animation: pc-drop 480ms var(--tx-ease-spring) both; } .pc-spin { animation: pc-turn 800ms linear infinite; }
+  .pc-dlg__ok { animation: pc-drop 480ms var(--tx-ease-spring) both; }
 }
-@keyframes pc-up { from { opacity: 0; transform: translateY(26px); } } @keyframes pc-dim { from { opacity: 0; } } @keyframes pc-turn { to { transform: rotate(1turn); } }
 
 /* ─── protein for the calories ──────────────────────────────────────────── */
 .pc-per { max-width: 860px; }

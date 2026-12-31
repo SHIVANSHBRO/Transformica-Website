@@ -2,6 +2,7 @@
 // general fitness questions the site already answered (kept word for word;
 // they bring in search traffic). All of them go into the FAQPage JSON-LD.
 
+import { canPay } from "../lib/pay.js";
 import { PLANS, inFull, perDay } from "./plans.js";
 
 const [LITE, PRO, MAX] = PLANS.map((p) => `${p.name} (${inFull(p)}, about ${perDay(p)} a day)`);
@@ -31,6 +32,14 @@ export const TRANSFORMICA_FAQS = [
     q: "Can you help with PCOS, thyroid or losing weight after pregnancy?",
     a: "Yes. Our coaches regularly work with PCOS and PCOD, thyroid conditions and post-pregnancy weight loss. Plans are paced around your hormones, energy and recovery, and on Pro and Pro Max your blood work shapes them. We work alongside your doctor, never instead of them.",
   },
+  ...(PLANS.every(canPay)
+    ? [
+        {
+          q: "How do I pay?",
+          a: "Choose a plan above and pay by UPI, card, netbanking or wallet on Razorpay's secure page. You pay once for the whole plan, and it doesn't renew by itself. Razorpay emails your receipt, and we never see your card details. Want to ask something first? Message a coach on WhatsApp.",
+        },
+      ]
+    : []),
   {
     q: "Can I get a refund?",
     a: "Pro and Pro Max come with a 7-day money-back guarantee from the date of purchase. Ask within those 7 days and the refund goes back to your original payment method, usually within 7–14 business days. The GLP-1 programme isn't covered by it. Lite and supplement purchases can't be refunded once activated or delivered.",

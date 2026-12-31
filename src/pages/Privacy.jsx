@@ -79,7 +79,9 @@ const SECTIONS = [
         <h3>When you buy something</h3>
         <p>
           Your delivery details and order. Payments go through payment companies, and we never see or store your full card
-          details.
+          details. If you pay for a plan on this website, you do it on Razorpay's own page. Razorpay asks for your name, email and
+          phone number, and shows them to us with your payment. If you took the fitness test just before, we fill in your name and
+          number there so you don't have to type them again.
         </p>
       </>
     ),
@@ -240,7 +242,7 @@ export default function Privacy() {
     <LegalPage
       title="Your privacy"
       intro="What we collect, why we need it and how to have it deleted, in plain words."
-      updated="29 December 2026"
+      updated="31 December 2026"
       short={SHORT}
       sections={SECTIONS}
     />

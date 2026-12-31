@@ -2,7 +2,7 @@ import { lazy, useEffect, useRef, useState } from "react";
 import { Check, ClipboardCheck, Dumbbell, MessageCircle, Pause, PhoneCall, Play, Salad, Stethoscope, TestTubeDiagonal, X } from "lucide-react";
 import { Key } from "../components/Key.jsx";
 import { nutrition } from "../data/foods.js";
-import { GLP1_PROGRAMME, PLANS, inFull, perMonth, rupees } from "../data/plans.js";
+import { GLP1_BACK as BACK, GLP1_PROGRAMME, inFull, perMonth } from "../data/plans.js";
 import poster from "../assets/goals/glp-1.webp";
 import bloodStill from "../assets/goals/glp-1-blood.webp";
 import rideStill from "../assets/goals/glp-1-ride.webp";
@@ -37,7 +37,6 @@ const StomachScene = lazy(() => import("../three/goals/StomachScene.jsx"));
 const SOURCES = pick("glpLabel", "whoGlp", "ataWeight", "regain", "halfway", "trained", "scans", "leanShare", "lift", "glpFood", "glpIndia", "glpGut", "glpGaps", "ifct");
 const ASK = { message: ASKS["glp-1"] };
 // what goes back to someone the doctor says no to, once they move to Pro
-const BACK = rupees(GLP1_PROGRAMME.price - PLANS.find((p) => p.id === "pro").price);
 
 /* ─── what worries you ─────────────────────────────────────────────────── */
 const SPOTS = [

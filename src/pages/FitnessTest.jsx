@@ -436,7 +436,7 @@ function Result({ answers, result, saved, wide, onRetake }) {
           </h2>
           <p className="tx-lede ft-why">{rec.why}</p>
           <div className="ft-plan">
-            <PlanCard plan={rec.plan} />
+            <PlanCard plan={rec.plan} who={answers.contact} pay={adult} />
           </div>
 
           <div className="ft-actions">

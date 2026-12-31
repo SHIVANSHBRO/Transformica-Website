@@ -1,0 +1,17 @@
+/* ─── a sheet over the page (components/Dialog.jsx) ─────────────────────── */
+.tx-dlg { width: min(100% - 24px, 500px); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 1px solid #2A3357; border-radius: 28px; background: var(--tx-ink); color: #fff; overflow: auto; overscroll-behavior: contain; }
+.tx-dlg::backdrop { background: rgba(6, 9, 24, .72); }
+.tx-dlg__in { position: relative; padding: clamp(24px, 5vw, 36px); }
+.tx-dlg h2 { max-width: 14ch; font: 600 clamp(1.6rem, 1.3rem + 1.4vw, 2rem)/1.18 var(--tx-font-display); letter-spacing: -.03em; }
+.tx-dlg h2:focus { outline: none; }
+.tx-dlg__x { appearance: none; position: absolute; z-index: 1; right: 14px; top: 14px; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .08); color: #fff; cursor: pointer; }
+.tx-dlg__x:hover { background: rgba(255, 255, 255, .15); }
+.tx-dlg__x:focus-visible { outline: 3px solid var(--tx-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tx-dlg[open] { animation: tx-dlg-up 340ms var(--tx-ease-spring); }
+  .tx-dlg[open]::backdrop { animation: tx-dlg-dim 200ms ease; }
+  .tx-spin { animation: tx-turn 800ms linear infinite; }
+}
+@keyframes tx-dlg-up { from { opacity: 0; transform: translateY(26px); } }
+@keyframes tx-dlg-dim { from { opacity: 0; } }
+@keyframes tx-turn { to { transform: rotate(1turn); } }

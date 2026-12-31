@@ -1,9 +1,11 @@
 import { useRef, useState } from "react";
 import { Check, RotateCw, ShieldCheck, Watch } from "lucide-react";
 import { Key } from "./Key.jsx";
+import { PayDialog } from "./PayDialog.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
+import { canPay } from "../lib/pay.js";
 import { inFull, perDay, planMessage, rupees } from "../data/plans.js";
 import markOnInk from "../assets/brand/ti-mark-on-ink.png";
 import markOnLight from "../assets/brand/ti-mark-on-light.png";
@@ -13,9 +15,13 @@ import markOnLight from "../assets/brand/ti-mark-on-light.png";
  * sheen, and flips over to list everything that's included. Both faces stay in
  * the page for search engines; the hidden one is inert for keyboards and
  * screen readers.
+ *
+ * `who`: a name and number already given in this visit.
+ * `pay`: false leaves out online payment (for anyone under 18).
  */
-export function PlanCard({ plan, id }) {
+export function PlanCard({ plan, id, who, pay = true }) {
   const [flipped, setFlipped] = useState(false);
+  const [paying, setPaying] = useState(false);
   const tilt = useRef(null);
   const frontFlip = useRef(null);
   const backFlip = useRef(null);
@@ -56,8 +62,7 @@ export function PlanCard({ plan, id }) {
       size="lg"
       block
       haptic
-      href={whatsappLink(planMessage(plan))}
-      external
+      {...(pay && canPay(plan) ? { onClick: () => setPaying(true) } : { href: whatsappLink(planMessage(plan)), external: true })}
     >
       Choose {plan.name}
     </Key>
@@ -158,6 +163,7 @@ export function PlanCard({ plan, id }) {
           </div>
         </div>
       </div>
+      {paying && <PayDialog plan={plan} who={who} onClose={() => setPaying(false)} />}
     </article>
   );
 }

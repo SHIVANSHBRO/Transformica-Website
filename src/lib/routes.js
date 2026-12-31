@@ -97,6 +97,7 @@ export const PAGES = {
     description: "The terms for Transformica's website, coaching plans and supplement orders, including refunds and the 7-day money-back guarantee.",
   },
   // not listed anywhere on the site, and kept out of search results
+  welcome: { path: "/welcome", title: "Welcome to Transformica", description: "You've joined. Message your coach and get started.", hidden: true },
   "admin-supplements": { path: "/admin", title: "Shop admin | Transformica", description: "Sign in to manage the supplements shop.", hidden: true },
   "not-found": { path: "/404", title: "Page not found | Transformica", description: "This page doesn't exist.", hidden: true },
 };

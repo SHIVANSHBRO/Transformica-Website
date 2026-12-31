@@ -80,6 +80,7 @@ const SECTIONS = [
       <>
         <ul>
           <li>Plan prices, durations and inclusions are shown when you buy and may change from time to time.</li>
+          <li>Plans bought on this website are paid once, in full, through Razorpay. They don't renew by themselves.</li>
           <li>All payments are processed by third-party payment companies. By subscribing, you authorise the applicable charges.</li>
           <li>
             <strong>Money-back guarantee:</strong> Transformica Pro and Pro Max include a 7-day money-back guarantee from the

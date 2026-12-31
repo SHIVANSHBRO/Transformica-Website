@@ -552,8 +552,8 @@ export default function AppPage() {
             ))}
           </div>
           <p className="ap-aside">
-            Your first plan starts with a 7-day free trial, one per person. Pro and Pro Max also come with a 7-day
-            money-back guarantee.{" "}
+            In the app, your first plan starts with a 7-day free trial, one per person. Plans bought on this website are paid
+            for on the day. Pro and Pro Max come with a 7-day money-back guarantee either way.{" "}
             <PageLink className="tx-link ap-link" to="home" anchor="pricing">
               See the plans in full
             </PageLink>

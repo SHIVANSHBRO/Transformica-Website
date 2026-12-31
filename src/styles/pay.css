@@ -1,0 +1,36 @@
+/* ─── joining a plan: the bill, the next steps, then Razorpay ──────────── */
+.tx-dlg .tx-pay__t { max-width: calc(100% - 56px); }
+/* a paper bill with a torn lower edge */
+.tx-slip {
+  position: relative; margin: 22px 0 36px; padding: 20px 22px 14px; border-radius: 16px 16px 0 0; background: #fff; color: var(--tx-ink);
+}
+.tx-slip::after { content: ""; position: absolute; inset: calc(100% - 1px) 0 auto; height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0h24L12 12z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 24px 12px round no-repeat; }
+.tx-slip dl { margin: 0; display: grid; gap: 9px; }
+.tx-slip dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-weight: 600; font-size: 16px; line-height: 1.35; }
+.tx-slip dt { color: var(--tx-slate-deep); }
+.tx-slip dd, .tx-slip dt span { margin: 0; white-space: nowrap; }
+.tx-slip .tx-slip__save dd { color: var(--tx-mint-text); }
+.tx-slip .tx-slip__total { margin-top: 5px; padding-top: 15px; border-top: 2px dashed #CBD1E4; align-items: center; }
+.tx-slip .tx-slip__total dt { color: var(--tx-ink); font: 600 18px/1.2 var(--tx-font-display); letter-spacing: -.02em; }
+.tx-slip .tx-slip__total dd { font: 600 clamp(28px, 7.6vw, 34px)/1 var(--tx-font-display); letter-spacing: -.035em; }
+.tx-slip p { margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: var(--tx-slate-deep); }
+
+.tx-pay__next, .tx-hey__next { list-style: none; counter-reset: step; display: grid; gap: 13px; margin: 0; padding: 0; line-height: 1.5; color: #E2E5F2; }
+.tx-pay__next li, .tx-hey__next li { counter-increment: step; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; }
+.tx-pay__next li::before, .tx-hey__next li::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; margin-top: -2px; border-radius: 10px; background: rgba(255, 255, 255, .13); color: #fff; font: 600 15px/1 var(--tx-font-display); }
+.tx-pay__back { display: flex; gap: 11px; margin: 22px 0; font-size: 15.5px; line-height: 1.5; color: #D3D8EA; }
+.tx-pay__back.is-safe { padding: 13px 15px; border-radius: 15px; background: rgba(23, 201, 143, .13); border: 1px solid rgba(94, 230, 184, .35); color: #C9FBE8; font-weight: 600; }
+.tx-pay__back svg { flex-shrink: 0; color: var(--tx-mint-soft); }
+.tx-dlg__in > .tx-key + .tx-key { margin-top: 14px; }
+.tx-pay__terms { margin: 20px 0 0; font-size: 15px; line-height: 1.5; text-align: center; text-wrap: balance; color: #C3C9DE; }
+.tx-pay__terms .tx-link, .tx-hey__oops .tx-link { color: var(--tx-blue-on-ink); }
+
+/* ─── after paying (/welcome) ──────────────────────────────────────────── */
+.tx-hey { min-height: 100svh; box-sizing: border-box; display: grid; align-items: center; padding: calc(var(--tx-nav-h) + 32px) var(--tx-gutter) 88px; color: var(--tx-on-ink); background: radial-gradient(60% 50% at 50% 0%, rgba(46, 92, 246, .34) 0%, transparent 72%), var(--tx-ink); }
+.tx-hey__in { display: grid; justify-items: center; width: min(100%, 980px); margin: 0 auto; }
+.tx-hey__words { max-width: 34rem; } .tx-hey__words .tx-h1 { font-size: clamp(2.2rem, 1.8rem + 1.9vw, 3.2rem); text-wrap: balance; }
+.tx-hey__words .tx-lede { margin: 16px 0 28px; color: #D3D8EA; }
+.tx-hey__next { margin: 34px 0 0; padding-top: 28px; border-top: 1px solid rgba(255, 255, 255, .16); }
+.tx-hey__oops { margin: 28px 0 0; line-height: 1.55; color: #C3C9DE; }
+@media (min-width: 900px) { .tx-hey__in { grid-template-columns: 340px minmax(0, 1fr); align-items: center; gap: 72px; } }
+@media (max-width: 899px) { .tx-hey__words { margin-top: 14px; } .tx-hey__words .tx-key { width: 100%; } }

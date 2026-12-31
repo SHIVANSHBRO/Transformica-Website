@@ -5,7 +5,7 @@ import { ASKS, usePageAsk } from "../goals/asks.js";
 import { whatsappLink } from "../lib/contact.js";
 import { useRouter } from "../lib/router.jsx";
 
-const NO_BAR_PAGES = new Set(["fitness-test", "admin-supplements"]);
+const NO_BAR_PAGES = new Set(["fitness-test", "admin-supplements", "welcome"]);
 // pages whose opening section has its own two main buttons (id="hero-ctas")
 const HERO_PAGES = new Set(["home", "app", ...Object.keys(ASKS)]);
 // the goal pages' own keys to a coach

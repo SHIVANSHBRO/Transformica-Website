@@ -20,6 +20,7 @@ export const LOADERS = {
   article: () => import("../pages/Article.jsx"),
   privacy: () => import("../pages/Privacy.jsx"),
   terms: () => import("../pages/Terms.jsx"),
+  welcome: () => import("../pages/Welcome.jsx"),
   "admin-supplements": () => import("../pages/Admin.jsx"),
   "not-found": () => import("../pages/NotFound.jsx"),
 };
