@@ -83,6 +83,35 @@ You can use `## headings` and `### smaller ones`, `**bold**`, `*italics*`,
 a highlighted box. Leave an empty line between blocks. Use at least two `##`
 headings in a long article: they become the list of contents.
 
+More you can add to the block at the top:
+
+- `seo`: a shorter title for Google, 60 letters at most.
+- `picture`: the cover. A dish from `public/recipes/art/`, or a render from
+  `src/assets/goals/`, without `.webp`.
+- `goal`: the goal page this belongs with, such as `pcos`. The article links to
+  it, and it lists the article.
+- `updated`: the date of the last real change. Google sees it too.
+- `order`: its place among articles of the same date.
+
+### Tables that do their own sums
+
+    ::day Monday
+    Breakfast: @paneer-bhurji, roti
+    Lunch: rajma, rice x2, salad
+
+`@` is a recipe's file name. The rest are ids from `src/data/portions.js`, plus
+`sabzi`, `salad`, `fruit`, `banana` and `chai`. Protein and calories are worked
+out for each meal and the day. In the same way:
+
+    ::portions dal, roti x2, egg
+    ::per100 paneer, soya, chicken-breast
+    ::dishes paneer-bhurji, adai
+
+### Exercises with pictures
+
+    ::moves
+    moves/injury-man-rehabwall | Wall slide | 2 sets of 10.
+
 ## Before publishing
 
 - Health claims need a source link in the article.

@@ -320,8 +320,8 @@ export default function Busy() {
   return (
     <GoalPage theme="busy" sources={SOURCES} ask={ASK}>
       <GoalHero
-        title="Three hours out of 168."
-        lede="That's all the training a good fat loss plan needs. The rest is what you order, how you sleep and how much you move between meetings. Your coach fits it round the job you already have."
+        title="Lose weight in three hours out of 168."
+        lede="That's all the training a busy professional needs for weight loss. The rest is what you order, how you sleep and how much you move between meetings. Your coach fits it round the job you already have."
         facts={["Plans for office, night shift and travel weeks", "Certified dietitians behind your coach", "7-day money-back on Pro and Pro Max"]}
         stage={<WeekStage />}
       />

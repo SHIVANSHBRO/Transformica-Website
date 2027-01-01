@@ -5,6 +5,7 @@ import { Key } from "../components/Key.jsx";
 import { LiveDish } from "../components/LiveDish.jsx";
 import { DayDock, DayPanel, useMyDay } from "../components/MyDay.jsx";
 import { AddKey, DietMark, ProteinBar, Shelf, whenNear } from "../components/RecipeCard.jsx";
+import { RecipeTiles } from "../components/RecipeTiles.jsx";
 import { TimerDial } from "../components/TimerDial.jsx";
 import { TimerPills } from "../components/Timers.jsx";
 import { EATS, GOOD_FOR, MADE_WITH, MEALS, SHELVES, TIME_MAX } from "../data/recipeFilters.js";
@@ -73,8 +74,8 @@ function Opening({ f, set, mins, setMins, seeAll }) {
     <header className="rk-hero tx-on-ink">
       <div className="tx-wrap rk-hero__in">
         <div className="rk-hero__say">
-          <h1 className="tx-h1">How long have you got?</h1>
-          <p className="tx-lede">Turn the timer. You'll get a dish that fits, with its protein and calories already worked out.</p>
+          <h1 className="tx-h1">High-protein Indian recipes, by the minute.</h1>
+          <p className="tx-lede">How long have you got? Turn the timer and get a dish that fits, with its protein and calories already worked out.</p>
         </div>
         <div className="rk-hero__dial">
           <TimerDial
@@ -376,6 +377,15 @@ export default function Recipes() {
               </div>
             )}
           </div>
+        </div>
+      </section>
+
+      <section className="rk-after rk-after--lists tx-on-ink" id="lists" aria-labelledby="lists-t">
+        <div className="tx-wrap">
+          <h2 className="tx-h2" id="lists-t">
+            Ready-made lists
+          </h2>
+          <RecipeTiles />
         </div>
       </section>
 

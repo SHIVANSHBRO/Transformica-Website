@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ChefHat, Clock, Lightbulb, MapPin, Minus, Plus, RotateCcw, Share2, Smartphone } from "lucide-react";
 import recipes, { load } from "virtual:recipes";
 import { Key } from "../components/Key.jsx";
+import { RecipeTiles } from "../components/RecipeTiles.jsx";
 import { LiveDish } from "../components/LiveDish.jsx";
 import { DayDock, useMyDay } from "../components/MyDay.jsx";
 import { AddKey, DietMark, Shelf, TimeRing } from "../components/RecipeCard.jsx";
@@ -11,6 +12,8 @@ import { GoalClosing } from "../goals/coach.jsx";
 import { AskKey, GoalPage, useNote } from "../goals/parts.jsx";
 import { prefersReducedMotion } from "../lib/capabilities.js";
 import { tapHaptic } from "../lib/haptics.js";
+import { listsWith } from "../data/recipeLists.js";
+import { recipeMeta } from "../lib/itemMeta.js";
 import { inEggs, mealWords, portion, similar } from "../lib/recipes.js";
 import { PageLink, setMeta, useRouter } from "../lib/router.jsx";
 import { PAGES, SITE, pathFor } from "../lib/routes.js";
@@ -284,6 +287,8 @@ function Dish({ r }) {
               Cook this next
             </h2>
           </Shelf>
+          <h2 className="tx-h2 rk-after__lists">More like this</h2>
+          <RecipeTiles slugs={listsWith(r).slice(0, 6)} />
           {goals.length > 0 && (
             <div className="rk-goals">
               <p>Goes well with a plan for</p>
@@ -309,7 +314,7 @@ export default function Recipe() {
   const { slug } = useRouter();
   const r = useItem(load, slug);
   useEffect(() => {
-    if (r) setMeta({ title: `${r.title}: ${r.per.protein} g protein in ${r.minutes} minutes | Transformica`, description: r.summary, path: pathFor("recipe", slug), hidden: r.draft });
+    if (r) setMeta({ ...recipeMeta(r), path: pathFor("recipe", slug), hidden: r.draft });
     else if (r === null) setMeta({ ...PAGES["not-found"], path: pathFor("recipe", slug) });
   }, [r, slug]);
 

@@ -435,7 +435,7 @@ export default function Thyroid() {
   return (
     <GoalPage theme="thyroid" sources={SOURCES} ask={ASK}>
       <FigureHero
-        title="A slow thyroid doesn't get the last word."
+        title="Thyroid weight gain doesn't get the last word."
         lede={
           <>
             It adds a few kilos, drains your energy and makes everything feel like more effort. Once your levels are steady, your body can lose

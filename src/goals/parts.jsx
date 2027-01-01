@@ -6,6 +6,7 @@ import { Component, Suspense, createContext, lazy, useCallback, useContext, useE
 import { ArrowUpRight, Check, ChevronDown, MessageCircle } from "lucide-react";
 import counts from "virtual:counts";
 import { Key } from "../components/Key.jsx";
+import { Guides } from "../components/Guides.jsx";
 import { FaqList } from "../sections/Faq.jsx";
 import { DRAWING, mayRun3D } from "../lib/capabilities.js";
 import { whatsappLink } from "../lib/contact.js";
@@ -326,8 +327,10 @@ export function Myths({ items }) {
   );
 }
 
-export function Questions({ items }) {
-  const goal = RECIPES_FOR[useContext(Page).theme];
+/** `guides`: whose guides to show, when it isn't the page's own theme. */
+export function Questions({ items, guides }) {
+  const { theme } = useContext(Page);
+  const goal = RECIPES_FOR[theme];
   return (
     <>
       {counts.goals[goal] > 0 && !DRAWING && (
@@ -340,6 +343,7 @@ export function Questions({ items }) {
           <FaqList items={items} />
         </div>
       </Band>
+      <Guides page={guides ?? theme} />
     </>
   );
 }

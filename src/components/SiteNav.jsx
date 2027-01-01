@@ -10,8 +10,9 @@ import { PageLink } from "../lib/router.jsx";
 // Recipes and articles join the menu once there's something in them.
 const LEARN = [
   { page: "protein-calculator", label: "Protein calculator", note: "Your daily target, in rotis and katoris" },
+  { page: "calorie-calculator", label: "Calorie calculator", note: "What to eat in a day, and your BMI" },
   counts.recipes > 0 && { page: "recipes", label: "Recipes", note: "Turn the timer, get a dish that fits" },
-  counts.articles > 0 && { page: "articles", label: "Articles", note: "Clear answers, with sources" },
+  counts.articles > 0 && { page: "articles", label: "Diet charts and guides", note: "With the protein and calories worked out" },
 ].filter(Boolean);
 
 // `anchor` links scroll to a section of the home page; `items` open a small menu.
@@ -26,7 +27,7 @@ export const NAV_LINKS = [
 ];
 
 // pages whose opening runs its own colours up behind a clear bar
-const CLEAR_OVER = new Set(["post-pregnancy", "home", "pcos", "thyroid", "wedding", "busy-professionals", "glp-1", "building-muscle", "injury-rehab", "challenge", "protein-calculator", "recipes", "recipe"]);
+const CLEAR_OVER = new Set(["post-pregnancy", "home", "pcos", "thyroid", "wedding", "busy-professionals", "glp-1", "building-muscle", "injury-rehab", "challenge", "protein-calculator", "recipes", "recipe", "recipe-list"]);
 
 /** A header item that opens a short list: click or tap, or rest a mouse on it. */
 function NavMenu({ label, items, page }) {

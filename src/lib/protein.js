@@ -37,14 +37,27 @@ export function target({ weight, height, goal, now, senior }) {
 const ACTIVE = { sit: 1.2, some: 1.375, lots: 1.55 };
 const BY_SEX = { woman: -161, man: 5, none: -78 };
 const MILK = { "feed-1": 600, "feed-2": 520 }; // ICMR-NIN 2020
-export function calories({ weight, height, age, sex, active, goal, now }) {
+export const atRest = ({ weight, height, age, sex }) => 10 * weight + 6.25 * height - 5 * age + BY_SEX[sex];
+export const leastFor = (sex) => (sex === "man" ? 1500 : 1200);
+export function calories({ weight, height, age, sex, active, goal, now, cut = 400 }) {
   if (now.startsWith("preg")) return null;
-  const burn = (10 * weight + 6.25 * height - 5 * age + BY_SEX[sex]) * ACTIVE[active] + (MILK[now] ?? 0);
+  const burn = atRest({ weight, height, age, sex }) * ACTIVE[active] + (MILK[now] ?? 0);
   let aim = burn;
   if (now === "no" && goal === "build" && bmiOf(weight, height) < 27.5) aim = burn + 250;
-  if (now === "no" && goal === "lose" && bmiOf(weight, height) >= 18.5) aim = Math.min(burn, Math.max(sex === "man" ? 1500 : 1200, burn - 400));
+  if (now === "no" && goal === "lose" && bmiOf(weight, height) >= 18.5) aim = Math.min(burn, Math.max(leastFor(sex), burn - cut));
   const round = (n) => Math.round(n / 50) * 50;
   return { burn: round(burn), aim: round(aim) };
+}
+
+/** Body weight at the end of each week when eating `aim`. A lighter body burns
+ *  less, so it slows down by itself. */
+export function weeks(s, aim, n = 12) {
+  const out = [s.weight];
+  for (let i = 0; i < n; i++) {
+    const weight = out.at(-1);
+    out.push(weight - ((atRest({ ...s, weight }) * ACTIVE[s.active] - aim) * 7) / 7700);
+  }
+  return out;
 }
 
 /** How a day's protein is best shared between meals. */

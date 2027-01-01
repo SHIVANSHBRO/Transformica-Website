@@ -709,7 +709,7 @@ export default function ProteinCalculator() {
         <header className="gp-hero pc-hero">
           <div className="tx-wrap pc-hero__in">
             <div className="pc-hero__copy">
-              <h1 className="tx-h1">Your protein, in rotis and katoris.</h1>
+              <h1 className="tx-h1">Your protein calculator, in rotis and katoris.</h1>
               <p className="gp-hero__lede">Set your weight and goal to see how much you need in a day. Then add up what you eat, in portions you know.</p>
               <You s={s} set={set} />
               {t && (
@@ -876,7 +876,7 @@ export default function ProteinCalculator() {
         </div>
       </Band>
 
-      <Questions items={FAQS} />
+      <Questions items={FAQS} guides="calculator" />
       <Sources />
       <GoalClosing
         title="Hitting the number is the hard part."

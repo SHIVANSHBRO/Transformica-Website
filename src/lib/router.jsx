@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import counts from "virtual:counts";
 import { warm } from "./pageLoaders.js";
-import { COLLECTIONS, PAGES, SITE, pathFor, routeFor } from "./routes.js";
+import { PAGES, SITE, metaOf, routeFor, pathFor } from "./routes.js";
 
 const RouterContext = createContext({ page: "home", slug: null, setPage: () => {} });
 export const useRouter = () => useContext(RouterContext);
@@ -35,7 +35,7 @@ export function setMeta({ title, description, path, hidden }) {
   set('meta[name="twitter:title"]', "content", title);
   set('meta[name="twitter:description"]', "content", description);
   set('link[rel="canonical"]', "href", SITE + path);
-  set('meta[name="robots"]', "content", hidden ? "noindex" : "index, follow");
+  set('meta[name="robots"]', "content", hidden ? "noindex" : "index, follow, max-image-preview:large");
 }
 
 /** Scrolls once the page is there and tall enough (pages load on demand), and
@@ -145,7 +145,7 @@ export function RouterProvider({ children, at }) {
 
   useLayoutEffect(() => {
     // Recipes and Articles stay out of search results until they have something in them
-    setMeta(COLLECTIONS[page] ? { ...COLLECTIONS[page], path: pathFor(page, slug) } : { ...PAGES[page], hidden: PAGES[page].hidden || counts[page] === 0 });
+    setMeta({ ...metaOf(page, slug), hidden: PAGES[page]?.hidden || counts[page] === 0 });
     const stop = land(next.current);
     // a new page: screen readers and the Tab key start from its top
     if (moved.current) document.getElementById("main")?.focus({ preventScroll: true });

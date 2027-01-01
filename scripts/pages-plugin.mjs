@@ -7,7 +7,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "vite";
-import { COLLECTIONS, PAGES, SITE, pathFor, routeFor } from "../src/lib/routes.js";
+import { COMPANY, GRIEVANCE, OFFICES } from "../src/data/company.js";
+import { GOAL_PAGES } from "../src/data/goalPages.js";
+import { listOf } from "../src/data/recipeLists.js";
+import { EMAIL, PHONES } from "../src/lib/contact.js";
+import { articleMeta, recipeMeta } from "../src/lib/itemMeta.js";
+import { COLLECTIONS, PAGES, RECIPE_LISTS, SITE, metaOf, pathFor, routeFor } from "../src/lib/routes.js";
 import { CHECKOUT, GA4, META_PIXEL } from "../src/lib/switches.js";
 import { readContent } from "./content.mjs";
 
@@ -34,84 +39,132 @@ export function policy({ checkout = CHECKOUT, meta = !!META_PIXEL, google = !!GA
   ].join("; ");
 }
 
-const APP_LD = {
-  "@context": "https://schema.org",
-  "@type": "MobileApplication",
+/* What each page tells search engines about itself (schema.org). */
+const US = { "@id": `${SITE}/#us` };
+const WHO = {
+  "@type": "Organization",
+  "@id": US["@id"],
   name: "Transformica",
-  operatingSystem: "ANDROID",
-  applicationCategory: "HealthApplication",
-  url: `${SITE}/app`,
-  publisher: { "@type": "Organization", name: "Novablitz Smart Fitness Pvt Ltd" },
+  legalName: COMPANY,
+  url: `${SITE}/`,
+  logo: `${SITE}/logo.png`,
+  image: `${SITE}/share.jpg`,
+  description: "One-on-one online fitness coaching in India: diet and workout plans made by a coach around Indian food, a fitness app and supplements picked by coaches.",
+  founder: { "@type": "Person", name: GRIEVANCE.name, jobTitle: "Founder and coach" },
+  email: EMAIL,
+  telephone: PHONES[0],
+  contactPoint: PHONES.map((telephone) => ({ "@type": "ContactPoint", contactType: "customer service", telephone, email: EMAIL, areaServed: "IN" })),
+  address: OFFICES.map(({ city, line }) => {
+    const [streetAddress, addressRegion] = line.split(", ");
+    return { "@type": "PostalAddress", streetAddress, addressLocality: city, addressRegion, addressCountry: "IN" };
+  }),
+  areaServed: "IN",
 };
+const SITE_LD = { "@type": "WebSite", "@id": `${SITE}/#site`, name: "Transformica", alternateName: ["Transformica fitness", "transformica.in"], url: `${SITE}/`, inLanguage: "en-IN", publisher: US };
+const APP_LD = { "@type": "MobileApplication", name: "Transformica", operatingSystem: "ANDROID", applicationCategory: "HealthApplication", url: `${SITE}/app`, publisher: US };
+
+/** Home, then the pages above this one, then this one. */
+const trail = (...steps) => ({
+  "@type": "BreadcrumbList",
+  itemListElement: [["Home", "/"], ...steps].map(([name, at], i) => ({ "@type": "ListItem", position: i + 1, name, item: SITE + at })),
+});
+const SHORT = {
+  ...Object.fromEntries(GOAL_PAGES.map((g) => [g.page, g.label])),
+  app: "The app", "protein-calculator": "Protein calculator", "calorie-calculator": "Calorie calculator", recipes: "Recipes", articles: "Diet charts and guides", supplements: "Supplements", about: "About us", "fitness-test": "Fitness test", contact: "Contact", refunds: "Refunds", delivery: "Delivery", privacy: "Privacy", terms: "Terms",
+};
+const listLd = (path, list) => ({ "@type": "ItemList", numberOfItems: list.length, itemListElement: list.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: r.title, url: SITE + path(r) })) });
 
 /** What Google needs to show a recipe as a recipe. */
+const RECIPES_FROM = "2026-12-28"; // the day the recipes went up
+const SUITS = { veg: ["VegetarianDiet"], vegan: ["VeganDiet", "VegetarianDiet"] };
+const FOREIGN = /shakshuka|French toast|garlic butter|skillet|Sheet-pan|smoothie|overnight oats|cold coffee|oatmeal|power bowl|yogurt bowl|tofu bites|breast salad|scrambled/i;
 function recipeLd(r) {
+  const diets = (SUITS[r.diet] ?? []).map((d) => `https://schema.org/${d}`);
   return {
-    "@context": "https://schema.org",
     "@type": "Recipe",
     name: r.title,
     description: r.summary,
-    ...(r.photo ? { image: [`${SITE}${r.photo}`] } : {}),
+    image: [pictureOf(r), ownShare("recipe", r.slug)].filter(Boolean).map((at) => SITE + at),
+    author: US,
+    publisher: US,
+    datePublished: r.date ?? RECIPES_FROM,
+    inLanguage: "en-IN",
     totalTime: `PT${r.minutes}M`,
-    recipeYield: `${r.serves} servings`,
-    recipeCategory: r.meals.join(", "),
-    ...(r.region ? { recipeCuisine: "Indian" } : {}),
+    recipeYield: [String(r.serves), `${r.serves} ${r.serves === 1 ? "serving" : "servings"}`],
+    recipeCategory: r.meals.map((m) => m[0].toUpperCase() + m.slice(1)).join(", "),
+    ...(FOREIGN.test(r.title) ? {} : { recipeCuisine: "Indian" }),
+    keywords: [`${r.title} recipe`, ...(r.per.protein >= 18 ? ["high protein"] : []), ...(r.per.kcal <= 350 ? ["low calorie"] : []), ...(r.goodFor.includes("pcos") ? ["PCOS"] : []), ...(r.jain ? ["Jain"] : []), `${r.per.protein} g protein`].join(", "),
+    ...(diets.length ? { suitableForDiet: diets } : {}),
     recipeIngredient: r.ingredients.map((i) => [i.amount, i.text].filter(Boolean).join(" ")),
-    recipeInstructions: r.steps.map((s) => ({ "@type": "HowToStep", text: s.text })),
-    nutrition: { "@type": "NutritionInformation", calories: `${r.per.kcal} calories`, proteinContent: `${r.per.protein} g` },
+    recipeInstructions: r.steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, text: s.text })),
+    nutrition: { "@type": "NutritionInformation", servingSize: "1 serving", calories: `${r.per.kcal} calories`, proteinContent: `${r.per.protein} g` },
   };
 }
 const articleLd = (a) => ({
-  "@context": "https://schema.org",
   "@type": "Article",
   headline: a.title,
   description: a.summary,
+  image: [`${SITE}${shareOf("article", a.slug)}`],
   datePublished: a.date,
-  author: { "@type": "Organization", name: "Transformica", url: SITE },
-  publisher: { "@type": "Organization", name: "Transformica", logo: `${SITE}/logo.png` },
+  dateModified: a.updated ?? a.date,
+  inLanguage: "en-IN",
+  mainEntityOfPage: SITE + pathFor("article", a.slug),
+  author: US,
+  publisher: US,
 });
 
-/** Every recipe and article as a page: its address, title and description. */
+const pictureOf = (r) => r.photo ?? `/recipes/art/${r.art}-big.webp`;
+/** The picture a shared link shows: public/share/<page>.jpg, 1200 × 630, or the site's own. */
+const PUBLIC = path.resolve(import.meta.dirname, "../public");
+const ownShare = (id, slug) => {
+  const at = `/share/${slug ? `${id}-${slug}` : id}.jpg`;
+  return fs.existsSync(path.join(PUBLIC, at)) ? at : null;
+};
+const shareOf = (id, slug) => ownShare(id, slug) ?? "/share.jpg";
+
+/** Every recipe, article and list of recipes as a page: its address, title and description. */
 function items() {
   const all = readContent({ drafts: !!process.env.SHOW_DRAFTS });
-  return Object.keys(COLLECTIONS).flatMap((id) =>
-    all[COLLECTIONS[id].list].map((x) => ({
-      id,
-      slug: x.slug,
-      picture: id === "recipe" ? (x.photo ?? `/recipes/art/${x.art}-big.webp`) : undefined,
-      path: pathFor(id, x.slug),
-      title: id === "recipe" ? `${x.title}: ${x.per.protein} g protein in ${x.minutes} minutes | Transformica` : `${x.title} | Transformica`,
-      description: x.summary,
-      hidden: x.draft,
-      ld: id === "recipe" ? recipeLd(x) : articleLd(x),
-    })),
-  );
+  const recipe = (x) => ({ picture: pictureOf(x), ...recipeMeta(x), image: pictureOf(x), ld: [recipeLd(x), trail(["Recipes", "/recipes"], [x.title, pathFor("recipe", x.slug)])] });
+  const article = (x) => ({ ...articleMeta(x), type: "article", changed: x.updated ?? x.date, ld: [articleLd(x), trail([SHORT.articles, "/articles"], [x.title, pathFor("article", x.slug)])] });
+  const pages = Object.entries({ recipe, article }).flatMap(([id, more]) => all[COLLECTIONS[id].list].map((x) => ({ id, slug: x.slug, path: pathFor(id, x.slug), hidden: x.draft, ...more(x) })));
+  const lists = Object.keys(RECIPE_LISTS).map((slug) => {
+    const { list, name } = listOf(slug, all.recipes);
+    const at = pathFor("recipe-list", slug);
+    return { id: "recipe-list", slug, ...metaOf("recipe-list", slug), picture: pictureOf(list[0]), hidden: !list.length, ld: [listLd((r) => pathFor("recipe", r.slug), list), trail(["Recipes", "/recipes"], [name, at])] };
+  });
+  const ld = {
+    recipes: listLd((r) => pathFor("recipe", r.slug), all.recipes.filter((r) => !r.draft)),
+    articles: listLd((a) => pathFor("article", a.slug), all.articles.filter((a) => !a.draft)),
+  };
+  return { all: [...pages, ...lists], ld };
 }
 
 function head(p) {
   const url = SITE + p.path;
+  const share = SITE + shareOf(p.id, p.slug);
+  const graph = [...[p.ld ?? []].flat(), p.path === "/" ? SITE_LD : undefined, WHO].filter(Boolean);
   return [
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
-    `<meta name="robots" content="${p.hidden ? "noindex" : "index, follow"}" />`,
+    `<meta name="robots" content="${p.hidden ? "noindex" : "index, follow, max-image-preview:large"}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<meta property="og:type" content="website" />`,
+    `<meta property="og:type" content="${p.type ?? "website"}" />`,
     `<meta property="og:site_name" content="Transformica" />`,
     `<meta property="og:locale" content="en_IN" />`,
     `<meta property="og:title" content="${esc(p.title)}" />`,
     `<meta property="og:description" content="${esc(p.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta property="og:image" content="${SITE}/share.jpg" />`,
+    `<meta property="og:image" content="${share}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Transformica: coach-made plans for real Indian life" />`,
+    `<meta property="og:image:alt" content="${esc(p.title)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(p.title)}" />`,
     `<meta name="twitter:description" content="${esc(p.description)}" />`,
-    `<meta name="twitter:image" content="${SITE}/share.jpg" />`,
-    p.ld ? `<script type="application/ld+json">${JSON.stringify(p.ld).replaceAll("<", "\\u003c")}</script>` : "",
+    `<meta name="twitter:image" content="${share}" />`,
+    `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replaceAll("<", "\\u003c")}</script>`,
   ]
-    .filter(Boolean)
     .map((l) => `    ${l}`)
     .join("\n");
 }
@@ -142,8 +195,22 @@ async function drawer(root) {
 
 const devPage = (pathname) => {
   const { page, slug } = routeFor(pathname);
-  return COLLECTIONS[page] ? { ...COLLECTIONS[page], path: pathFor(page, slug) } : PAGES[page];
+  return { id: page, slug, ...metaOf(page, slug) };
 };
+
+/** Answers "/pcos/" by going to "/pcos", so a slash at the end isn't a dead end. */
+const withoutSlash = (at) => `<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="UTF-8" />
+<title>Transformica</title>
+<link rel="canonical" href="${SITE}${at}" />
+<script>location.replace("${at}" + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0; url=${at}" />
+</head>
+<body><a href="${at}">Open the page</a></body>
+</html>
+`;
 
 export function pages() {
   let outDir = "dist";
@@ -175,7 +242,7 @@ export function pages() {
       const opening = (id, size = "") => Object.values(bundle).find((f) => f.type === "asset" && f.originalFileNames?.some((n) => n.replaceAll("\\", "/").endsWith(`src/assets/goals/${OPENINGS[id] ?? id}${size}.webp`)));
       const needs = (id, slug) => {
         const need = collect(from(files[id]), new Set());
-        if (slug) collect(from(`\0virtual:${COLLECTIONS[id].list}/${slug}`), need);
+        if (slug && COLLECTIONS[id]) collect(from(`\0virtual:${COLLECTIONS[id].list}/${slug}`), need);
         const js = [...need].filter((f) => !shipped.has(f));
         // styles: what a file borrows from others first, its own last, so a page can
         // change the shared ones. It's the order its code would have added them in.
@@ -233,14 +300,17 @@ export function pages() {
         .filter(Boolean)
         .map((f) => `\n    <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${f}" />`)
         .join("");
-      const all = items();
+      const { all, ld } = items();
       const { render, done } = await drawer(root);
-      const write = async (name, p, extra = "") => {
+      const put = (name, text) => {
         const file = path.join(outDir, name);
         fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, text);
+      };
+      const write = async (name, p, extra = "") => {
         const words = NOT_DRAWN.has(p.id) ? "" : await render(p.path);
-        fs.writeFileSync(
-          file,
+        put(
+          name,
           html
             .replace(SLOT, () => `${head(p)}${fonts}${extra}`.trimStart())
             .replace("</head>", () => `${styles(p.id, p.slug)}</head>`)
@@ -249,23 +319,25 @@ export function pages() {
       };
       // an empty list isn't worth showing to anyone who searches
       const empty = (id) => Object.entries(COLLECTIONS).some(([, c]) => c.list === id && !all.some((p) => p.path.startsWith(`${PAGES[id].path}/`)));
-      const list = Object.entries(PAGES).map(([id, p]) => ({ id, ...p, hidden: p.hidden || empty(id), ld: id === "app" ? APP_LD : undefined }));
+      const list = Object.entries(PAGES).map(([id, p]) => ({ id, ...p, hidden: p.hidden || empty(id), ld: [id === "app" ? APP_LD : [], ld[id] ?? [], SHORT[id] ? trail([SHORT[id], p.path]) : []].flat() }));
       for (const p of list) {
         const extra = `\n${p.id === "home" ? preload : early(p.id)}`;
         await write(p.id === "home" ? "index.html" : `${p.path.slice(1)}.html`, p, extra);
         // /recipes is a page and a folder: a copy inside answers "/recipes/" too
         if (Object.values(COLLECTIONS).some((c) => c.list === p.id)) await write(`${p.path.slice(1)}/index.html`, p, extra);
+        else if (p.id !== "home" && p.id !== "not-found") put(`${p.path.slice(1)}/index.html`, withoutSlash(p.path));
       }
       for (const p of all) {
         const picture = p.picture ? `\n    <link rel="preload" as="image" href="${p.picture}" fetchpriority="high" />` : "";
         await write(`${p.path.slice(1)}.html`, p, `${picture}\n${early(p.id, p.slug)}`);
+        put(`${p.path.slice(1)}/index.html`, withoutSlash(p.path));
       }
       done();
       const urls = [...list, ...all].filter((p) => !p.hidden);
       fs.writeFileSync(
         path.join(outDir, "sitemap.xml"),
-        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-          .map((p) => `  <url><loc>${SITE}${p.path}</loc></url>`)
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls
+          .map((p) => `  <url><loc>${SITE}${p.path}</loc>${p.changed ? `<lastmod>${p.changed}</lastmod>` : ""}${p.image ? `<image:image><image:loc>${SITE}${p.image}</image:loc></image:image>` : ""}</url>`)
           .join("\n")}\n</urlset>\n`,
       );
     },

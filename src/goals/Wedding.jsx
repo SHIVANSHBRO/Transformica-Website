@@ -622,7 +622,7 @@ export default function Wedding() {
   return (
     <GoalPage theme="wedding" sources={SOURCES} ask={ASK}>
       <GoalHero
-        title="Be wedding-ready without a crash diet."
+        title="Lose weight for your wedding, without a crash diet."
         lede="Tell us the date. Your coach counts back from it and plans your food and training around shopping, fittings and five functions. Your clothes fit, and you still have the energy to dance."
         facts={["For brides, grooms and the parents in every photo", "Certified dietitians behind your coach", "7-day money-back on Pro and Pro Max"]}
         stage={<DateStage today={today} text={text} change={change} weeks={weeks} days={days} />}

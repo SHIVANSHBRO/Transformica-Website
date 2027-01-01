@@ -560,7 +560,7 @@ export default function Injury() {
   return (
     <GoalPage theme="injury" sources={SOURCES} ask={ASK}>
       <GoalHero
-        title="Back to full strength, step by step."
+        title="Injury rehab that takes you back to full strength."
         lede="Pain fading is halfway. The other half is getting the muscle and the trust back, and that part is easy to give up on alone. Your coach takes you through it, alongside your physio."
         facts={["Planned around your injury, scan or surgery", "A 1-on-1 check-in with your coach every week", "7-day money-back guarantee"]}
         stage={<Xray />}

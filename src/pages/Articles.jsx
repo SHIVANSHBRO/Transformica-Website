@@ -1,20 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
-import { MessageCircle, Search } from "lucide-react";
+import { ArrowRight, MessageCircle, Search } from "lucide-react";
 import articles from "virtual:articles";
 import { Key } from "../components/Key.jsx";
-import { TopicArt } from "../components/TopicArt.jsx";
+import { Cover } from "../components/Cover.jsx";
 import { ARTICLE_TOPICS } from "../data/recipeFilters.js";
 import { whatsappLink } from "../lib/contact.js";
 import { readableDate, topicName } from "../lib/articles.js";
 import { PageLink, query } from "../lib/router.jsx";
 import "../styles/articles.css";
 
-const PAGE = 20;
+const PAGE = 24;
+const START = [
+  { slug: "indian-diet-plan-for-weight-loss", label: "Weight loss: 7 days at 1,500 calories" },
+  { slug: "pcos-diet-chart", label: "PCOS and PCOD: 7 days of meals" },
+  { slug: "thyroid-diet-chart", label: "Thyroid: meals around your tablet" },
+  { slug: "vegetarian-diet-for-muscle-gain", label: "Muscle: 130 g of protein, vegetarian" },
+].filter((s) => articles.some((a) => a.slug === s.slug));
 
 function Row({ a, lead }) {
   return (
-    <article className={lead ? "ar-lead" : "ar-row"}>
-      <TopicArt topic={a.topic} />
+    <article className={lead ? "ar-lead" : "ar-card"}>
+      <Cover a={a} eager={lead} />
       <div>
         <p className="ar-meta">
           <span>{topicName(a.topic)}</span>
@@ -59,9 +65,26 @@ export default function Articles() {
   return (
     <div className="ar">
       <header className="ar-hero">
-        <div className="tx-wrap">
-          <h1 className="tx-h1">Clear answers on food, fat loss and training.</h1>
-          <p className="tx-lede">Short reads for Indian kitchens and busy weeks. Every health claim links to where it comes from.</p>
+        <div className="tx-wrap ar-hero__in">
+          <div>
+            <h1 className="tx-h1">Indian diet charts and guides, with the numbers done.</h1>
+            <p className="tx-lede">Weight loss, PCOS, thyroid, pregnancy and muscle. Each chart has its protein and calories worked out, and every health claim links to where it comes from.</p>
+          </div>
+          {START.length > 0 && (
+            <nav className="ar-start" aria-labelledby="start-t">
+              <p id="start-t">Start with a chart</p>
+              <ul>
+                {START.map((s) => (
+                  <li key={s.slug}>
+                    <PageLink to="article" slug={s.slug}>
+                      {s.label}
+                      <ArrowRight size={19} aria-hidden="true" />
+                    </PageLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
       </header>
       {articles.length === 0 ? (
@@ -79,7 +102,7 @@ export default function Articles() {
           </div>
         </div>
       ) : (
-        <section className="tx-wrap ar-main" aria-label="Articles">
+        <section className="tx-wrap ar-main" aria-label="Diet charts and guides">
           <div className="ar-tools">
             <div className="ar-topics" role="group" aria-label="Topic">
               {[{ id: "", label: "All" }, ...topics].map((t) => (
@@ -90,12 +113,12 @@ export default function Articles() {
             </div>
             <label className="ar-search">
               <Search size={19} aria-hidden="true" />
-              <span className="tx-sr">Search articles</span>
-              <input type="search" value={q} maxLength={60} placeholder="Search articles" autoComplete="off" onChange={(e) => setQ(e.target.value)} />
+              <span className="tx-sr">Search the guides</span>
+              <input type="search" value={q} maxLength={60} placeholder="Search the guides" autoComplete="off" onChange={(e) => setQ(e.target.value)} />
             </label>
           </div>
           <p className="tx-sr" aria-live="polite">
-            {list.length} {list.length === 1 ? "article" : "articles"}
+            {list.length} {list.length === 1 ? "guide" : "guides"}
           </p>
           {first ? (
             <>
@@ -111,7 +134,7 @@ export default function Articles() {
               )}
               {rest.length > many && (
                 <Key variant="light" onClick={() => setMany(many + PAGE)}>
-                  Show more articles
+                  Show more guides
                 </Key>
               )}
             </>

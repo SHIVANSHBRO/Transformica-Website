@@ -357,7 +357,7 @@ export default function About() {
       <header className="ab-hero tx-on-ink">
         <div className="tx-wrap ab-hero__inner">
           <div>
-            <h1 className="tx-h1 ab-title">Private, personal coaching for demanding lives.</h1>
+            <h1 className="tx-h1 ab-title">Private, personal fitness coaching for demanding lives.</h1>
             <p className="tx-lede ab-lede">
               We coach founders, senior professionals and families living abroad who want real results without the noise: a
               plan built around their calendar, a coach who knows their history, and complete discretion.

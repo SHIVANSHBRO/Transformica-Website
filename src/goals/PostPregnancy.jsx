@@ -331,7 +331,7 @@ export default function PostPregnancy() {
   return (
     <GoalPage theme="baby" sources={SOURCES} ask={ASK}>
       <FigureHero
-        title="You made a person. Now let's get you strong again."
+        title="You made a person. Let's get you strong after pregnancy."
         lede="A coach who plans around feeds, broken sleep and healing. Your deep muscles first, then strength, then fat loss, at home and in short sessions."
         facts={["Normal and C-section births, six weeks to two years on", "Certified dietitians behind your coach", "7-day money-back on Pro and Pro Max"]}
         scene={MotherScene}

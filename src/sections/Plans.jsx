@@ -77,7 +77,11 @@ export function Plans() {
             <PageLink className="tx-link" to="fitness-test">
               Take the 2-minute test
             </PageLink>{" "}
-            and it recommends a plan.
+            and it recommends a plan. Comparing prices? See{" "}
+            <PageLink className="tx-link" to="article" slug="online-fitness-coach-cost-india">
+              what fitness coaches cost in India
+            </PageLink>
+            .
           </p>
           <p className="tx-plans__fine">
             Pro, Pro Care and Pro Max include a 7-day money-back guarantee from the date of purchase. Lite isn't refundable

@@ -557,7 +557,7 @@ export default function Muscle() {
   return (
     <GoalPage theme="muscle" sources={SOURCES} ask={ASK}>
       <GoalHero
-        title="Muscle, week by week."
+        title="Build muscle, week by week."
         lede="Drag through twelve weeks of lifting and watch it grow. Behind each week is a coach who sets your weights, counts your sets and gets enough protein out of your own kitchen."
         facts={["For the gym or for home, from your first day", "Vegetarian, egg and non-veg plans", "7-day money-back on Pro and Pro Max"]}
         note={

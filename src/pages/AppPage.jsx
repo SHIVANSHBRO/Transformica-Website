@@ -248,7 +248,7 @@ export default function AppPage() {
               Your coach's plan, in{"\u00a0"}your pocket.
             </h1>
             <p className="tx-lede ap-hero__lede">
-              Say what you ate and it's logged. Have your reps counted and your form checked, message your coach, and see one
+              Say what you ate, and its calories and protein are logged. Have your reps counted and your form checked, message your coach, and see one
               score for the week. All of it built around the plan your coach writes for you.
             </p>
             <div className="ap-hero__actions" id="hero-ctas">

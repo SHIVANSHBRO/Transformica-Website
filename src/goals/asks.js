@@ -12,6 +12,7 @@ export const ASKS = {
   "glp-1": "Hi Transformica, I'd like to know about your doctor-led GLP-1 programme.",
   challenge: "Hi Transformica, I'd like to join the 13-week challenge (₹2,999, starting 10 January).",
   "protein-calculator": "Hi Transformica, I used the protein calculator and I'd like a coach to plan my meals.",
+  "calorie-calculator": "Hi Transformica, I used the calorie calculator and I'd like a coach to plan my meals.",
   recipes: "Hi Transformica, I found your recipes and I'd like a coach to plan my meals.",
   recipe: "Hi Transformica, I'm cooking from your recipes and I'd like a coach to plan my meals.",
 };

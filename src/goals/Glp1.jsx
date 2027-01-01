@@ -755,7 +755,7 @@ export default function Glp1() {
   return (
     <GoalPage theme="glp" sources={SOURCES} ask={ASK}>
       <FigureHero
-        title="A GLP-1 programme that starts with a doctor."
+        title="A GLP-1 weight loss programme that starts with a doctor."
         lede="Get your blood tests done at any lab you like. A specialist analyses your blood work, talks to you on a voice call and prescribes a GLP-1 only if you need one. A dietitian and a coach plan your food, your strength training and the months after."
         facts={["A voice call with a specialist included", "Blood tests at a lab you choose", "A 1-on-1 check-in with your coach every week"]}
         other={

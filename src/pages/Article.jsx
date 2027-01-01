@@ -1,11 +1,13 @@
 import { useEffect } from "react";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
 import articles, { load } from "virtual:articles";
 import { Key } from "../components/Key.jsx";
-import { TopicArt } from "../components/TopicArt.jsx";
+import { Cover } from "../components/Cover.jsx";
+import { GOAL_PAGES } from "../data/goalPages.js";
 import { nextReads, readableDate, topicName } from "../lib/articles.js";
 import { whatsappLink } from "../lib/contact.js";
 import { PageLink, setMeta, useRouter } from "../lib/router.jsx";
+import { articleMeta } from "../lib/itemMeta.js";
 import { COLLECTIONS, PAGES, pathFor, routeFor } from "../lib/routes.js";
 import { useItem } from "../lib/useItem.js";
 import NotFound from "./NotFound.jsx";
@@ -21,7 +23,13 @@ function Go({ href, children }) {
     );
   const [path, anchor] = href.split("#");
   const { page, slug } = routeFor(path);
-  return page === "not-found" ? <a href={href}>{children}</a> : <PageLink to={page} slug={slug} anchor={anchor}>{children}</PageLink>;
+  return page === "not-found" ? (
+    <a href={href}>{children}</a>
+  ) : (
+    <PageLink to={page} slug={slug} anchor={anchor}>
+      {children}
+    </PageLink>
+  );
 }
 
 const Text = ({ c }) =>
@@ -61,9 +69,58 @@ function Block({ b }) {
           <Text c={b.c} />
         </aside>
       );
+    case "moves":
+      return (
+        <ol className="ar-moves">
+          {b.items.map((m) => (
+            <li key={m.name}>
+              <img src={m.pic} alt={m.name} loading="lazy" decoding="async" draggable="false" />
+              <div>
+                <h3>{m.name}</h3>
+                <p>
+                  <Text c={m.c} />
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      );
+    case "day":
+      return (
+        <section className="ar-day">
+          <h3>{b.title}</h3>
+          <p className="ar-day__sum tx-num">
+            <b>{b.protein} g</b> protein, <b>{b.kcal.toLocaleString("en-IN")}</b> calories
+          </p>
+          <div className="ar-table ar-table--num ar-table--day" tabIndex={0} role="group" aria-label={`${b.title}, as a table`}>
+            <table>
+              <thead>
+                <tr>
+                  {["Meal", "What to eat", "Protein", "Calories"].map((h) => (
+                    <th key={h} scope="col">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {b.rows.map((r, i) => (
+                  <tr key={i}>
+                    {r.map((c, k) => (
+                      <td key={k}>
+                        <Text c={c} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      );
     case "table":
       return (
-        <div className="ar-table" tabIndex={0} role="group" aria-label="Table">
+        <div className={`ar-table ${b.num ? "ar-table--num" : ""}`} tabIndex={0} role="group" aria-label="Table">
           <table>
             <thead>
               <tr>
@@ -101,7 +158,7 @@ export default function Article() {
   const { slug } = useRouter();
   const a = useItem(load, slug);
   useEffect(() => {
-    if (a) setMeta({ title: `${a.title} | Transformica`, description: a.summary, path: pathFor("article", slug), hidden: a.draft });
+    if (a) setMeta({ ...articleMeta(a), path: pathFor("article", slug), hidden: a.draft });
     else if (a === null) setMeta({ ...PAGES["not-found"], path: pathFor("article", slug) });
   }, [a, slug]);
 
@@ -115,27 +172,31 @@ export default function Article() {
     );
   const parts = a.blocks.filter((b) => b.t === "h2");
   const next = nextReads(articles, a);
+  const goal = GOAL_PAGES.find((g) => g.page === a.goal);
   return (
     <article className="ar ar-one">
       <header className="ar-one__top">
-        <div className="tx-wrap">
-          <PageLink className="ar-back" to={COLLECTIONS.article.list}>
-            <ArrowLeft size={18} aria-hidden="true" /> All articles
-          </PageLink>
-          <h1 className="tx-h1">{a.title}</h1>
-          <p className="tx-lede">{a.summary}</p>
-          <p className="ar-meta">
-            <span>{topicName(a.topic)}</span>
-            <time dateTime={a.date}>{readableDate(a.date)}</time>
-            <span className="tx-num">{a.minutes} min read</span>
-            {a.draft && <span className="ar-draft">Draft, only on this computer</span>}
-          </p>
+        <div className="tx-wrap ar-one__open">
+          <div>
+            <PageLink className="ar-back" to={COLLECTIONS.article.list}>
+              <ArrowLeft size={18} aria-hidden="true" /> All diet charts and guides
+            </PageLink>
+            <h1 className="tx-h1">{a.title}</h1>
+            <p className="tx-lede">{a.summary}</p>
+            <p className="ar-meta">
+              <span>{topicName(a.topic)}</span>
+              <time dateTime={a.updated ?? a.date}>{a.updated ? `Updated ${readableDate(a.updated)}` : readableDate(a.date)}</time>
+              <span className="tx-num">{a.minutes} min read</span>
+              {a.draft && <span className="ar-draft">Draft, only on this computer</span>}
+            </p>
+          </div>
+          <Cover a={a} eager />
         </div>
       </header>
       <div className="tx-wrap ar-one__in">
         {parts.length > 1 && (
           <nav className="ar-toc" aria-labelledby="toc-t">
-            <p id="toc-t">In this article</p>
+            <p id="toc-t">In this guide</p>
             <ol>
               {parts.map((p) => (
                 <li key={p.id}>
@@ -157,8 +218,14 @@ export default function Article() {
               <MessageCircle size={19} aria-hidden="true" />
               Ask a coach
             </Key>
+            {goal && (
+              <PageLink className="ar-ask__more" to={goal.page}>
+                {goal.label}: see how our coaches plan it
+                <ArrowRight size={18} aria-hidden="true" />
+              </PageLink>
+            )}
           </div>
-          <p className="ar-fine">This is general information for adults and doesn't replace advice from your own doctor.</p>
+          <p className="ar-fine">General information for adults, written by Transformica. It isn't medical advice.</p>
         </div>
       </div>
       {next.length > 0 && (
@@ -170,7 +237,7 @@ export default function Article() {
             <ul>
               {next.map((x) => (
                 <li key={x.slug}>
-                  <TopicArt topic={x.topic} />
+                  <Cover a={x} />
                   <h3>
                     <PageLink to="article" slug={x.slug}>
                       {x.title}

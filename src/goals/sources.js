@@ -35,6 +35,10 @@ export const SOURCES = {
   ninRda: { title: "Nutrient requirements for Indians: recommended dietary allowances, brief note", from: "ICMR-National Institute of Nutrition, 2020", url: "https://www.nin.res.in/rdabook/brief_note.pdf" },
   ifct: { title: "Indian Food Composition Tables", from: "National Institute of Nutrition, 2017", url: "https://nin.res.in/ebooks/IFCT2017.pdf" },
   mifflin: { title: "A new predictive equation for resting energy expenditure in healthy individuals", from: "American Journal of Clinical Nutrition, 1990. 498 people", url: doi("10.1093/ajcn/51.2.241") },
+  mifflinCheck: { title: "Comparison of predictive equations for resting metabolic rate in healthy nonobese and obese adults", from: "Journal of the American Dietetic Association, 2005", url: doi("10.1016/j.jada.2005.02.005") },
+  bmiIndia: { title: "Consensus statement for diagnosis of obesity, abdominal obesity and the metabolic syndrome for Asian Indians", from: "Journal of the Association of Physicians of India, 2009", url: "https://pubmed.ncbi.nlm.nih.gov/19582986/" },
+  ninDiet: { title: "Dietary guidelines for Indians", from: "ICMR-National Institute of Nutrition", url: "https://nin.res.in/downloads/DietaryGuidelinesforNINwebsite.pdf" },
+  walking: { title: "2011 Compendium of Physical Activities", from: "Medicine & Science in Sports & Exercise, 2011", url: doi("10.1249/MSS.0b013e31821ece12") },
   // losing fat, keeping muscle
   protein: { title: "Enhanced protein intake on maintaining muscle mass in adults with overweight or obesity", from: "Clinical Nutrition ESPEN, 2024. 47 trials, 3,218 people", url: doi("10.1016/j.clnesp.2024.06.030") },
   build: { title: "Effect of protein supplementation on resistance training-induced gains in muscle mass and strength", from: "British Journal of Sports Medicine, 2018. 49 studies, 1,863 people", url: doi("10.1136/bjsports-2017-097608") },

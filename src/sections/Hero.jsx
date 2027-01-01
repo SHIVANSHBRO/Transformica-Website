@@ -37,7 +37,7 @@ export function Hero() {
       <div className="tx-hero__inner">
         <div className="tx-hero__copy">
           <h1 id="hero-title" className="tx-hero__title">
-            Coach-made plans, built for Indian kitchens and real life.
+            Online fitness coaching, built for Indian kitchens and real life.
           </h1>
           <p className="tx-hero__lede">
             A real coach builds your meals and workouts around your food and your schedule, then checks in every week on

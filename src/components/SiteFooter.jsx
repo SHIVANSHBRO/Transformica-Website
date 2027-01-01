@@ -5,6 +5,7 @@ import { BrandMark } from "./BrandMark.jsx";
 import { Key } from "./Key.jsx";
 import { COMPANY, OFFICES } from "../data/company.js";
 import { GOAL_PAGES } from "../data/goalPages.js";
+import { POPULAR } from "../data/guides.js";
 import { EMAIL, PHONES, whatsappLink } from "../lib/contact.js";
 import { tapHaptic } from "../lib/haptics.js";
 import { PageLink } from "../lib/router.jsx";
@@ -15,8 +16,9 @@ const EXPLORE = [
   { label: "The app", to: "app" },
   { label: "Supplements", to: "supplements" },
   { label: "Protein calculator", to: "protein-calculator" },
+  { label: "Calorie calculator", to: "calorie-calculator" },
   counts.recipes > 0 && { label: "Recipes", to: "recipes" },
-  counts.articles > 0 && { label: "Articles", to: "articles" },
+  counts.articles > 0 && { label: "Diet charts and guides", to: "articles" },
   { label: "About us", to: "about" },
   { label: "Common questions", to: "home", anchor: "faq" },
 ].filter(Boolean);
@@ -122,6 +124,23 @@ export function SiteFooter() {
               ))}
             </ul>
           </nav>
+
+          {counts.articles > 0 && (
+            <nav className="foot__col" aria-labelledby="foot-guides">
+              <h2 id="foot-guides" className="foot__title">
+                Free guides
+              </h2>
+              <ul>
+                {POPULAR.map((g) => (
+                  <li key={g.slug}>
+                    <PageLink className="foot__link" to={g.to} slug={g.slug}>
+                      {g.label}
+                    </PageLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
 
           <div className="foot__col foot__col--offices">
             <h2 className="foot__title">Offices</h2>
