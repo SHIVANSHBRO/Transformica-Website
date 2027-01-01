@@ -1,5 +1,5 @@
 import { RotateCcw, Stethoscope, TrendingUp, UserCheck } from "lucide-react";
-import { LegalContact, LegalPage } from "../components/LegalPage.jsx";
+import { Complaints, LegalContact, LegalPage } from "../components/LegalPage.jsx";
 import { PageLink } from "../lib/router.jsx";
 import { LEAST_KG, PLACES, PRIZES, WEEKS } from "../data/challenge.js";
 import { CHALLENGE, rupees } from "../data/plans.js";
@@ -97,6 +97,10 @@ const SECTIONS = [
           <li>Transformica Lite and supplement purchases are non-refundable once activated or delivered.</li>
           <li>Refunds are made to the original payment method within 7 to 14 business days of approval.</li>
         </ul>
+        <p>
+          <PageLink to="refunds">Cancellation and refunds</PageLink> explains all of this in plain words, and <PageLink to="delivery">Delivery</PageLink>{" "}
+          says how each thing reaches you.
+        </p>
         <p>Purchases made through Google Play are also subject to Google Play's own billing and refund terms.</p>
       </>
     ),
@@ -110,26 +114,38 @@ const SECTIONS = [
         <ul>
           <li>
             <strong>Joining:</strong> the fee is {rupees(CHALLENGE.price)}, paid once, and covers Transformica Pro for 3 months. There are {PLACES} places
-            at this price. You must be 18 or older, and you must send your first check-in photo between 3 and 9 January 2027. The challenge is
-            meant for people with at least {LEAST_KG} kg to lose.
+            at this price, and after that the price is {rupees(CHALLENGE.next)}. Joining closes on 9 January 2027 at 11:59 pm, Indian time. You must be 18 or
+            older, and you must send your first check-in photo between 3 and 9 January 2027. The challenge is meant for people with at least {LEAST_KG} kg
+            to lose.
           </li>
           <li>
             <strong>Check-in photos:</strong> you hold that day's newspaper with the date easy to read, and your weight is visible in the
-            same photo or in a second one. Photos must come straight from a camera. Photos made or changed with AI, filters or editing apps aren't accepted.
+            same photo or in a second one. You weigh yourself in the morning, before food, in light clothes and on the same scale each time. Photos must come straight from a camera. Photos made or changed with AI, filters or editing apps aren't accepted.
           </li>
           <li>
             <strong>Getting the fee back:</strong> we refund the full {rupees(CHALLENGE.price)} if you meet both conditions. First, in every one of the {WEEKS} weeks you
-            log your meals in the app on at least 6 days, complete and log the workouts your coach planned, and send your weight and a photo. Second, you lose
-            at least {LEAST_KG} kg between your first and your final check-in. We check the records on 11 April 2027.
+            log your meals in the app on at least 6 days (on an iPhone, with your coach on WhatsApp until the iPhone app is out), complete and log the workouts your coach planned, and send your weight and a photo. Second, you lose
+            at least {LEAST_KG} kg between your first and your final check-in. We check the records on 11 April 2027 and make the refund within 7 to 14
+            working days after that.
           </li>
           <li>
             <strong>No 7-day guarantee:</strong> the 7-day money-back guarantee doesn't cover the challenge. If you don't meet the
             conditions above, the fee isn't refunded.
           </li>
           <li>
-            <strong>Prizes:</strong> the three best transformations among women and the three best among men, chosen by Transformica, win
-            supplement stacks worth {PRIZES.map((p) => rupees(p.worth)).join(" / ")} (first, second and third). To win one, you must have lost at least {LEAST_KG} kg between
+            <strong>Your health:</strong> don't starve yourself or cut down on water to reach a number. If you lose more than about 1.5 kg in a
+            week, your coach checks how you're eating. We can pause or end your challenge if carrying on isn't safe for you. You keep your coach and your
+            plan until your 3 months are over.
+          </li>
+          <li>
+            <strong>Prizes:</strong> the three best transformations among women and the three best among men win
+            supplement stacks worth {PRIZES.map((p) => rupees(p.worth)).join(" / ")} at MRP (first, second and third). To win one, you must have lost at least {LEAST_KG} kg between
             your first and your final check-in, and followed the photo rules. We announce the winners on 15 April 2027.
+          </li>
+          <li>
+            <strong>How winners are chosen:</strong> we rank people by the percentage of their starting weight they lost between their first and final
+            check-in. If two people are level, the change in their photos decides. Transformica's coaches are the judges, and their decision is final. Any
+            tax due on a prize is dealt with as Indian law requires, and we tell the winner about it before they accept.
           </li>
           <li>
             <strong>Photo check:</strong> final photos go through a check on our server that looks for AI. If a photo was made or changed with AI, you
@@ -251,6 +267,7 @@ const SECTIONS = [
       </p>
     ),
   },
+  { id: "complaints", title: "Complaints", body: <Complaints /> },
   { id: "contact", title: "Contact us", body: <LegalContact /> },
 ];
 
@@ -259,7 +276,7 @@ export default function Terms() {
     <LegalPage
       title="Terms and conditions"
       intro="The agreement between you and us when you use the website, the app or a coaching plan, or order supplements."
-      updated="31 December 2026"
+      updated="1 January 2027"
       short={SHORT}
       sections={SECTIONS}
     />

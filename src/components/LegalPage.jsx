@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { COMPANY } from "../data/company.js";
+import { COMPANY, GRIEVANCE } from "../data/company.js";
 import { EMAIL, PHONES } from "../lib/contact.js";
 import "../styles/legal.css";
 
@@ -124,7 +124,29 @@ export function LegalContact() {
           </span>
         ))}
       </span>
-      <span>Registered office: Sector 132, Noida, Uttar Pradesh, India</span>
+      <span>Office: Sector 132, Noida, Uttar Pradesh, India</span>
     </address>
+  );
+}
+
+/** Who to write to when something hasn't been put right. */
+export function Complaints() {
+  return (
+    <>
+      <p>
+        Tell your coach first, or write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. If that doesn't settle it, write to our grievance officer. We reply
+        within 48 hours, and settle complaints within a month of getting them.
+      </p>
+      <address className="lg-contact">
+        <b>{GRIEVANCE.name}, grievance officer</b>
+        <span>
+          {GRIEVANCE.role}, {COMPANY}
+        </span>
+        <a href={`mailto:${EMAIL}?subject=${encodeURIComponent("Complaint for the grievance officer")}`}>{EMAIL}</a>
+        <a className="tx-num" href={`tel:${PHONES[0].replace(/\s/g, "")}`}>
+          {PHONES[0]}
+        </a>
+      </address>
+    </>
   );
 }

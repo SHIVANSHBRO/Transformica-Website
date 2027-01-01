@@ -1,6 +1,8 @@
 import { EyeOff, HandCoins, Radar, Trash2 } from "lucide-react";
-import { LegalContact, LegalPage } from "../components/LegalPage.jsx";
+import { Complaints, LegalContact, LegalPage } from "../components/LegalPage.jsx";
+import { MeasureChoice } from "../components/Measure.jsx";
 import { EMAIL } from "../lib/contact.js";
+import { CHECKOUT, MEASURING } from "../lib/switches.js";
 
 const APP_POLICY = "https://shivanshbro.github.io/transformica-admin/privacy.html";
 const APP_DELETE = "https://shivanshbro.github.io/transformica-admin/delete-account.html";
@@ -13,7 +15,9 @@ const Out = ({ href, children }) => (
 const SHORT = [
   { icon: HandCoins, title: "We never sell your information", body: "It's used to coach you, answer you and send your order, and for nothing else." },
   { icon: EyeOff, title: "Health conditions stay with you", body: "If you tick one in the fitness test or the calculator, it's never saved. It reaches a coach only if you send it." },
-  { icon: Radar, title: "No ad trackers here", body: "This website has no advertising pixels, no analytics scripts and no cookies." },
+  MEASURING
+    ? { icon: Radar, title: "Adverts are measured only if you agree", body: "Only on the challenge page and the page after paying. Never on the pages about health conditions." }
+    : { icon: Radar, title: "No ad trackers here", body: "This website has no advertising pixels, no analytics scripts and no cookies." },
   { icon: Trash2, title: "You can have it deleted", body: `Write to ${EMAIL} to see, correct or delete what we hold about you.` },
 ];
 
@@ -83,10 +87,17 @@ const SECTIONS = [
         <h3>When you buy something</h3>
         <p>
           Your delivery details and order. Payments go through payment companies, and we never see or store your full card
-          details. If you pay for a plan on this website, you do it on Razorpay's own page. Razorpay asks for your name, email and
+          details. If you pay for a plan on this website, you do it with Razorpay. Razorpay asks for your name, email and
           phone number, and shows them to us with your payment. If you took the fitness test just before, we fill in your name and
           number there so you don't have to type them again.
         </p>
+        {CHECKOUT && (
+          <p>
+            To join the 13-week challenge on this website, you give us your name and WhatsApp number first. We save them with your order number, the
+            amount, Razorpay's payment number, whether it was paid or refunded, and the advert you came from, if there was one. If you don't finish
+            paying, a coach may message you once to ask if you need help.
+          </p>
+        )}
       </>
     ),
   },
@@ -109,15 +120,29 @@ const SECTIONS = [
     body: (
       <>
         <p>
-          This website doesn't use cookies, advertising pixels or analytics scripts. While a tab is open, your browser keeps
+          {MEASURING ? "While a tab is open," : "This website doesn't use cookies, advertising pixels or analytics scripts. While a tab is open,"} your browser keeps
           a note of how far you'd scrolled on each page so the Back button works, and of the ad you came from, if there was
-          one. Both disappear when you close the tab. The ad is sent to us only if you finish the fitness test or
+          one. Both disappear when you close the tab. The ad is sent to us only if you finish the fitness test{CHECKOUT ? ", join the challenge" : ""} or
           download a meal plan.
         </p>
-        <p>
-          If we ever add a tool that measures visits or ads, we'll update this policy first and ask for your permission where
-          the law requires it.
-        </p>
+        {MEASURING ? (
+          <>
+            <h3>Measuring our adverts</h3>
+            <p>
+              On the 13-week challenge page, and the page you see after paying, we ask if we may measure your visit. Until you say yes, nothing is
+              loaded. If you say yes, the Meta pixel and Google Analytics set cookies and tell Meta and Google that you opened the page, saw the
+              price, pressed Pay, paid, or messaged a coach. When you pay, our server tells them too, with the amount and the order number. We don't
+              send them your name, phone number, weight, photos or anything about your health.
+            </p>
+            <p>These tools never run on any other page, so they can't see that you read about PCOS, thyroid or any other condition.</p>
+            <MeasureChoice />
+          </>
+        ) : (
+          <p>
+            If we ever add a tool that measures visits or ads, we'll update this policy first and ask for your permission where
+            the law requires it.
+          </p>
+        )}
       </>
     ),
   },
@@ -137,7 +162,7 @@ const SECTIONS = [
           </li>
           <li>
             <strong>Companies that run services for us</strong>: website hosting (GitHub), our database (Supabase), WhatsApp,
-            email, payments and delivery. They may only use it to provide that service. Like any web host, ours logs visitors'
+            email, payments (Razorpay) and delivery{MEASURING ? ", and, if you agreed, Meta and Google for measuring our adverts" : ""}. They may only use it to provide that service. Like any web host, ours logs visitors'
             IP addresses to keep the site running and secure.
           </li>
           <li>
@@ -229,6 +254,7 @@ const SECTIONS = [
     title: "Changes to this policy",
     body: <p>If we change this policy, we'll update the date at the top. For a major change we'll also tell you on this website or by email.</p>,
   },
+  { id: "complaints", title: "Complaints", body: <Complaints /> },
   {
     id: "contact",
     title: "Contact us",
@@ -246,7 +272,7 @@ export default function Privacy() {
     <LegalPage
       title="Your privacy"
       intro="What we collect, why we need it and how to have it deleted, in plain words."
-      updated="31 December 2026"
+      updated="1 January 2027"
       short={SHORT}
       sections={SECTIONS}
     />

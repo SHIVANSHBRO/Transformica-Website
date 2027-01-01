@@ -4,11 +4,13 @@ import { MobileActionBar, WhatsAppFab } from "./components/ActionBar.jsx";
 import { Key } from "./components/Key.jsx";
 import { SiteFooter } from "./components/SiteFooter.jsx";
 import { SiteNav } from "./components/SiteNav.jsx";
+import { MEASURING } from "./lib/switches.js";
 import { rememberAd, retryLead } from "./lib/leads.js";
 import { LOADERS, prepared } from "./lib/pageLoaders.js";
 import { RouterProvider, useRouter } from "./lib/router.jsx";
 import Home from "./pages/Home.jsx";
 
+const Measure = MEASURING ? lazy(() => import("./components/Measure.jsx").then((m) => ({ default: m.Measure }))) : null;
 const PAGES = { home: Home, ...Object.fromEntries(Object.entries(LOADERS).map(([id, load]) => [id, lazy(load)])) };
 
 /** If a page can't load (the connection dropped, or a new version went live
@@ -67,6 +69,11 @@ function Site() {
           <SiteFooter />
           <WhatsAppFab page={page} />
           <MobileActionBar page={page} />
+          {Measure && (
+            <Suspense fallback={null}>
+              <Measure page={page} />
+            </Suspense>
+          )}
         </>
       )}
     </>

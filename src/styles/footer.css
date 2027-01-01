@@ -59,7 +59,7 @@
   margin-top: clamp(34px, 4vw, 48px); padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .1);
   font-size: 15px; color: var(--tx-mist);
 }
-.foot__end ul { list-style: none; display: flex; gap: 24px; }
+.foot__end ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 24px; }
 .foot__end .foot__link { font-size: 15px; }
 
 @media (min-width: 700px) {

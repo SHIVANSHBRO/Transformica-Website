@@ -8,24 +8,31 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "vite";
 import { COLLECTIONS, PAGES, SITE, pathFor, routeFor } from "../src/lib/routes.js";
+import { CHECKOUT, GA4, META_PIXEL } from "../src/lib/switches.js";
 import { readContent } from "./content.mjs";
 
 const esc = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 
 // Only this site's own files run here; pictures and data may also come from
-// the shop's database. Browsers refuse anything else.
-const CSP = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self' 'unsafe-inline'",
-  "font-src 'self' data:",
-  "img-src 'self' data: blob: https:",
-  "connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co",
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-].join("; ");
+// the shop's database. Browsers refuse anything else, except the services that
+// are turned on in src/lib/switches.js.
+export function policy({ checkout = CHECKOUT, meta = !!META_PIXEL, google = !!GA4 } = {}) {
+  const razorpay = checkout ? " https://*.razorpay.com" : "";
+  return [
+    "default-src 'self'",
+    `script-src 'self'${checkout ? " https://checkout.razorpay.com" : ""}${meta ? " https://connect.facebook.net" : ""}${google ? " https://www.googletagmanager.com" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self' data:",
+    "img-src 'self' data: blob: https:",
+    `connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co${razorpay}${meta ? " https://www.facebook.com" : ""}${google ? " https://*.google-analytics.com https://*.analytics.google.com" : ""}`,
+    ...(checkout ? [`frame-src 'self'${razorpay}`] : []),
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    // inside Instagram and Facebook, Razorpay's script posts the payment to our server from this page
+    `form-action 'self'${razorpay}${checkout ? " https://*.supabase.co" : ""}`,
+  ].join("; ");
+}
 
 const APP_LD = {
   "@context": "https://schema.org",
@@ -165,20 +172,35 @@ export function pages() {
       const files = pageFiles(root);
       const missing = Object.entries(files).filter(([, f]) => !from(f));
       if (missing.length) this.error(`No built file for these pages: ${missing.map(([id]) => id).join(", ")}`);
-      const opening = (id) => Object.values(bundle).find((f) => f.type === "asset" && f.originalFileNames?.some((n) => n.replaceAll("\\", "/").endsWith(`src/assets/goals/${OPENINGS[id] ?? id}.webp`)));
+      const opening = (id, size = "") => Object.values(bundle).find((f) => f.type === "asset" && f.originalFileNames?.some((n) => n.replaceAll("\\", "/").endsWith(`src/assets/goals/${OPENINGS[id] ?? id}${size}.webp`)));
       const needs = (id, slug) => {
         const need = collect(from(files[id]), new Set());
         if (slug) collect(from(`\0virtual:${COLLECTIONS[id].list}/${slug}`), need);
         const js = [...need].filter((f) => !shipped.has(f));
-        return { js, css: [...new Set(js.flatMap((f) => [...(bundle[f].viteMetadata?.importedCss ?? [])]))] };
+        // styles: what a file borrows from others first, its own last, so a page can
+        // change the shared ones. It's the order its code would have added them in.
+        const css = new Set();
+        const met = new Set();
+        const walk = (f) => {
+          if (met.has(f) || !need.has(f)) return;
+          met.add(f);
+          bundle[f].imports.forEach(walk);
+          if (!shipped.has(f)) bundle[f].viteMetadata?.importedCss?.forEach((c) => css.add(c));
+        };
+        need.forEach(walk);
+        return { js, css: [...css] };
       };
-      // the page's own styles go last, where they'd be if its code had added them
+      // and the page's styles come after the site's
       styles = (id, slug) => (files[id] ? needs(id, slug).css.map((f) => `    <link rel="stylesheet" crossorigin href="/${f}">\n`).join("") : "");
       early = (id, slug) => {
         const { js } = needs(id, slug);
-        const picture = opening(id);
+        const wide = opening(id);
+        const tall = opening(id, "-tall"); // phones show this one, if the page has it
+        const pictures = tall ? [[tall, "(max-width: 899px)"], [wide, "(min-width: 900px)"]] : [[wide]];
         return [
-          ...(picture ? [`    <link rel="preload" as="image" href="/${picture.fileName}" fetchpriority="high" />`] : []),
+          ...pictures
+            .filter(([f]) => f)
+            .map(([f, media]) => `    <link rel="preload" as="image" href="/${f.fileName}"${media ? ` media="${media}"` : ""} fetchpriority="high" />`),
           ...js.map((f) => `    <link rel="modulepreload" crossorigin href="/${f}" />`),
         ].join("\n");
       };
@@ -186,7 +208,7 @@ export function pages() {
     transformIndexHtml: {
       order: "pre",
       handler(html, ctx) {
-        if (building) return html.replace("<!--csp-->", `<meta http-equiv="Content-Security-Policy" content="${CSP}" />`);
+        if (building) return html.replace("<!--csp-->", `<meta http-equiv="Content-Security-Policy" content="${policy()}" />`);
         return html.replace("<!--csp-->", "").replace(SLOT, head(devPage((ctx.originalUrl ?? "/").split(/[?#]/)[0])));
       },
     },

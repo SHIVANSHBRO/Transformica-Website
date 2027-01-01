@@ -1,0 +1,12 @@
+/* the question about measuring adverts (components/Measure.jsx) */
+.tx-ask {
+  position: fixed; z-index: 980; inset: auto 12px calc(12px + env(safe-area-inset-bottom)); display: grid; gap: 14px; max-width: 420px; padding: 16px 18px 20px;
+  border: 1px solid #2A3357; border-radius: 22px; background: var(--tx-ink); color: #E3E7F5; font: 500 15px/1.5 var(--tx-font-body); box-shadow: 0 20px 50px -16px rgba(4, 8, 30, .7);
+}
+.tx-ask b { display: block; margin-bottom: 3px; font-size: 16px; color: #fff; }
+.tx-ask .tx-link { color: var(--tx-blue-on-ink); }
+.tx-ask > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+body:has(.tx-mbar[data-visible="true"]) .tx-ask { bottom: calc(98px + env(safe-area-inset-bottom)); }
+@media (min-width: 1000px) { .tx-ask { inset: auto auto 24px 24px; } }
+.lg-change { appearance: none; min-height: 44px; margin-left: 4px; padding: 0 4px; border: 0; background: none; color: var(--tx-blue); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.lg-change:focus-visible { outline: 3px solid var(--tx-blue); outline-offset: 2px; border-radius: 4px; }

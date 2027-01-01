@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
-import { JoinChallenge } from "./JoinChallenge.jsx";
+import { JoinChallenge, usePhase } from "./JoinChallenge.jsx";
 import { Key } from "./Key.jsx";
+import { atOffer, joinLabel } from "../data/challenge.js";
 import { ASKS, usePageAsk } from "../goals/asks.js";
+import { usePlacesLeft } from "../lib/checkout.js";
 import { whatsappLink } from "../lib/contact.js";
 import { useRouter } from "../lib/router.jsx";
 
@@ -75,6 +77,24 @@ function useHeroActionsVisible(page, enabled) {
   return visible;
 }
 
+/** "Join for ₹2,999", with the places left under it once they're counted. */
+function JoinPinned({ message }) {
+  const phase = usePhase();
+  const left = usePlacesLeft();
+  return (
+    <JoinChallenge block message={message}>
+      {left > 0 && atOffer(phase) ? (
+        <span className="tx-mbar__two">
+          {joinLabel(phase)}
+          <small className="tx-num">
+            {left} {left === 1 ? "place" : "places"} left
+          </small>
+        </span>
+      ) : undefined}
+    </JoinChallenge>
+  );
+}
+
 /** Phones: a bar pinned to the bottom with the two main actions. On a goal page
  *  the coach comes first. */
 export function MobileActionBar({ page }) {
@@ -90,7 +110,7 @@ export function MobileActionBar({ page }) {
       <aside className="tx-mbar tx-on-ink" aria-label="Quick actions" data-visible={visible} inert={!visible}>
         {page === "challenge" ? (
           <>
-            <JoinChallenge block message={ask} />
+            <JoinPinned message={ask} />
             <Key variant="ink" iconOnly href={whatsappLink(ask)} external aria-label="Ask a coach on WhatsApp">
               <MessageCircle size={22} className="tx-wa-glyph" aria-hidden="true" />
             </Key>

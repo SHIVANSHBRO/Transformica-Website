@@ -36,11 +36,13 @@ export function rememberAd() {
   const ad = { source: q.get("utm_source"), campaign: q.get("utm_campaign") };
   if (ad.source || ad.campaign) write("sessionStorage", AD, ad);
 }
+/** { source, campaign } of the advert this visit came from, if there was one. */
+export const readAd = () => read("sessionStorage", AD);
 const short = (s) => (s ? String(s).slice(0, 80) : null);
 
 /** Saves one person. Resolves to true once the database has them. */
 export async function saveLead(row) {
-  const ad = read("sessionStorage", AD);
+  const ad = readAd();
   const full = { ...row, ad_source: short(ad?.source), ad_campaign: short(ad?.campaign) };
   try {
     await addRow("leads", full);

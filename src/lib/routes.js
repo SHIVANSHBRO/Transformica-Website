@@ -63,7 +63,7 @@ export const PAGES = {
   // opened from its adverts
   challenge: {
     path: "/challenge",
-    title: "Lose 10 kg in 13 weeks and get your ₹2,999 back | Transformica",
+    title: "13-week challenge: hit the 10 kg target and get your ₹2,999 back | Transformica",
     description:
       "Three months of Transformica Pro with your own coach for ₹2,999. Keep to your plan for 13 weeks, lose 10 kg or more, and the ₹2,999 comes back. Starts 10 January 2027.",
     hidden: true,
@@ -105,6 +105,21 @@ export const PAGES = {
     path: "/fitness-test",
     title: "Free 2-minute fitness test | Transformica",
     description: "Answer a few questions about your body, food and routine. See your fitness level and the plan that fits you, and hear from a coach on WhatsApp. Free.",
+  },
+  contact: {
+    path: "/contact",
+    title: "Contact us | Transformica",
+    description: "Message a Transformica coach on WhatsApp, call or email us. Phone numbers, offices in Noida and Gurugram, and who to write to with a complaint.",
+  },
+  refunds: {
+    path: "/refunds",
+    title: "Cancellation and refunds | Transformica",
+    description: "Which Transformica plans can be refunded, how the 7-day money-back guarantee and the 13-week challenge refund work, and how long the money takes.",
+  },
+  delivery: {
+    path: "/delivery",
+    title: "Delivery policy | Transformica",
+    description: "How your diet and workout plan, the app, your smartwatch and your supplements reach you, and what to do if something goes wrong.",
   },
   privacy: {
     path: "/privacy",

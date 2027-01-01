@@ -1,9 +1,12 @@
 import { lazy, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarCheck, Camera, Check, ClipboardCheck, Dumbbell, Flag, Pause, PhoneCall, Play, RefreshCw, RotateCcw, Salad, Smartphone, TestTubeDiagonal, Trophy, UserRound, X } from "lucide-react";
-import { JoinChallenge, usePhase } from "../components/JoinChallenge.jsx";
-import { DATES, KEEP, LEAST_KG, PLACES, PRIZES, PRIZE_TOTAL, WEEKS, isOpen, longDate } from "../data/challenge.js";
+import { JoinChallenge, paysOnline, usePhase } from "../components/JoinChallenge.jsx";
+import { DATES, KEEP, LEAST_KG, PLACES, PRIZES, PRIZE_TOTAL, WEEKS, atOffer, isOpen, joinMessage, longDate } from "../data/challenge.js";
+import { FAQS, RULES } from "../data/challengeWords.js";
+import { COACHES } from "../data/company.js";
 import { nutrition } from "../data/foods.js";
-import { CHALLENGE, PRO_CARE, inFull, perDay, rupees } from "../data/plans.js";
+import { CHALLENGE, perDay, rupees } from "../data/plans.js";
+import founder from "../assets/founder.webp";
 import hero from "../assets/goals/challenge.webp";
 import heroTall from "../assets/goals/challenge-tall.webp";
 import photoStill from "../assets/goals/challenge-photo.webp";
@@ -14,18 +17,18 @@ import trackStill from "../assets/goals/challenge-track.webp";
 import trackTall from "../assets/goals/challenge-track-tall.webp";
 import dayStill from "../assets/goals/pcos-day.webp";
 import { DRAWING, prefersReducedMotion } from "../lib/capabilities.js";
+import { usePlacesLeft } from "../lib/checkout.js";
 import { tapHaptic } from "../lib/haptics.js";
-import { PageLink } from "../lib/router.jsx";
+import { PageLink, query } from "../lib/router.jsx";
 import { useInView } from "../lib/useNearViewport.js";
 import { Results } from "../sections/Results.jsx";
 import { startShape } from "../three/people.js";
 import { AppTour } from "./AppTour.jsx";
-import { ASKS } from "./asks.js";
 import { GoalClosing, MealTable, Nudge } from "./coach.jsx";
 import { MoveStage } from "./MoveStage.jsx";
 import { withStills } from "./moveStills.js";
 import { AskKey, Band, Facts, GoalPage, Pick, Questions, Ref, SceneBox, Slide, Sources, Toggles, useNote } from "./parts.jsx";
-import { cite, pick } from "./sources.js";
+import { pick } from "./sources.js";
 import "../styles/challenge.css";
 
 const CheckInScene = lazy(() => {
@@ -36,8 +39,8 @@ const TrackScene = lazy(() => import("../three/goals/TrackScene.jsx"));
 const PodiumScene = lazy(() => import("../three/goals/PodiumScene.jsx"));
 
 const SOURCES = pick("deposit", "incentives", "coachApp", "logging", "lift", "pace", "ifct");
-const ASK = { message: ASKS.challenge };
 const PRICE = rupees(CHALLENGE.price);
+const NEXT = rupees(CHALLENGE.next);
 const WHO = [{ id: "woman", label: "Woman" }, { id: "man", label: "Man" }];
 
 /* ─── the opening ──────────────────────────────────────────────────────── */
@@ -65,43 +68,83 @@ function Countdown({ to, label }) {
   );
 }
 
+/** The places that have gone, one peg each. Only ever drawn from paid orders. */
+function Places({ left }) {
+  return (
+    <div className="cc-left">
+      <p>
+        <b className="tx-num">{left}</b> of {PLACES} places left at this price
+      </p>
+      <span aria-hidden="true" style={{ "--gone": `${((PLACES - left) / PLACES) * 100}%` }} />
+    </div>
+  );
+}
+
 /** The price, on a runner's number. */
-function Bib({ phase }) {
+function Bib({ phase, id }) {
+  const left = usePlacesLeft();
   const open = isOpen(phase);
+  const offer = atOffer(phase);
   return (
     <div className="cc-bib">
       <i /><i /><i /><i />
-      <p className="cc-bib__top">{open ? "Starts Sunday, 10 January" : phase === "full" ? "All 50 places are taken" : "This round has started"}</p>
+      <p className="cc-bib__top">{offer ? "Starts Sunday, 10 January" : open ? `The ${PRICE} places are gone` : "This round has started"}</p>
       <div className="cc-bib__mid">
         <p className="cc-bib__price">
-          <b className="tx-num">{PRICE}</b>
-          <span>
-            <s className="tx-num" aria-label={`Pro's regular price ${rupees(CHALLENGE.was)}`}>{rupees(CHALLENGE.was)}</s>
-            3 months of Pro, about {perDay(CHALLENGE)} a day
-          </span>
+          <b className="tx-num">{open && !offer ? NEXT : PRICE}</b>
+          {offer || !open ? (
+            <span>
+              <s className="tx-num" aria-label={`Pro's regular price ${rupees(CHALLENGE.was)}`}>{rupees(CHALLENGE.was)}</s>
+              3 months of Pro, about {perDay(CHALLENGE)} a day
+            </span>
+          ) : (
+            <span>3 months of Pro, starting 10 January</span>
+          )}
         </p>
-        {open && <Countdown to={DATES.start} label="Joining closes in" />}
+        {open && <Countdown to={DATES.start} label={<>Joining closes <span>Saturday 9 January, 11:59 pm</span></>} />}
       </div>
-      <div className="cc-bib__keys" id="hero-ctas">
+      <div className="cc-bib__keys" id={id}>
         <JoinChallenge size="lg" block />
         <AskKey block variant="light" extra="I have a question first:">
-          Ask a coach first
+          Ask a coach on WhatsApp
         </AskKey>
       </div>
-      <p className="cc-bib__foot">{open ? `Only ${PLACES} places at this price` : "Message us and we'll tell you when the next one opens"}</p>
+      <div className="cc-bib__foot">
+        {offer && paysOnline && <p>Pay by UPI, card or net banking.</p>}
+        {offer && left !== null && <Places left={left} />}
+        {offer ? (
+          <p className="cc-bib__next">
+            {left === null && <b>Only {PLACES} places at this price. </b>}After {PLACES} places, the price is {NEXT}.
+          </p>
+        ) : (
+          <p className="cc-bib__next">
+            {open ? "Before you pay, ask a coach what comes back at this price." : "Message us and we'll tell you when the next one opens."}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
 
 const STARTS = ["13-week challenge", "Starts 10 January 2027"];
+// the days that count, so the paper in the opening picture is right whenever someone joins
+const PHOTO_DAYS = "3 to 9 January 2027";
+
+/** Back from Razorpay without paying (browsers inside other apps come back to /challenge?pay=failed). */
+function useFailed() {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(/[?&]pay=failed/.test(query())), []);
+  return failed;
+}
 
 function Opening() {
   const phase = usePhase();
+  const offer = atOffer(phase);
+  const failed = useFailed();
   const [who, setWho] = useState("woman");
   const [photo, setPhoto] = useState(null);
   const [flash, setFlash] = useState(0);
   const shoot = useRef(null);
-  const date = useMemo(() => longDate(phase === "before" ? DATES.photos : Date.now()), [phase]);
   const take = () => {
     const url = shoot.current?.();
     if (!url) return;
@@ -112,15 +155,28 @@ function Opening() {
   return (
     <header className="gp-hero cc-hero">
       <div className="tx-wrap cc-hero__in">
-        <h1 className="tx-h1">
-          Lose {LEAST_KG} kg in 13 weeks <em>and get your {PRICE} back.</em>
-        </h1>
+        <div className="cc-hero__title">
+          <h1 className="tx-h1">
+            Hit the {LEAST_KG} kg target in {WEEKS} weeks <em>{offer || !isOpen(phase) ? `and we give your ${PRICE} back.` : "with a coach of your own."}</em>
+          </h1>
+        </div>
+        <div className="cc-hero__price">
+          {failed && (
+            <p className="cc-failed" role="alert">
+              The payment didn't go through. If money left your account, your bank sends it back. Try again, or ask a coach for a payment link.
+            </p>
+          )}
+          <Bib phase={phase} id="hero-ctas" />
+          <p className="cc-hero__avg">
+            Our members lose about <b>8 kg in 12 weeks</b> on average. {LEAST_KG} kg is a stretch{offer ? ", and that's why the money comes back if you make it." : "."}
+          </p>
+        </div>
         <div className="cc-hero__stage">
           <SceneBox
             scene={CheckInScene}
-            state={{ who, date, old: false, kg: who === "woman" ? "78.4" : "92.6", arch: STARTS, shoot }}
+            state={{ who, date: PHOTO_DAYS, old: false, kg: who === "woman" ? "78.4" : "92.6", arch: STARTS, shoot }}
             poster={[hero, heroTall]}
-            label={`A ${who} on a weighing scale at the start line of a running track, holding up a newspaper dated ${date}.`}
+            label={`A ${who} on a weighing scale at the start line of a running track, holding up a newspaper so its date can be read.`}
             overlay={
               <>
                 {flash > 0 && <i key={flash} className="cc-flash" aria-hidden="true" />}
@@ -144,13 +200,12 @@ function Opening() {
             }
           />
         </div>
-        <Bib phase={phase} />
         <div className="cc-hero__more">
           <p className="gp-hero__lede">
-            Three months of Transformica Pro with a coach of your own. You get a diet and workout plan written for you, the app, and a call every
-            week. Keep to it for all {WEEKS} weeks, lose {LEAST_KG} kg or more, and we give your {PRICE} back.
+            Three months of coaching with a coach of your own, a diet built on food you already cook, and a call every week. Home or gym. Starts
+            Sunday, 10 January.
           </p>
-          <Facts items={["Home or gym workouts, whichever you can do", "Food you already cook", "Prizes for the best transformations"]} />
+          <Facts items={["Lose 10 kg or more and keep to the plan: the money comes back", "Everything in Transformica Pro, app included", "Prizes for the six best transformations"]} />
         </div>
       </div>
     </header>
@@ -274,6 +329,8 @@ const GETS = [
 
 /** What Pro usually costs, what you pay, and what it costs you if the money comes back. */
 function Costs() {
+  const phase = usePhase();
+  if (!atOffer(phase)) return <Bib phase={phase} />;
   const steps = [
     { id: "was", label: "Pro for 3 months, usual price", n: CHALLENGE.was },
     { id: "pay", label: "What you pay to join", n: CHALLENGE.price },
@@ -293,6 +350,22 @@ function Costs() {
       </ol>
       <JoinChallenge block size="lg" />
     </div>
+  );
+}
+
+/** The person behind the coaching. Photo and words as on /about. */
+function WhoCoaches() {
+  return (
+    <section className="cc-who" aria-labelledby="cc-who-t">
+      <img src={founder} alt="Shivansh, founder of Transformica" width="112" height="140" loading="lazy" decoding="async" />
+      <div>
+        <h3 className="tx-h3" id="cc-who-t">Who coaches you</h3>
+        <p>
+          Shivansh, founder and coach, has a Master's degree in Exercise Science and years of training athletes and busy professionals one to one.
+          Our team has {COACHES} coaches and nutrition experts, and one of the coaches is yours for all 3 months.
+        </p>
+      </div>
+    </section>
   );
 }
 
@@ -460,7 +533,7 @@ function Prizes() {
                 <span>
                   {p.name} prize, {who === "woman" ? "women" : "men"}
                   <span>
-                    <b className="tx-num">{WORTH[p.place]}</b> supplement stack
+                    <b className="tx-num">{WORTH[p.place]}</b> supplement stack, at MRP
                   </span>
                 </span>
               </button>
@@ -473,6 +546,11 @@ function Prizes() {
           <li><Check size={20} strokeWidth={2.8} aria-hidden="true" />Send every check-in photo by the rules above</li>
           <li><Check size={20} strokeWidth={2.8} aria-hidden="true" />Pass the check for AI-made and edited photos</li>
         </ul>
+        <h3 className="tx-h3">How we pick the winners</h3>
+        <p className="cc-judge">
+          By the share of their starting weight that people lost. Someone who goes from 80 kg to 68 kg has lost 15%. If two people are level, their
+          photos decide.
+        </p>
       </div>
     </div>
   );
@@ -481,10 +559,10 @@ function Prizes() {
 /* ─── the dates ────────────────────────────────────────────────────────── */
 const WHEN = [
   { icon: Flag, when: "Now", title: "Join", text: "Pay " + PRICE + ", then tell your coach about your food, your week and your health on WhatsApp." },
-  { icon: Camera, when: "3 to 9 January", title: "First check-in photo", text: "You, that day's newspaper and your weight. Your coach writes your plan the same week." },
+  { icon: Camera, when: "3 to 9 January", title: "First check-in photo", text: "You, that day's newspaper and your weight, taken in the morning before food. Your coach writes your plan the same week." },
   { icon: CalendarCheck, when: "Sunday, 10 January", title: "Week 1 begins", text: "Everyone starts on the same day." },
   { icon: PhoneCall, when: "Every week", title: "Update, photo, call", text: "Send your weight and a photo. Your coach calls, and changes whatever isn't working." },
-  { icon: ClipboardCheck, when: "Sunday, 11 April", title: "We check the results", text: "Final photos, weights and logs. If you kept to the plan and lost " + LEAST_KG + " kg or more, your " + PRICE + " is on its way back." },
+  { icon: ClipboardCheck, when: "Sunday, 11 April", title: "We check the results", text: "Final photos, weights and logs. Weigh in before food, the same as on day one. If you kept to the plan and lost " + LEAST_KG + " kg or more, your " + PRICE + " is on its way back." },
   { icon: Trophy, when: "Thursday, 15 April", title: "Winners announced", text: "Three women and three men." },
 ];
 
@@ -510,27 +588,23 @@ function Dates() {
 }
 
 /* ─── the rules ────────────────────────────────────────────────────────── */
-const RULES = [
-  { t: "Joining", list: [PRICE + " covers Transformica Pro for 3 months. There are " + PLACES + " places at this price.", "You need to be 18 or older, with " + LEAST_KG + " kg or more to lose. The app needs an Android phone.", "Send your first check-in photo between 3 and 9 January. The challenge starts on 10 January."] },
-  { t: "Every week", list: KEEP.map((k) => k.title + ". " + k.text) },
-  { t: "Getting your " + PRICE + " back", list: ["Do the three weekly things for all " + WEEKS + " weeks.", "Lose " + LEAST_KG + " kg or more between your first and last check-in.", "We check your records on 11 April. The money goes back the way you paid, 7 to 14 working days after that.", "The 7-day money-back guarantee on our other plans doesn't cover the challenge."] },
-  { t: "Prizes", list: ["The best three transformations among women, and the best three among men, win supplement stacks worth " + PRIZES.map((p) => rupees(p.worth)).join(" / ") + ". Winners are announced on 15 April.", "You need to lose " + LEAST_KG + " kg or more to win one.", "Final photos go through a check on our server for AI. If a photo was made or changed with AI, you can't claim a prize. Keep the original file from your phone in case we ask for it."] },
-];
-
-const FAQS = [
-  { q: "Do I really get the full " + PRICE + " back?", a: "Yes, all of it, if you do two things. Keep to your plan for all 13 weeks: log your meals at least 6 days a week, do the workouts your coach planned, and send your weekly weight and photo. And lose " + LEAST_KG + " kg or more between your first and last check-in. We check both on 11 April." },
-  { q: "What if I lose 8 or 9 kg?", a: "Then the " + PRICE + " doesn't come back, and you can't win a prize. You've still had everything in Pro for 3 months at the challenge price." },
-  { q: "What if I fall ill or have to travel?", a: "Tell your coach that week. They change the plan to what you can do, and you follow the new one. You also have one day a week when you don't need to log." },
-  { q: "Do I need a gym?", a: "No. Tell us what you have. Your coach can plan the 13 weeks with a school bag, two water bottles and a chair." },
-  { q: "Are blood tests included?", a: "No. None of our plans include the tests. If you send a recent report from your own lab, your coach analyses it and plans around what it shows." },
-  { q: "I have thyroid, PCOS, diabetes or another condition. Can I join?", a: "Message a coach before you pay. The challenge runs on Pro, which isn't planned around a medical condition. " + PRO_CARE.name + " is, and costs " + inFull(PRO_CARE) + "." },
-  { q: "I'm pregnant or breastfeeding. Can I join?", a: "Not while you're pregnant, because this challenge is about losing weight. If you're breastfeeding, talk to a coach first. You need more food than usual, and the plan has to allow for that." },
-  { q: "Is it safe to lose " + LEAST_KG + " kg in 13 weeks?", a: "For someone with that much to lose, yes. It works out at about 0.8 kg a week, and the NHS advises 0.5 to 1 kg. Our members lose about 8 kg in 12 weeks on average, so 10 kg is a stretch and not everyone will get there. If you don't have 10 kg to lose, this isn't the right plan for you. Pro is the same coaching without the target.", from: cite(["pace", "NHS, UK"]) },
-  { q: "Why a newspaper?", a: "It proves which day the photo was taken. The date on a phone can be changed. Tomorrow's front page can't be printed today." },
-  { q: "Who sees my photos?", a: "Your coach, and whoever checks the results. We show a photo on our website only if you agree in writing." },
-  { q: "Does it work on an iPhone?", a: "The app is on Android for now, and your meals and workouts are logged there. If you use an iPhone, message us before you pay." },
-  { q: "Is there a 7-day money-back guarantee?", a: "Not on the challenge. The way to get your money back here is to keep to your plan and lose " + LEAST_KG + " kg or more. Pro, Pro Care and Pro Max have the 7-day guarantee at their usual prices." },
-];
+function Rules() {
+  return (
+    <Band id="rules" tone="white" title="The rules, in full">
+      <div className="cc-rules">
+        {RULES.map((r) => (
+          <section key={r.t}>
+            <h3 className="tx-h3">{r.t}</h3>
+            <ul>{r.list.map((x) => <li key={x}>{x}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+      <p className="gp-small">
+        These are also in our <PageLink to="terms" anchor="challenge">terms</PageLink>.
+      </p>
+    </Band>
+  );
+}
 
 const EVIDENCE = [
   { sure: 1, source: "deposit", claim: "Money you could lose keeps you going", detail: "57 people tried to lose weight for 16 weeks. Those who put down their own money lost 6.4 kg on average. Those who only came for monthly weigh-ins lost 1.8 kg.", so: "your " + PRICE + " is on the line, and it comes back if you keep to the plan and lose " + LEAST_KG + " kg." },
@@ -541,11 +615,13 @@ const EVIDENCE = [
 ];
 
 export default function Challenge() {
+  const phase = usePhase();
+  const ask = useMemo(() => ({ message: joinMessage(phase) }), [phase]);
   return (
-    <GoalPage theme="challenge" sources={SOURCES} ask={ASK}>
+    <GoalPage theme="challenge" sources={SOURCES} ask={ask}>
       <Opening />
 
-      <Band id="back" tone="ink" title={"Three things a week, " + LEAST_KG + " kg by the finish."} lede={"Do both and your " + PRICE + " comes back. Walk the 13 weeks, switch one off and see what happens at the finish."}>
+      <Band id="back" tone="ink" title={"Three things a week, " + LEAST_KG + " kg by the finish."} lede={"Do all three every week, lose " + LEAST_KG + " kg, and your " + PRICE + " comes back. Walk the 13 weeks, switch one off and see what happens at the finish."}>
         <Road />
         <p className="cc-proof">
           Putting your own money on it helps. In a 16-week trial, people who did lost <b className="tx-num">6.4 kg</b> on average. People who only had
@@ -553,7 +629,7 @@ export default function Challenge() {
         </p>
       </Band>
 
-      <Band id="get" tone="white" title={"Everything in Pro, for " + PRICE} lede="It's the same plan and the same coaches our Pro members have.">
+      <Band id="get" tone="white" title={atOffer(phase) ? "Everything in Pro, for " + PRICE : "Everything in Pro"} lede="It's the same plan and the same coaches our Pro members have.">
         <div className="cc-get">
           <ul>
             {GETS.map(([Icon, title, text]) => (
@@ -566,6 +642,7 @@ export default function Challenge() {
           </ul>
           <div className="cc-own"><Costs /></div>
         </div>
+        <WhoCoaches />
       </Band>
 
       <Band id="app" tone="sky" title="The app you'll do it in" lede="These are the app's own screens, and they work. Pick a part and try it.">
@@ -597,22 +674,10 @@ export default function Challenge() {
         <Dates />
       </Band>
 
-      <Band id="rules" tone="white" title="The rules, in full">
-        <div className="cc-rules">
-          {RULES.map((r) => (
-            <section key={r.t}>
-              <h3 className="tx-h3">{r.t}</h3>
-              <ul>{r.list.map((x) => <li key={x}>{x}</li>)}</ul>
-            </section>
-          ))}
-        </div>
-        <p className="gp-small">
-          These are also in our <PageLink to="terms" anchor="challenge">terms</PageLink>.
-        </p>
-      </Band>
+      <Rules />
 
       <Questions items={FAQS} />
-      <Sources checked="31 December 2026" evidence={EVIDENCE} />
+      <Sources checked="1 January 2027" evidence={EVIDENCE} />
       <GoalClosing
         title="See you at the start line."
         body="Send this message and a coach takes it from there. Ask anything first, there's no pressure to pay."

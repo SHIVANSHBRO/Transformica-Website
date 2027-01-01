@@ -114,6 +114,7 @@ export const GLP1_PROGRAMME = {
 export const CHALLENGE = {
   id: "challenge",
   leastKg: 10, // to lose by the end, for the money back and for the prizes
+  next: 7999, // the price once the places at this one have gone
   name: "13-week challenge",
   fullName: "the 13-week challenge",
   duration: "13 weeks",
@@ -135,7 +136,7 @@ export const GLP1_BACK = rupees(GLP1_PROGRAMME.price - PLANS.find((p) => p.id ==
 /** The refund rule in one line, for the moment before someone pays (Terms §5). */
 export function refundNote(plan) {
   if (plan.guarantee) return "Not for you? Ask within 7 days of paying and get all your money back.";
-  if (plan === CHALLENGE) return `Keep to your plan for all 13 weeks, lose ${plan.leastKg} kg or more, and your ${rupees(plan.price)} comes back. The 7-day money-back guarantee doesn't cover the challenge.`;
+  if (plan === CHALLENGE) return `Your ${rupees(plan.price)} comes back if you keep to the plan for all 13 weeks and lose ${plan.leastKg} kg or more. The 7-day money-back guarantee doesn't apply to the challenge.`;
   if (plan === GLP1_PROGRAMME) return `If the specialist says no, you move to Pro and get ${GLP1_BACK} back. The 7-day money-back guarantee doesn't cover this programme.`;
   return "Lite can't be refunded once it's activated.";
 }

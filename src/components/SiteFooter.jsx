@@ -21,6 +21,14 @@ const EXPLORE = [
   { label: "Common questions", to: "home", anchor: "faq" },
 ].filter(Boolean);
 
+const RULES = [
+  { label: "Contact us", to: "contact" },
+  { label: "Cancellation and refunds", to: "refunds" },
+  { label: "Delivery", to: "delivery" },
+  { label: "Terms", to: "terms" },
+  { label: "Privacy", to: "privacy" },
+];
+
 const WORD = [..."Transformıca"]; // the i has no dot of its own: the mint one is drawn on its key
 
 /** The name as twelve keys that sink when they're pressed. Only for fun, so
@@ -135,16 +143,13 @@ export function SiteFooter() {
             © {new Date().getFullYear()} {COMPANY}
           </p>
           <ul>
-            <li>
-              <PageLink className="foot__link" to="privacy">
-                Privacy
-              </PageLink>
-            </li>
-            <li>
-              <PageLink className="foot__link" to="terms">
-                Terms
-              </PageLink>
-            </li>
+            {RULES.map((l) => (
+              <li key={l.to}>
+                <PageLink className="foot__link" to={l.to}>
+                  {l.label}
+                </PageLink>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
