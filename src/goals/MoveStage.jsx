@@ -49,7 +49,14 @@ export const WORKS = {
   rehabbridge: "hips, back of the thighs",
   rehabwall: "shoulders, upper back",
   rehabrow: "upper back, sides of the back",
+  stickraise: "shoulders, gently",
+  extrot: "rotator cuff, upper back",
+  introt: "front of the rotator cuff",
+  pullapart: "upper back, rotator cuff",
+  rehabpush: "chest, blade muscles, core",
+  rehabpress: "shoulders, back of the arms",
 };
+const LOOSENS = { pendulum: "Loosens the joint, no effort needed" };
 
 /** items: [{ move, name, dose, why, still }]. `still` is a picture of it for where 3D can't run (without one, the poster shows). `set` is what they train with (see MoveScene.jsx); `breathing` says when to breathe out and in. `keep` stays on the same place in the list when the items change. `children` sits above the list. */
 export function MoveStage({ items, who = "woman", colors, pace = 1, set, breathing = false, keep = false, poster, label, children }) {
@@ -90,7 +97,7 @@ export function MoveStage({ items, who = "woman", colors, pace = 1, set, breathi
             )}
             <p className="gp-stage__cap" aria-hidden="true">
               <b>{cur.name}</b>
-              <span>Works the {WORKS[cur.move]}</span>
+              <span>{LOOSENS[cur.move] ?? `Works the ${WORKS[cur.move]}`}</span>
             </p>
           </>
         }

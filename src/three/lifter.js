@@ -334,6 +334,8 @@ const HANDS = {
     fing.set(1, -0.12, 0.1);
     return { a: 0.62, b: 0.8, thumb: 0.35 };
   },
+  // leaning on a chair with the left, the right hanging loose
+  dangle: (s, ...rest) => HANDS[s > 0 ? "easy" : "chairback"](s, ...rest),
   // lying down: the right hand on the floor, the left on the lower belly
   belly: (s, fore, palm, fing) => {
     palm.set(0, -1, 0);

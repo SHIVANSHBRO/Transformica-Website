@@ -52,7 +52,7 @@ export const PAGES = {
     path: "/injury-rehab",
     title: "Injury rehabilitation: get strong again with a coach | Transformica",
     description:
-      "Shoulder, back, hip, knee or ankle: get your strength back one step at a time. See in 3D how a tendon heals, and train with a coach who works alongside your physio.",
+      "See in 3D why a shoulder hurts, how a tendon heals and ten exercises to get strong again. Back, hip, knee and ankle too, with a coach who works alongside your physio.",
   },
   "glp-1": {
     path: "/glp-1",

@@ -2,23 +2,32 @@
 // part of a joint or a muscle is picked out from the rest.
 import * as THREE from "three";
 
-/** `fade`: [from, to] along y in the mesh's own measure, where it melts away; `sky`: the same by height in the scene, for everything at once. Set `mat.userData.ghost.value` from 0 (solid) to 1 (glass). */
-export function ghostly(mat, { rim = "#9CC9FF", fade, sky } = {}) {
-  const u = { uGhost: { value: 0 }, uRimC: { value: new THREE.Color(rim) }, uFadeY: { value: new THREE.Vector2(...(fade ?? [1e6, 2e6])) }, uSky: { value: new THREE.Vector2(...(sky ?? [1e6, 2e6])) } };
+/** `fade`: [from, to] along y in the mesh's own measure, where it melts away; `sky`: the same by height in the scene, for everything at once; `far`: the same by how far it is from `mid`; `zones`: `userData.lit` and `userData.clear` (x, y, z, radius in the mesh's own measure) keep the glow and the glass to one part of it. Set `mat.userData.ghost.value` from 0 (solid) to 1 (glass) to 2 (gone). */
+export function ghostly(mat, { rim = "#9CC9FF", fade, sky, far, mid, zones } = {}) {
+  const u = { uGhost: { value: 0 }, uRimC: { value: new THREE.Color(rim) }, uFadeY: { value: new THREE.Vector2(...(fade ?? [1e6, 2e6])) }, uSky: { value: new THREE.Vector2(...(sky ?? [1e6, 2e6])) }, uFar: { value: new THREE.Vector2(...(far ?? [1e6, 2e6])) }, uMid: { value: mid ?? new THREE.Vector3() } };
   mat.transparent = true;
+  if (zones) Object.assign(u, { uLit: { value: new THREE.Vector4(0, 0, 0, 9) }, uClear: { value: new THREE.Vector4(0, 0, 0, 9) } });
+  if (zones) Object.assign(mat.userData, { lit: u.uLit.value, clear: u.uClear.value });
   mat.userData.ghost = u.uGhost;
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vAlong;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvAlong = vec2(abs(position.y), (modelMatrix * vec4(position, 1.0)).y);");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vAlong; uniform float uGhost; uniform vec3 uRimC; uniform vec2 uFadeY; uniform vec2 uSky;").replace(
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAlong; uniform vec3 uMid;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvec3 inScene = (modelMatrix * vec4(position, 1.0)).xyz; vAlong = vec3(abs(position.y), inScene.y, length(inScene - uMid));");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vAlong; uniform vec2 uFar; uniform float uGhost; uniform vec3 uRimC; uniform vec2 uFadeY; uniform vec2 uSky;").replace(
       "#include <tonemapping_fragment>",
       `float edge = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.2);
-       gl_FragColor.rgb = mix(gl_FragColor.rgb, uRimC * (0.25 + edge * 1.15), uGhost);
-       gl_FragColor.a *= mix(1.0, 0.045 + 0.62 * edge, uGhost) * (1.0 - smoothstep(uFadeY.x, uFadeY.y, vAlong.x)) * (1.0 - smoothstep(uSky.x, uSky.y, vAlong.y));
+       gl_FragColor.rgb = mix(gl_FragColor.rgb, uRimC * (0.25 + edge * 1.15), min(1.0, uGhost));
+       gl_FragColor.a *= mix(1.0, 0.045 + 0.62 * edge, min(1.0, uGhost)) * clamp(2.0 - uGhost, 0.0, 1.0) * (1.0 - smoothstep(uFadeY.x, uFadeY.y, vAlong.x)) * (1.0 - smoothstep(uSky.x, uSky.y, vAlong.y)) * (1.0 - smoothstep(uFar.x, uFar.y, vAlong.z));
        #include <tonemapping_fragment>`,
     );
+    if (!zones) return;
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vOwn;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvOwn = position;");
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vOwn; uniform vec4 uLit; uniform vec4 uClear;\nfloat inZone(vec4 z) { return 1.0 - smoothstep(z.w * 0.8, z.w, distance(vOwn, z.xyz)); }")
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= inZone(uLit);")
+      .replaceAll("min(1.0, uGhost)", "min(1.0, uGhost * inZone(uClear))")
+      .replace("2.0 - uGhost", "2.0 - uGhost * inZone(uClear)");
   };
-  mat.customProgramCacheKey = () => "ghost";
+  mat.customProgramCacheKey = () => (zones ? "ghost-zones" : "ghost");
   return mat;
 }
 
@@ -28,6 +37,7 @@ export function haunt(mesh, to, k, order = 0) {
   const g = m.userData.ghost;
   g.value += (to - g.value) * k;
   m.depthWrite = g.value < 0.3;
+  mesh.visible = g.value < 1.98;
   mesh.renderOrder = order + (g.value < 0.3 ? 0 : 20);
 }
 

@@ -475,6 +475,7 @@ export function blend(a, b, t) {
     out[k] = typeof x === "number" ? mix(x, y, t) : x.map((v, i) => (typeof v === "number" ? mix(v, y[i], t) : lerp(v, y[i], t)));
   }
   out.hold = b.hold;
+  for (const k of ["palms", "curl"]) out[k] = b[k] ?? a[k];
   return out;
 }
 
@@ -608,4 +609,119 @@ Object.assign(MOVES, {
   rehabbridge: { ...MOVES.bridge, like: "bridge", turn: 0.34, pitch: 0.24, frame: { w: 1.95, h: 1.98, y: 0.86, x: 0.32 }, mat: 1.95, by: [-0.05, 0.62] },
   rehabwall: { ...MOVES.wall, like: "wall", turn: 1.12 },
   rehabrow: { ...MOVES.row, like: "row", frame: { w: 1.95, h: 2.0, y: 0.92, x: 0.08 }, by: [0.04, 0.7] },
+});
+
+// ten for the shoulder. `gear` is what the hands hold: a band, a band tied to a post, or a stick.
+const RAD = (deg) => deg * DEG;
+/** Elbows tucked in and bent, the forearms turning like doors: `open` is how far out each one points. */
+function doors(t, open) {
+  const at = SIDES.map((s, i) => {
+    const a = RAD(open(s));
+    const elbow = add(t.shoulders[i], [0.012, -BODY.upper * 0.995, s * 0.022]);
+    return { elbow, wrist: add(elbow, [Math.cos(a) * BODY.fore, 0.012, s * Math.sin(a) * BODY.fore]), palm: [Math.sin(a), 0, -s * Math.cos(a)] };
+  });
+  return { elbows: at.map((x) => x.elbow), wrists: at.map((x) => x.wrist), palms: at.map((x) => x.palm), curl: 1 };
+}
+const tall = () => {
+  const legs = standingLegs(3, 4, 0.13);
+  return { ...legs, ...trunk(legs.hip, 1, 0) };
+};
+Object.assign(MOVES, {
+  pendulum: {
+    name: "Pendulum swing",
+    turn: 0.3,
+    pitch: 0.17,
+    frame: { w: 1.95, h: 1.66, y: 0.76, x: 0.2 },
+    prop: "chair",
+    hands: "dangle",
+    work: [],
+    cycle: 2.9,
+    by: [0.02, 0.74],
+    chair: () => [MOVES.pendulum.solve(0).wrists[1][0] + 0.31, -0.2],
+    solve(p) {
+      const hip = [-0.12, BODY.ankle + (BODY.shank + BODY.thigh) * 0.94, 0];
+      const a = 2 * Math.PI * p;
+      const t = trunk(add(hip, [Math.cos(a) * 0.008, 0, 0]), 56, 40);
+      const ankles = [[-0.3, BODY.ankle, 0.12], [0.06, BODY.ankle, -0.12]];
+      return {
+        ...t,
+        ankles,
+        knees: ankles.map((k, i) => bend(t.hips[i], k, BODY.thigh, BODY.shank, [1, 0.1, 0]).mid),
+        feet: [0, 0],
+        ...arms(t, (s) => (s > 0 ? add(t.shoulders[0], [0.015 + Math.cos(a) * 0.115, -reach() * 0.965, 0.02 + Math.sin(a) * 0.085]) : [t.shoulders[1][0] + 0.25, 0.925, -0.2]), (s) => (s > 0 ? [-1, 0, 0.3] : [-0.6, -0.4, -1])),
+      };
+    },
+  },
+  stickraise: {
+    name: "Stick raise, lying down",
+    turn: 0.36,
+    pitch: 0.3,
+    frame: { w: 1.92, h: 1.42, y: 0.45, x: 0.1 },
+    mat: 2.2,
+    hands: "free",
+    gear: "stick",
+    work: ["shoulders", "cuff"],
+    by: [-0.05, 0.74],
+    solve(d) {
+      const p = MOVES.bridge.solve(0);
+      const a = RAD(mix(52, 163, smooth(clamp(d))));
+      const u = [Math.cos(a), Math.sin(a), 0];
+      const elbows = p.shoulders.map((q, i) => add(q, add(mul(u, BODY.upper), [0, 0, SIDES[i] * 0.022])));
+      return { ...p, elbows, wrists: elbows.map((e, i) => add(e, add(mul(u, BODY.fore * 0.99), [0, 0, SIDES[i] * 0.012]))), palms: SIDES.map(() => [u[1], -u[0], 0]), curl: 1 };
+    },
+  },
+  extrot: {
+    name: "Banded external rotation",
+    turn: 1.2,
+    pitch: 0.24,
+    frame: { w: 1.95, h: 1.9, y: 0.9, x: 0 },
+    hands: "free",
+    gear: "band",
+    work: ["cuff", "upper"],
+    by: [0.04, 0.66],
+    solve(d) {
+      const t = tall();
+      return { ...t, ...doors(t, () => mix(-14, 56, smooth(clamp(d)))) };
+    },
+  },
+  introt: {
+    name: "Banded internal rotation",
+    turn: 1.02,
+    pitch: 0.24,
+    frame: { w: 2.3, h: 1.9, y: 0.9, x: 0, z: 0.16 },
+    prop: "post",
+    hands: "free",
+    gear: "post",
+    work: ["cuff", "shoulders"],
+    by: [0.3, 0.7],
+    solve(d) {
+      const t = tall();
+      const turned = doors(t, () => mix(48, -44, smooth(clamp(d))));
+      const loose = easy(t);
+      return { ...t, elbows: [turned.elbows[0], loose.elbows[1]], wrists: [turned.wrists[0], loose.wrists[1]], palms: [turned.palms[0], [0, -0.1, 1]], curl: 0.9 };
+    },
+  },
+  pullapart: {
+    name: "Band pull-apart",
+    turn: 0.98,
+    pitch: 0.2,
+    frame: { w: 2.1, h: 1.92, y: 0.92, x: 0.1 },
+    hands: "free",
+    gear: "band",
+    work: ["upper", "cuff"],
+    by: [0.04, 0.7],
+    solve(d) {
+      const t = tall();
+      const a = RAD(mix(6, 71, smooth(clamp(d))));
+      const at = SIDES.map((s, i) => {
+        const u = [Math.cos(a), -0.1, s * Math.sin(a)];
+        const elbow = add(t.shoulders[i], mul(u, BODY.upper));
+        const f = [Math.cos(a - 0.1), -0.02, s * Math.sin(a - 0.1)];
+        return { elbow, wrist: add(elbow, mul(f, BODY.fore * 0.985)) };
+      });
+      return { ...t, elbows: at.map((x) => x.elbow), wrists: at.map((x) => x.wrist), palms: SIDES.map(() => [0, -1, 0]), curl: 1 };
+    },
+  },
+  rehabpush: { ...MOVES.incline, like: "incline", frame: { w: 2.1, h: 1.9, y: 0.86, x: 0.3 }, by: [-0.05, 0.78] },
+  rehabpress: { ...MOVES.press, like: "press", frame: { w: 1.95, h: 2.14, y: 1.0, x: 0 }, by: [0.04, 0.66] },
 });

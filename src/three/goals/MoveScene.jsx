@@ -42,6 +42,7 @@ const MUSCLES = {
   shoulders: [["armR", "foreR", 0.02, 0, 0.012, 0], ["armR", "foreR", 0.26, 0, 0.01, 0.01], 0.072],
   triceps: [["armR", "foreR", 0.3, -0.036, 0, 0], ["armR", "foreR", 0.86, -0.03, 0, 0], 0.046],
   biceps: [["armR", "foreR", 0.3, 0.036, 0, 0], ["armR", "foreR", 0.86, 0.03, 0, 0], 0.046],
+  cuff: [["armR", "armR", 0, -0.02, 0.012, 0.004], ["armR", "armR", 0, -0.055, -0.045, -0.06], 0.074],
   chest: [["armR", "armR", 0, 0.105, -0.075, -0.05], ["armR", "armR", 0, 0.115, -0.085, -0.115], 0.07],
 };
 export const NAMES = Object.keys(MUSCLES);
@@ -184,8 +185,13 @@ const PATH = {
   heelslide: (p) => add3(p.ankles[0], 0.02, 0.02, 0.13),
   homerow: (p) => add3(p.wrists[0], 0, 0.02, 0.13),
   gymrow: (p) => add3(p.wrists[0], 0, 0.02, 0.15),
+  pendulum: (p) => add3(p.wrists[0], 0, -0.13, 0),
+  stickraise: (p) => add3(p.wrists[0], 0, 0.02, 0.17),
+  extrot: (p) => add3(p.wrists[0], 0.05, 0.12, 0),
+  introt: (p) => add3(p.wrists[0], 0.05, 0.12, 0),
+  pullapart: (p) => add3(p.wrists[0], 0.03, 0.12, 0),
 };
-const BOTH = ["press", "wall"];
+const BOTH = ["press", "wall", "extrot", "pullapart"];
 const kin = (move) => MOVES[move].like ?? move; // the exercise it's a version of
 const add3 = (a, x, y, z) => [a[0] + x, a[1] + y, a[2] + z];
 const DOTS = 15;
@@ -341,11 +347,11 @@ function Props({ state, colors }) {
   );
 }
 
-/** What a set is made of: things that rise when an exercise needs them, scenery that stays, and a bag and bottles that go wherever the hands take them. */
+/** What a set is made of: things that rise when an exercise needs them, scenery that stays, a bag and bottles that go wherever the hands take them, and gear (a band, a stick) that looks after itself. */
 function Kit({ make, state, live, grow }) {
   const { colors } = state;
   const made = useMemo(() => ({ stands: {}, held: [], ...make.build(colors) }), [make, colors]);
-  useEffect(() => () => [...Object.values(made.stands), ...made.held, made.scenery, made.bag].forEach((x) => x?.dispose()), [made]);
+  useEffect(() => () => [...Object.values(made.stands), ...made.held, made.scenery, made.bag, made.gear].forEach((x) => x?.dispose()), [made]);
   const run = useRef({ up: {}, bag: 0, held: 0, x: null, swing: 0, v: 0, was: null });
   const still = useMemo(() => prefersReducedMotion(), []);
   const q = useMemo(() => ({ to: new THREE.Vector3(), turn: new THREE.Quaternion(), from: new THREE.Vector3(), fromTurn: new THREE.Quaternion(), spin: new THREE.Quaternion(), axis: new THREE.Vector3(0, 0, 1), e: new THREE.Euler() }), []);
@@ -387,6 +393,7 @@ function Kit({ make, state, live, grow }) {
         root.scale.setScalar(R.held * 1.16);
       });
     }
+    if (L.pose && L.lifter) made.gear?.follow(L, m, dt);
     if (!made.bag) return;
     if (m.desk) {
       const x = m.desk();
@@ -429,7 +436,7 @@ function Kit({ make, state, live, grow }) {
   });
   return (
     <>
-      {[...Object.values(made.stands), ...made.held, made.scenery, made.bag].filter(Boolean).map((x) => (
+      {[...Object.values(made.stands), ...made.held, made.scenery, made.bag, made.gear].filter(Boolean).map((x) => (
         <primitive key={x.root.uuid} object={x.root} />
       ))}
     </>

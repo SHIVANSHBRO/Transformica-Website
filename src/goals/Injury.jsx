@@ -14,12 +14,13 @@ import { GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
 import { MoveStage } from "./MoveStage.jsx";
 import { withStills } from "./moveStills.js";
 import { AskKey, Band, GoalHero, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
+import { Atlas, Injuries, Pinch } from "./Shoulder.jsx";
 import { cite, pick } from "./sources.js";
 
 const BonesScene = lazy(() => import("../three/goals/BonesScene.jsx"));
 const HealScene = lazy(() => import("../three/goals/HealScene.jsx"));
 const KneeScene = lazy(() => import("../three/goals/KneeScene.jsx"));
-const SOURCES = pick("loadHeals", "earlyStart", "peace", "painModel", "painOk", "tendon", "shoulder", "walkBack", "backMove", "scan", "hipKnee", "kneeBack", "ankle", "disuse", "otherSide", "prevent", "healFood", "ifct");
+const SOURCES = pick("loadHeals", "earlyStart", "peace", "painModel", "painOk", "tendon", "shoulder", "cuffGuide", "cuffLoad", "cuffMoves", "gapSize", "gapPain", "gapTired", "bladeMoves", "loadJump", "armsUp", "shaveAll", "cuffScan", "cuffTear", "frozen", "frozenCare", "slipsAgain", "acSprain", "rimSham", "rimScan", "walkBack", "backMove", "scan", "hipKnee", "kneeBack", "ankle", "disuse", "otherSide", "prevent", "healFood", "ifct");
 const ASK = { message: ASKS["injury-rehab"] };
 const PEOPLE = [{ id: "woman", label: "Woman" }, { id: "man", label: "Man" }];
 const XRAY = { glow: "#FF9A2E", rim: "#7FB8FF" };
@@ -283,6 +284,13 @@ const M = {
   rehabwall: { move: "rehabwall", name: "Wall slide" },
   armraise: { move: "armraise", name: "Arm raise" },
   rehabrow: { move: "rehabrow", name: "Light row" },
+  pendulum: { move: "pendulum", name: "Pendulum swing" },
+  stickraise: { move: "stickraise", name: "Stick raise, lying down" },
+  extrot: { move: "extrot", name: "Banded external rotation" },
+  introt: { move: "introt", name: "Banded internal rotation" },
+  pullapart: { move: "pullapart", name: "Band pull-apart" },
+  rehabpush: { move: "rehabpush", name: "Push-up on a bench" },
+  rehabpress: { move: "rehabpress", name: "Light overhead press" },
   walk: { move: "walk", name: "Walk" },
   rehabbridge: { move: "rehabbridge", name: "Glute bridge" },
   bow: { move: "bow", name: "Hip hinge" },
@@ -291,12 +299,26 @@ const M = {
   easysquat: { move: "easysquat", name: "Sit back and stand" },
   heelraise: { move: "heelraise", name: "Heel raise" },
 };
-const FOR = {
-  shoulder: [
+// a shoulder gets ten, in three stages
+const STAGES = {
+  calm: { label: "1. Calm it", moves: [
+    { ...M.pendulum, dose: "1 to 2 minutes, twice a day", why: "Lean on a chair and let the sore arm hang. Your body sways, the arm draws small circles by itself." },
+    { ...M.stickraise, dose: "2 sets of 10, slowly", why: "The good arm helps the sore one overhead. Stop where it turns from a stretch into pain." },
     { ...M.rehabwall, dose: "2 sets of 10, slowly", why: "The wall carries your arms. Go as high as feels all right." },
-    { ...M.armraise, dose: "3 sets of 8 to 12", why: "Thumbs up, a little in front of your body. Add half a kilo when it's easy." },
+  ], more: "Move on to stage two when these leave you no sorer the next morning." },
+  build: { label: "2. Build it", moves: [
+    { ...M.extrot, dose: "3 sets of 12 to 15", why: "Elbows at your sides, turn both hands out, back in three seconds. The best known cuff exercise there is." },
+    { ...M.introt, dose: "3 sets of 12 to 15", why: "Tie the band to something solid at elbow height. Pull your hand across to your belly, then let it back slowly." },
+    { ...M.pullapart, dose: "3 sets of 12", why: "Arms straight, shoulders down, pull until the band is near your chest." },
     { ...M.rehabrow, dose: "3 sets of 10", why: "The back of the shoulder keeps the ball centred in its socket." },
-  ],
+  ], more: <>No band? Lie on your good side, elbow tucked in, and turn a light weight up towards the ceiling. Of seven exercises tested, that one worked the two muscles that turn the arm out the hardest. <Ref s="cuffMoves" /></> },
+  load: { label: "3. Load it", moves: [
+    { ...M.armraise, dose: "3 sets of 8 to 12", why: "Thumbs up, a little in front of your body. Add half a kilo when it's easy." },
+    { ...M.rehabpush, dose: "3 sets of 8 to 12", why: "At the top, push a little further so your blades slide round your ribs." },
+    { ...M.rehabpress, dose: "3 sets of 8", why: "Start with weights you could press 15 times. If this is quiet the next morning, you're nearly back." },
+  ], more: "Stage three stays in your week for good. Two short sessions keep a shoulder strong." },
+};
+const FOR = {
   back: [
     { ...M.walk, dose: "10 minutes, building to 30", why: "Three to five days a week. The best tested way to keep back pain from returning." },
     { ...M.rehabbridge, dose: "3 sets of 12", why: "Hips do the lifting, so the back can relax." },
@@ -320,14 +342,18 @@ const FOR = {
 };
 
 function Moves() {
-  const [joint, setJoint] = useState("knee");
+  const [joint, setJoint] = useState("shoulder");
+  const [stage, setStage] = useState("build");
   const [who, setWho] = useState("woman");
+  const items = joint === "shoulder" ? STAGES[stage].moves : FOR[joint];
   return (
     <>
       <Pick className="gp-places" label="Which joint" options={Object.entries(JOINTS).map(([id, j]) => ({ id, label: j.label }))} value={joint} onChange={setJoint} />
-      <MoveStage items={withStills(`injury-${who}`, FOR[joint])} who={who} colors={CLINIC} set="rehab" keep poster={who === "man" ? moveManStill : moveStill} label={`A 3D ${who} showing three exercises for the ${JOINTS[joint].label.toLowerCase()}: ${FOR[joint].map((m) => m.name.toLowerCase()).join(", ")}. The muscles that work light up.`}>
+      <MoveStage items={withStills(`injury-${who}`, items)} who={who} colors={CLINIC} set="rehab" keep poster={who === "man" ? moveManStill : moveStill} label={`A 3D ${who} showing exercises for the ${JOINTS[joint].label.toLowerCase()}: ${items.map((m) => m.name.toLowerCase()).join(", ")}. The muscles that work light up.`}>
+        {joint === "shoulder" && <Pick className="gp-stage__step" label="How far along you are" options={Object.entries(STAGES).map(([id, x]) => ({ id, label: x.label }))} value={stage} onChange={setStage} />}
         <Pick className="gp-stage__who" label="Who shows the moves" options={PEOPLE} value={who} onChange={setWho} />
       </MoveStage>
+      {joint === "shoulder" && <p className="gp-small gp-stage__more">{STAGES[stage].more}</p>}
     </>
   );
 }
@@ -563,7 +589,10 @@ const FAQS = [
   { q: "I'm still seeing a physio. Can I join?", a: "Yes, and it works well. Your physio looks after the injury, and your coach handles the rest of your training, your food and the strength work your physio agrees to. Share their notes with us so both of you pull the same way." },
   { q: "How do I know I'm ready to start?", a: "If you can use the joint a little without a big flare-up the next day, there's nearly always something you can train. If you've had surgery, tell us what your surgeon has allowed so far and we start inside those limits." },
   { q: "Should I wait until the pain is gone?", a: "Usually not. Mild pain during exercise is fine if it settles by the next morning. In trials of long-lasting muscle and joint pain, exercises that hurt a little did no harm, and early on they helped slightly more.", from: cite(["painOk", "British Journal of Sports Medicine, 2017"], ["painModel", "The American Journal of Sports Medicine, 2007"]) },
-  { q: "What if something feels badly wrong?", a: "Message your coach straight away and we handle it with you. A joint that gives way or locks, new numbness, a hot swollen calf, or back pain with trouble passing urine needs a hospital the same day, and training waits until it's sorted." },
+  { q: "What is shoulder impingement?", a: "It's the usual name for pain from the tendon and the cushion under the roof of your shoulder. It hurts most as your arm passes shoulder height. Exercise is the first treatment in the 2025 guideline, and an operation to shave the bone did no better than a pretend one.", from: cite(["cuffGuide", "Journal of Orthopaedic & Sports Physical Therapy, 2025"], ["shaveAll", "Cochrane, 2019"]) },
+  { q: "My shoulder scan shows a tear. Should I stop training?", a: "No. When 602 people aged 41 to 76 had both shoulders scanned, 96% of the shoulders that didn't hurt showed changes in the cuff too. So we plan from what your shoulder can do, not from the picture alone. The exception is a fall that leaves you suddenly unable to lift your arm: tell us that day, because it shouldn't wait.", from: cite(["cuffScan", "JAMA Internal Medicine, 2026"]) },
+  { q: "How long does a sore shoulder take?", a: "Plan on about 12 weeks. In a study of 452 people whose cuff tendon had worn through, pain and function had improved by week 6 and by week 12. A frozen shoulder is slower, so think in months.", from: cite(["cuffTear", "Journal of Shoulder and Elbow Surgery, 2013"]) },
+  { q: "What if something feels badly wrong?", a: "Message your coach straight away and we handle it with you. A joint that gives way or locks, new numbness, a hot swollen calf, shoulder pain with a tight chest, or back pain with trouble passing urine needs a hospital the same day, and training waits until it's sorted." },
   { q: "Ice, rest, painkillers: does that still hold?", a: "For the first day or two, protect it and use ice if it helps with pain. After that, movement does more than rest. Current sports medicine advice is to load it early and gently, and to be careful with anti-inflammatory tablets in the first days, because swelling is part of the repair.", from: cite(["peace", "British Journal of Sports Medicine, 2020"], ["earlyStart", "New England Journal of Medicine, 2017"]) },
   { q: "Will I put on fat while I can't train?", a: "Not if food changes a little. You burn less, so portions of rice, roti and oil come down slightly while protein goes up. We don't put you on a strict diet, because healing needs energy too.", from: cite(["healFood", "Sports Medicine, 2015"]) },
   { q: "My back has hurt for years. Is exercise still worth it?", a: "Yes. A Cochrane review of exercise for long-lasting back pain found it eases pain more than no treatment or usual care. No single type is best for everyone, so we pick one you'll keep doing.", from: cite(["backMove", "Cochrane, 2021"]) },
@@ -574,6 +603,8 @@ const EVIDENCE = [
   { sure: 3, source: "prevent", claim: "Strength training prevents injuries", detail: "Six trials with 7,738 people aged 12 to 40. Sports injuries fell to about a third, and more strength work went with fewer injuries.", so: "strength stays in your week after the injury has healed." },
   { sure: 2, source: "walkBack", claim: "Walking keeps back pain away for longer", detail: "701 people who had just recovered. With a walking plan and education, the middle person went 208 days before it returned, against 112.", so: "walks that build towards 30 minutes, most days." },
   { sure: 2, source: "tendon", claim: "Tendons want weight and days off", detail: "Across 110 studies of tendon pain, programmes with added weight, done less often than daily, tended to help most.", so: "slow, heavy sets every other day." },
+  { sure: 3, source: "shaveAll", claim: "Sore shoulders need exercise before an operation", detail: "Cochrane pooled the trials of surgery that shaves the bone above the tendon. It eased pain no more than a pretend operation.", so: "we build the cuff first." },
+  { sure: 3, source: "cuffLoad", claim: "A few exercises you keep doing are enough", detail: "708 people with cuff pain. A programme of up to six sessions did no better over a year than one good session with exercises to do at home, and an injection didn't help in the long run.", so: "three or four shoulder moves at a time, not fifteen." },
   { sure: 2, source: "ankle", claim: "Ankles need training after a sprain", detail: "14 trials with 2,182 people. Exercise lowered the odds of spraining it again by about 40%.", so: "balance work continues after it stops hurting." },
   { sure: 2, source: "hipKnee", claim: "Train the hip to help the knee", detail: "In 14 trials with 673 people, hip and knee strengthening together eased front-of-knee pain more than knee strengthening alone.", so: "every knee plan has a hip exercise in it." },
   { sure: 1, source: "kneeBack", claim: "Pass the tests before you play", detail: "106 people after knee ligament surgery. 5.6% of those who passed every test hurt the knee again, against 38.2% of those who didn't. Few people passed, so the exact gap is uncertain.", so: "you go back when both sides match, not on a date." },
@@ -601,14 +632,26 @@ export default function Injury() {
         <Heal />
       </Band>
 
-      <Band id="moves" tone="field" title="Three moves for each joint" lede="Pick yours. These are typical first exercises. Your own list depends on what your tests show.">
+      <Band id="shoulder" tone="tint" title="Inside your shoulder" lede="Four small muscles hold a ball in a dish barely big enough for it. Tap a name to see the part, what it does and how it gets hurt.">
+        <Atlas />
+      </Band>
+
+      <Band id="shoulder-problems" tone="white" title="What goes wrong in a shoulder" lede="Pick a problem and watch it happen. Pain in the same spot can come from different parts, and each one trains differently.">
+        <Injuries />
+      </Band>
+
+      <Band id="pinch" tone="ink" title="Why a shoulder pinches" lede="Doctors call it impingement. Your tendon runs through a narrow gap under a shelf of bone, and lifting your arm makes the gap smaller.">
+        <Pinch />
+      </Band>
+
+      <Band id="moves" tone="field" title="Exercises for your joint" lede="Pick yours. Shoulders get ten, from the first sore week to pressing overhead again. Your own list depends on what your tests show.">
         <Moves />
         <Nudge say="Here's a video of the exercise that hurts. What should I change?" cta="Send a video">
           One of these hurts? Film it and send it to a coach.
         </Nudge>
       </Band>
 
-      <Band id="knee" tone="tint" title="Look inside a knee" lede="The joint people ask us about most. Tap a part, then bend it.">
+      <Band id="knee" tone="tint" title="Look inside a knee" lede="The biggest joint in your body. Tap a part, then bend it.">
         <Knee />
       </Band>
 
@@ -638,6 +681,7 @@ export default function Injury() {
             { said: "If it hurts, stop everything", call: "no", truth: "Mild pain that settles by morning is allowed. Stopping everything costs you muscle within two weeks.", source: "painModel" },
             { said: "Squats are bad for your knees", call: "no", truth: "Strong thighs protect knees. Start at the depth that feels fine and go lower over the weeks." },
             { said: "My scan shows wear and tear, so I shouldn't lift", call: "partly", truth: "Send it to us, but don't let it scare you. Among people with no back pain at all, scans show worn discs in 37% at age 20 and 96% at age 80. We plan from how you move as well.", source: "scan" },
+            { said: "Bad shoulder? Never press overhead again", call: "no", truth: "Overhead is the last stage of getting better, not something to give up for life. You get there in steps, starting light, once the lower moves leave you no sorer the next morning." },
             { said: "Stretching prevents injuries", call: "no", truth: "It keeps you supple, which is worth having. The training that cut injuries in trials was strength.", source: "prevent" },
             { said: "Once it's healed, I can stop the exercises", call: "no", truth: "Two short sessions a week hold on to what you built. That's a good trade for not going through this twice." },
           ]}

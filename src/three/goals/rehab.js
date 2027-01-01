@@ -2,6 +2,7 @@
 // over them, a ball, a ribbed roller, a wobble cushion, a low step with light
 // weights on it, and a plant. In metres, about the middle of the bars.
 import * as THREE from "three";
+import { Band } from "./band.js";
 import { TAU, box, cord, grain, kit, painted, plant, rod, turned } from "./kit.js";
 
 const WIDE = 0.98;
@@ -124,4 +125,89 @@ function buildScenery(colors) {
   return k.done();
 }
 
-export const build = (colors) => ({ stands: {}, scenery: buildScenery(colors) });
+/** A post on a heavy foot, to tie a band to. */
+const POST = [0.16, 0, 0.98];
+function buildPost() {
+  const k = kit({
+    steel: new THREE.MeshPhysicalMaterial({ color: "#D3DEE6", roughness: 0.24, metalness: 0.9 }),
+    foot: new THREE.MeshPhysicalMaterial({ color: "#2F4A72", roughness: 0.5, clearcoat: 0.4 }),
+    cap: new THREE.MeshPhysicalMaterial({ color: "#F6C453", roughness: 0.42, clearcoat: 0.5 }),
+  });
+  k.put("foot", turned([[0, 0], [0.15, 0], [0.158, 0.008], [0.154, 0.024], [0.11, 0.036], [0.032, 0.046], [0.03, 0.06], [0, 0.06]], 56), POST);
+  k.put("steel", rod(0.0165, 0.0165, 28), [POST[0], 0.72, POST[2]], [0, 0, 0], [1, 1.36, 1]);
+  k.put("cap", new THREE.SphereGeometry(0.024, 26, 18), [POST[0], 1.41, POST[2]]);
+  for (let i = 0; i < 9; i++) k.put("foot", rod(0.0172, 0.0172, 28), [POST[0], 0.62 + i * 0.085, POST[2]], [0, 0, 0], [1, 0.004, 1]);
+  return k.done();
+}
+
+/** What the hands hold: a band that narrows as it stretches, and a stick. */
+function buildGear(colors) {
+  const root = new THREE.Group();
+  const rubber = new THREE.MeshPhysicalMaterial({ color: colors.glow, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.4, side: THREE.DoubleSide });
+  const [Y, V] = [new THREE.Vector3(0, 1, 0), () => new THREE.Vector3()];
+  const long = new Band(0.02, 0.0014, Y);
+  const tails = [new Band(0.013, 0.0014, new THREE.Vector3(1, 0, 0.3)), new Band(0.013, 0.0014, new THREE.Vector3(1, 0, -0.3))];
+  const meshes = [long, ...tails].map((b) => {
+    const m = new THREE.Mesh(b.geo, rubber);
+    m.frustumCulled = false;
+    m.castShadow = true;
+    root.add(m);
+    return m;
+  });
+  const wood = new THREE.MeshPhysicalMaterial({ map: grain("#EBC697", "#A06E3B"), roughness: 0.36, clearcoat: 0.5 });
+  const tip = new THREE.MeshPhysicalMaterial({ color: colors.seat, roughness: 0.5, clearcoat: 0.4 });
+  const stick = new THREE.Group();
+  const [pole, end] = [new THREE.CylinderGeometry(0.0125, 0.0125, 1.06, 24), new THREE.CapsuleGeometry(0.0155, 0.035, 8, 20)];
+  stick.add(new THREE.Mesh(pole, wood), ...[1, -1].map((s) => {
+    const m = new THREE.Mesh(end, tip);
+    m.position.y = s * 0.53;
+    return m;
+  }));
+  stick.children.forEach((m) => (m.castShadow = true));
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.0225, 0.0065, 12, 32).rotateX(Math.PI / 2), tip);
+  root.add(stick, collar);
+  const show = { band: 0, stick: 0, post: 0 };
+  const [a, b, mid, d, tie] = [V(), V(), V(), V(), V()];
+  const tail = (band, at, side, k) => band.move([at.clone(), at.clone().add(d.set(0.012, -0.035, side * 0.008)), at.clone().add(d.set(0.02, -0.062 - 0.03 * k, side * 0.012))]);
+  return {
+    root,
+    dispose() {
+      [rubber, wood, wood.map, tip, pole, end, collar.geometry, ...[long, ...tails].map((x) => x.geo)].forEach((x) => x.dispose());
+    },
+    follow(L, m, dt) {
+      const gear = L.mix > 0.55 ? m.gear : null;
+      for (const id in show) show[id] += ((gear === id ? 1 : 0) - show[id]) * (1 - Math.exp(-9 * dt));
+      const k = Math.max(show.band, show.post);
+      a.setFromMatrixPosition(L.lifter.grips[0]);
+      b.setFromMatrixPosition(L.lifter.grips[1]);
+      stick.visible = show.stick > 0.02;
+      if (stick.visible) {
+        stick.position.copy(a).add(b).multiplyScalar(0.5);
+        stick.quaternion.setFromUnitVectors(Y, d.subVectors(a, b).normalize());
+        stick.scale.setScalar(show.stick);
+      }
+      collar.visible = show.post > 0.02;
+      meshes.forEach((x, i) => (x.visible = k > 0.02 && (i < 2 || show.band > show.post)));
+      if (k < 0.02) return;
+      const post = show.post > show.band;
+      if (post) {
+        tie.set(POST[0], L.pose.elbows[0][1] + 0.012, POST[2]);
+        collar.position.copy(tie);
+        collar.scale.setScalar(show.post);
+        b.copy(tie).add(d.set(0, 0, -0.022));
+      }
+      const far = a.distanceTo(b);
+      const rest = post ? 0.56 : 0.36;
+      long.wide = 0.021 * k * Math.sqrt(Math.min(1.1, rest / far));
+      mid.copy(a).add(b).multiplyScalar(0.5);
+      mid.y -= 0.42 * Math.sqrt(Math.max(0, rest * rest - far * far)); // slack hangs
+      if (!post) mid.x = Math.max(mid.x, L.pose.chest[0] + 0.165); // it passes in front of the chest
+      long.move([a.clone(), a.clone().lerp(mid, 0.5), mid.clone(), mid.clone().lerp(b, 0.5), b.clone()]);
+      tails.forEach((x) => (x.wide = 0.013 * k));
+      tail(tails[0], a, 1, k);
+      if (!post) tail(tails[1], b, -1, k);
+    },
+  };
+}
+
+export const build = (colors) => ({ stands: { post: buildPost() }, gear: buildGear(colors), scenery: buildScenery(colors) });

@@ -8,11 +8,11 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import model from "../../assets/goals/anatomy/knee.bin?url";
+import { Band, strands } from "./band.js";
 import { useCast } from "./cast.js";
 import { ghostly, haunt } from "./ghost.js";
-import { painted } from "./kit.js";
 import { fibreGeometry } from "./muscles.js";
-import { Shell, ease, seeded, useTurn } from "./shell.jsx";
+import { Shell, ease, useTurn } from "./shell.jsx";
 
 const FOV = 24;
 const SIZE = 10; // drawn ten times as large, so the light behaves
@@ -39,74 +39,6 @@ const GLASS = {
   thigh: {},
 };
 const LIT = { cushion: ["cushionIn", "cushionOut"], ligament: ["acl", "pcl", "mcl", "lcl"], kneecap: ["kneecap"], tendon: ["patellar", "quad"], thigh: ["muscle"] };
-
-/* ─── bands of tissue between two bones ───────────────────────────────── */
-const ROWS = 26;
-const COLS = 14;
-class Band {
-  /** `narrow`: how much of its width is gone at its last end. */
-  constructor(wide, thick, across, narrow = 0) {
-    Object.assign(this, { wide, thick, across, narrow });
-    const n = (ROWS + 1) * (COLS + 1);
-    const g = (this.geo = new THREE.BufferGeometry());
-    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-    const uv = new Float32Array(n * 2);
-    const index = [];
-    for (let i = 0; i <= ROWS; i++)
-      for (let j = 0; j <= COLS; j++) {
-        const k = i * (COLS + 1) + j;
-        uv.set([j / COLS, i / ROWS], k * 2);
-        if (i < ROWS && j < COLS) index.push(k, k + 1, k + COLS + 1, k + 1, k + COLS + 2, k + COLS + 1);
-      }
-    g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-    g.setIndex(index);
-    this.t = { a: V(), b: V(), c: V(), p: V(), n: V() };
-  }
-  /** Runs the band through these points. */
-  move(points) {
-    const curve = new THREE.CatmullRomCurve3(points);
-    const { a: along, b: side, c: out, p, n } = this.t;
-    const [pos, nor] = [this.geo.attributes.position, this.geo.attributes.normal];
-    for (let i = 0; i <= ROWS; i++) {
-      const u = i / ROWS;
-      const at = curve.getPoint(u);
-      along.copy(curve.getTangent(u));
-      side.copy(this.across).addScaledVector(along, -this.across.dot(along)).normalize();
-      out.crossVectors(along, side);
-      const flare = this.narrow ? 1 - this.narrow * THREE.MathUtils.smoothstep(u, 0.45, 1) : 1 + 0.38 * Math.abs(2 * u - 1) ** 5; // it spreads where it grips the bone
-      for (let j = 0; j <= COLS; j++) {
-        const a = (j / COLS) * Math.PI * 2;
-        const [x, y] = [Math.cos(a) * this.wide * flare, Math.sin(a) * this.thick];
-        const k = i * (COLS + 1) + j;
-        p.copy(at).addScaledVector(side, x).addScaledVector(out, y);
-        n.copy(side).multiplyScalar(x / this.wide ** 2).addScaledVector(out, y / this.thick ** 2).normalize();
-        pos.setXYZ(k, p.x, p.y, p.z);
-        nor.setXYZ(k, n.x, n.y, n.z);
-      }
-    }
-    pos.needsUpdate = nor.needsUpdate = true;
-  }
-}
-/** Pale strands running along a tendon. */
-const strands = (color) =>
-  painted(256, 256, (g, w, h) => {
-    const r = seeded(5);
-    g.fillStyle = "#808080";
-    if (color) g.fillStyle = "#F0E4D2";
-    g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 150; i++) {
-      const x = r() * w;
-      const v = Math.floor(70 + r() * 185);
-      g.strokeStyle = color ? ["#FFFFFF", "#D9C2A2", "#C9A984", "#FFF6E8"][i % 4] : `rgb(${v},${v},${v})`;
-      g.globalAlpha = 0.25 + r() * 0.35;
-      g.lineWidth = 0.8 + r() * 2.4;
-      g.beginPath();
-      g.moveTo(x, 0);
-      g.bezierCurveTo(x + (r() - 0.5) * 10, h * 0.3, x + (r() - 0.5) * 10, h * 0.7, x, h);
-      g.stroke();
-    }
-  }, color);
 
 /* ─── how it moves ────────────────────────────────────────────────────── */
 const spin = (p, t, to = V()) => {
