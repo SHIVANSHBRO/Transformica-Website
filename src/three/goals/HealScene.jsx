@@ -4,6 +4,7 @@
 // little at a time, or left in a tangle.
 //   state.week: 0 to 12
 //   state.load: loaded little by little, or rested only
+//   state.mark(name, x, y): where the muscle, tendon, bone, gap and cells are now
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -17,6 +18,9 @@ const { lerp, smoothstep, clamp } = THREE.MathUtils;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const LONG = 1.32; // from the middle to where the tendon meets the muscle and the bone
 const WIDE = 0.46;
+
+// what the names point at; "cells" follows whichever are busy
+const SPOTS = { muscle: [-1.68, 0.5, 0.35], tendon: [-0.86, 0.34, 0.3], bone: [1.72, 0.62, 0.45], gap: [-0.06, -0.3, 0.34] };
 
 /* ─── strands: each a curve through four points, in a tangle and in line ─ */
 function strandGeometry(list, segs = 26, sides = 7) {
@@ -114,8 +118,8 @@ function plan() {
       const [cy, cz] = [(r() - 0.5) * 0.36, (r() - 0.5) * 0.36];
       const tight = (x) => 1 + 0.16 * smoothstep(Math.abs(x), 0.85, LONG); // it spreads where it holds on
       const p = (x, dy = 0, dz = 0) => [s * x, y * tight(x) + dy, z * tight(x) + dz];
-      const line = { b0: p(LONG + 0.12), b1: p(1.0), b2: p(0.72), b3: p(end * 0.55) };
-      list.push({ a0: line.b0, a1: p(1.0), a2: p(end + 0.28, cy * 0.1, cz * 0.1), a3: p(end, cy + y * 0.32, cz + z * 0.32), ...line, r: 0.036 + r() * 0.012, born: 0, r0: r(), kind: 0 });
+      const line = { b0: p(LONG + (s > 0 ? 0.3 : 0.12)), b1: p(1.0), b2: p(0.72), b3: p(end * 0.55) };
+      list.push({ a0: line.b0, a1: line.b1, a2: p(end + 0.28, cy * 0.1, cz * 0.1), a3: p(end, cy + y * 0.32, cz + z * 0.32), ...line, r: 0.036 + r() * 0.012, born: 0, r0: r(), kind: 0 });
     }
   const M = 210;
   for (let i = 0; i < M; i++) {
@@ -170,7 +174,7 @@ function lump(kind) {
       col.push(c.r, c.g, c.b);
       if (i < rows && j < cols) {
         const q = i * (cols + 1) + j;
-        index.push(...(kind === "muscle" ? [q, q + cols + 1, q + 1, q + 1, q + cols + 1, q + cols + 2] : [q, q + cols + 1, q + 1, q + 1, q + cols + 1, q + cols + 2]));
+        index.push(...(kind === "muscle" ? [q, q + cols + 1, q + 1, q + 1, q + cols + 1, q + cols + 2] : [q, q + 1, q + cols + 1, q + 1, q + cols + 2, q + cols + 1]));
       }
     }
   const g = new THREE.BufferGeometry();
@@ -223,9 +227,15 @@ function Tendon({ state }) {
       return { x: (r() - 0.5) * 0.74, y: Math.cos(a) * k, z: Math.sin(a) * k, s: 0.034 + r() * 0.014, a: r() * TAU, b: r() * TAU, gone: 0.7 + r() * 2.2 };
     });
     const white = Array.from({ length: 11 }, () => ({ a: r() * TAU, k: WIDE * (0.6 + r() * 0.45), x: (r() - 0.5) * 0.8, s: 0.05 + r() * 0.016, p: r() * TAU }));
-    const makers = Array.from({ length: 26 }, () => ({ a: r() * TAU, k: WIDE * (0.9 + r() * 0.16), x: (r() - 0.5) * 1.1, s: 0.085 + r() * 0.03, p: r() * TAU, tilt: (r() - 0.5) * 2.6, born: 1 + r() * 2 }));
+    const makers = Array.from({ length: 26 }, () => ({ a: r() * TAU, k: WIDE * (0.9 + r() * 0.16), x: (r() - 0.5) * 1.1, s: 0.1 + r() * 0.035, p: r() * TAU, tilt: (r() - 0.5) * 2.6, born: 1 + r() * 2 }));
+    // the one of each that's best seen: facing us, and a little to the right
+    const best = (list) => list.reduce((top, b, i) => {
+      const score = Math.sin(b.a) * b.k * 3 - Math.abs(Math.cos(b.a) + 0.3) - Math.abs(b.x - 0.2) * 1.4;
+      return score > top[1] ? [i, score] : top;
+    }, [0, -9])[0];
+    const near = { blood: blood.reduce((top, b, i) => (b.z - b.y + Math.min(b.x, 0.3) > top[1] ? [i, b.z - b.y + Math.min(b.x, 0.3)] : top), [0, -9])[0], white: best(white), maker: best(makers) };
     return {
-      u, blood, white, makers,
+      u, blood, white, makers, near,
       free: {
         bump, strands: strandGeometry(plan()), muscle: lump("muscle"), bone: lump("bone"), red: redCell(), ball: new THREE.IcosahedronGeometry(1, 4), spindle: spindle(), nucleus: new THREE.SphereGeometry(1, 16, 12),
         strand: strandMat(u, bump),
@@ -266,7 +276,7 @@ function Tendon({ state }) {
     R.muscle.position.x = -LONG * (1 + pull * 0.035) + 0.06;
     R.muscle.scale.set(1 - pull * 0.05, 1 + pull * 0.07, 1 + pull * 0.07);
     f.flesh.emissiveIntensity = pull * 0.2;
-    R.bone.position.x = LONG * (1 + pull * 0.035) - 0.1;
+    R.bone.position.x = LONG * (1 + pull * 0.035) - 0.12;
     // blood fills the gap, and is cleared
     made.blood.forEach((b, i) => {
       const k = 1 - smoothstep(w, b.gone, b.gone + 0.9);
@@ -298,9 +308,24 @@ function Tendon({ state }) {
     R.maker.instanceMatrix.needsUpdate = R.makerDot.instanceMatrix.needsUpdate = true;
     root.current.rotation.set(0.16 + Math.sin(t * 0.33) * 0.04, -0.2 + drag.current + st.pointer.x * 0.14 + Math.sin(t * 0.24) * 0.12, 0);
     const half = Math.tan((FOV * Math.PI) / 360);
-    camera.position.set(0, 0, Math.max(2.35, 3.85 / (size.width / size.height)) / (2 * half));
+    camera.position.set(0, 0, Math.max(2.35, (size.width < 520 ? 4.05 : 4.3) / (size.width / size.height)) / (2 * half));
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
+    if (!state.mark) return;
+    root.current.updateMatrixWorld();
+    const point = (id) => {
+      q.p.applyMatrix4(root.current.matrixWorld).project(camera);
+      state.mark(id, (q.p.x * 0.5 + 0.5) * size.width, (0.5 - q.p.y * 0.5) * size.height);
+    };
+    for (const id in SPOTS) {
+      q.p.set(...SPOTS[id]);
+      point(id);
+    }
+    const busy = state.week < 1 ? made.near.blood : state.week < 3 ? made.near.white : made.near.maker;
+    (state.week < 1 ? R.red : state.week < 3 ? R.white : R.maker).getMatrixAt(busy, q.m);
+    q.p.setFromMatrixPosition(q.m);
+    if (state.week >= 3) q.p.x += 0.11; // beside it, so the dot doesn't cover it
+    point("cells");
   });
   const set = (id) => (el) => el && (refs.current[id] = el);
   const many = (id, g, m, n, order = 0) => <instancedMesh ref={set(id)} args={[f[g], f[m], n]} frustumCulled={false} renderOrder={order} />;

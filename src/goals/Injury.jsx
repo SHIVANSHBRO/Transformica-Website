@@ -4,13 +4,13 @@ import { PRO_CARE } from "../data/plans.js";
 import { nutrition } from "../data/foods.js";
 import poster from "../assets/goals/injury-rehab.webp";
 import posterTall from "../assets/goals/injury-rehab-tall.webp";
-import healStill from "../assets/goals/injury-heal.webp";
 import kneeStill from "../assets/goals/injury-knee.webp";
 import mealStill from "../assets/goals/injury-meals.webp";
 import moveStill from "../assets/goals/injury-move.webp";
 import moveManStill from "../assets/goals/injury-move-man.webp";
 import { ASKS } from "./asks.js";
 import { GoalClosing, MealTable, Nudge, Voice, WithCoach } from "./coach.jsx";
+import { Heal } from "./Heal.jsx";
 import { MoveStage } from "./MoveStage.jsx";
 import { withStills } from "./moveStills.js";
 import { AskKey, Band, GoalHero, GoalPage, Myths, Pick, Questions, Ref, SceneBox, Slide, Sources, Toggles, useGlide, useNote } from "./parts.jsx";
@@ -18,7 +18,6 @@ import { Atlas, Injuries, Pinch } from "./Shoulder.jsx";
 import { cite, pick } from "./sources.js";
 
 const BonesScene = lazy(() => import("../three/goals/BonesScene.jsx"));
-const HealScene = lazy(() => import("../three/goals/HealScene.jsx"));
 const KneeScene = lazy(() => import("../three/goals/KneeScene.jsx"));
 const SOURCES = pick("loadHeals", "earlyStart", "peace", "painModel", "painOk", "tendon", "shoulder", "cuffGuide", "cuffLoad", "cuffMoves", "gapSize", "gapPain", "gapTired", "bladeMoves", "loadJump", "armsUp", "shaveAll", "cuffScan", "cuffTear", "frozen", "frozenCare", "slipsAgain", "acSprain", "rimSham", "rimScan", "walkBack", "backMove", "scan", "hipKnee", "kneeBack", "ankle", "disuse", "otherSide", "prevent", "healFood", "ifct");
 const ASK = { message: ASKS["injury-rehab"] };
@@ -108,59 +107,6 @@ function Xray() {
           </div>
         </div>
       </SceneBox>
-  );
-}
-
-/* ─── a tendon, week by week ───────────────────────────────────────────── */
-const HEAL = [
-  [0, "The tear", "Blood and swelling fill the gap. It hurts, and that's the start of the repair."],
-  [1, "Clean-up", "Cells clear the damage and call for building material. Gentle movement, within what your physio allows, can start about now."],
-  [3, "New fibres", "Thin collagen fills the gap, laid down in every direction. It holds, but not much yet."],
-  [6, "Lining up", "Pull by pull, the fibres turn to face the load."],
-  [9, "Getting thicker", "The repair takes real work now. It keeps maturing for months after this."],
-];
-
-function Heal() {
-  const [week, setWeek] = useState(9);
-  const [load, setLoad] = useState(true);
-  const [, name, text] = HEAL.filter(([w]) => week >= w).pop();
-  const rested = !load && week >= 5;
-  return (
-    <div className="gp-inside">
-      <SceneBox
-        scene={HealScene}
-        state={{ week, load, colors: { glow: "#FFB454", rim: "#7FB8FF" } }}
-        poster={healStill}
-        label={`A torn tendon in 3D at week ${week}. ${rested ? "Without load, its fibres lie in a tangle." : text}`}
-        className="gp-inside__box"
-      >
-        <div className="gp-dock">
-          <Slide label="Weeks since the injury" value={week} min={0} max={12} onChange={setWeek} show={week ? `Week ${week}` : "Day one"} />
-        </div>
-      </SceneBox>
-      <div>
-        <Pick className="gp-heal__pick" label="How you treat it" options={[{ id: "load", label: "A little more load each week" }, { id: "rest", label: "Rest only" }]} value={load ? "load" : "rest"} onChange={(v) => setLoad(v === "load")} />
-        <div className="gp-inside__what" key={`${name}${rested}`} aria-live="polite">
-          <h3 className="tx-h3">{rested ? "Healed, but in a tangle" : name}</h3>
-          <p>{rested ? "The gap has closed. With no pull to follow, the fibres stay thin and criss-crossed, so the first hard day finds the weak spot." : text}</p>
-        </div>
-        <dl className="gp-early">
-          <div>
-            <dt className="tx-num">63</dt>
-            <dd>days back to sport, starting exercises 2 days after a muscle strain</dd>
-          </div>
-          <div>
-            <dt className="tx-num">83</dt>
-            <dd>days back to sport, starting 9 days after</dd>
-          </div>
-        </dl>
-        <p className="gp-inside__note">
-          That's from a trial of 50 athletes with thigh and calf strains. <Ref s="earlyStart" /> Load is a signal: cells feel the pull and build
-          along it. <Ref s="loadHeals" />
-        </p>
-        <p className="gp-small">Drawn from how tendons heal in general. Yours has its own pace, so your plan follows how it responds, not the calendar.</p>
-      </div>
-    </div>
   );
 }
 
@@ -628,7 +574,7 @@ export default function Injury() {
         <WithCoach steps={STEPS} get={GET} plan={PRO_CARE} />
       </Band>
 
-      <Band id="heal" tone="ink" title="A tendon repairs itself. Load shows it how." lede="Move through the weeks, then switch to rest only and watch the difference.">
+      <Band id="heal" tone="ink" title="Your body closes the tear. Exercise makes it strong." lede="This is a torn tendon, the cord that ties a muscle to a bone. Drag the slider to watch it heal for 12 weeks, then tap “Rest only” to see the difference.">
         <Heal />
       </Band>
 
