@@ -2,6 +2,8 @@
 // here is in the app (version 58). The numbers are examples, and the page says
 // so; nothing here is a real member's data.
 
+import { AASHA_A_DAY } from "../data/plans.js";
+
 export const TARGETS = { kcal: 1800, water: 3, steps: 10000, protein: 105, carbs: 215, fat: 58 };
 
 // The phone starts mid-afternoon: breakfast logged, two litres of water.
@@ -158,16 +160,16 @@ export const CHECKIN = [
 
 export const RANKS = { start: 135, next: 150, from: "Student", to: "Lifter", reward: 15 };
 
-// What each plan unlocks in the app. No AI limits
-// on the page, only "higher limits" on Pro and Pro Max; Aasha is a Pro and
-// Pro Max feature.
+// What each plan unlocks in the app. Aasha shows the number of messages the app
+// allows (AASHA_A_DAY in data/plans.js); the other AI features only say "higher
+// limits" on Pro and Pro Max.
 export const PLAN_ROWS = [
   { label: "Diet and workout plans made by our coaches", lite: true, pro: true, max: true },
   { label: "Tracking for meals, water, steps and workouts", lite: true, pro: true, max: true },
   { label: "AI meal logging, nutrient check, body-fat scan and blood report reading", lite: true, pro: "Higher limits", max: "Higher limits" },
   { label: "Cycle tracker that can tune your workouts to your phase", lite: true, pro: true, max: true },
   { label: "Learn, challenges and streaks", lite: true, pro: true, max: true },
-  { label: "Aasha, your AI coach", lite: false, pro: true, max: true },
+  { label: "Messages to Aasha, your AI coach", lite: `${AASHA_A_DAY.lite} a day`, pro: `${AASHA_A_DAY.pro} a day`, max: `${AASHA_A_DAY.pro} a day` },
   { label: "Your own coach in chat, with weekly check-ins", lite: false, pro: true, max: true },
   { label: "AI form scan (beta), with live rep counting and a review", lite: "Try it free", pro: true, max: true },
   { label: "24×7 WhatsApp support and a free smartwatch", lite: false, pro: false, max: true },

@@ -28,7 +28,7 @@ const SPECIALISMS = ["Fat loss", "Strength", "PCOS and thyroid", "After pregnanc
 const CORNER = [
   { id: "coach", icon: UserCheck, title: "Your coach", body: "One dedicated coach writes your plan. On Pro and Pro Max they check in every week and fix what isn't working." },
   { id: "food", icon: Salad, title: "Nutrition experts", body: "Indian meal plans built around the food you already eat, not imported diet food." },
-  { id: "aasha", icon: null, title: "Aasha, AI coach", body: "On Pro and Pro Max, Aasha answers from your own logs at any hour and passes anything important to your coach." },
+  { id: "aasha", icon: null, title: "Aasha, AI coach", body: "Aasha comes with every plan. She answers from your own logs at any hour and, on Pro and Pro Max, passes anything important to your coach." },
   { id: "app", icon: Smartphone, title: "The app", body: "Meals, water, steps and workouts in one place, so your coach sees the whole week." },
   { id: "blood", icon: TestTube, title: "Your blood report", body: "On Pro and Pro Max, you send us a report from your lab and we analyse it before we plan." },
 ];

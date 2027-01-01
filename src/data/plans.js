@@ -3,6 +3,9 @@
 // Terms §5). No plan includes blood tests: members send a report from their own
 // lab, and a coach (or, on the GLP-1 programme, a specialist) analyses it.
 
+/** Messages a member can send Aasha each day, as the app counts them. */
+export const AASHA_A_DAY = { lite: 10, pro: 100 };
+
 export const PLANS = [
   {
     id: "lite",
@@ -19,6 +22,7 @@ export const PLANS = [
       "Home or gym workout plans, step by step",
       "No-gym home workouts if you prefer",
       "Not happy with your plan? We change it, up to 2 times",
+      `Aasha, the AI coach in the app: ${AASHA_A_DAY.lite} messages a day`,
       "Email support from nutrition experts",
     ],
     start: "You get your meal templates, calorie target and workout plan.",
@@ -40,7 +44,7 @@ export const PLANS = [
       "Analysis of a blood report you send us, to spot deficiencies. The tests themselves aren't included",
       "Weekly 1-on-1 check-in with your coach, and small changes when something isn't working",
       "Not happy with your plan? We change it, up to 2 times",
-      "Full access to the Transformica app",
+      `Full access to the Transformica app, with ${AASHA_A_DAY.pro} messages a day to Aasha, the AI coach`,
     ],
     start: "Send your latest blood report if you have one. Your coach writes your diet and workout plan.",
     guarantee: true,

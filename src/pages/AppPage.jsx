@@ -27,7 +27,7 @@ import {
 } from "../app/data.js";
 import { PHONE_H, PHONE_W, Phone } from "../app/Phone.jsx";
 import { AashaScreen, BodyScreen, CoachScreen, CycleScreen, FoodScreen, HabitsScreen, MoveScreen, ScoreScreen, TodayScreen } from "../app/screens.jsx";
-import { PLANS, inFull, perDay } from "../data/plans.js";
+import { AASHA_A_DAY, PLANS, inFull, perDay } from "../data/plans.js";
 
 /* ─── page ────────────────────────────────────────────────────────────── */
 const SCREEN_FOR = { hero: "today", today: "today", food: "food", body: "body", cycle: "cycle", move: "move", aasha: "aasha", coach: "coach", score: "score", habits: "habits" };
@@ -472,7 +472,7 @@ export default function AppPage() {
                 </button>
               ))}
             </div>
-            <p className="ap-aside">Example answers. Aasha comes with Pro and Pro Max, and isn't medical advice.</p>
+            <p className="ap-aside">Example answers. Aasha comes with every plan: {AASHA_A_DAY.lite} messages a day on Lite, {AASHA_A_DAY.pro} on Pro and Pro Max. What she says isn't medical advice.</p>
             {inline("aasha")}
           </section>
 

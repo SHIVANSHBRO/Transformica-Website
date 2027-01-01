@@ -73,7 +73,7 @@ function AashaNote() {
 
   return (
     <div ref={ref} className="tx-aasha-note" data-typed={typed}>
-      <p className="tx-aasha-note__who">Aasha · with Pro and Pro Max</p>
+      <p className="tx-aasha-note__who">Aasha · with every plan</p>
       <div className="tx-aasha-note__body">
         <span className="tx-typing" aria-hidden="true">
           <span />
